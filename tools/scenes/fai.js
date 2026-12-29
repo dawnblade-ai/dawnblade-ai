@@ -233,21 +233,13 @@ module.exports = [
          names it rather than the ephemeral half alone. */
       "both of its paths ask the one reader":
         (src.match(/PR\.ceasesToExist\(c\)\)/g) || []).length,
-      /* AND THE TRAINER MUST NOT KEEP ITS OWN. It held the keyword-list
-         test inline, which is the no-mirror rule broken across the two
-         boards — the shape that let the two answers drift in the first
-         place. */
-      "the trainer holds no private copy either":
-        !/kw\|\|\[\]\)\.some\(k=>\/ephemeral/i.test(
-          require("fs").readFileSync(__dirname + "/../../index.html", "utf8"))
     };
   },
   want: {
     "the ordinary card reaches the graveyard": true,
     "…and the ephemeral one does not": true,
     "judge holds no reminder-text regex any more": true,
-    "both of its paths ask the one reader": 2,
-    "the trainer holds no private copy either": true
+    "both of its paths ask the one reader": 2
   }
 },
 

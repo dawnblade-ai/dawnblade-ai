@@ -28,7 +28,7 @@
 
        DENO=<path to deno> node tools/serverrun.js        both halves
        node tools/serverrun.js --isolate                  the isolate only
-   Exits non-zero on any failure. A measuring drive, like twophone.js.
+   Exits non-zero on any failure. A measuring drive.
    ============================================================ */
 const path = require("path");
 const {spawnSync, execSync} = require("child_process");

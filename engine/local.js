@@ -45,7 +45,7 @@
       failure mode — it turned seven drills red in v2.78 — and it must
       look like one.
 
-   PACED, AND HEARD (Table Talk TT0, v7.18; docs/TABLE-TALK.md §4.4). A
+   PACED, AND HEARD (Table Talk TT0, v7.18; docs/archive/TABLE-TALK.md §4.4). A
    person across a real table plays one card at a time and says it. Two
    options, both OFF unless passed, so nothing that already calls
    `createLocal` moves:

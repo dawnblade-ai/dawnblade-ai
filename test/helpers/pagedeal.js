@@ -1,9 +1,9 @@
-/* test/helpers/pagedeal.js — THE DEAL, THE PAGE'S WAY (index.html JudgeRoom.deal), for drives of a server table.
+/* test/helpers/pagedeal.js — THE DEAL, THE PAGE'S WAY (build.buildMatch over the pinned pool), for drives of a server table.
 
    net.js's handshake compares catalog hashes, and a card object carries its image address, which the page builds from
    window.CDN: so the CDN address is the page's, and the catalog comes from the BUILDS' own cards (what the page's guest
    derives), not from the dealt state. A hosted function must deal the same way (server/supabase/entry.template.ts does).
-   Used by tools/serverpage.js and tools/supabase-rehearse.js. */
+   Used by tools/supabase-rehearse.js. */
 const T = require("./judgetable.js");
 const Wr = require("../../engine/wire.js");
 const B_ = require("../../engine/build.js"), G_ = require("../../engine/game.js"), J_ = T.J, HJ_ = require("./judged.js");

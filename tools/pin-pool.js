@@ -10,7 +10,7 @@
 
    So the pool's own records are pinned in the repo. Since v5.74 it is the
    ONLY card text there is: RULING (user, 2026-11-02), "pinned pool only"
-   — `index.html` loads this file and fetches no card database at all, so
+   — `play.html` loads this file and fetches no card database at all, so
    the phone plays exactly the text the drills tested. It is (a) what the
    page plays, (b) the fixture every drill runs on, so a clone with no
    network measures the same engine, and (c) the reference the drift
@@ -62,7 +62,7 @@ const OUT = path.join(ROOT, "data", "pool.js");
 
 const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-/* The same set `index.html`'s loader builds, derived the same way rather
+/* The same set the page's loader builds, derived the same way rather
    than listed — a hand-kept list rots the moment a deck changes. */
 function neededNames(W){
   const need = new Set();
@@ -129,10 +129,9 @@ const slimPrinting = pr => {
   return o;
 };
 
-/* THE FIELDS A RECORD KEEPS (S4). The first line is what `mapDbCard` reads (engine/cards.js, mirrored in index.html's
-   `useCardDB`); the rest are read off the raw record by Node only: `functional_text` (the source `tx` is derived from, and
+/* THE FIELDS A RECORD KEEPS (S4). The first line is what `mapDbCard` reads (engine/cards.js); the rest are read off the raw record by Node only: `functional_text` (the source `tx` is derived from, and
    the drills' card text), `traits` and `referenced_cards` (build.js's Agents of Chaos, its drills), `arcane` and `color`
-   (tools/matchups.js, tools/contrast.js), `silver_age_banned[_start]` (tools/silver-age.js), and the two keyword lists
+   (tools/matchups.js), `silver_age_banned[_start]` (tools/silver-age.js), and the two keyword lists
    tools/cr-census.js counts. A field a reader needs that is not here is a drill failure, never a silent blank. */
 const KEEP = ["name", "pitch", "cost", "power", "defense", "health", "intelligence", "type_text", "types",
   "played_horizontally", "card_keywords", "granted_keywords", "functional_text", "printings",
@@ -201,7 +200,7 @@ function build(db, W, staged){
   const direct = db.filter(c => c && c.name && need.has(norm(c.name)));
   tokenNames(direct).forEach(t => need.add(t));
   /* A TOKEN IS KEPT BY ITS TYPE, THE WAY THE LOADER KEEPS ONE (v3.21).
-     `index.html` keeps any record whose type says Token — so the browser
+     `cards.js` keeps any record whose type says Token — so the browser
      could mint Briar's Embodiments while the PINNED POOL, which found its
      tokens by scanning names out of card text, could not see them. That
      is the fixture and production disagreeing about what a card is, which
@@ -218,7 +217,7 @@ function build(db, W, staged){
      pool cannot express the thing her hero ability does, exactly as it
      could not express Briar's Embodiments before v3.21.
 
-     ONE RULE, TWO READERS: `index.html`'s loader keeps them by the same
+     ONE RULE, TWO READERS: the page's loader keeps them by the same
      test. A pool the Node tools can see and the phone cannot is the
      fixture and production reasoning about different games.
 

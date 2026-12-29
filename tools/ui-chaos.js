@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* ============================================================
-   CHAOS AT THE NEW SHELL — random taps on the REAL play.html, whole games (README step 9, parity with tools/trainchaos.js).
+   CHAOS AT THE NEW SHELL — random taps on the REAL play.html, whole games.
 
-   tools/chaos.js mixes random LEGAL moves into self-play at the engine; tools/trainchaos.js taps random buttons on the trainer.
+   tools/chaos.js mixes random LEGAL moves into self-play at the engine; this one taps what the page draws.
    This does the same for CRESCENDO: it opens play.html?hero=X&foe=Y&seed=N&first=F&pace=0 at 393x660 (tools/ui-drive.js's launch and
    openPage, so the routing is the drive's) and, step after step, either TAPS a random enabled, visible control a thumb could reach
    (hand cards, permanents, the primary, a sheet's answers, the menu and pad opening and closing) or plays what the coach would

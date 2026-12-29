@@ -1,7 +1,7 @@
 /* ============================================================
    Dawnblade engine — announce.js  ·  TABLE TALK (TT0, v7.18)
 
-   WHAT IS SAID ACROSS THE TABLE. docs/TABLE-TALK.md §4–§5.
+   WHAT IS SAID ACROSS THE TABLE. docs/archive/TABLE-TALK.md §4–§5.
 
    At a real table every play is spoken: "5.1.2 Announce: First, the player
    proposes the card to be played" (CR 5.1.1–5.1.2). "Pitching a blue —

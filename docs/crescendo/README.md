@@ -5,7 +5,7 @@
 **What this is.** The user's "last hurrah" (2026-11-27): a NEW graphical framework for the release version, designed
 first in great detail by a design team, then built by a development team, "sparing no expense". Read `BRIEF.md`
 first (the user's words, the Melee bar, the phone truth, the constraints). It supersedes the LOOK of the classic
-board and of Table Talk; it keeps Table Talk's vision (`docs/TABLE-TALK.md` §0–§10). The user said: walk step by
+board and of Table Talk; it keeps Table Talk's vision (`docs/archive/TABLE-TALK.md` §0–§10). The user said: walk step by
 step, keep the CEO's context lean, use teams of Sonnet workers (one for design, one for development).
 
 ## The design (done in session 1 — the "should")

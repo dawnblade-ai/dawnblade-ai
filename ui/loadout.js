@@ -1,6 +1,6 @@
 /* ============================================================
    ui/loadout.js — DawnUILoadout: THE SIDEBOARD (v7.32; tester report J7, 2026-11-30: "Seems like we may have lost the ability
-   to side board"). The classic board has always had one (index.html `Loadout`); play.html, the default page since v7.27, dealt
+   to side board"). play.html, the default page since v7.27, dealt
    the person the default board at every table. This is its sideboard: the equipment the hero wears and the cards cut from a
    precon of 44-48 down to the 40-card floor.
 

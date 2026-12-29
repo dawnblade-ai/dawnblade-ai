@@ -108,7 +108,7 @@ S-item. The JUDGE!! button files a bug report from either phone.
 
 ## The online path on two real iPhones — Find a match, Rematch, practice while waiting (v6.85–v6.99)
 
-Every server-table check runs headless (`tools/serverpage.js`, `tools/livecheck.js`). Nobody has yet walked the matchmaking
+Every server-table check runs headless (`tools/ui-ranked-drive.js`, `tools/livecheck.js`). Nobody has yet walked the matchmaking
 path on two real phones. **About 15 minutes, two phones, both on the live page (check the version in the corner):**
 1. Both phones: *Find an opponent* → *Find a match*. They should meet within a few seconds and reach the hero pick.
 2. Play a few turns, then concede on one phone. On both end screens, tap **Rematch**. The second tap should send both

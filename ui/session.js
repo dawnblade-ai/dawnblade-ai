@@ -8,14 +8,14 @@
          onStep(fn) -> unsubscribe      (fn({seat, action, prev, next}) for every accepted action, either seat's),
          heroArt(seat) -> card-art url, heroCard(seat) -> the resolved hero card (the mat's hero cell; null where unknown), start(), dispose(), local }
 
-   NO NEW RULES, NO COPIES: the deal is the page's own (index.html's local table; test/helpers/pagedeal.js) —
+   NO NEW RULES, NO COPIES: the deal is one road (test/helpers/pagedeal.js drives it) —
    DawnCards.setCDN -> buildMaps(pool) -> DawnGame.parseDeck -> DawnBuild.buildMatch -> DawnJudge.newMatch, and the
    AI seat is DawnLocal.createLocal with DawnSparring.act(search:true). Namespaced engine access only.
 
    URL (reproducible drives):  ?hero=<k>&foe=<k>&seed=<s>&first=0|1&pace=<ms>  (pace=0: the AI seat runs unpaced).
    THE SEATING SEAM (F4, the coin) AND REMATCH (F7) — for the flow:
      DawnUISession.coinCall(seed, env, choice?) -> {winner: 0|1, first: 0|1|null, needsChoice}
-         The local table's own rule (index.html Pregame): a COIN off the match seed (DawnRNG sub-stream seed+":rps") picks the winner
+         A COIN off the match seed (DawnRNG sub-stream seed+":rps") picks the winner
          (0 = the person); the WINNER CHOOSES who goes first (DawnRPS.rpsSeat); the AI as winner always goes first (stated, not a coin).
          needsChoice: the person won and gave no `choice` ("first"|"second"); show the choice, then call it again with it.
          openLocal({query, first: 0|1}) takes the result's `first` (default, unchanged: ?first=1 or seat 0).
@@ -49,7 +49,7 @@ const aiPace = (prev, a) => !a ? 500 : a.t === "pass" ? 110 : a.t === "defend" ?
 const PACE_AT = {quick: .6, instant: .15};
 const paceNow = env => { let v = null; try { v = env.localStorage.getItem("dawnui.speed"); } catch(e){} const x = PACE_AT[v] || 1; return (prev, a) => Math.round(aiPace(prev, a) * x); };
 
-/* the page's own storage seam (index.html `store`): the same "dawnblade." keys, so the ?server= door's remembered choice is shared */
+/* the page's own storage seam (`pageStore`): the same "dawnblade." keys, so the ?server= door's remembered choice is shared */
 function pageStore(env){
   return {
     get(k, f){ try { const v = env.localStorage.getItem("dawnblade." + k); return v == null ? f : JSON.parse(v); } catch(e){ return f; } },
@@ -57,7 +57,7 @@ function pageStore(env){
   };
 }
 
-/* THE COIN, THEN THE WINNER'S CALL (index.html's Pregame, one rule): see the header */
+/* THE COIN, THEN THE WINNER'S CALL (one rule): see the header */
 function coinCall(seed, env, choice){
   env = env || root;
   const winner = env.DawnRNG.int(env.DawnRNG.make(env.DawnRNG.seedFrom(String(seed == null ? 0 : seed) + ":rps")), 2).v;
@@ -127,7 +127,7 @@ function heroCardOf(env, db, heroes, decks, k){
   return h && d && db ? env.DawnCards.resolveEntry(db, d.hero, (h.code || "").slice(0, 3) || null) || null : null;
 }
 
-/* both seats from the spec, the way index.html deals a local table: the AI seat wears the self-play default loadout; the player
+/* both seats from the spec: the AI seat wears the self-play default loadout; the player
    wears `pick.board` (the sideboard they saved, ui/loadout.js) made legal for this deck by `build.boardFor`, else the default */
 /* THE MATCH'S ART (v7.34 at the deal; v8.99 ui/art.js: tokens and heroes too, asked for as soon as both heroes are known). The decks are public
    precon lists, so this tells the network nothing the table does not. A page with no Image (node drills) skips it. */
@@ -257,7 +257,7 @@ function openNetworked(o, env){
   return half.open(o, env);
 }
 
-/* what the flow may light: each mode reports whether THIS page can run it (a server table needs the door open: index.html's switch) */
+/* what the flow may light: each mode reports whether THIS page can run it (a server table needs the door open: data/site.js's switch) */
 function modes(env){
   env = env || root;
   const has = n => !!env[n];
@@ -265,7 +265,7 @@ function modes(env){
   const net = (has("DawnLobby") && has("DawnNet")) || !!(env.DawnUILazy && env.DawnUILazy.can("net", env));
   return {
     local: has("DawnLocal") && has("DawnSparring"),
-    /* the ?server= door, read the way index.html does: this phone's remembered choice beats the shipped switch */
+    /* the ?server= door, this phone's remembered choice beats the shipped switch */
     server: has("DawnServerTable") && net && !!env.SERVER_TABLE &&
             env.DawnServerTable.doorOpen(env.DawnServerTable.doorChoice(pageStore(env), env.location && env.location.search), env.SERVER_TABLE.on),
     room: (has("DawnRoom") || !!(env.DawnUILazy && env.DawnUILazy.can("net", env))) && net

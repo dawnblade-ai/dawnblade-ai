@@ -1,4 +1,4 @@
-/* test/blind.test.js — BOTH PHONES BLIND: the check tools/twophone.js runs in
+/* test/blind.test.js — BOTH PHONES BLIND: the check a two-phone drive runs in
    real pages (test/helpers/blind.js), pinned here (HIDDEN HANDS H3).
 
    Found by the CEO's three-page judge drive (v6.09): a phone's view of the

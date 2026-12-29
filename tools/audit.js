@@ -32,12 +32,11 @@ const ROOT = path.join(__dirname, "..");
 const CACHE = path.join(__dirname, ".cache", "card.json");
 /* UPSTREAM — the-fab-cube's live database. Only the tools read it (v5.74):
    RULING (user, 2026-11-02), the page plays the pinned pool and nothing
-   else, so `index.html` no longer carries this URL. `--refresh` fetches it
+   else, so the page does not carry this URL. `--refresh` fetches it
    here for `tools/pin-pool.js` and `test/drift.test.js`. */
 const UPSTREAM = "https://raw.githubusercontent.com/the-fab-cube/flesh-and-blood-cards/develop/json/english/card.json";
 
-/* ---- hero static-ability recognizers — mirrors of Battle's `built`
-   memo in index.html; if those regexes change, change these by hand ---- */
+/* ---- hero static-ability recognizers — the old trainer's own list ---- */
 const HERO_STATICS = [
   {key:"arsenalInstant", re:/play blue[^.]*non-attack[^.]*action cards from your arsenal as though/,
    note:"Iyslander — blue non-attacks from arsenal at instant speed"},

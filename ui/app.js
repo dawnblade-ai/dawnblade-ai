@@ -67,7 +67,7 @@ function Failed(p){
 }
 
 /* ---- what the URL asks for ---- */
-/* the Pub's list is open to everybody (index.html `window.PUB`), or to this phone alone: ?pub=1 is remembered here. ?pub=0 forgets it and shows this visit the doors without the list */
+/* the Pub's list is open to everybody (data/site.js `PUB`), or to this phone alone: ?pub=1 is remembered here. ?pub=0 forgets it and shows this visit the doors without the list */
 const K_PUB = "dawnui.pub";
 const pubOn = () => { const F = root.DawnUIFlow; return !/[?&]pub=0(&|$)/.test(root.location.search) && !!(root.PUB && (root.PUB.on || F.store(K_PUB) === "1")) && !!(root.SERVER_TABLE && root.SERVER_TABLE.on); };
 const newSeed = () => String(Math.floor(Math.random() * 1e9));

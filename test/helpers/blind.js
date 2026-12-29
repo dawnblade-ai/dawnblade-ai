@@ -12,7 +12,7 @@
    plus: the rng is withheld, and the phone holds no full state.
    Returns {ok, bad: [...], grants: [...]}.
 
-   Self-contained (no closure, no require) on purpose: tools/twophone.js
+   Self-contained (no closure, no require) on purpose: a drive
    injects `blind.toString()` into each real page, so the drive and
    test/blind.test.js run the SAME function. */
 function blind(v, me, full, isPh){

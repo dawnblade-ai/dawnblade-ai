@@ -13,7 +13,7 @@
                   a machine that cannot reach unpkg.com or a UDP road always gets the pipe); at the end both copies must be one game.
        THE SERVER the same walk through the page's finder ("Find a player", ?pub=0): a friendly table the live function referees, both seated
                   by its queue. Every remote move must arrive by push (a Realtime message, no function call), and the guest hears the host's name.
-       Neither is ever told its line is gone, and no page or console error is allowed. A ranked game is NOT played (tools/liveranked.js).
+       Neither is ever told its line is gone, and no page or console error is allowed. A ranked game is NOT played.
    (d) with the server pair's sign-ins, over plain HTTPS: a ranked table is refused, accepted, claimed on and closed (nothing recorded); the public
        ladder is well formed and carries no id; the queue matches two; the rematch probe. The ladder's floor is 3, its cap 50.
    (e) a fresh phone opens the page's own Ladder (?screen=c4) and is not signed in by looking.
@@ -34,7 +34,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? proce
 const PAGE_URL = arg("--url", "https://dawnblade-ai.github.io/dawnblade-ai/"), N_EACH = +arg("--actions", 20), THR = +arg("--throttle", 1), JSON_OUT = process.argv.includes("--json");
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const pct = (a, p) => { const s = a.filter(x => x != null).sort((x, y) => x - y); return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))]) : null; };
-/* The helpers below are SHARED with tools/liveranked.js (one copy): `makeRow` gives a PASS/FAIL printer with its own failure count; this script's own is `row`. */
+/* `makeRow` gives a PASS/FAIL printer with its own failure count; this script's own is `row`. */
 const makeRow = () => { const st = { failed: 0 }; return { st, row: (ok, name, detail) => { if(!ok) st.failed++; console.log((ok ? "PASS  " : "FAIL  ") + name + (detail ? "  " + detail : "")); return ok; } }; };
 const R = makeRow(), row = R.row, out = {};
 const fetchT = (u, o) => fetch(u, { ...(o || {}), signal: AbortSignal.timeout(30000) });

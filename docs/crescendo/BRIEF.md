@@ -2,7 +2,7 @@
 
 **What this is.** The user's "last hurrah" (CEO thread, 2026-11-27): a new graphical framework for the RELEASE
 version of Dawnblade, designed first in great detail, then built, sparing no expense. It supersedes the *look* of
-both the classic board and Table Talk (`docs/TABLE-TALK.md`); it keeps Table Talk's *vision* (§0–§10 there are
+both the classic board and Table Talk (`docs/archive/TABLE-TALK.md`); it keeps Table Talk's *vision* (§0–§10 there are
 user-approved). The folder `docs/crescendo/` holds the whole mission; its handoff is `README.md`.
 
 ## The user's words (2026-11-27)

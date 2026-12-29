@@ -201,7 +201,7 @@ test("a local session plays a complete, legal game", {skip}, () => {
 });
 
 /* ---- PACED, AND HEARD (Table Talk TT0, v7.18) --------------------------
-   docs/TABLE-TALK.md §4.4: a person across a table plays one card at a
+   docs/archive/TABLE-TALK.md §4.4: a person across a table plays one card at a
    time and says it. `pace` applies the other seat's actions ONE PER TICK
    and pushes the board after each; `onStep` hears every accepted action.
    The ticks are driven by hand here (`later` queues them) so the drills

@@ -1,6 +1,6 @@
 # CRESCENDO — Design System (how the release version LOOKS)
 
-Author: lead art director, 2026-11-27. Binding inputs: `BRIEF.md`, `docs/TABLE-TALK.md` §0/2/3/5/6/9, `POLISH.md`.
+Author: lead art director, 2026-11-27. Binding inputs: `BRIEF.md`, `docs/archive/TABLE-TALK.md` §0/2/3/5/6/9, `POLISH.md`.
 Values live in `tokens.css` (same names as here); the proof is `mockups/style-tile.html`
 (shot: `mockups/shots/style-tile-393x660.png`). Every number is CSS px. **Design size is the visible Safari
 area 393×660; everything else is derived.** Motion is NOT here: every `--m-*` in tokens.css is a placeholder owned by

@@ -357,7 +357,7 @@ channels on one code; a phone sitting down reads the first frame (`first()`) to 
 from a host. Drills: `test/judgetable.test.js` over `test/helpers/judgetable.js` (all 15 heroes
 in eight judged games; each phone's view equals the referee's view of that seat after every
 commit; no frame names a uid hidden from its phone; player drop, judge drop, judge resumed from
-an older save; both phones verify). `tools/twophone.js judge` drives three real pages.
+an older save; both phones verify). `test/blind.test.js` holds what each phone may see.
 
 **H3 increment 2 (the referee server-side), built on `ship/h3-referee-2`.** `net.wsAdapter(sock)`
 now carries the judged table: `handle()` is a phone's table on a WebSocket (room.js's handle

@@ -4,7 +4,7 @@
    The store and the rules are ui/circuit.js (DawnCircuit); the shared parts, the store handle and the server read are ui/circuit-view.js.
 
    RECORDING. `finish(session, over, ctx, hooks)` is the ONE place a finished game enters the store: the table calls it once when it reports
-   `over` (the moment the classic board calls `DawnLocal.recordResult`), with the game shape the doc specifies; it answers what C5 shows.
+   `over`, with the game shape the doc specifies; it answers what C5 shows.
    A ranked game (a server table whose channel says it is ranked) is kept as a RECEIPT with the server's own {from, to}, taken from
    `rank().result.change[seat]`; until the server answers the plate says so, and if it never does nothing is recorded or invented.
    THE DAILY AND THE FIELD start real games through ui/session.js with the deal's seed, heroes and first player (Sharp, decks as printed).

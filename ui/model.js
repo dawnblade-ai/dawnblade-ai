@@ -143,7 +143,7 @@ function model(v, ctx){
   };
   const boardLive = uid => { const b = boardAct(uid), x = boardAct(uid, true);
     return b && L(b.a) == null ? b : x && L(x.a) == null ? x : null; };
-  /* THE RAIL'S EXTRA PLAYABLES (user, 2026-11-29): every route besides the hand (index.html `railPlays`): the arsenal, a weapon's
+  /* THE RAIL'S EXTRA PLAYABLES (user, 2026-11-29): every route besides the hand: the arsenal, a weapon's
      swing, an equipment or hero ability, a graveyard or banished play. Each is an ACTION `legal` lights; defending, the blockers. */
   const extras = (() => {
     if(pay || arsStep || v.over) return [];

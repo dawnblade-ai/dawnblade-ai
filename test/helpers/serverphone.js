@@ -65,7 +65,7 @@ function makePhone(world, name, o){
   P.start = () => {
     P.spec = L.matchSpec(P.lob);
     const blind = T.deal(P.spec.heroes[0], P.spec.heroes[1], "blind|" + P.spec.seedC, P.spec.first);
-    P.catalog = o.matchCatalog ? o.matchCatalog(P.spec) : T.catalogOf(blind);   /* a drive against the real page deals the page's way (tools/serverpage.js) */
+    P.catalog = o.matchCatalog ? o.matchCatalog(P.spec) : T.catalogOf(blind);   /* a drive against the real page deals the page's way */
     P.sess = N.createSession({seat: P.seat, host: false, referee: true, reduce: J.reduce, legal: J.legal, catalog: P.catalog, build: o.build || T.BUILD,
       send: m => P.say({ch: Hub.CH.NET, m}), onEvent: e => P.events.push(e)});
     P.sess.join();

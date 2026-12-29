@@ -163,7 +163,7 @@ function makeTable(o){
     return T;
   };
   /* one action by whichever seat the policy moves, from THAT PHONE'S VIEW,
-     through its own session (twophone.js's split) */
+     through its own session */
   T.step = () => {
     const sess = T.hub.session();
     if(!sess || sess.full().over) return false;

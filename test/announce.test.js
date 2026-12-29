@@ -2,7 +2,7 @@
    announce.test.js — TABLE TALK (TT0, v7.18): what is said across the table
 
    `engine/announce.js` turns one accepted action into what the table hears
-   (`say`) and what goes on the pad (`marks`). docs/TABLE-TALK.md §4–§5.
+   (`say`) and what goes on the pad (`marks`). docs/archive/TABLE-TALK.md §4–§5.
    Drilled on WHOLE self-play games through `local.js`'s `onStep`, from BOTH
    seats, because the property that matters is the privilege line (TRP 5.1):
    it must never name a card the viewer may not know, on any step of any game.

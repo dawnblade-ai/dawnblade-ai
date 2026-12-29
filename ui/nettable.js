@@ -13,7 +13,7 @@ const {root, openDb, heroCardOf, preloadArt, savedBoard, watched} = shared;
 /* ============================================================
    NETWORKED TABLES — a server table (engine/servertable.js) and two phones (engine/room.js) behind the SAME surface.
    Both hand back a CHANNEL ({send, listen, first, close, status, code}), so ONE adapter drives either: it runs the lobby the
-   way index.html's TableRoom does (hello, hero, a SEALED throw, the seating, a sideboard, the answers to the seed commitment),
+   way every table does (hello, hero, a SEALED throw, the seating, a sideboard, the answers to the seed commitment),
    deals the page's own way (buildMatch), and seats net.js's referee session. NO NEW RULES: every step is the engine's.
    The person's choices are made FOR them until the lobby screens exist: their hero (?hero=), a random throw, "first" if they
    win it, the self-play default loadout (the same stand-in openLocal wears).

@@ -17,7 +17,7 @@
 Author: the Motion & Feel Director. Authority for every `--m-*` token and every millisecond below.
 Companion: `mockups/motion-lab.html` (every key choreography, playable on a phone; its `:root` holds these tokens and its
 JS builds the timelines from them, so the lab and this file cannot drift). Binding context: `BRIEF.md`, `POLISH.md`,
-`docs/TABLE-TALK.md` §4/§6/§10. Times are milliseconds from the event's **t=0** (the frame the engine state changes).
+`docs/archive/TABLE-TALK.md` §4/§6/§10. Times are milliseconds from the event's **t=0** (the frame the engine state changes).
 
 **The rule above all rules.** The *state* changes at t=0 and is correct from t=0 (life number, zones, legality, the
 action the player may take next). Motion is a **presentation of a state that already exists**; it may delay what is

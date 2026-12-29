@@ -69,7 +69,7 @@ test("crindex — the verdict counts are pinned", () => {
      here — this file is scanned, and naming them would cite them.) */
   /* 61 -> 62 and 51 -> 52 guarded AT v5.84: the concession rule, cited where
      the record against an AI hero counts a concession as a loss and drilled
-     there (test/airecord.test.js). */
+     there (that record left at v9.67). */
   /* 62 -> 67 and 52 -> 57 guarded AT R9 (ship/rules-qa): the CR text for an
      activated ability's declared target and a failed targeted effect, read
      verbatim at rules.fabtcg.com, cited where it is built and drilled
