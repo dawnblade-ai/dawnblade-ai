@@ -22,8 +22,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const H = require("./helpers/judged.js");
-const TF = require("./helpers/trainerfunnel.js");
-const PM = require("../engine/prompts.js");
 const J = H.J;
 const skip = !H.hasDb() && "no cached card database";
 
@@ -63,26 +61,6 @@ test("THE TABLE — Bravo pitches, THEN pays 1 and taps Magmatic Carapace", {ski
   assert.ok(n.sides[0].board.some(b => /Seismic Surge/.test(b.card && b.card.name)), "and the rider resolved");
 });
 
-/* the trainer's own promptConfirm handler, cut out of index.html */
-function trainerConfirm(){
-  const m = TF.HTML.match(/const promptConfirm = \(\) => setG\((s => promptReady\(s\.prompt\) \? _EFX\.applyAnswer\(s, s\.prompt\) : s)\);/);
-  assert.ok(m, "the trainer's promptConfirm moved — re-anchor this drill");
-  return new Function("promptReady", "_EFX", "return " + m[1] + ";");
-}
-test("THE TRAINER — its own setG funnel and promptConfirm, around the shared body: the same order", {skip}, () => {
-  const s = sheet();
-  const t = TF.trainerFunnel({...s, mode: "act", over: null});
-  /* the trainer's promptPick: `{...s, prompt: promptChoose(s.prompt, choice)}` */
-  assert.ok(/const promptPick = choice => setG\(s=> s\.prompt \? \{\.\.\.s, prompt:promptChoose\(s\.prompt, choice\)\} : s\);/.test(TF.HTML),
-    "the trainer's promptPick moved — re-anchor this drill");
-  t.setG(st => ({...st, prompt: PM.promptChoose(st.prompt, "pay")}));
-  const body = trainerConfirm();
-  t.setG(st => J.withEffects(st, (fx, n0) => body(PM.promptReady, fx)(n0)));
-  const lines = after(s, t.g);
-  const r = inOrder(lines);
-  assert.ok(r.ok, "order " + JSON.stringify(r.ix) + " in:\n  " + lines.join("\n  "));
-  assert.equal(t.g.prompt, null, "the sheet was answered");
-});
 
 test("SABOTAGE — the check reads QA's reported order as wrong, and a missing line is not a pass", () => {
   assert.equal(inOrder(["You paid 1 and tapped Magmatic Carapace — the rider resolves.", "You pitches Edge of Their Seats at instant speed (+3)."]).ok, false);

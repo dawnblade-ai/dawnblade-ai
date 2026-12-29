@@ -694,76 +694,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
-test("end phase — the CR 4.4.3 steps appear in the trainer in the CR's order", () => {
-  /* The end anchor moved with the code (v2.71): `foeSwing` no longer
-     exists, and `indexOf` returning -1 would have sliced to the last
-     character of the file — a guard that passes by finding TOO MUCH,
-     which reads exactly like a guard that works. `foeBegin` is the first
-     declaration after the procedure, and seat 1's own (a)/(b) markers
-     live past it in `foeEnd`, deliberately outside this slice. */
-  const endAt = HTML.indexOf("function foeBegin");
-  assert.ok(endAt > -1, "the slice anchor must exist, or this drill checks the whole file");
-  const body = HTML.slice(HTML.indexOf("const endTurn = () => setG"), endAt);
-  const at = tag => body.indexOf("CR 4.4.3" + tag + " —");
-  const a = at("a"), b = at("b"), c = at("c"), d = at("d"), e = at("e"), f = at("f");
-  for(const [nm,v] of [["a",a],["b",b],["c",c],["d",d],["e",e],["f",f]])
-    assert.ok(v > -1, "step " + nm + " must be present and marked");
-  assert.ok(a < b && b < c && c < d && d < e && e < f,
-    "CR 4.4.3 is an ORDERED procedure — a,b,c,d,e,f. Reordering these is a rules change.");
-});
-
-test("end phase — losing resources is ALL players, not the turn-player", () => {
-  /* CR 4.4.3e: "All players lose all action points and resource points."
-     Invisible today because the dummy floats nothing, and a real bug the
-     moment a second hero can bank a resource during your turn. */
-  /* ANCHOR ON THE MARKER FORM, as its sibling above already does. The bare
-     string matched the first PROSE mention of a step letter anywhere in the
-     file, so a comment that named (f) before (e) inverted the slice and
-     emptied it — and an empty slice fails loudly here only because the
-     assertion is a match. Tightened rather than reworded: the em-dash
-     marker is what the procedure is actually labelled with. */
-  const body = HTML.slice(HTML.indexOf("CR 4.4.3e —"), HTML.indexOf("CR 4.4.3f —"));
-  assert.ok(body.length > 0, "the (e) marker must precede the (f) marker");
-  assert.match(body, /for\(const si of \[0,1\]\)/,
-    "the fizzle must loop over both seats, not reach for youMut alone");
-});
-
-test("end phase — the untap happens HERE, not in next turn's setup", () => {
-  /* CR 4.4.3d. It used to be folded into newTurn, which is the same thing
-     while one seat acts and is NOT once a second seat has a turn between
-     yours: the permanents would stay tapped through the opponent's turn. */
-  const nt = HTML.slice(HTML.indexOf("function newTurn"), HTML.indexOf("uE(()=>{ if(g.over"));
-  assert.ok(!/weaponUsed\s*=\s*\{\}/.test(nt),
-    "newTurn must no longer untap — CR 4.4.3d puts it in the end phase");
-  /* ANCHORED ON THE STEP MARKER, NOT ON THE RULE NUMBER (v4.57). Written
-     with the bare number this slice was 24,952 characters — it started on
-     PROSE 394 lines above the step (three comments cite CR 4.4.3d) and ran
-     through fifteen times the code it meant to read, so the one
-     `weaponUsed = {}` it found was the right one by COINCIDENCE. A bound
-     too wide reads exactly like a drill that passes (v4.05), and the
-     falsely-GREEN direction is the dangerous one: any untap anywhere in
-     those 400 lines would have satisfied it. The two siblings above
-     already spell the `" —"` the markers carry; this one did not, and what
-     made it visible was v4.57's own APP_VER comment citing the rule
-     number, which moved the slice's END above its start and turned it red.
-     Reword the prose, tighten the scan (v4.27, v4.32). */
-  const et = HTML.slice(HTML.indexOf("CR 4.4.3d —"), HTML.indexOf("CR 4.4.3e —"));
-  assert.ok(et.length > 200 && et.length < 4000,
-    "the slice is the one step, not a run into its neighbours — it was 24,952 chars");
-  assert.match(et, /weaponUsed\s*=\s*\{\}/, "and the end phase must actually do it");
-});
-
-test("action phase — the action point is issued there, not at turn setup", () => {
-  /* CR 4.3.2: "the turn-player has 1 action point" at the beginning of the
-     ACTION phase, after the start phase (CR 4.2) has run its triggers. */
-  const nt = HTML.slice(HTML.indexOf("function newTurn"), HTML.indexOf("uE(()=>{ if(g.over"));
-  assert.match(nt, /Start phase \(CR 4\.2\)/, "the start phase must be announced");
-  assert.match(nt, /Action phase \(CR 4\.3\)/, "and so must the action phase");
-  assert.ok(nt.indexOf("Start phase (CR 4.2)") < nt.indexOf("Action phase (CR 4.3)"),
-    "start phase precedes action phase");
-  assert.ok(nt.indexOf("Action phase (CR 4.3)") < nt.indexOf("ap = 1"),
-    "the action point is issued AT the action phase, not before it");
-});
 
 /* ===================================================================
    ACTIVATING A CARD IN THE ARENA (v2.35).
@@ -787,7 +717,7 @@ test("arena — the two destroy-cost items parse as real activated abilities", (
   assert.deepEqual(P2.classifyClause(tp.eff).ops, [["ap",2]]);
 });
 
-test("arena — the trainer offers board abilities and pays their destroy cost", () => {
+test("arena — a board ability is built off its printed line, and execute pays its destroy cost", () => {
   /* A SOURCE SLICE ROTS WHERE A RULE MOVES (v3.22, v3.28, v3.94), and this
      drill is the fourth time that has come due: it grepped `index.html`
      for `const boardPow = b => {`, and at v4.47 the builder MOVED into
@@ -808,18 +738,10 @@ test("arena — the trainer offers board abilities and pays their destroy cost",
   assert.equal(BD.boardPow({...ent, kind: "ally", card: {...ent.card, tx: "Action - {r}, {t}: Attack"}}), null,
     "…and refuses an ALLY's attack, which is the other route (v3.44)");
   assert.ok(BD.boardPow({...ent, kind: "ally"}), "…but answers an ally's NON-attack line (J47)");
-  assert.match(HTML, /const boardPow = DawnBuild\.boardPow/,
-    "the trainer reads the SHARED builder — a second copy is the no-mirror rule");
-  assert.match(HTML, /tapTwice\(bp, "activate", \(\)=>tryPlay\(bp,"board",i\)\)/,
-    "the board must offer its ability through the two-tap commit");
   /* the destroy-cost payment lives in `execute`, which moved to
      engine/effects.js in v2.53 — the other two anchors are still UI. */
   assert.match(require("./helpers/extract.js").effects(), /if\(from==="board" && card\.sd\)\{/,
     "and execute must actually pay the destroy cost");
-  /* peekables must span every zone a tap can originate in, or the preview
-     silently fails to render while the tap still arms. */
-  const pk = HTML.slice(HTML.indexOf("const peekables = () =>"), HTML.indexOf("First tap previews"));
-  assert.match(pk, /boardPow\(b\)/, "peekables must include board abilities");
 });
 
 /* ===================================================================
@@ -883,123 +805,8 @@ test("playRx window — a finished game opens no window at all", () => {
   assert.deepEqual(P.speedAllowed(P.fromTrainer(t, false), 0), []);
 });
 
-test("playRx — the trainer no longer decides the window from mode/bphase", () => {
-  /* Slice playRx's OWN body only: from its declaration to the next
-     same-indent `const` that follows it. A wider slice picks up the
-     arsenal-instant handlers, which legitimately still read mode/bphase
-     until their own turn to migrate comes. Comments are stripped because
-     this file documents the old test in prose right above the new one. */
-  const start = HTML.indexOf("const playRx = (i, addPaid) => setG");
-  const end = HTML.indexOf("\n  const ", start + 10);
-  const body = HTML.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(body, /DawnPriority\.speedAllowed\(s, 0\)/,
-    "the window must come from the priority machine");
-  assert.ok(!/s\.mode/.test(body), "playRx must not read s.mode at all any more");
-  assert.ok(!/s\.bphase/.test(body), "nor s.bphase");
-});
 
-test("peek — the preview is positioned ABOVE the hand, measured not guessed", () => {
-  /* v2.36 stopped the overlay eating the tap; v2.37 stops it HIDING the hand.
-     A flat `bottom:112px` cleared the action bar but landed the preview right
-     on top of the rail at 393x852 — you could not see the cards you were
-     choosing between. The offset is measured off the live rail because its
-     height depends on which screen is showing; a hardcoded number would be
-     wrong again on the next layout change.
 
-     THE MEASUREMENT MUST LIVE IN `PeekDock` (v2.52). While it sat in a `uE`
-     inside `Battle` this drill passed and the TABLE was broken anyway: that
-     board renders the same component and never ran the effect, so it fell
-     back to the flat 112px, the preview landed inside the rail, and — since
-     `.peekwrap>*` takes pointer events — a tap on a covered card bubbled to
-     the wrapper's dismiss handler. Reported from a real table (2026-08-04)
-     as "pitching from the 3rd/4th card silently does nothing". Slicing the
-     component rather than a board is what makes this drill cover both. */
-  const css = HTML.slice(HTML.indexOf(".peekwrap{"), HTML.indexOf(".peekwrap>*"));
-  assert.match(css, /bottom:var\(--peekbot,\s*112px\)/,
-    "the offset must come from the measured custom property, with the old flat value as fallback");
-  const dock = HTML.slice(HTML.indexOf("function PeekDock("),
-                          HTML.indexOf("function ", HTML.indexOf("function PeekDock(") + 10));
-  assert.match(dock, /--peekbot/,
-    "the component that IS positioned must be the one that measures — a board "
-  + "cannot forget a step it does not own");
-  /* AND IT MUST BE THE RAIL ON *THIS* SCREEN (v2.64). `querySelector`
-     returns the first match in DOCUMENT order, which on the table's three
-     stacked screens was the chain screen's rail while you peeked from your
-     board — mostly-but-not-quite off the top, so it cleared the old
-     "off screen" guard and produced a ~893px offset. The preview rendered
-     at y ≈ -365: above the viewport, invisible, for every card interaction
-     on that screen. Most-visible-wins needs no refs and no knowledge of
-     which board is rendering, which is what keeps ONE component serving
-     both — so the drill pins the property, not a particular call. */
-  assert.match(dock, /querySelectorAll\("\.phand, \.chand, \.hand"\)/,
-    "it must consider EVERY hand rail, not just the first in document order");
-  assert.match(dock, /Math\.min\(b\.bottom, window\.innerHeight\) - Math\.max\(b\.top, 0\)/,
-    "and pick by visible height, so a rail scrolled off the top cannot win");
-  assert.match(dock, /window\.innerHeight - r\.top/,
-    "the offset is the distance from the viewport bottom to the rail's TOP edge");
-  /* MEASURING ONCE IS NOT ENOUGH, AND NEITHER IS LISTENING. The rail is
-     still moving when the tap that opens the preview lands — measured in
-     that tick the offset came out 146px against a rail that settled at 628,
-     44px of overlap, the same bug at a different instant. A scroll listener
-     did not cover it either: the rail slid 86px with `scrollTop` UNCHANGED,
-     moved by content above it settling rather than by a scroll. So it is
-     tracked per frame while the preview is open. */
-  assert.match(dock, /raf = requestAnimationFrame\(place\)/,
-    "the offset must be TRACKED per frame while the preview is open — there is "
-  + "no complete list of events that move the rail, and this was tried");
-  assert.match(dock, /cancelAnimationFrame\(raf\)/,
-    "and the loop must stop when the preview closes");
-  assert.match(dock, /if\(bot !== last\)/,
-    "writing only on change, so a per-frame loop costs a rect and nothing else");
-  /* The off-screen guard is now expressed as "the most visible rail has no
-     visible height", which is the same property stated once instead of as
-     two edge comparisons — and unlike the old pair it cannot be fooled by a
-     rail hanging a few pixels into view from another screen. */
-  assert.match(dock, /!r \|\| seen <= 0/,
-    "a rail that has flicked off screen must fall back to the flat clearance, "
-  + "not be chased off the top of the viewport");
-
-  /* THE MIRROR IS THE BUG, NOT THE MISSING LINE. The table lost the
-     measurement because `Battle` hand-copied the dock's markup instead of
-     rendering the component, so the two drifted with nothing watching —
-     exactly what the no-mirror rule exists to stop. One `.peekwrap` in the
-     file, and every board reaches it through `<PeekDock`. */
-  const wrappers = HTML.match(/className="peekwrap"/g) || [];
-  assert.equal(wrappers.length, 1,
-    "`.peekwrap` markup must exist exactly once, inside PeekDock — a second "
-  + "copy is how the measurement went missing from the table");
-  const renders = HTML.match(/<PeekDock\b/g) || [];
-  assert.equal(renders.length, 2,
-    "both boards must render the shared dock: the trainer and the table");
-});
-
-/* ===================================================================
-   THE ACTION POINT IS AN *ACTION'S* COST — CR 8.1.1 / 8.1.6 / 5.3.5.
-
-   Reported from the table (2026-08-01): instants consumed the turn's
-   action point. Two sites, one rule, and both were hand-rolled:
-   `tryPlay` refused any play at 0 action points, and `execute` charged
-   every non-attack that resolved through it. Energy Potion's "Instant -
-   Destroy this: Gain {r}{r}" therefore cost you your action, and
-   Achilles Accelerator's "Instant - Destroy this: Gain 1 action point"
-   netted to exactly nothing.
-
-   The engine answers it once, in costsAP; these pin that both trainer
-   sites ask it rather than answering it again themselves.
-   =================================================================== */
-
-test("action point — the play gate exempts instants (CR 8.1.6)", () => {
-  const body = HTML.slice(HTML.indexOf("const tryPlay = (card,from,idx,half)"),
-                          HTML.indexOf("const confirmPay = () => setG"));
-  const gate = body.match(/^.*ap<1.*$/m);
-  assert.ok(gate, "tryPlay must still refuse an ACTION with no action point");
-  /* v5.15: asked of the ROUTE, so an ally's or an aura's attack (an Action
-     whatever the card's own type line says) is gated too; `routeCostsAP`
-     is `costsAP` for every other route, so the instant exemption holds. */
-  assert.match(gate[0], /DawnParser\.routeCostsAP\(card, from\)\s*&&/,
-    "CR 8.1.6 — an instant may be played any time the player has priority, "
-  + "so the 0-action-point refusal must ask costsAP (through routeCostsAP) first");
-});
 
 test("action point — resolution charges an action, not an instant (CR 8.1.1)", () => {
   /* `execute` moved to engine/effects.js in v2.53. Reading it out of
@@ -1092,45 +899,4 @@ test("action point — an attack still pays for itself", () => {
     "an attack costs an action point whether or not it is an instant-typed card");
 });
 
-/* ===================================================================
-   A REACTION BELONGS TO THE REACTION STEP, AND TO ONE SEAT IN IT.
-   CR 8.1.2a / 8.1.3a. The trainer had five hand-rolled copies of "does
-   this card fit this window"; `rxAllowed` is the one statement, and
-   these pin that every site asks it.
-   =================================================================== */
 
-test("reactions — tryPlay refuses one in the action phase (CR 8.1.2a / 8.1.3a)", () => {
-  const body = HTML.slice(HTML.indexOf("const tryPlay = (card,from,idx,half)"),
-                          HTML.indexOf("const confirmPay = () => setG"));
-  assert.match(body, /if\(isRx\(card\)\)/,
-    "tryPlay is only reached in the action phase, which is not the reaction step");
-  /* and it must name the window, not dead-tap: the trainer's own rule is
-     that a refusal says why */
-  assert.match(body, /reaction step/, "the refusal must name where the card does belong");
-  assert.ok(body.indexOf("if(isRx(card))") < body.indexOf("routeCostsAP(card, from) && act(s).ap<1"),
-    "refuse the card before charging or gating on resources");
-});
-
-test("reactions — playRx splits the window by seat and asks rxAllowed", () => {
-  const body = HTML.slice(HTML.indexOf("const playRx = (i, addPaid) => setG"),
-                          HTML.indexOf("const playRxA = () => setG"));
-  assert.match(body, /rxAllowed\(c, rxWin\)/, "the card half of the rule comes from the engine");
-  assert.match(body, /inAtk \? "attack-reaction" : "defense-reaction"/,
-    "CR 8.1.2a/8.1.3a — the attacking player's window is not the defending player's");
-  /* the disjunct that let three plain action cards into the reaction step */
-  assert.ok(!/!isAttack\(c\)&&\(fx\.self\|\|0\)>0/.test(body),
-    "a non-attack carrying a pump is still an ACTION card — illegal in the reaction step");
-});
-
-test("reactions — no site in the trainer hand-rolls the window test any more", () => {
-  /* Five copies of `fx.dr || (isInstantT(c) && fx.ops.length>0)` is five
-     chances to drift, and the dim in handCell drifting from playRx is a card
-     that looks playable and refuses when tapped. */
-  const babel = HTML.slice(HTML.indexOf("const playRx = (i, addPaid) => setG"));
-  assert.ok(!/isInstantT\([a-z()g.]*\)\s*&&\s*fx\.ops\.length/.test(babel),
-    "rxAllowed owns this test — do not restate it in the trainer");
-  const cell = HTML.slice(HTML.indexOf("const handCell = (c,i)"), HTML.indexOf("const playables = "));
-  assert.match(cell, /rxAllowed\(c, "defense-reaction"\)/);
-  assert.match(cell, /rxAllowed\(c, "attack-reaction"\)/,
-    "the hand dim must ask exactly what playRx asks");
-});

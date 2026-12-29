@@ -14,8 +14,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser");
 const J = require("../engine/judge");
 const S = require("../engine/sparring");
@@ -98,13 +96,3 @@ test("THE POLICY never over-pitches, so it proposes no refusal", () => {
   assert.equal(n.sides[0].hand.filter(c => /^(B1|B2|R1)$/.test(c.uid)).length, 2, "the policy pitched more than one card for a cost of 1");
 });
 
-/* ---- THE TRAINER ASKS THE SAME READER -------------------------------- */
-
-test("the trainer's confirmPay refuses on the shared reader", () => {
-  const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  const HTML = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-  const PAY = HTML.slice(HTML.indexOf("const confirmPay = () => setG"), HTML.indexOf("const cancelPay = () => setG"));
-  assert.ok(PAY.length > 500, "the confirmPay anchors moved — re-anchor");
-  assert.match(PAY, /const _ex = DawnParser\.pitchExcessWhy\([^;]*\);\s*if\(_ex\) return L\(s,/,
-    "confirmPay accepts a pitch past the cost — the ruling has no reader on this board");
-});

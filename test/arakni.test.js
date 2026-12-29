@@ -417,29 +417,7 @@ test("the db is the CALLER's answer, and an absent one becomes nobody", {skip}, 
     "…and it says so rather than failing silently");
 });
 
-test("the trainer's build ledger is on the STATE, not in a closure", {skip}, () => {
-  /* THE FIRST RULE THAT EVER CHANGED A HERO (v3.76), and it exposed that
-     one board could not express it. `bAct` read `built.both` — a `useMemo`
-     constant, immutable by construction — so the transformation would have
-     been announced in the feed while every passive kept answering for the
-     hero she used to be. That is v3.01's one-board shape, created
-     deliberately rather than found, and the sev-2 category where the feed
-     and the state disagree.
-
-     ALL THREE HELPERS TAKE THE STATE NOW. `bOf` used to close over `g`,
-     which inside a `setG` reducer is the PREVIOUS state — harmless while
-     the only thing it read was `_dummy` and a stale read waiting to matter
-     the moment a build does. */
-  const html = require("fs").readFileSync(
-    require("path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /const _blds = s => \(s && s\.builds\) \|\| built\.both;/,
-    "one reader for the ledger, taking the state");
-  for(const h of ["bOf", "bAct", "bFoe"])
-    assert.match(html, new RegExp("const " + h + "\\s+=\\s+\\(?s"),
-      h + " must take the state rather than closing over it");
-  assert.match(html, /builds: built\.both\.map\(b => \{ const \{deck, gear, \.\.\.rest\} = b/,
-    "…and the state is seeded with the construction inputs stripped, the way "
-    + "`judge.newMatch` strips them");
+test("`builds` is a classified game key: the build ledger is on the STATE", {skip}, () => {
   const S = require("../engine/sides.js");
   assert.ok(S.GAME_KEYS.indexOf("builds") >= 0,
     "a new top-level state field must have a home in sides.js, or the census "
@@ -670,9 +648,4 @@ test("the pinned pool carries the Agents at all", {skip}, () => {
   const pool = require("../data/pool.js");
   const demi = pool.filter(c => /demi-hero/i.test(c.type_text || ""));
   assert.ok(demi.length >= 6, "the pool must carry the Demi-Heroes");
-  const html = require("fs").readFileSync(
-    require("path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /const isDemi = \/demi-hero\/i\.test\(c\.type_text\|\|""\)/,
-    "the loader keeps them by the same rule, or the phone cannot mint one");
-  assert.match(html, /!isDemi/, "…and actually consults it");
 });

@@ -175,13 +175,10 @@ test("promptLapse answers only a soak that cannot be asked", {skip}, () => {
     "a lapsed pick carries nothing and skips");
 });
 
-test("both drains ask promptLapse before skipping a sheet", () => {
+test("the drain asks promptLapse before skipping a sheet", () => {
   const judge = fs.readFileSync(path.join(ROOT, "engine", "judge.js"), "utf8");
   assert.match(judge, /if\(!live\)\{\s*\/\*[^*]*\*\/\s*const lapse = PM\.promptLapse\(g, p\);\s*if\(lapse\) return withEffects/,
     "judge.js's openPrompt skips a lapsed soak and drops its damage");
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.match(html, /if\(!live\)\{\s*\/\*[^*]*\*\/\s*const lapse = promptLapse\(s, p\);\s*if\(lapse\) return _EFX\.applyAnswer/,
-    "the trainer's openPrompt skips a lapsed soak and drops its damage");
 });
 
 /* ---- 4. THE PREMISES THE DESIGN RESTS ON, AS DRILLS ---------------------- */

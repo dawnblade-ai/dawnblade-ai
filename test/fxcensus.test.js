@@ -44,7 +44,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const CONSUMERS = ["engine/effects.js", "engine/judge.js", "engine/build.js",
                    "engine/game.js", "engine/advisor.js", "engine/prompts.js",
                    "engine/types.js", "engine/cards.js", "engine/invariants.js",
-                   "engine/sparring.js", "engine/local.js", "index.html"];
+                   "engine/sparring.js", "engine/local.js", "ui/hero.js"];   /* the hero sheet reads `tier` for its coverage chips */
 /* A tool is a legitimate consumer for a field that exists to be REPORTED.
    `quotedUnread` is the worked example (v3.41): its entire job is to make
    an unread rider visible in the audit. */
@@ -92,7 +92,8 @@ const VIA_READER = {
   wipePowIfIdle: "idleCounterWipes",
 };
 /* AND ONE READ BY A TOOL, WHICH IS THE FIELD'S WHOLE PURPOSE (v3.41). */
-const VIA_TOOL = {quotedUnread: "tools/audit.js"};
+/* `clauses` (each clause and whether it runs) was drawn by the classic page alone; the audit counts it */
+const VIA_TOOL = {quotedUnread: "tools/audit.js", clauses: "tools/audit.js"};
 
 test("the emitted-field scan is alive", () => {
   const e = emitted();

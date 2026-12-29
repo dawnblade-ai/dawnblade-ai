@@ -292,81 +292,6 @@ test("`afterDefenders` still runs the families, through the shared body", {skip}
 
 const HTML = strip(SRC("index.html"));
 
-/* THE REACH OF THESE SCANS: they prove the trainer's block path NAMES the
-   shared body and no longer carries its own scan or its own pause. They
-   cannot prove the control flow RUNS, because `takeIt`, `openPrompt` and
-   `finishBlock` are closures inside a React component. What carries the
-   rule is the driven half above; these carry the WIRING. A source scan
-   cannot tell a live call from `if(false && …)` either (v4.00), so the
-   conditional is pinned whole where one is involved. */
-
-test("the trainer's block wall calls the ONE body, with its own seat", () => {
-  const i = HTML.indexOf("const takeIt = () => setG");
-  assert.ok(i > 0, "takeIt moved — re-anchor this drill");
-  const j = HTML.indexOf("\n  const ", i + 10);
-  assert.ok(j > i, "the next declaration moved — re-anchor this drill");
-  const body = HTML.slice(i, j);
-  assert.match(body, /_EFX\.defendsTriggers\(s, actorOf\(s\),/,
-    "the block wall asks the shared body, and names ITS OWN seat as the defender");
-  /* AND IT KEEPS NO SECOND SCAN. This is the gap itself: a hand-rolled
-     `px.trigger === "defends"` here is one family's private copy, which is
-     exactly why the other three never arrived. */
-  assert.ok(!/trigger\s*===\s*"defends"/.test(body),
-    "no hand-rolled defends scan survives on this path");
-  assert.ok(!/_EFX\.resolveClash\(/.test(body),
-    "and no second clash call — it is inside the shared body now");
-  /* AND IT PASSES BOTH WALLS. Dropping the GEAR argument was a SILENT
-     sabotage on the first pass, and it was a DRILL GAP rather than a weak
-     sabotage: the driven drills above hand `defendsTriggers` its gear
-     directly, so none of them can see a CALL SITE that stops supplying it.
-     That is the half v4.53 measured — Washed Up Wave is an Arms piece and
-     Stonewall Impasse clashes from the gear zone, so a hand-only call
-     silently loses two of the four families on this wall.
-
-     `blockG` IS INDICES INTO `gear` on this board (v4.53's third zone), so
-     the mapping is part of the claim rather than decoration: passing the
-     raw index list hands `fxParse` a number. */
-  assert.match(body, /_EFX\.defendsTriggers\(s, actorOf\(s\), bcards,\s*\n?\s*act\(s\)\.blockG\.map\(i=>act\(s\)\.gear\[i\]\)\.filter\(Boolean\)\)/,
-    "the DECLARED EQUIPMENT is the fourth argument, resolved from `blockG`'s "
-    + "indices — a hand-only call loses Washed Up Wave and Stonewall Impasse");
-});
-
-test("the wall is held open until the sheet is answered", () => {
-  const i = HTML.indexOf("const takeIt = () => setG");
-  const j = HTML.indexOf("\n  const ", i + 10);
-  const body = HTML.slice(i, j);
-  /* PINNED WHOLE, opening paren included (v4.00, v4.55): `if(!dt.queued &&
-     false)` keeps every identifier intact, so a scan for the bare names
-     passes against a dead guard. */
-  assert.match(body, /if\(!dt\.queued\) return finishBlock\(dt\.game\);/,
-    "nothing queued -> total the wall now");
-  assert.match(body, /return openPrompt\(\{\.\.\.dt\.game, _wallPending: true\}\);/,
-    "something queued -> hold the wall and mark it, INSIDE the drain");
-});
-
-test("`openPrompt` resumes the held wall when the queue drains", () => {
-  const i = HTML.indexOf("function openPrompt(s){");
-  assert.ok(i > 0, "openPrompt moved — re-anchor this drill");
-  const j = HTML.indexOf("\n  function ", i + 10);
-  const body = HTML.slice(i, j > i ? j : i + 3000);
-  assert.match(body, /if\(done\._wallPending\)\{/,
-    "the resume is gated on the marker, so no other drain reaches it");
-  assert.match(body, /delete o\._wallPending;\s*\n\s*return finishBlock\(o\);/,
-    "and the marker is deleted BEFORE the call, so finishBlock cannot re-enter it");
-});
-
-test("while a sheet is live the wall is FINAL, on both block actions", () => {
-  for(const [fn, decl] of [["takeIt", "const takeIt = () => setG(s=>{"],
-                           ["toggleBlock", "const toggleBlock = (kind,v) => setG(s=>{"]]){
-    const i = HTML.indexOf(decl);
-    assert.ok(i > 0, fn + " moved — re-anchor this drill");
-    const body = HTML.slice(i, i + 400);
-    /* `sheetFirst` SINCE v4.88 — the same refusal, saying what is waiting;
-       `test/sheetdoors.test.js` holds every door to it. */
-    assert.match(body, /\{ const _w = sheetFirst\(s\); if\(_w\) return _w; \}/,
-      fn + " refuses while a sheet raised off this wall is live");
-  }
-});
 
 test("the bespoke `defpay` pause is GONE, in live code", () => {
   /* A whole mode, a queue, an action bar, a statusline and a peek chip —
@@ -387,15 +312,6 @@ test("the bespoke `defpay` pause is GONE, in live code", () => {
 });
 
 test("the floating-only payment is gone, and that was the second defect", () => {
-  /* `confirmDefPay` guarded `act(n).res >= cur.cost` with NO pitch path,
-     and CR 4.4.3e takes every floating resource from BOTH seats at every
-     end phase — so on the opponent's turn, the only turn this wall is
-     raised on, the player holds 0 and the Pay button was disabled.
-
-     THE PREMISE IS A DRILL, not a sentence: the fizzle really does take
-     both seats, and the shared path really does pitch. */
-  assert.match(HTML, /sides: n\.sides\.map\(\(x,i\)=> i!==si \? x : \{\.\.\.x, res:0, ap:0/,
-    "CR 4.4.3e zeroes res for every seat — so the block wall starts at 0 floating");
   const EFX = strip(SRC("engine/effects.js"));
   assert.match(EFX, /if\(r\.pay > 0\)\{\s*\n\s*if\(act\(n\)\.res < r\.pay\)\{ const paid = autoPitch\(/,
     "and the shared answer pitches on demand (RULING 2026-08-01) — which is what " +

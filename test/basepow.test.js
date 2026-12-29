@@ -183,21 +183,8 @@ test("PREMISE: every pool card printing the limit is a DEFENCE REACTION", {skip}
 /* ---- 4. THE TRAINER, AND NO SECOND COPY ------------------------------ */
 
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-const HTML = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
 const EFX = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8"));
 
-test("both trainer reaction doors refuse on the shared limit, and the dead copy is gone", () => {
-  const hand = HTML.slice(HTML.indexOf("const playRx = (i, addPaid) => setG"), HTML.indexOf("const playRxA = () => setG"));
-  const ars  = HTML.slice(HTML.indexOf("const playRxA = () => setG"), HTML.indexOf("const playArsenalInstant = () => setG"));
-  assert.ok(hand.length > 2000 && ars.length > 1000, "the door anchors moved — re-anchor");
-  assert.match(hand, /const _lim = DawnEffects\.defLimitWhy\(c, [^;]*s\.incoming\);\s*if\(_lim\) return L\(s,/,
-    "the hand door does not refuse on the shared limit");
-  assert.match(ars, /const _limA = DawnEffects\.defLimitWhy\(c, [^;]*s\.incoming\);\s*if\(_limA\) return L\(s,/,
-    "the arsenal door does not refuse on the shared limit");
-  const tb = HTML.slice(HTML.indexOf("const toggleBlock = (kind,v) => setG"), HTML.indexOf("const moveToReact = () => setG"));
-  assert.ok(tb.length > 300, "the toggleBlock anchors moved");
-  assert.ok(!/defLimit/.test(tb), "the declaration door carries a copy of the limit again — it could never run");
-});
 
 test("no site in effects.js reads the open link's base as `card.power` by hand", () => {
   /* the census of the family (v4.21): the four copies are gone, and a

@@ -225,20 +225,9 @@ test("H11: a piece whose whole payout is resources is never destroyed by the fal
   assert.deepEqual(census().resBurn, [], "the policy proposed burning a resource piece");
 });
 
-test("the call is the hero's: no Claude's call anywhere, the trainer's is the Coach's", () => {
-  const html = read("index.html");
-  for(const f of ["index.html", "engine/advisor.js", "engine/build.js", "engine/README.md"])
+test("the call is the hero's: no Claude's call anywhere", () => {
+  for(const f of ["engine/advisor.js", "engine/build.js", "engine/README.md"])
     assert.ok(!/Claude's (call|read)|CLAUDE'S CALL/.test(read(f)), f);
-  assert.match(html, /\{label\|\|"Coach's call"\}/, "the trainer's box keeps advise, relabelled");
-  const t = html.indexOf("<HERO>'S CALL (v5.47)");
-  assert.ok(t > 0, "the table's box was found");
-  const box = html.slice(t, html.indexOf("read={myBuild.read}/>}", t));
-  assert.match(box, /local && mySeat === 0 && <Advisor/, "local sessions and seat 0 only, as before");
-  /* the call plays at the table's level (lookahead phase 2): searched when the AI seat is */
-  assert.match(box, /DawnSparring\.explain\(g, mySeat, \{search: !!match\.sharp\}\)/);
-  assert.match(box, /\+ "'s call"/);
-  assert.match(box, /" is deciding\."/, "when the seat cannot act, the box says who is deciding");
-  assert.ok(!/advView|advise\(/.test(box), "the table no longer runs the coach's policy");
 });
 
 test("the turn-one read names the hero whose deck it reads", () => {

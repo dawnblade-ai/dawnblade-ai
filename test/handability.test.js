@@ -185,25 +185,3 @@ test("a second defender is NOT raised by Rally's brace", {skip}, () => {
     "the entry is keyed by UID — a second copy of the same card keeps its printed value");
 });
 
-/* ---- ONE COPY ---------------------------------------------------------- */
-
-test("the trainer delegates rather than keeping a second copy", () => {
-  const fs = require("fs"), path = require("path");
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /DawnEffects\.handAbilityOK\(s, c\)/,
-    "the question is the shared one");
-  assert.match(html, /_EFX\.activateHandAbility\(s, c\)/,
-    "and so is the payment and the ops");
-  /* AND SO IS THE DEFENCE BUFF, AS OF v4.53. It used to be this board's
-     own: `activateHandAbility` returned the number and this file wrote it
-     into a per-uid `defBonus` map that only `finishBlock` read — a SECOND
-     record of the fact `applyDefMod` has held since v3.89. The scan is
-     for its ABSENCE, because what makes a mirror a mirror is the copy
-     existing at all. */
-  assert.ok(!/\bdefBonus\b/.test(html.replace(/\/\*[\s\S]*?\*\//g, "")),
-    "no second per-defender map survives in the trainer — `defMod` is the one map, on both boards");
-  assert.ok(!/r\.dbuff/.test(html),
-    "and nothing routes a returned buff: the shared body lands it");
-  for(const nm of ["Agile Windup", "Rally the Coast Guard", "Arcane Twining"])
-    assert.ok(!new RegExp('"' + nm + '"').test(html), nm + " must not be special-cased by name");
-});

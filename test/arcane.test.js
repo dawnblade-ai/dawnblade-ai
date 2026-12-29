@@ -428,28 +428,6 @@ test("a soak the hero cannot pay for is not offered at all", {skip}, () => {
   assert.equal(n.sides[1].hp, 15, "and the damage lands rather than hanging on a prompt");
 });
 
-test("the trainer treats an unpayable answer as a DECLINE, not a free soak", {skip}, () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const code = html.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  const m = code.match(/function foeAnswerSoak\(s, live\)\{[\s\S]*?\n  \}/);
-  assert.ok(m, "foeAnswerSoak moved — re-anchor this drill");
-  assert.match(m[0], /else \{[\s\S]*?applyPrompt\(n, \{\.\.\.live, sel: \[\]\}\)/,
-    "if autoPitch cannot reach the cost the answer must be re-derived with an EMPTY " +
-    "selection — otherwise the hero soaks with iron they never paid for");
-  assert.ok(!/n = r\.game/.test(m[0]),
-    "applyPrompt moves nothing for a soak, so it hands back the game it was GIVEN — from " +
-    "before the pitch. Taking it would undo the payment and return the pitched card.");
-});
-
-test("the trainer routes seat 1's soak to the policy rather than to the player", {skip}, () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const code = html.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  assert.match(code, /live\.side === 1 && live\.tag === "soak"/,
-    "arcaneHit DEFERS the damage into the answer, so a seat-1 sheet nobody confirms is an " +
-    "arcane hit that never lands");
-  assert.match(code, /DawnEffects\.soakPolicy\(live, opp\(s\)\)/,
-    "and the decision must come from the pure policy, not a second copy in the trainer");
-});
 
 /* ---- THE BARRIER'S PITCH IS THE PAYER'S (v7.33, J23) -------------------
    "Nullrune activation did not give me the choice of what is pitched": a soak answer the seat could not pay from

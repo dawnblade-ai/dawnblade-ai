@@ -252,21 +252,12 @@ test("the answer is SPENT — it does not ride into the next play", {skip}, () =
 
 /* ---- 4. BOTH BOARDS, AND THE POLICY -------------------------------- */
 
-test("both boards ask the same reader, in the same order", () => {
-  /* v3.01's shape is the recurring defect: a rule that exists on one
-     board only. The READER is shared by construction (`parser.fusionOffer`
-     is one body); what a source pin can add is that each board actually
-     ASKS it, and that the two costs are asked in the same order so a
-     player who learns one board is not surprised by the other. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+test("the judge asks the one reader, and falls through to the other costs", () => {
   const jsrc = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
-  assert.match(html, /DawnParser\.fusionOffer\(/, "the trainer does not ask the reader");
   assert.match(jsrc, /PR\.fusionOffer\(/, "the table does not ask the reader");
   /* AND FUSION IS ASKED AHEAD OF BOOST ON BOTH. */
   assert.match(jsrc, /function maybeFuse[\s\S]{0,1400}?maybeAddPay\(/,
     "judge's fusion branch no longer falls through to the other costs");
-  assert.match(html, /const maybeFuse[\s\S]{0,900}?maybeBoost\(s,card,from,idx\)/,
-    "the trainer's fusion branch no longer falls through to boost");
 });
 
 test("the policy answers the kind, deterministically, and takes it", {skip}, () => {

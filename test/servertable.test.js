@@ -494,22 +494,17 @@ test("a 404 from the function is final (not retried); a network error is retried
   posts = 0; assert.equal(await guard(whyOf(ST.sitAt({transport: mk(404), code: "ABCDEF", sleep: PH.FAST.sleep}))), "unavailable"); assert.equal(posts, 1, "a missing function is not asked again");
   posts = 0; assert.equal(await guard(whyOf(ST.sitAt({transport: mk(undefined), code: "ABCDEF", sleep: PH.FAST.sleep}))), "unavailable"); assert.equal(posts, 3, "a failing network is asked three times, then given up on");
 });
-test("THE SWITCH in data/site.js: one config value gates every entry; the table screen renders the option only behind it", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), site = siteJs();
+test("THE SWITCH in data/site.js: one config value, and no secret in it", () => {
+  const site = siteJs();
   const m = site.match(/window\.SERVER_TABLE = (\{[^}]*\});/);
   assert.ok(m, "window.SERVER_TABLE is declared in the data script");
   const cfg = new Function("return " + m[1])();
   assert.equal(typeof cfg.on, "boolean"); assert.equal(cfg.fn, "table");
   assert.match(cfg.url, /^https:\/\/[a-z0-9]+\.supabase\.co$/); assert.match(cfg.key, /^sb_publishable_/);
   assert.ok(!/service_role|sb_secret_|eyJ[A-Za-z0-9_-]{20,}/.test(site), "no secret in the config");
-  assert.ok(!/SERVER_CFG/.test(html + site), "the old unguarded config name is gone");
-  assert.equal(html.split("Join a server table").length - 1, 1, "the entry is rendered in one place");
-  assert.match(html, /\{srvOn && (?:only!=="direct" && )?<div className="tblgroup">(?:(?!<\/div>\}\s)[\s\S])*>Join a server table<\/button>[\s\S]*?<\/div>\}/, "and that place is behind the switch");
-  assert.match(html, /const srvSit = \(how, c, role\) => \{\s*if\(!srvOn\) return;/, "so is the only caller of the server transport");
-  assert.equal(html.split("DawnServerTable.defaultTransport(").length - 1, 1);
+  assert.ok(!/SERVER_CFG/.test(site), "the old unguarded config name is gone");
 });
 test("THE DOOR: the shipped switch is open; ?server=0 hides the server table on one phone (remembered); ?server=1 brings it back", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.equal(new Function("return " + siteJs().match(/window\.SERVER_TABLE = (\{[^}]*\});/)[1])().on, true, "open for everyone (user, 2026-11-14: \"Go ahead and open it up\")");
   const mk = () => { const m = new Map(); return {get: (k, f) => m.has(k) ? JSON.parse(m.get(k)) : f, set: (k, v) => m.set(k, JSON.stringify(v)), m}; };
   const keep = mk();
@@ -527,8 +522,6 @@ test("THE DOOR: the shipped switch is open; ?server=0 hides the server table on 
   assert.equal(ST.doorChoice(broken, ""), null, "blocked storage: no choice, no throw");
   assert.equal(ST.doorChoice(broken, "?server=0"), false, "blocked storage: this load still honours the kill switch");
   assert.equal(ST.doorChoice(broken, "?server=1"), true, "blocked storage: this load is still opted in");
-  assert.match(html, /const SRV_CHOICE = DawnServerTable\.doorChoice\(store, window\.location\.search\);/, "the page asks through its store seam");
-  assert.match(html, /const srvOn = !!\(window\.SERVER_TABLE && DawnServerTable\.doorOpen\(SRV_CHOICE, window\.SERVER_TABLE\.on\)\)/, "and srvOn is the only gate that reads it");
 });
 test("the page registers its card database with the judge engine (a replay of a server game needs the tokens the server made)", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");

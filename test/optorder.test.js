@@ -130,35 +130,6 @@ test("DRIVEN AT THE TABLE, seat 1: opt 3, reorder two, bottom one, confirm", {sk
   assert.deepEqual(g.sides[0].deck.map(c => c.uid), [100, 101, 102, 103], "seat 0's deck untouched");
 });
 
-/* ---- the sheet, read as source (a React component cannot load in Node) */
-const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, " ");
-const SRC = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-const S0 = SRC.indexOf("function PromptSheet({p, me,");
-const SHEET = SRC.slice(S0, S0 + SRC.slice(S0).search(/\n\}\n/));
-
-test("the sheet shows the resulting order with arrows on every kept card", () => {
-  assert.ok(S0 > 0 && SHEET.length > 3000 && SHEET.length < 7000, "sheet slice " + SHEET.length);
-  const a = SHEET.indexOf('{p.tag==="opt" && !!p.cards.length');
-  assert.ok(a > 0, "the opt row is its own block");
-  const row = SHEET.slice(a, SHEET.indexOf('{(p.tag==="pick"', a));
-  assert.ok(row.length > 400 && row.length < 2200, "opt row width " + row.length);
-  assert.match(row, /const ord0 = optOrder\(p\);/, "it reads the one order reader");
-  assert.match(row, /const seq = \[\.\.\.kept, \.\.\.ord0\.filter\(i=>p\.down\.includes\(i\)\)\];/,
-    "kept in order, then the bottom");
-  assert.match(row, /onClick=\{go\(\(\)=>onToggle\(i\)\)\}/, "a tap still toggles");
-  assert.match(row, /\{!down && kept\.length > 1 && <div className="parrows">/, "arrows on kept cards only");
-  assert.match(row, /disabled=\{!mine \|\| at===0\} onClick=\{go\(\(\)=>onMove\(i,-1\)\)\}>◀/);
-  assert.match(row, /disabled=\{!mine \|\| at===kept\.length-1\} onClick=\{go\(\(\)=>onMove\(i,1\)\)\}>▶/);
-  assert.match(row, /ord\(pos\)\+" draw"/, "each card is labelled with its draw");
-  assert.ok(SHEET.indexOf('(p.tag==="opt" || p.tag==="pick"') < 0, "opt left the shared card row");
-});
-
-test("both boards wire the arrows to the one reader", () => {
-  assert.match(SRC, /onMove=\{promptMoveC\}/, "the trainer");
-  assert.match(SRC, /const promptMoveC = \(i, dir\) => setG\(s=> s\.prompt \? \{\.\.\.s, prompt:promptMove\(s\.prompt, i, dir\)\} : s\);/);
-  assert.match(SRC, /onMove=\{\(i,dir\)=>fire\(\{t:"promptMove", i, dir\}\)\}/, "the table");
-  assert.equal((SRC.match(/onMove=\{/g) || []).length, 2);
-});
 
 test("the arrows are big enough to tap", () => {
   const raw = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");

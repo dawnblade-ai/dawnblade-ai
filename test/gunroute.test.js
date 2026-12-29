@@ -41,7 +41,6 @@ const H = require("./helpers/judged.js");
 
 const skip = !H.hasDb() && "no cached DB — run: node tools/audit.js";
 const ROOT = path.join(__dirname, "..");
-const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
 const pool = (() => {
   const j = require("./helpers/extract").readCards(path.join(ROOT, "data", "pool.js"));
@@ -264,12 +263,8 @@ test("DRIVEN: the table refuses a swing with no steam counter", {skip}, () => {
     "and the counter is SPENT — the cost is real");
 });
 
-test("the trainer's own refusal is still there, and both read the same field",
+test("the judge's refusal reads the piece's own field",
      {skip}, () => {
-  /* ONE FIELD, TWO BOARDS. The trainer's line has existed since v2.35 and
-     is what this version's table branch was measured against — a rule on
-     one board is the shape this project keeps finding (v3.01). */
-  assert.match(HTML, /card\.needSteam/, "the trainer asks `needSteam`");
   const src = fs.readFileSync(path.join(ROOT, "engine", "judge.js"), "utf8");
   assert.match(src, /piece\.needSteam/, "and so does judge");
 });
@@ -363,33 +358,3 @@ test("a PAID cost that resolves to nothing is refused first", {skip}, () => {
   assert.match(out.error, /already carries a steam counter/);
 });
 
-/* ---- the table's tile offers both, and says which ---------------------- */
-
-test("the table's gear tile offers the ability as a fallback", {skip}, () => {
-  /* A SOURCE SCAN CANNOT TELL A LIVE OFFER FROM A DEAD ONE (v4.00), so the
-     reach of this one is STATED: it asserts the tile BUILDS both actions
-     and names the route in the verb. What carries the real property is the
-     driven census above — every route `judge.legal` accepts is reachable. */
-  /* BOUNDED AT THE NEXT SAME-INDENT DECLARATION, never at a character
-     count (v4.05): a bound too NARROW invents findings exactly as one too
-     WIDE hides them, and the first draft of this drill used 3000 and
-     reported the verb line missing from a body that contains it. */
-  const i = HTML.indexOf("const gearTile = ");
-  assert.ok(i > 0, "gearTile is gone");
-  const rest = HTML.slice(i + 1);
-  const end = (rest.match(/\n  (?:const|function|let) /) || {index: rest.length}).index;
-  const body = HTML.slice(i, i + 1 + end);
-  assert.ok(body.length > 1500 && body.length < 12000,
-    "the gearTile body came out " + body.length + " chars — check the bound");
-  assert.match(body, /const ability = \(gr\.pow && gr\.powCard\) \? \{t:"activate", uid:"gp"\+gr\.uid\} : null;/,
-    "the tile builds the ABILITY action off the powCard's own uid");
-  assert.match(body, /mine\(swing\) \? swing/, "the swing is offered first — it is the play");
-  assert.match(body, /\(ability && mine\(ability\)\)/, "…and the ability is the fallback");
-  /* THE VERB NAMES THE ROUTE. It said "swing" for every `activate`, so
-     tapping any of the 32 ability-only pieces promised a swing the piece
-     does not print — and the two-tap peek shows the ABILITY's card, so the
-     word and the picture disagreed. */
-  assert.match(body, /abTap \? "activate" : "swing"/, "the verb names which route");
-  assert.match(body, /abTap && gr\.powCard \? gr\.powCard : gr/,
-    "and the peek shows the thing being committed to");
-});

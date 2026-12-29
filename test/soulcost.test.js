@@ -41,7 +41,6 @@ const H = require("./helpers/judged.js");
 const {loadData} = require("./helpers/extract.js");
 
 const skip = !H.hasDb() && "no cached card database";
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const JUDGE = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
 
 /* ---- fixtures ------------------------------------------------------ */
@@ -224,12 +223,11 @@ test("a declared uid that cannot pay FALLS BACK — `reduce` is fed JSON off a w
   }
 });
 
-test("a declaration rides the layer while an ability waits, and a cancelled payment takes it", () => {
+test("a declaration rides the layer while an ability waits", () => {
   /* HELD_DECL is the list `holdPlay` carries on the layer (v4.66) and the
      list a cancel clears (v4.72); a declaration missing from it survives
      one and is dropped by the other. */
   assert.match(JUDGE, /HELD_DECL = \[[^\]]*"_soulCostUids"/, "_soulCostUids is not a held declaration");
-  assert.match(HTML, /const cancelPay = [^\n]*delete n\._soulCostUids;/, "the trainer's cancel leaves the soul card declared");
 });
 
 /* ---- 3. THE EVENT IS NOT THE CHOICE --------------------------------- */
@@ -302,69 +300,4 @@ test("the policy's branch reads judge's reader and no card text", () => {
 
 /* ---- 5. THE TRAINER, WHICH NO DRILL CAN DRIVE ------------------------ */
 
-const TRY = HTML.slice(HTML.indexOf("const tryPlay = (card,from,idx,half)"), HTML.indexOf("const confirmPay = () => setG"));
-const INST = HTML.slice(HTML.indexOf("const activateInstant = (card, from, idx) => setG"),
-                        HTML.indexOf("const activateIfOk = (s, g2, card)"));
-const ASK = HTML.slice(HTML.indexOf("const askSoulCost = (s, card, from, idx, redo) => {"),
-                       HTML.indexOf("const activateInstant = (card, from, idx) => setG"));
 
-test("both trainer doors open the question through ONE body, which asks the one reader", () => {
-  assert.ok(ASK.length > 200, "askSoulCost moved — re-anchor this drill");
-  /* THE WHOLE STATEMENT, not the name (v4.55): `null && DawnPrompts.…`
-     keeps the name intact and never asks. */
-  assert.match(ASK, /const uids = DawnPrompts\.soulCostChoice\(card, act\(s\)\);\n    if\(!uids\) return null;/,
-    "the trainer's question does not come from the reader both boards ask");
-  assert.match(ASK, /mode:"soulpick", soulPick:\{card, from, idx, uids, picked:\[\], back:s\.mode, redo, name\}/,
-    "the question does not carry the door it came from and the window to return to");
-  /* test/mirror.test.js pins `activateInstant` free of a `mode:` write, which is why this is a body of its own */
-  assert.doesNotMatch(INST.replace(/\/\*[\s\S]*?\*\//g, ""), /mode\s*:/, "the instant door writes a mode again");
-});
-
-test("tryPlay asks the one reader, after every legality and the discard's question, before the payment", () => {
-  /* THE WHOLE STATEMENT, not the name (v4.55): `null && DawnPrompts.…`
-     keeps the name intact and never asks. */
-  const ask = TRY.indexOf("const _scq = askSoulCost(s, card, from, idx);\n      if(_scq) return _scq;");
-  assert.ok(ask > 0, "tryPlay never asks which soul card the cost banishes");
-  assert.ok(ask > TRY.indexOf("DawnParser.abSoulCost(card)"),
-    "asked before the refusal for an unpayable cost — a refused activation would be asked a question");
-  assert.ok(ask > TRY.indexOf("const _dcq = DawnPrompts.discCostChoice(card, act(s));"),
-    "asked before the discard's question — the two are asked in the judge's order");
-  assert.ok(TRY.indexOf("const cost = payCost(s, card, from);") > 0, "tryPlay's cost line moved — re-anchor this drill");
-  assert.ok(ask < TRY.indexOf("const cost = payCost(s, card, from);"),
-    "asked after the payment opens — the cost is settled before the payment");
-  assert.match(TRY, /if\(s\._soulCostUids == null\)\{/, "the question must be asked once, not again after it is answered");
-  assert.match(TRY, /s\.mode==="soulpick"\|\|/, "a tap during the question plays a card");
-});
-
-test("activateInstant asks too — Radiant Touch in the defend step is the other trainer door", () => {
-  assert.ok(INST.length > 500, "activateInstant moved — re-anchor this drill");
-  const ask = INST.indexOf("const _scq = askSoulCost(s, card, from, idx, \"instant\");\n      if(_scq) return _scq;");
-  assert.ok(ask > 0, "the instant door never asks which soul card the cost banishes");
-  assert.ok(ask < INST.indexOf("const cost = effCost(card, act(s)"), "asked after the payment");
-  assert.match(INST, /askSoulCost\(s, card, from, idx, "instant"\)/,
-    "the answer would re-enter tryPlay and PLAY the ability from the wrong door");
-  assert.match(INST, /s\.mode === "soulpick"(?: \|\| s\.mode === "boardpick")?(?: \|\| s\.mode === "targetpick")?\) return s;/, "a tap during the question activates it again");
-  assert.match(INST, /delete back\._soulCostUids;/, "a refused activation leaves the soul card declared");
-});
-
-test("the answer re-enters the door it came from, and the cancels take it back", () => {
-  const conf = HTML.slice(HTML.indexOf("const confirmSoulCost = uid =>"), HTML.indexOf("const cancelSoulCost = () =>"));
-  assert.ok(conf.length > 100, "confirmSoulCost moved — re-anchor this drill");
-  assert.match(conf, /_soulCostUids:picked/, "the answer does not ride on the state");
-  assert.match(conf, /tryPlay\(pk\.card, pk\.from, pk\.idx\)/, "the answer does not re-enter tryPlay — every gate above it is skipped");
-  assert.match(conf, /if\(pk\.redo === "instant"\) activateInstant\(pk\.card, pk\.from, pk\.idx\)/, "the instant door's answer does not come back to it");
-  assert.match(conf, /\(pk\.uids\|\|\[\]\)\.indexOf\(uid\) < 0/, "an answer naming a card nobody offered is accepted");
-  assert.match(conf, /DawnPrompts\.soulCostChoice\(pk\.card, act\(g\), picked\)/, "a two-card cost is not asked for the rest");
-  assert.match(HTML, /g\.mode==="soulpick" \? \(<>/, "the action bar has no buttons for the question");
-  assert.match(HTML, /g\.mode==="soulpick" && g\.soulPick && <div className="statusline">/, "the status line does not say what is asked");
-  assert.match(HTML, /const cancelSoulCost = \(\) => setG\(s => s\.mode === "soulpick"/, "the question has no cancel");
-});
-
-test("the table demuxes the pending and the trainer's busy lists name the new mode", () => {
-  assert.match(HTML, /const soulcost = kindIs\("soulcost"\);/);
-  assert.match(HTML, /: soulcost \? <>/, "the table's action bar has no branch for the question");
-  assert.match(HTML, /fire\(\{t:"soulcost",uid:u\}\)/, "the table's button answers with the wrong action");
-  const lists = HTML.match(/\["pay","arsenal","boostpick","fusepick","chargepick","discpick"(?:,"soulpick")?(?:,"boardpick")?(?:,"targetpick")?(?:,"usurppick")?(?:,"bancostpick")?\]/g) || [];
-  assert.equal(lists.length, 2, "a hand-ability busy list moved — re-anchor this drill");
-  for(const l of lists) assert.match(l, /"soulpick"/, "a sheet is open and the hand ability may still start: " + l);
-});

@@ -52,17 +52,12 @@ const play = g => J.reduce(g, {t: "play", uid: "ie", from: "hand"}, 0);
 
 /* ---- 1. THE COST -------------------------------------------------------- */
 
-test("the printed cost's X count is a card FIELD, on both copies of the loader", {skip}, () => {
+test("the printed cost's X count is a card FIELD, read by the loader", {skip}, () => {
   H.db();
   const ie = H.card("Ice Eternal", 3);
   assert.equal(ie.cx, 2, "\"XX\" is two X — dropped here, the card is free at any X");
   assert.equal(ie.cost, null, "and the database carries no number for it");
-  /* THE ONE MIRROR v2.20 COULD NOT DELETE (v2.48): `mapDbCard` lives in a
-     React hook too. A field one copy carries and the other drops is a card
-     the Node tools price and the phone gives away. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const rx = /cx:\(String\(c\.cost\|\|""\)\.match\(\/x\/gi\)\|\|\[\]\)\.length\|\|undefined/;
-  assert.match(html, rx, "the phone's loader does not carry the X count");
   assert.match(fs.readFileSync(path.join(__dirname, "..", "engine", "cards.js"), "utf8"), rx);
   /* and a card with no X carries no field at all — opt-in (v3.58) */
   assert.equal(H.card("Frost Spike", 3).cx, undefined);
@@ -274,31 +269,4 @@ test("the policy takes the most it can pay for", {skip}, () => {
   assert.deepEqual(SP.act(n, 0), {t: "xval", x: 2});
 });
 
-const strip = src => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-const HTML = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
 
-test("the trainer asks the same question through its own door", () => {
-  /* `Battle` cannot be loaded in Node, so this half is a scan — the WHOLE
-     conditional, because `if(false && …)` keeps every name (v4.00, v4.55). */
-  assert.ok(HTML.includes("if(card.cx && s._x == null) return askX(s, card, from, idx);"),
-    "the trainer's tryPlay never asks for X — the card is played at X = 0 on the board a player uses");
-  /* v5.70: the question is `askX`, which the instant doors ask too */
-  assert.match(HTML, /const askInstantDecl = [\s\S]*?if\(card\.cx && s\._x == null\) return askX\(s, card, from, idx, dq\);/,
-    "the instant doors never ask for X");
-  assert.ok(HTML.includes("const base = effCost(card, act(s), costCtx(s, actorOf(s)));"),
-    "the trainer's bound is not priced with the game's half of the cost (a Frostbite tax, a costTax)");
-  assert.ok(HTML.includes("xPick:null, _x:x};"),
-    "the trainer's answer does not ride on the state");
-  /* AND THE DECLARATION IS FORGOTTEN on both ways out of a play */
-  const cancel = HTML.slice(HTML.indexOf("const cancelPay = () => setG"));
-  assert.ok(cancel.slice(0, cancel.indexOf("\n")).includes("delete n._x;"),
-    "cancelling a payment keeps X — the next X card skips the question");
-  assert.match(HTML, /if\(n\._x !== undefined\)\{ n = \{\.\.\.n\}; delete n\._x; \}/,
-    "a resolved play keeps X");
-});
-
-test("the table offers every value the question allows, and sends it as the action", () => {
-  assert.match(HTML, /const xval\s*=\s*kindIs\("xval"\);/);
-  assert.match(HTML, /fire\(\{t:"xval",x\}\)/, "the table's X buttons send nothing judge accepts");
-  assert.match(HTML, /length:\s*\(xval\.max\|\|0\)\s*\+\s*1/, "the table does not offer X = 0 through the bound");
-});

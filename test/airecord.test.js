@@ -19,7 +19,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
-const path = require("path");
 
 const L = require("../engine/local.js");
 const J = require("../engine/judge.js");
@@ -122,29 +121,6 @@ test("the judge's own concession counts as one loss", {skip}, () => {
   assert.deepStrictEqual(r.foes, {[h1.k]: {steady: {w: 0, l: 1, d: 0}}});
 });
 
-/* ---- THE BOARD'S CALL ----------------------------------------------------
-   The call site is the observable here: TableBoard is a React component in
-   index.html with no headless harness, and tools/page.js drives it on the
-   real page (a win and a concession, then the picker's label). This pins
-   the gate the drive cannot vary: local only, a hero only, `over` only,
-   once per `over`. */
-test("the board counts only a finished local game against a hero, once", () => {
-  const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const i = HTML.indexOf("function TableBoard(");
-  const body = HTML.slice(i, HTML.indexOf("\nfunction ", i + 10));
-  const calls = body.match(/DawnLocal\.recordResult\(/g) || [];
-  assert.equal(calls.length, 1, "one call site");
-  const at = body.indexOf("DawnLocal.recordResult(");
-  const eff = body.slice(body.lastIndexOf("uE(", at), body.indexOf("},[g.over]);", at) + 12);
-  assert.match(eff, /if\(!over \|\| !local \|\| !them\.heroKey \|\| counted\.current === over\) return;/,
-    "gated on a result, a local game, a hero seat, and not already counted");
-  assert.match(eff, /counted\.current = over;/, "and it remembers what it counted");
-  assert.match(eff, /recordResult\(lsGet, them\.heroKey, !!match\.sharp, over, mySeat, me\.heroKey\)/, "keyed by the AI's hero and level");
-  assert.ok(eff.endsWith("},[g.over]);"), "and runs when the result arrives");
-  /* the trainer never counts */
-  const bi = HTML.indexOf("function Battle(");
-  assert.ok(!/recordResult/.test(HTML.slice(bi, HTML.indexOf("\nfunction ", bi + 10))), "the trainer is untouched");
-});
 
 /* ---- RECORD v2: THE PLAYER'S OWN HERO ------------------------------------ */
 test("v2: a bump with the player's hero files it under `mine` as well as `foes`", () => {
@@ -182,7 +158,3 @@ test("v2: clean drops junk in `mine` and keeps good counts", () => {
   assert.deepStrictEqual(L.loadRecord(() => mem({[L.RECORD_KEY]: JSON.stringify({v: 2, foes: {}, mine: 7})})).mine, {});
 });
 
-test("v2: the board passes the player's hero to the record", () => {
-  const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(HTML, /DawnLocal\.recordResult\(lsGet, them\.heroKey, !!match\.sharp, over, mySeat, me\.heroKey\)/);
-});

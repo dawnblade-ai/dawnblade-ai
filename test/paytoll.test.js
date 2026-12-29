@@ -207,17 +207,6 @@ test("the policy is deterministic and touches no rng", {skip}, () => {
   assert.ok(!/rng/i.test(body[0]), "consuming the seeded stream would diverge a replay");
 });
 
-test("the trainer routes a seat-1 pay to the policy", {skip}, () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const code = html.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  assert.match(code, /live\.side === 1 && live\.tag === "pay"/,
-    "an 'unless they pay' clause hangs its whole consequence off the answer, so a sheet " +
-    "addressed to seat 1 that nobody confirms is a printed effect that never resolves");
-  assert.match(code, /DawnEffects\.payPolicy\(live, opp\(s\)\)/,
-    "and the decision must come from the pure policy, not a second copy in the trainer");
-  assert.ok(!/avail:you\(s\)\.res/.test(code),
-    "openPrompt must no longer patch seat 0's resources onto a sheet addressed to anyone");
-});
 
 /* ---- INERTIA ----------------------------------------------------------- */
 
@@ -266,25 +255,6 @@ test("resolveInertia touches the named seat only, and nothing without a token", 
   assert.equal(clean.game.sides[1].hand.length, 1, "the hand survives untouched");
 });
 
-test("it fires at the BEGINNING of the end phase, ahead of the arsenal step", {skip}, () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const code = html.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  /* It must precede (b), or the seat is invited to choose an arsenal card
-     that is about to be swept into the deck anyway. Both seats reach it. */
-  /* THE WINDOW IS 400, NOT 200 (v5.71): a trigger that asks may now HOLD the end
-     phase between the event and (a) — `endTurn`/`foeEnd` open the queue and the
-     rest runs from `endTurnRest`/`foeEndRest`. Still ahead of (a)/(b); test/
-     endpay.test.js pins the hold itself. */
-  assert.match(code, /n = beginEndPhase\(n, 0\);[\s\S]{0,400}n = endPhaseAllies\(n\);/,
-    "seat 0's end phase runs it before (a)/(b)");
-  assert.match(code, /n = beginEndPhase\(n, 1\);[\s\S]{0,400}n = endPhaseAllies\(n\);/,
-    "and so does seat 1's");
-  assert.match(code, /DawnEffects\.beginEndPhase\(s, si, db\)/,
-    "one description, taking the seat — not two copies that can drift. Inertia " +
-    "moved inside `effects.beginEndPhase` in v3.17, where it leads the event: it " +
-    "is itself an aura, so the arena sweep that shares this moment would race it " +
-    "for the same board entry.");
-});
 
 test("both pool cards that create Inertia put it on the OPPONENT's board", {skip}, () => {
   for(const nm of ["Lace with Inertia", "Inertia Trap"]){

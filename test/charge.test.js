@@ -337,9 +337,6 @@ test("the answer is cleared per resolution, so a spent charge cannot ride", () =
   const jsrc = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   assert.match(jsrc, /delete n\._fuseUid; delete n\._chargeUids;/,
     "judge strips it with its siblings");
-  const htm = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(htm, /if\(n\._chargeUids !== undefined\)\{ n = \{\.\.\.n\}; delete n\._chargeUids; \}/,
-    "and so does the trainer");
   /* AND THE TRACE THE COUNT READS IS CLEARED WHERE THE FACT BECOMES TRUE
      (v3.62), never in the per-resolution clear block three hundred lines
      below — that block runs AFTER the charge, so a trace listed there is
@@ -355,36 +352,12 @@ test("the answer is cleared per resolution, so a spent charge cannot ride", () =
     "and it is NOT in the clear block, which runs after the charge (v4.09)");
 });
 
-test("both boards offer it, and neither hard-codes what the other reads", () => {
-  /* v3.01's shape is the recurring defect in exactly this area: a rule
-     that exists on one board only. Both ask `chargeOffer`. */
-  const htm = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+test("the judge offers it through the one reader, and re-opens on a pick", () => {
   const jsrc = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
-  /* PIN THE BRANCH, NOT THE CALL. A scan for the call alone stays green
-     when the ternary's condition is changed to `false` — driven, that
-     sabotage came back SILENT, which is v3.94's rule (a source slice
-     rots where a rule moves) with the trainer's `tryPlay` unreachable
-     from Node because it is a closure inside a React component. What a
-     source scan can honestly carry here is the whole expression. */
-  assert.match(htm, /return off \? \{\.\.\.ns, mode:"chargepick",\s*\n\s*pending:\{card,from,idx,uids:off\.uids,picked:got,multi:off\.multi\}\}/,
-    "the trainer opens the pending on the OFFER, not on a constant");
-  assert.match(htm, /DawnParser\.chargeOffer\(card, act\(s\), card && card\.uid, got\)/,
-    "and it asks the one reader, saying what is already picked");
   assert.match(jsrc, /PR\.chargeOffer\(card, at\(g, seat\), card && card\.uid, got\)/,
     "and so does judge");
-  /* AND ONLY A REAL PICK RE-OPENS IT, ON BOTH BOARDS (v4.56). A decline
-     with `multi` set must not ask again or the sheet never terminates — and
-     each board re-enters its own `maybeCharge`, so the offer, the exclusion
-     and the message come from one body rather than being restated. */
-  assert.match(htm, /if\(pick != null && multi\)\s*\n\s*return maybeCharge\(/,
-    "the trainer re-opens on a pick and not on a decline");
   assert.match(jsrc, /if\(uid != null && p\.multi\)\s*\n\s*return maybeCharge\(/,
     "and so does judge");
-  /* AND EVERY BOARD RENDERS A BRANCH FOR IT — a kind demuxed and never
-     rendered is a screen with no exit (v3.35). `split.test.js` holds the
-     census; this pins the two buttons a player actually taps. */
-  assert.match(htm, /confirmCharge\(null\)/, "the trainer offers a decline");
-  assert.match(htm, /fire\(\{t:"charge",uid:null\}\)/, "and so does the table");
 });
 
 /* ---- v4.48 — THE SIX RECORDS THE OLD ANCHOR COULD NOT REACH ---------- */

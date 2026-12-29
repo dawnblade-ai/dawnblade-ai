@@ -215,17 +215,15 @@ test("an UNARMED restriction bars nothing — armed is not live", () => {
     "the cap is a whole turn away — capping now would delete a buff they are owed");
 });
 
-test("BOTH boards refuse the barred play, and out of the ONE reader", () => {
+test("the judge refuses the barred play, out of the ONE reader", () => {
   /* A route is per board (v3.04). judge.legal refuses it; the trainer's
      `tryPlay` must too, or the same card is legal on one board and not the
      other. Comments stripped — a grep is satisfied by a comment. */
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
   const jud = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8"));
-  const htm = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
   assert.match(jud, /PR\.nextTurnBars\(/, "judge must ask before the card leaves the hand");
-  assert.match(htm, /DawnParser\.nextTurnBars\(/, "and so must the trainer");
   /* and NEITHER may restate the rule */
-  for(const [nm, src] of [["judge.js", jud], ["index.html", htm]])
+  for(const [nm, src] of [["judge.js", jud]])
     assert.ok(!/noSmallAtk/.test(src),
       nm + " must not re-derive the restriction — one reader, in parser.js");
 });
@@ -280,15 +278,13 @@ test("an effect armed DURING this turn survives it — it is aimed at the next",
 
 /* ---- 5. BOTH BOARDS arm it ---------------------------------------- */
 
-test("both boards call armNextTurn at the top of the turn", () => {
+test("the judge calls armNextTurn at the top of the turn", () => {
   /* A schedule is written per board — the field and the reader existing is
      not the same as something turning it on. Comments stripped: a grep is
      satisfied by a comment, in both directions. */
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
   const jud = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8"));
-  const htm = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
   assert.match(jud, /E\.armNextTurn\(n, inc\)/, "judge must arm the incoming seat");
-  assert.match(htm, /DawnEffects\.armNextTurn\(n, 0\)/, "the trainer must arm its seat too");
 });
 
 /* ---- 6. the side field is carried everywhere a side is ------------ */

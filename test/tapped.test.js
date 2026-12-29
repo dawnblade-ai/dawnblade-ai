@@ -329,17 +329,6 @@ test("judge: CR 4.4.3d lifts the tap, for the turn-player only", {skip}, () => {
     "CR 4.4.3d untaps the TURN-PLAYER's permanents only — the other seat keeps its tap");
 });
 
-test("the trainer lifts it in the same step", () => {
-  const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(src, /CR 4\.4\.3d[\s\S]{0,1200}?actMut\(n\)\.heroTapped = false/,
-    "a rule that exists on one board only is v3.17's shape — both boards untap");
-  /* AND ONE RECORD ON SCREEN. The hero portrait used to hand-roll its own
-     test (`weaponUsed["hpow"] && /\{t\}/.test(heroRec.tx)`), which is a
-     second description of the same fact — and one that answers TRUE for a
-     hero merely MENTIONING {t}. */
-  assert.match(src, /"tapwrap"\+\(you\(g\)\.heroTapped\?" tapped":""\)/,
-    "the portrait reads the state, not a regex over the hero's whole text");
-});
 
 test("driven: a tap outlives the allowance, which is why they are two records", {skip}, () => {
   /* This is the half `weaponUsed` cannot express. `perTurnCleared` gives

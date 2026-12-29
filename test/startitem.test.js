@@ -19,8 +19,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 
 const H = require("./helpers/judged.js");
 const E = require("../engine/effects.js");
@@ -77,19 +75,3 @@ test("crank is NOT offered before turn one (a ruling this repo cannot source)", 
   assert.ok(!g.prompt && !(g.promptQ || []).length, "a sheet opened before the first turn");
 });
 
-test("the trainer places its items through the same body (both seats)", () => {
-  /* The trainer's opening state is a React closure, so this is a SOURCE
-     scan, with its reach stated: it proves the call is there, the driven
-     rows above prove what the body does. A bare `board:built.startItem`
-     would be the bug coming back. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.equal((html.match(/DawnEffects\.placeStartItem\(makeSide\(/g) || []).length, 2,
-    "both trainer seats must place through `placeStartItem`");
-  /* AND EACH HANDS IN ITS OWN SEAT'S ITEM. Counting the calls alone passes
-     a call handed `null` (the first sabotage of this drill was silent). */
-  assert.match(html, /\}\), built\.startItem\), DawnEffects\.placeStartItem\(makeSide\(/,
-    "seat 0 must hand in its own start item");
-  assert.match(html, /\}\), built\.both\[1\]\.startItem\)\]/, "seat 1 must hand in its own start item");
-  assert.doesNotMatch(html, /board:\s*built(?:\.both\[1\])?\.startItem/,
-    "a bare start-item board entry is back in the trainer");
-});

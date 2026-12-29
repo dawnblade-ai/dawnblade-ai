@@ -40,7 +40,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
 
 const P = require("../engine/parser.js");
 const E = require("../engine/effects.js");
@@ -434,13 +433,3 @@ test("judge REFUSES it with no legal dagger, before the piece is destroyed", {sk
     "…and with one it is a legal play");
 });
 
-test("the TRAINER refuses it too — v3.01's shape is the recurring defect here", {skip}, () => {
-  /* A SOURCE SCAN, because `tryPlay` is a closure inside `Battle` and no
-     drill can reach it. What is pinned is that the trainer asks the SAME
-     reader with the SAME exclusion — a second derivation is how the two
-     boards come to disagree about what is a legal target. */
-  const src = fs.readFileSync(require("node:path").join(__dirname, "..", "index.html"), "utf8");
-  assert.match(src, /DawnEffects\.jabTargets\(act\(s\), _jb\.filter, \(s\.pend && s\.pend\.card \|\| \{\}\)\.uid\)/,
-    "the trainer must ask `jabTargets`, with the active chain link excluded");
-  assert.match(src, /fx\.daggerJab/, "…off the parsed field, not a re-derivation");
-});

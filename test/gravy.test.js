@@ -183,15 +183,12 @@ test("with a Gold it is legal", {skip}, () => {
   assert.equal(J.legal(g, {t: "activate", from: "hero", uid: "hpow"}, 0), null);
 });
 
-test("both boards ask the SAME reader", {skip}, () => {
+test("the judge asks the one reader", {skip}, () => {
   /* The charge is shared (`effects.js`); the legality is written once per
      board, which is the shape that produces "legal here, free there"
      (v3.01). Both sites read `abDestroyBoard` + `boardEntryNamed`. */
   const fs = require("fs");
-  const html = fs.readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
   const judge = fs.readFileSync(require("path").join(__dirname, "..", "engine", "judge.js"), "utf8");
-  assert.match(html, /abDestroyBoard\(card\)/, "the trainer asks it");
-  assert.match(html, /boardEntryNamed\(act\(s\), _dn\)/);
   assert.match(judge, /PR\.abDestroyBoard\(ab\)/, "judge asks it");
   assert.match(judge, /PR\.boardEntryNamed\(sd, _dn\)/);
 });

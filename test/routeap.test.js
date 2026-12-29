@@ -16,8 +16,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser.js");
 const B = require("../engine/build.js");
 const G = require("../engine/game.js");
@@ -82,18 +80,3 @@ test("AT THE TABLE: a Cosmo-armed Waxing Specter is refused at 0 points, through
   assert.equal(J.legal(table(1), {t: "activate", uid: "WS"}, 0), null);
 });
 
-test("THE TRAINER: its one action-point gate asks the reader, of the ROUTE, before the board doors", () => {
-  /* The trainer's `tryPlay` is a React closure, so this is a SOURCE pin with
-     its reach stated: the driven rows above prove what the reader answers,
-     and this proves the trainer asks it with the route. A gate asking the
-     card alone is the bug coming back. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const body = html.slice(html.indexOf("const tryPlay = (card,from,idx,half)"),
-                          html.indexOf("const confirmPay = () => setG"));
-  const gate = body.indexOf("DawnParser.routeCostsAP(card, from) && act(s).ap<1");
-  assert.ok(gate > 0, "the trainer's action-point gate must ask `routeCostsAP` with the route");
-  assert.ok(gate < body.indexOf('if(from==="ally"){') && gate < body.indexOf('if(from==="aura"){'),
-    "and it must sit above the ally and aura doors, or they are reached first");
-  assert.doesNotMatch(body, /[^.\w]costsAP\(card\)\s*&&\s*act\(s\)\.ap/,
-    "a gate asking the card's own type line is back");
-});

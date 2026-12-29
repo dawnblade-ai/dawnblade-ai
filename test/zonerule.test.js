@@ -227,36 +227,7 @@ test("the played card is never its own discard, wherever it is played from", () 
 
 const stripSrc = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const HTML = stripSrc(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-const TRY = HTML.slice(HTML.indexOf("const tryPlay = (card,from,idx,half)"), HTML.indexOf("const confirmPay = () => setG"));
-const PAY = HTML.slice(HTML.indexOf("const confirmPay = () => setG"), HTML.indexOf("const cancelPay = () => setG"));
 
-test("the trainer's door asks the zone reader and REFUSES on it", () => {
-  assert.ok(TRY.length > 5000, "the tryPlay anchors moved — re-anchor");
-  /* THE WHOLE CONDITIONAL (v4.00, v4.55): a scan for the bare call cannot
-     tell a live guard from a neutered one */
-  /* …and the GATE AROUND IT. A second review of v4.91 rewrote this gate as
-     `if(!(from==="hand" || …)){` and the substring scan stayed green with the
-     rule off for every real zone — so the gate, the read and the refusal are
-     one pattern, anchored on the line's own opening. */
-  assert.match(TRY, /\n\s*if\(from==="hand" \|\| from==="arsenal" \|\| from==="grave" \|\| from==="banish"\)\{\s*const _zw = DawnParser\.playZoneWhy\(card, from,[^;]*\);\s*if\(_zw\) return L\(s,/,
-    "tryPlay does not refuse on the shared zone reader for every zone a card is played from");
-  assert.ok(!/isArrow\(card\)/.test(TRY), "the trainer's private arrow test came back beside the reader");
-  /* and the zone is NAMED by the shared word, never spelled by hand */
-  assert.match(TRY, /can't be played from your \$\{DawnPrompts\.promptZoneWord\(from\)\}/,
-    "the trainer spells the zone by hand beside the shared reader — two spellings of one refusal");
-});
-
-test("…and the additional-cost reader, and the payment refuses too", () => {
-  assert.match(TRY, /const _ac = DawnParser\.addCostWhy\(act\(s\), card, payCost\(s, card, from\)\);\s*if\(_ac\) return L\(s,/,
-    "tryPlay does not refuse on the shared additional-cost reader");
-  assert.ok(PAY.length > 500, "the confirmPay anchors moved — re-anchor");
-  /* THE WHOLE BLOCK — the gate, the arithmetic and the refusal. `&& false`
-     on the gate, or the `paySel.length` term dropped, passed the old scan
-     (a second review of v4.91). The trainer is a closure inside `Battle`, so
-     this is a source scan and says so; the table half is DRIVEN above. */
-  assert.match(PAY, /const _ac = fxParse\(s\.pending\.card\)\.addCost;\s*if\(_ac && _ac\.discard\)\{\s*const _left = you\(s\)\.hand\.length - you\(s\)\.paySel\.length - \(s\.pending\.from==="hand" \? 1 : 0\);\s*if\(_left < _ac\.discard\)\s*return L\(s,/,
-    "confirmPay accepts a pitch that leaves nothing for the additional discard");
-});
 
 /* ---- 4. THE HELD PLAY PAYS ITS DISCARD WHEN IT IS PLAYED -------------
    FOUND BY AN ADVERSARIAL REVIEW of this version, after every drill above

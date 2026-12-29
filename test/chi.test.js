@@ -277,46 +277,6 @@ test("plain resources buy nothing — and each layer refuses its own row (CR 1.1
     assert.equal(done.sides[0].board[0].card.name, "Spectral Shield"); }
 });
 
-test("the trainer asks the identical pair", () => {
-  /* v3.01's shape is a rule that exists on ONE board, and this build
-     creates three legalities at once — so the trainer's own copies are
-     asserted rather than assumed. It calls the same parser readers, which
-     is what keeps ONE reader of each question.
-
-     THE REACH OF THIS SCAN IS STATED (v4.44). `Battle` is React closures
-     inside `index.html`, so no drill in this project can DRIVE the
-     trainer's `tryPlay` from Node — what a scan can honestly carry is
-     that the call is present AND NOT NEUTERED. A bare name test cannot
-     tell a live guard from `if(false && …)`, which keeps every name
-     intact (v4.00, verbatim — and the sabotage that found this gap came
-     back SILENT against exactly that shape). So the WHOLE CONDITIONAL is
-     pinned, opening paren included: a neutered copy no longer matches. */
-  const raw = require("fs").readFileSync(path.join(ROOT, "index.html"), "utf8");
-  /* COMMENTS STRIPPED, with the stripper's control routed THROUGH the
-     scan (v4.27, v4.32) — this project's own prose names the shapes it
-     forbids, and a raw scan reports that sentence as the code. Built by
-     concatenation, because written as a literal the control appears in
-     THIS file rather than in the one being scanned. */
-  const src = raw.split("\n").filter(l => !/^\s*(\/\*|\*|\/\/)/.test(l)).join("\n");
-  const CONTROL = "if(_ch && DawnParser." + "chiCeiling(act(s), null) < _ch)";
-  assert.ok(src.indexOf(CONTROL) >= 0,
-    "tryPlay asks the Chi cost against the CEILING, live — a {c} cost is " +
-    "unpayable by construction if it asks the floating pool instead");
-  assert.ok(src.indexOf("DawnParser." + "abChiCost(card)") >= 0,
-    "…of the ability it is about to offer");
-  assert.ok(src.indexOf("if(_hv < _ch) return L(s,") >= 0,
-    "and confirmPay refuses a selection that covers the cost and no Chi, live");
-  assert.ok(src.indexOf("if(act(s).res>=cost && _chiShort<=0)") >= 0,
-    "and the payment sheet opens for a Chi cost — asked of the resources " +
-    "alone this LIVELOCKS, which is what one game in 630 did");
-  assert.ok(src.indexOf("DawnParser." + "chiFloating(you(s))") >= 0
-         && src.indexOf("DawnParser." + "chiSum(you(s).paySel") >= 0,
-    "…out of the floating pool plus the selection");
-  /* THE STRIPPER IS PROVED ALIVE, through the scan rather than beside it:
-     this file's own prose says the forbidden phrase and must not be found
-     in the stripped source of the OTHER file. */
-  assert.ok(raw.indexOf("chiCeiling") >= 0, "the scan reaches the file at all");
-});
 
 /* ---- 6. THE POOL CENSUS, BOTH DIRECTIONS ---------------------------- */
 

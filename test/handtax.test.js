@@ -33,7 +33,6 @@ const PM = require("../engine/prompts.js");
 const H = require("./helpers/judged.js");
 
 const skip = !H.hasDb() && "no cached card database";
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const card = (n, p, uid) => Object.assign({}, C.resolveEntry(H.db(), {name: n, p, code: null, q: 1}), {uid});
 const frost = uid => ({uid, kind: "aura", card: card("Frostbite", 0, uid), spent: false});
 const R = (g, a, seat) => {
@@ -185,16 +184,3 @@ test("Frostbite's shatter is ONE body, asked by `execute` and by the hand abilit
   assert.equal((src.match(/n = frostShatter\(n, /g) || []).length, 2, "execute and the hand ability must both ask it");
 });
 
-/* ---- 4. THE TRAINER, WHICH NO DRILL CAN DRIVE ------------------------ */
-
-test("the trainer's hand-ability door asks the question and raises the tax", () => {
-  const body = HTML.slice(HTML.indexOf("const activateHand = c => setG(s=>{"), HTML.indexOf("const closeChain = () => setG"));
-  assert.match(body, /const _dcq = DawnPrompts\.discCostChoice\(c, act\(s\)\);\n      if\(_dcq\) return L\(\{\.\.\.s, mode:"discpick"/,
-    "Rally's discard is taken without asking on the trainer");
-  assert.match(body, /redo:"hand"/, "the answer would re-enter `tryPlay`, which PLAYS the card");
-  assert.match(body, /const _hat = DawnParser\.handAbilityTax\(c, act\(s\), costCtx\(s, actorOf\(s\)\)\);/);
-  assert.match(body, /autoPitch\(s, _hat, \[c\.uid, s\._discCostUid\]\)/,
-    "the pitch may spend the card itself or the one declared for the discard");
-  assert.match(body, /if\(r\.why\)\{ const back = \{\.\.\.s0\};/, "a refusal keeps the pitched cards spent");
-  assert.match(HTML, /if\(pk\.redo === "hand"\) activateHand\(pk\.card\);\n    else tryPlay\(pk\.card, pk\.from, pk\.idx\);/);
-});

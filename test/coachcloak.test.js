@@ -78,8 +78,3 @@ test("the Coach says it on a trainer-shaped state too (react step and foe's turn
   }
 });
 
-test("the trainer hands the Coach the cloakFor reader", () => {
-  const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const ctxLine = src.split("\n").find(l => l.includes("<Advisor g={g} ctx={{window:g.mode"));
-  assert.ok(ctxLine && ctxLine.includes("cloakFor:DawnJudge.cloakFor"), "ctx passes cloakFor");
-});

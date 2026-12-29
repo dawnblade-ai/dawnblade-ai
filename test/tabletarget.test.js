@@ -45,13 +45,6 @@ const J = H.J;
 const PR = require("../engine/parser.js");
 
 const ROOT = path.join(__dirname, "..");
-/* CODE ONLY. A naming scan that counts comments reports a field as sent
-   when a sentence merely mentions it (v4.27, v4.44). */
-const stripComments = src => src
-  .replace(/\/\*[\s\S]*?\*\//g, "")
-  .replace(/^\s*\/\/.*$/gm, "");
-const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const TABLE = stripComments(HTML.slice(HTML.indexOf("function TableBoard(")));
 
 const ATK  = {uid: 301, name: "Probe Swing", tt: "Generic Attack Action",
               ty: ["Generic", "Action", "Attack"], power: 4, cost: 0, pitch: 1, def: 2, tx: ""};
@@ -152,117 +145,8 @@ test("driven — the ARSENAL route declares it too", () => {
     {kind: "ally", side: 1, uid: 401});
 });
 
-/* ---- the table's own source ------------------------------------------- */
 
-test("the table sends a SPEC and never a raw entry", () => {
-  /* A SOURCE SCAN IS A LEAD LIST (v3.17) and it cannot tell a live control
-     from a dead one (v4.00). What it CAN say is that no `target:` in this
-     board is built any way but through the one reader — which is exactly
-     the defect: four expressions, three of them wrong or missing. */
-  /* BOTH SPELLINGS. `playAct` ASSIGNS (`a.target = …`) and `actAct` uses a
-     KEY (`target: …`) — a scan aimed at one found a single expression and
-     reported the other route as carrying nothing, which looks exactly like
-     the defect it is checking for (v3.81, v4.07). */
-  const tg = [...TABLE.matchAll(/(?:target\s*:|\.target\s*=)\s*([^,;}\n]+)/g)].map(m => m[1].trim());
-  assert.ok(tg.length >= 2, "found " + tg.length + " target expressions — the scan is aimed wrong");
-  for(const e of tg)
-    assert.ok(/tgtSpec\(\)/.test(e), "the table builds an action target as `" + e
-      + "` — every one must come from `tgtSpec()`, which is `judge.targetSpec`");
-  assert.ok(/DawnJudge\.targetSpec/.test(TABLE),
-    "the table stopped asking judge for the conversion");
-});
-
-test("every attack-declaring route at the table carries one", () => {
-  /* THE CENSUS, not a list. Each of these is a route `judge.reduce` reads
-     `a.target` on, and each was a separate omission. */
-  assert.ok(/const playAct = /.test(TABLE) && /const actAct = /.test(TABLE),
-    "the two helpers that carry the target are gone");
-  /* NO ACTIVATE MAY BE BUILT OUTSIDE `actAct`, or it is defect 2 again —
-     the swing and the arena tile each built their own and neither said a
-     target. TWO exemptions, and BOTH are named rather than matched
-     loosely, because what makes them safe is the same fact: neither is an
-     ATTACK, so CR 1.4.5 does not apply and `targetOf` is never asked
-     about it.
-
-       `from:"hero"`   the hero power
-       `uid:b.uid`     an arena permanent's ABILITY (v4.47) — the arena tile
-                       offers the attack through `actAct` and the ability
-                       bare, because sending a target on an ability is a
-                       field `legal` never validates
-       `uid:"gp"+uid`  a GEAR piece's ability (v4.49). A piece can print
-                       both a weapon attack and an ability, and exactly one
-                       pool record does (Plasma Barrel Shot) — so the tile
-                       offers the swing through `actAct` and the ability by
-                       the powCard's own uid, which is the uid `equipPiece`
-                       gives it and the one `execute` finds the piece back
-                       off. Safe for the SAME fact as the other two: an
-                       ability is not an attack.
-
-     THE EXEMPTION IS AN ALLOW-LIST AND NOT A WIDENING (v3.35, v3.80): a
-     third shape that is not one of these two fails here, which is the
-     moment somebody states whether it declares an attack.
-
-     `actAct`'s OWN two branches are excluded by bounding its body, because
-     it is the thing every other route is required to call — and its
-     no-target branch is correct: with no ally on the board there is no
-     choice to make, and an omitted target reads as the hero. */
-  const ai = TABLE.indexOf("const actAct = ");
-  assert.ok(ai > 0, "`actAct` is gone");
-  const rest = TABLE.slice(ai + 1);
-  const bodyEnd = ai + 1 + (rest.match(/\n  const /) || {index: 400}).index;
-  const outside = TABLE.slice(0, ai) + TABLE.slice(bodyEnd);
-  const inline = [...outside.matchAll(/\{\s*t\s*:\s*"activate"[^}]*\}/g)].map(m => m[0].replace(/\s+/g, " "));
-  const EXEMPT = [/from\s*:\s*"hero"/,
-                  /^\{\s*t\s*:\s*"activate",\s*uid\s*:\s*b\.uid\s*\}$/,
-                  /^\{\s*t\s*:\s*"activate",\s*uid\s*:\s*"gp"\s*\+\s*gr\.uid\s*\}$/];
-  for(const a of inline)
-    assert.ok(EXEMPT.some(rx => rx.test(a)),
-      "an `activate` action is built outside `actAct` at the table: " + a
-      + " — a swing or an arena attack must go through it, or it declares the hero silently");
-  /* BOTH HALVES OR THE CENSUS PROVES NOTHING (v3.98). A scan that only
-     ever finds exempt literals passes vacuously on a table that built
-     none — so the exemptions must actually be PRESENT. */
-  assert.ok(inline.some(a => /from\s*:\s*"hero"/.test(a)),
-    "the hero-power exemption is gone — the scan is passing on nothing");
-  assert.ok(inline.some(a => /uid:"gp"\+gr\.uid/.test(a)),
-    "the gear-ability exemption is gone — the scan is passing on nothing");
-  assert.ok(inline.some(a => /uid:b\.uid/.test(a)),
-    "the arena-ability exemption is gone — either the route left or the scan is aimed wrong");
-  /* AND NEITHER MAY A `play`, which is defect 3 — the arsenal card built
-     its own action and so declared the hero whatever the rail said. The
-     scan needs BOTH verbs: aimed at `activate` alone it came back silent
-     against a sabotage that put the arsenal's inline literal back (v3.62,
-     and the census half of v4.44's own lesson). */
-  const pi = TABLE.indexOf("const playAct = ");
-  assert.ok(pi > 0, "`playAct` is gone");
-  const prest = TABLE.slice(pi + 1);
-  const pEnd = pi + 1 + (prest.match(/\n  const /) || {index: 400}).index;
-  const outP = TABLE.slice(0, pi) + TABLE.slice(pEnd);
-  const inlineP = [...outP.matchAll(/\{\s*t\s*:\s*"play"[^}]*\}/g)].map(m => m[0].replace(/\s+/g, " "));
-  assert.deepEqual(inlineP, [],
-    "a `play` action is built outside `playAct` at the table: " + inlineP.join(" · ")
-    + " — every play route must go through it, or it declares the hero silently");
-  /* AND THE ARENA ROW HAS AN ACTIVATION AT ALL (defect 4). Its only
-     handler was `setZoom`. */
-  const row = TABLE.slice(TABLE.indexOf("InPlayRow entries={me.board}"));
-  let cell = row.slice(0, row.indexOf("/>"));
-  /* THE CELL MAY BE NAMED (Table Talk TT0, v7.18): TableBoard builds your arena's cell ONCE (`myBoardCell`) so the
-     classic row and the new table use the same taps — follow the name to its body and ask the same of it. */
-  const named = cell.match(/cell=\{(\w+)\}/);
-  if(named){
-    const at = TABLE.indexOf("const " + named[1] + " = ");
-    assert.ok(at > 0, "the arena row's cell `" + named[1] + "` is not built at the table");
-    const body = TABLE.slice(at + 1);
-    cell = body.slice(0, (body.match(/\n  const /) || {index: body.length}).index);
-    assert.ok(/boardCell=\{myBoardCell\}/.test(TABLE) || named[1] !== "myBoardCell",
-      "the new table must lay out the very cell the classic row uses, or its arena taps drift (no mirror)");
-  }
-  assert.ok(/boardAttackOf/.test(cell) && /actAct\(/.test(cell),
-    "your own arena row cannot activate anything — the ally and aura attack routes " +
-    "have no caller at the table, which is what v4.45 fixed");
-});
-
-test("the rail names the HERO, not two allies", () => {
+test("an attack-target entry names the HERO, not two allies", () => {
   /* THE LABEL READ `t.kind` AND AN ENTRY KEEPS IT AT `t._target.kind`, so
      it was undefined and BOTH buttons read "ally" — the same
      two-shapes-for-one-fact defect, in the one place a player looks to
@@ -275,8 +159,6 @@ test("the rail names the HERO, not two allies", () => {
   assert.equal(T[1].name, "Swabbie", "an entry IS the card, so an ally can be NAMED — " +
     "two Swabbies are otherwise two identical buttons");
   assert.equal(T[1]._life, 3);
-  assert.ok(/_target\.kind\s*===\s*"hero"/.test(TABLE),
-    "the rail's label is not reading `_target.kind` — both buttons will say the same thing");
 });
 
 test("the POLICY sends the right shape, which is why the ladder never saw this", () => {

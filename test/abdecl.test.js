@@ -299,36 +299,8 @@ test("a pick that prints NO target is a choice, made as the ability resolves", {
 
 /* ---- 7. THE TRAINER DECLARES TOO (the page itself is driven in the harness) - */
 
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "");
-const slice = (a, b) => strip(HTML.slice(HTML.indexOf(a), HTML.indexOf(b, HTML.indexOf(a))));
 
-test("both trainer doors ask the question before the payment, and the answer re-enters the door", () => {
-  const ask = HTML.slice(HTML.indexOf("const askAbTarget = (s, card, from, idx, redo)"), HTML.indexOf("const activateInstant ="));
-  assert.ok(ask.length > 200, "askAbTarget moved — re-anchor this drill");
-  assert.match(ask, /DawnParser\.abTargetSpec\(card\)/, "the trainer does not ask the parser which pick is a printed target");
-  assert.match(ask, /DawnParser\.abPickBound\(sd, card, costCtx\(s, actorOf\(s\)\)\)/, "a pool the legality does not ask");
-  assert.match(ask, /mode:"targetpick"/);
-  const inst = slice("const activateInstant =", "const activateIfOk") || slice("const activateInstant =", "const handAbilityOK");
-  assert.match(inst, /askAbTarget\(s, card, from, idx, "instant"\)/, "the instant door never asks");
-  assert.ok(inst.indexOf("askAbTarget(") < inst.indexOf("const cost = effCost("), "the instant door asks AFTER the payment");
-  const tp = slice("const tryPlay = (card,from,idx,half)", "const confirmPay = () => setG");
-  assert.match(tp, /askAbTarget\(s, card, from, idx\)/, "the action door never asks");
-  assert.ok(tp.indexOf("askAbTarget(") < tp.indexOf("const cost = payCost(s, card, from)"), "the action door asks AFTER the payment");
-  const conf = slice("const confirmAbTarget = uid =>", "const cancelAbTarget = () =>");
-  assert.match(conf, /_actTarget:\{uid:c\.uid, name:c\.name\}/, "the answer does not ride on the state");
-  assert.match(conf, /pk\.x \? \{_x: c\.cost \|\| 0\}/, "X is not declared with the target");
-  assert.match(conf, /tryPlay\(pk\.card, pk\.from, pk\.idx\)/);
-  assert.match(conf, /activateInstant\(pk\.card, pk\.from, pk\.idx\)/);
-  assert.match(strip(HTML), /delete n\._actTarget; return n; \}\);/, "a cancelled payment keeps the declaration");
-  assert.match(strip(HTML), /if\(n\._actTarget !== undefined\)\{ n = \{\.\.\.n\}; delete n\._actTarget; \}/, "the resolved ability keeps its declaration");
-});
-
-test("the table renders the question: one button per target and a Cancel", () => {
-  assert.match(strip(HTML), /const abtarget = kindIs\("abtarget"\);/);
-  assert.match(strip(HTML), /fire\(\{t:"abtarget",uid:u\}\)/);
-  assert.match(strip(HTML), /fire\(\{t:"payCancel"\}\)\}>Cancel<\/button>\s*<\/>\s*: xval/);
-});
 
 test("the shared parts are one copy: the parser marks the target, effects narrows the pick, prompts names the filter", () => {
   const eff = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8"));

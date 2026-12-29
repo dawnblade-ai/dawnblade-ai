@@ -44,7 +44,6 @@ const RNG = require("../engine/rng.js");
 const INV = require("../engine/invariants.js");
 const H = require("./helpers/judged.js");
 const {loadData, poolPath} = require("./helpers/extract.js");
-const fs = require("fs");
 
 const skip = !H.hasDb() && "no cached card database";
 
@@ -422,31 +421,3 @@ test("the cost is not free — a second activation has nothing left to pay with"
     "no Runechant survives the cost — it is spent, not merely named");
 });
 
-test("the trainer asks the same two readers, LIVE", () => {
-  /* v3.01's shape: a rule that exists on one board only. `abCostWhy` is
-     judge's one body and `index.html`'s `tryPlay` asks the same pair of
-     parser readers, so the Robe cannot be free on the board a player uses.
-
-     THE REACH OF THIS SCAN IS STATED (v4.44). `Battle` is React closures
-     inside `index.html`, so no drill here can DRIVE its `tryPlay` from
-     Node — what a scan can honestly carry is that the call is present AND
-     NOT NEUTERED. **THE FIRST DRAFT PINNED THE BARE NAME AND ITS SABOTAGE
-     CAME BACK SILENT**: `if(… && false)` keeps every identifier intact,
-     which is v4.00's defect verbatim and v4.54's own lesson one cost over.
-     So the WHOLE CONDITIONAL is pinned, opening paren included.
-
-     COMMENTS STRIPPED, with the stripper's control routed THROUGH the scan
-     (v4.27, v4.32) — this project's own prose names the readers it
-     forbids reaching for, and a raw scan reports that sentence as the
-     code. Built by concatenation, because written as a literal the control
-     appears in THIS file rather than in the one being scanned. */
-  const raw = fs.readFileSync(require("path")
-    .join(__dirname, "..", "index.html"), "utf8");
-  const src = raw.split("\n").filter(l => !/^\s*(\/\*|\*|\/\/)/.test(l)).join("\n");
-  const CONTROL = "{ const _dn = DawnParser." + "abDestroyBoard(card);";
-  assert.ok(src.indexOf(CONTROL) >= 0,
-    "tryPlay reads the named-permanent cost off the ability it is offering");
-  assert.ok(src.indexOf("if(_dn && !DawnParser." + "boardEntryNamed(act(s), _dn))") >= 0,
-    "and refuses WHICH permanent, live — a bare name test passes against "
-    + "a neutered guard, which is how this drill was weak on its first pass");
-});

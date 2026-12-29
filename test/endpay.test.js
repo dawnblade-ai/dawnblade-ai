@@ -258,43 +258,6 @@ test("the AI will not pitch its LAST card for 2 life (payPolicy, unchanged)", {s
   assert.equal(n.sides[0].hand.length, 1, "the card stayed");
 });
 
-/* ---- THE TRAINER'S HALF, PINNED --------------------------------------- *
-   `Battle` is a closure inside index.html and cannot be called from here, so
-   the trainer's half is pinned on the source (comments stripped, so prose
-   cannot satisfy it) and DRIVEN on the real page by tools/page.js's own
-   drives. Each pin names a way the question silently stops being asked. */
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const slice = (a, b) => { const i = html.indexOf(a); assert.ok(i >= 0, "anchor moved: " + a); return html.slice(i, html.indexOf(b, i + a.length)); };
-
-test("the trainer holds its own end phase on a sheet, for both seats", () => {
-  const mine = slice("const endTurn = () => setG(", "function endTurnRest(");
-  assert.match(mine, /beginEndPhase\(n, 0\)/);
-  assert.match(mine, /promptQ[^;]*length\)\s*return openPrompt\(\{\.\.\.n, _endPending: \{si: 0\}\}\)/,
-    "endTurn no longer holds on a queued sheet — the question is silently never asked");
-  assert.match(mine, /return endTurnRest\(n\)/);
-  const foe = slice("function foeEnd(s){", "function foeEndRest(");
-  assert.match(foe, /beginEndPhase\(n, 1\)/);
-  assert.match(foe, /promptQ[^;]*length\)\s*return winCheck\(openPrompt\(\{\.\.\.n, _endPending: \{si: 1\}\}\)\)/,
-    "the dummy's end phase no longer holds on a sheet");
-  const drain = slice("function openPrompt(s){", "function foeAnswerPay(");
-  assert.match(drain, /_endPending/);
-  assert.match(drain, /si === 0 \? endTurnRest\(o\) : foeEndRest\(o\)/, "the held end phase is never resumed");
-  assert.match(drain, /delete o\._endPending/, "the marker must be deleted before the call or the resume re-enters itself");
-});
-
-test("the trainer's seat-1 answer to a pay sheet pitches the smallest set too", () => {
-  const foe = slice("function foeAnswerPay(s, live){", "function foeAnswerSoak(");
-  assert.match(foe, /autoPitch\(n, r\.pay, null, \{exact: !!live\.exactPitch\}\)/,
-    "the dummy answers a Pox greedily — three cards where one blue pays");
-});
-
-test("the trainer runs a seat's end-phase ops AS that seat, so the dummy's Pox bills the dummy", () => {
-  /* Driven on the page (seat 1 holding a real Pox): before this the ops ran at the ambient actor,
-     seat 0, and the dummy's Bloodrot dealt its 2 to — and asked its payment of — the PLAYER. */
-  const be = slice("function beginEndPhase(s, si){", "function endPhaseAllies(");
-  assert.match(be, /_EFX\.runOps\(\{\.\.\.n, actor: si\}, r\.ops/, "the ops no longer run as the seat whose end phase it is");
-  assert.match(be, /actor: was/, "and the borrowed actor is not handed back");
-});
 
 test("the table's reducer resumes the held end phase after every answer", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");

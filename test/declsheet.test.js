@@ -128,50 +128,8 @@ test("DRIVEN: a Runechant's soak is the defender's call, and comes before their 
 
 /* ---- 3. THE TRAINER, WHICH NO DRILL CAN DRIVE ------------------------- */
 
-const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
-/* a closure, bounded at the next same-indent declaration (v4.57's safer form) */
-function body(anchor){
-  const a = HTML.indexOf(anchor);
-  assert.ok(a > 0, anchor + " moved — re-anchor this drill");
-  const rest = HTML.slice(a + 1);
-  return strip(rest.slice(0, rest.search(/\n  (?:const|function) \w+/)));
-}
 
-test("the trainer asks the declaration's sheets BEFORE its dummy defends", {skip: false}, () => {
-  const rp = body("  function resolvePlay(s, card, from, idx){");
-  const pause = rp.indexOf("if((n.promptQ || []).length) return openPrompt({...n, _declPending: true});");
-  assert.ok(pause > 0, "resolvePlay no longer pauses for the queue");
-  assert.ok(rp.indexOf("_EFX.fileAttack(n, card, from)") < pause, "the attack is filed first, as it always was");
-  assert.equal(rp.indexOf("dummyDefence("), -1, "the dummy's defend step is not inside resolvePlay any more");
-  const ad = body("  function afterDeclare(n){");
-  assert.ok(ad.indexOf("n.pend.total") > 0, "the dummy measures the LIVE total — a +{p} answered above is on it");
-  assert.ok(ad.indexOf("dummyDefence(") > 0 && ad.indexOf("_EFX.afterDefenders(") > ad.indexOf("dummyDefence("));
-  const op = body("  function openPrompt(s){");
-  const at = op.indexOf("if(done._declPending){"), del = op.indexOf("delete o._declPending;", at),
-        res = op.indexOf("return afterDeclare(o);", at);
-  assert.ok(at > 0 && del > at && res > del && res - at < 140,
-    "openPrompt resumes the declaration once the queue empties — and deletes the marker FIRST, "
-    + "or a sheet queued by the defend step re-enters it");
-});
-
-test("the trainer freezes while a sheet is live, as `judge.legal` does", {skip: false}, () => {
-  /* A declaration's sheet opens with the attack half-declared, so a card
-     played or a turn ended underneath it would run the dummy's defend step
-     against a state nothing expected. Four entry points, one rule. */
-  /* THE GUARD IS `sheetFirst` SINCE v4.88, which says what is waiting
-     rather than returning in silence, and `test/sheetdoors.test.js` holds
-     EVERY door to it. These four are the ones v4.80 guarded, kept here as
-     that version's own claim. */
-  const G = "{ const _w = sheetFirst(s); if(_w) return _w; }";
-  for(const anchor of ["  const tryPlay = (card,from,idx,half) => setG(s=>{",
-                       "  const activateInstant = (card, from, idx) => setG(s=>{",
-                       "  const endTurn = () => setG(s=>{",
-                       "  const closeChain = () => setG(s=>{"]){
-    const b = body(anchor);
-    assert.ok(b.indexOf(G) >= 0 && b.indexOf(G) < 100, anchor.trim() + " does not open by refusing a live sheet");
-  }
-});
 
 /* ---- 4. THE TABLE'S DRAIN, AS WRITTEN --------------------------------- */
 

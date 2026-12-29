@@ -217,17 +217,6 @@ test("their next attack SWINGS halved, and their end phase gives the numbers bac
   assert.equal((n.sides[1].nextTurn || []).length, 0);
 });
 
-/* ---- 4. THE TRAINER ------------------------------------------------------- */
-
-test("the trainer ARMS seat 1's schedule at its turn — or the halving never expires there", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const begin = html.slice(html.indexOf("function foeBegin(s){"), html.indexOf("function foeStep(s){"));
-  assert.ok(begin.length > 0 && begin.length < 4000, "fixture: the slice lost its anchors");
-  /* THE WHOLE CONDITIONAL, not the identifier (v4.55): `if(false && …)`
-     keeps a bare name intact. */
-  assert.match(begin, /\{ const aw = DawnEffects\.armNextTurn\(n, 1\);\s*if\(aw\.msgs\.length\)\{ n = aw\.game;/,
-    "seat 1's turn start does not arm its schedule");
-});
 
 /* ---- 5. THE ROUTE COUNTER -------------------------------------------------- */
 

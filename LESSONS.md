@@ -15898,3 +15898,9 @@ phone's story and must wait as long as an honest sleeper could need.
 - **"Still" means look at the neighbours too.** The first fix cleared "Hit for" in a short middle; run in WebKit, where the middle is taller, the same game showed the chain on the attacking card as soon as "Any blocks?" stood.
 - **WebKit does not count `:nth-last-of-type` again for links that were already there** when one is added after them, and a connector that is an `<i>` too is counted as well. What is old is said by the model (`old` on a chain item), never by a selector.
 - **Two threads at one table:** the fix lay finished on another branch while v9.60 was gated, and went out one release late. Read the inbox again just before the push, `seen` ones of the last hour too.
+
+## R4a: sorting the drills that lean on the classic board (2026-12-29, `docs/RELICS.md` "The 116")
+
+- **Cut the thing out before you ask who needs it.** A scratch worktree without the Babel blocks named the 116 files in one run; reading for `index.html` would have named 161, and most of those pass without it.
+- **A drill that says "both boards" has two halves.** The judge's half stays under a new title; deleting the whole would have lost it.
+- **Compare the rule index before and after a purge of drills** (`tools/crindex.js --json`): it showed that no rule lost its drill but one, and that one was guarded without saying its number.

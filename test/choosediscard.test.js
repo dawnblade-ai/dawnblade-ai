@@ -21,15 +21,12 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const H = require("./helpers/judged.js");
 const J = H.J;
 const PM = require("../engine/prompts.js");
 const INV = require("../engine/invariants.js");
 
 const skip = !H.hasDb() && "no cached card database";
-const ROOT = path.join(__dirname, "..");
 const mk = (n, p, u) => Object.assign({}, H.card(n, p), {uid: u});
 const vanilla = (u, pitch, name) => ({uid: u, name: name || "Probe " + u, pitch: pitch || 1, power: 3, def: 2,
   cost: 0, tt: "Generic Action - Attack", ty: ["Generic", "Action", "Attack"], tx: "", kw: []});
@@ -187,13 +184,6 @@ test("the seat policy answers a discard the old way — the back of the hand", (
   assert.deepEqual(J.autoAnswer({prompt: {...p, sel: [2]}, sides: [{}, {hand: []}]}), {t: "promptConfirm"});
 });
 
-test("the trainer's dummy answers its own discard, through the one applyAnswer", () => {
-  const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  const a = src.indexOf("  function openPrompt(s){");
-  const body = src.slice(a, src.indexOf("\n  function foeAnswerPay", a));
-  assert.ok(/if\(live\.side === 1 && live\.tag === "pick" && \(live\.discard \|\| \(live\.zone === "hand" && live\.to === "banish"\)\)\)\s*return _EFX\.applyAnswer\(\{\.\.\.s, promptQ:rest\}, \{\.\.\.live, sel: promptDiscardDefault\(live\)\}\);/.test(body),
-    "a pick addressed to the dummy would otherwise be answered by the PLAYER");
-});
 
 /* ---- 6. THE IMMEDIATE PATH NOW FILES A DISCARD AS ONE ---------------- */
 

@@ -37,8 +37,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser.js");
 const C = require("../engine/cards.js");
 const E = require("../engine/effects.js");
@@ -159,7 +157,7 @@ test("an ordinary attack: Lust destroys itself, is filed, makes one token, deals
   assert.equal(g.sides[1].hp, 20, "a special Runechant dealt arcane damage like the token");
 });
 
-test("played from hand it enters the arena on the start-of-turn schedule, and the schedule pays", {skip}, () => {
+test("played from hand it enters the arena on the start-of-turn schedule, and the action phase's beginning pays it (CR 4.3.1)", {skip}, () => {
   H.db();
   const lust = staged("Runechant of Lust", "lh");
   let g = start(lust, []);
@@ -197,40 +195,16 @@ test("the AI answers through a reader: the Runechant worth most destroyed, with 
   assert.ok(J.PENDING_KINDS.includes("usurp") && J.ACTIONS.includes("usurp"));
 });
 
-/* ---- THE TRAINER'S QUESTION, cut out of index.html and run ------------ */
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-test("the trainer asks the same reader, and its answer rides to execute", {skip}, () => {
+test("the answer rides to execute, and is spent there", {skip}, () => {
   H.db();
-  const a = HTML.indexOf("const maybeUsurp = (s,card,from,idx) => {");
-  const b = HTML.indexOf("const maybeCharge = (s,card,from,idx,picked) => {");
-  assert.ok(a > 0 && b > a, "maybeUsurp .. maybeCharge moved — re-anchor this drill");
-  const calls = [];
-  let held = null;
-  /* v6.43: usurp hands on to the optional graveyard banish cost
-     (`maybeBanCost`), which then asks charge; the stub stands for the next
-     cost either way */
-  const T = new Function("act", "DawnParser", "maybeBanCost", "setG",
-    HTML.slice(a, b) + "\nreturn {maybeUsurp, confirmUsurp};")(
-    s => s.sides[0], P, (s, card, from, idx) => { calls.push(s); return {...s, charged: true}; },
-    f => { held = f(held); });
   const card = staged("Demonbound Gloomblade", "us1");
   const g = start(card, [tokE("t1"), lustE("l1")]);
-  const q = T.maybeUsurp(g, card, "hand", 0);
-  assert.equal(q.mode, "usurppick", "the trainer asked nothing");
-  assert.deepEqual(q.pending.uids, ["t1", "l1"]);
-  held = q; T.confirmUsurp("l1");
-  assert.equal(held._usurpUid, "l1", "the answer does not ride on the state");
-  assert.equal(calls.length, 1, "the answer does not go on to the next cost");
-  const plain = T.maybeUsurp(start(card, [tokE("t1"), tokE("t2")]), card, "hand", 0);
-  assert.ok(plain.charged && plain.mode !== "usurppick", "plain tokens asked the trainer a question");
+   
   /* the shared body reads the answer the trainer hands it */
   const out = H.execute({...g, _usurpUid: "l1"}, card, "hand", 0, {});
   const st = out.game || out;
   assert.ok(inGrave(st.sides[0], "l1"), "execute did not destroy the Runechant the trainer named");
   assert.equal(st._usurpUid, undefined, "the answer was left on the state for the next card");
-  assert.match(HTML, /const usurp = kindIs\("usurp"\);/, "the table's demux has no branch for the question");
-  assert.match(HTML, /fire\(\{t:"usurp",uid:u\}\)/, "the table's button answers with the wrong action");
-  assert.match(HTML, /g\.mode==="usurppick" \? \(<>/, "the trainer's action bar has no buttons for the question");
 });
 
 /* ---- A COST THAT DESTROYS "A RUNECHANT YOU CONTROL" (Runebleed Robe) ---- */

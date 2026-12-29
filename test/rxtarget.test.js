@@ -158,45 +158,4 @@ test("judge asks it for a CARD and for an ABILITY", () => {
     "the card route in `legal` and `rxTargetWhy`'s qualifier half");
 });
 
-test("the trainer asks it at all three doors, before anything moves", () => {
-  const code = strip(HTML);
-  /* the hand door, attack window */
-  assert.match(code, /if\(inAtk\)\{ const _tw = DawnEffects\.rxNoTargetWhy\(s, c, rxWall\(s\)\.defenders\); if\(_tw\) return L\(s, _tw \+ "\."\); \}/);
-  /* the arsenal door's attack window (new at v4.88) */
-  const a = code.indexOf("const playRxA = () => setG"), b = code.indexOf("\n  const ", a + 10);
-  const rxa = code.slice(a, b);
-  const stk = rxa.indexOf('if(s.mode === "stack" && act(s).arsenal){');
-  assert.ok(stk > 0, "the attacker's arsenal door is gone — an arsenal attack reaction is dead again");
-  const tw = rxa.indexOf("DawnEffects.rxNoTargetWhy(s, c, rxWall(s).defenders)", stk);
-  const mv = rxa.indexOf('_EFX.playAtSpeed(s, c, "arsenal"', stk);
-  assert.ok(tw > stk && mv > tw, "the target must be asked BEFORE the card leaves the arsenal");
-  /* the whole statement, opening paren included — a bare call survives
-     `false &&` (v4.00, v4.55) */
-  assert.match(rxa.slice(stk), /\n\s*if\(!rxAllowed\(c, "attack-reaction"\)\) return L\(s, isRx\(c\)/,
-    "and the window's card half is asked, refusing by name");
-  /* the ability route in tryPlay */
-  assert.match(code, /if\(card\._attackRx\)\{ const _tw = DawnEffects\.rxNoTargetWhy\(s, card, rxWall\(s\)\.defenders\); if\(_tw\) return L\(s, _tw \+ "\."\); \}/,
-    "an attack-reaction ABILITY pays its cost with no legal target");
-});
 
-test("a refusal `attackRx` answers is returned on the state BEFORE the card moved", () => {
-  const code = strip(HTML);
-  const a = code.indexOf("const playRx = (i, addPaid) => setG"), b = code.indexOf("const playRxA = () => setG");
-  const rx = code.slice(a, b);
-  /* `playAtSpeed` (v4.95) answers with `{game, why}` and a refusal must be
-     returned on `s` — the state before anything moved. Its own guard asks
-     `rxNoTargetWhy` before paying; that half is driven in
-     test/playatspeed.test.js. */
-  /* `spentDecl(s)` (v5.70): still `s`, with the declarations' answers dropped. */
-  assert.match(rx, /if\(out\.why\) return L\(spentDecl\(s\), out\.why \+ "\."\);/, "the hand door spent the card on a refusal");
-  assert.doesNotMatch(rx, /if\(out\.why\) return L\(n,/, "…returned on `n`, after the card left the hand");
-  const c = code.indexOf("const playRxA = () => setG"), d = code.indexOf("\n  const ", c + 10);
-  assert.equal((code.slice(c, d).match(/if\(out\.why\) return L\(spentDecl\(s\), out\.why \+ "\."\);/g) || []).length, 2,
-    "and both arsenal branches the same");
-});
-
-test("the arsenal tile routes the reaction window to that door", () => {
-  const code = strip(HTML);
-  assert.match(code, /g\.inspect\?setZoom\(you\(g\)\.arsenal\) : g\.mode==="stack" \? playRxA\(\) : tryPlay\(you\(g\)\.arsenal,"arsenal",0\)/,
-    "in `stack` the arsenal tile falls through to tryPlay, which refuses a reaction");
-});

@@ -20,8 +20,6 @@
    reaction doors feed reprise, and no drill asked it). */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser.js");
 const H = require("./helpers/judged.js");
 const J = H.J;
@@ -129,27 +127,6 @@ test("DRIVEN (N5): `playAtSpeed` forwards `handBlockers` — both halves", {skip
   assert.equal(run(0), 0, "none did — no reprise");
 });
 
-/* N4 — the trainer's two defence-reaction doors. In the DEFENCE window the
-   player's declared hand defenders are `blockH`; the `{k:"def"}` stack
-   layers are the dummy's, on the player's own attack. A React closure
-   cannot be driven in Node, so the doors are scanned. */
-test("N4: the trainer's DR doors count `blockH`, never the dummy's stack layers", () => {
-  const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const body = name => {
-    const a = src.search(new RegExp("const " + name + " = \\([^)]*\\) => setG\\("));
-    assert.ok(a > 0, name + " not found");
-    const b = src.indexOf("\n  const ", a + 10);
-    return src.slice(a, b);
-  };
-  const def = src.match(/const blockHandCount = n => ([^;]+);/);
-  assert.ok(def && /blockH/.test(def[1]) && !/stack/.test(def[1]),
-    "the one reader counts the player's declared hand defenders");
-  for(const d of ["playRx", "playRxA"]){
-    const b = body(d);
-    assert.ok(!/handDefenders:\s*s\.stack/.test(b), d + " counts the dummy's stack layers for Unity");
-    assert.ok(/handDefenders:[^,}]*blockHandCount\(s\)/.test(b), d + " asks `blockHandCount`");
-  }
-});
 
 /* THE SECOND STAMP SITE — `playAtSpeed`, the body every trainer
    instant-speed door goes through (v4.95). */

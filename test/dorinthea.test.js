@@ -191,7 +191,7 @@ test("rxPump: a cond that did not fire contributes nothing", () => {
    already make, and stated rather than hidden. The gate is that the
    arithmetic is NOT hand-rolled here: a second copy is what drifted. */
 
-test("the reaction resolution is ONE body, and both boards call it", () => {
+test("the reaction resolution is ONE body, and the judge grows no other", () => {
   /* v3.11 moved the whole attack branch into `effects.attackRx`, because
      `linkPumps` read `{k:"rx"}` layers that only the trainer ever pushed —
      so at the table a reaction's pump went to `buffNext` and landed on the
@@ -213,15 +213,8 @@ test("the reaction resolution is ONE body, and both boards call it", () => {
     "the shared body must call the engine's rxPump");
   assert.ok(!/\(fx\.self\s*\|\|\s*0\)\s*\+/.test(rxBody),
     "a hand-rolled sum over fx.self is the bug: it cannot express 'instead'");
-  const i = HTML.indexOf("const playRx = (i, addPaid) => setG");
-  assert.ok(i > 0, "playRx must still be findable");
-  const body = HTML.slice(i, HTML.indexOf("const playRxA", i));
-  /* through `playAtSpeed` since v4.95, which reaches `attackRx` through
-     `execute` — the route the table takes */
-  assert.ok(/_EFX\.playAtSpeed\(/.test(body), "the trainer delegates rather than keeping a copy");
   const pas = EFX.slice(EFX.indexOf("const playAtSpeed = (s, c, from, o) =>"), EFX.indexOf("  /* ---- TURNING THE ARSENAL CARD FACE UP"));
   assert.ok(pas.length > 200 && /n = execute\(n, c, from, idx,/.test(pas), "and the shared body resolves through execute");
-  assert.ok(!/rxPump\(/.test(body), "and does NOT re-derive the pump itself");
   const JS = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   assert.ok(!/\{\s*k:\s*"rx"/.test(JS), "judge must not grow its own rx layer either");
 });
@@ -768,10 +761,6 @@ test("the REAL Dawnblade loses its counters through the shared end-phase body", 
    (`fx.selfQ` / `fx.gaQ`) rather than on one op.
    ============================================================ */
 
-/* strip block and line comments before scanning the trainer's source.
-   v2.68 shipped a drill that passed because the string it grepped for was
-   sitting in the COMMENT above the gate it was meant to pin. */
-const codeOf = s => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
 
 test("the printed restriction is captured, not swallowed", {skip}, () => {
   /* `g` holds the TYPE WORDS; a qualifier is one object since v3.31, so
@@ -828,20 +817,6 @@ test("the go-again twin carries its restriction too", {skip}, () => {
   assert.strictEqual(fx.ga, true);
 });
 
-test("playRx refuses a reaction whose target does not match", {skip}, () => {
-  /* playRx is a Battle closure, so this is pinned by reading the source —
-     with comments stripped, because prose satisfying a grep is a false
-     pass (v2.68). The GATE is the call itself: deleting it removes the
-     expression, not merely a word. */
-  const body = codeOf(HTML.slice(HTML.indexOf("const playRx = (i, addPaid) => setG"),
-                                HTML.indexOf("const playRxA")));
-  /* THE ONE READER SINCE v4.88 — `effects.rxNoTargetWhy`, which asks the
-     modes and the go-again target this door's own `selfQ` test never
-     reached. Its answers are DRIVEN in test/rxtarget.test.js; what is
-     pinned here is that this door asks it, on the untouched state. */
-  assert.match(body, /if\(inAtk\)\{ const _tw = DawnEffects\.rxNoTargetWhy\(s, c, rxWall\(s\)\.defenders\); if\(_tw\) return L\(s, _tw \+ "\."\); \}/,
-    "the printed restriction must be checked against the attack being reacted to, and refused by NAME");
-});
 
 test("a reaction's go again reaches the attack it targets — DRIVEN", {skip}, () => {
   /* Run Through resolved as half a card: its +2{p} rider landed and the

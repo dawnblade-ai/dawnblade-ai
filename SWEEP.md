@@ -1,6 +1,6 @@
 # The Sweep
 
-Generated 2026-11-22 from `tools/audit.json`.
+Generated 2026-12-29 from `tools/audit.json`.
 The card stack is empty — every pool card has a ruling. These are the
 axes it never covered.
 
@@ -53,20 +53,17 @@ can be overruled. Same discipline as the mention count.
 | category | entries |
 |---|---|
 | Unread, effect unknown | 2 |
-| Keyword filed as no-op — but the trainer names it (verify) | 1 |
+| Keyword filed as no-op, but it has meaning | 1 |
 
-### WRONG — 2 entries
+### WRONG — 3 entries
 
+- **Uphold Tradition** · tier `full` · enigma
+  - *Keyword filed as no-op, but it has meaning* — The parser records "Cloaked" as doing nothing, so this card reports as fully scripted from coverage alone. The trainer names it only 2 time(s). Your ruling describes real behaviour: CLOAKED - EQUIPPED FACE DOWN - SHOW CARD BACK ON THE PLAYERS BOARD INSTANT ABILITY - ALWAYS ACTIVE - COST 1 RESOURCE - POP UP - SHOW AURAS IN PLAY - SELECT 1 - ADD A +1 ATTACK POWER COUNTER TO IT
+    > Cloaked
 - **Briar** · tier `hero` · briar
   - *Unread, effect unknown* — Part of this card resolves and part is unread, so the outcome is some unknown fraction of the printed card.
     > Essence of Earth and Lightning
 - **Iyslander** · tier `hero` · iyslander
   - *Unread, effect unknown* — Part of this card resolves and part is unread, so the outcome is some unknown fraction of the printed card.
     > Essence of Ice
-
-### LOST VALUE — 1 entries
-
-- **Uphold Tradition** · tier `full` · enigma
-  - *Keyword filed as no-op — but the trainer names it (verify)* — The parser records "Cloaked" as doing nothing, so this card reports as fully scripted from coverage alone. The trainer names it 5 times, so it is probably enforced by name (phantasm is: fxParse calls it a no-op and the trainer still pops the attack). Verify it is carried, not just mentioned.Your ruling describes real behaviour: CLOAKED - EQUIPPED FACE DOWN - SHOW CARD BACK ON THE PLAYERS BOARD INSTANT ABILITY - ALWAYS ACTIVE - COST 1 RESOURCE - POP UP - SHOW AURAS IN PLAY - SELECT 1 - ADD A +1 ATTACK POWER COUNTER TO IT
-    > Cloaked
 

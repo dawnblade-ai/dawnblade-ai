@@ -24,8 +24,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 
 const P = require("../engine/parser.js");
 const E = require("../engine/effects.js");
@@ -149,14 +147,6 @@ test("…and judge hands `damageAlly` the reader, driven through an attack at a 
   assert.deepEqual(INV.errors(n), []);
 });
 
-test("THE TRAINER's graveyard funnel asks the same reader", () => {
-  /* `gy` is a closure inside `Battle`, so this is a source pin with its
-     reach stated; every driven row above goes through judge's twin. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const gy = html.slice(html.indexOf("const gy = (turn, ...cards) => cards"), html.indexOf("const gyDisc = "));
-  assert.match(gy, /\.filter\(c => !DawnParser\.ceasesToExist\(c\)\)/);
-  assert.doesNotMatch(gy, /isEphemeral/, "the ephemeral half alone is the bug coming back");
-});
 
 test("THE GUARD: a token outside the arena is an error, in every zone but the board and the gear", {skip}, () => {
   const might = {...H.card("Might", 0), uid: "m9"};

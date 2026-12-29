@@ -74,29 +74,6 @@ test("exactly ONE site tests for the op kind", () => {
   const code = strip(SRC("engine/effects.js"));
   assert.equal((code.match(/o\[0\] === "defBuff"/g) || []).length, 1,
     "`defBuffOf` is it; a second test for the kind is a second copy of the filter");
-  /* AND THE TRAINER ASKS IT RATHER THAN KEEPING ITS OWN. */
-  const htm = strip(SRC("index.html"));
-  /* THE COMPLEMENT IS NOT A COPY. `filter(o => o[0] !== "defBuff")` is a
-     different operation — "run everything else" — and every extraction
-     needs one. What must not exist twice is the SUM. */
-  assert.ok(!/o\[0\]==="defBuff"\)\.reduce/.test(htm.replace(/\s+/g, "")),
-    "and hand-rolls no second copy of the SUM — there were six across two files");
-  /* TWO CALLERS SINCE v4.57, AND THAT IS A DEPARTURE RATHER THAN A DROP.
-     It read FOUR: the two played-reaction paths, plus the `defpay` cycle
-     and that sheet's own label. `confirmDefPay` is gone — the trainer's
-     block wall queues into the SHARED `pay` sheet now, whose label and
-     whose payout are `prompts.js`' and `applyAnswer`'s — so the two that
-     left are two fewer hand-rolled readers, not two fewer askers. A name
-     leaving a census is as deliberate an edit as one arriving (v4.12). */
-  /* AND ZERO SINCE v4.95, AND THAT IS ALSO A DEPARTURE. The two
-     played-reaction paths go through `effects.playAtSpeed` now, which
-     resolves the card through `execute` exactly as judge does — and judge
-     never extracted a `defBuff` off a played reaction either, because no
-     pool reaction emits one (the premise is pinned in
-     test/playatspeed.test.js). So what left is two hand-rolled readers of
-     an op no reaction carries, and the boards agree. */
-  assert.equal((htm.match(/DawnEffects\.defBuffOf\(/g) || []).length, 0,
-    "a played-reaction door extracts a defBuff again — it should go through playAtSpeed");
 });
 
 /* ---- THE LOOKUP ------------------------------------------------------- */
@@ -115,14 +92,7 @@ test("`defenderByUid` spans the three zones a declared defender can be in", () =
 
 /* ---- THE SECOND MAP IS GONE ------------------------------------------- */
 
-test("the trainer keeps no second per-defender map", () => {
-  const htm = strip(SRC("index.html"));
-  assert.ok(!/\bdefBonus\b/.test(htm),
-    "`defBonus` was two records of what `applyDefMod` already held, and a second record " +
-    "is dropped by whoever forgets to carry it — which is the v2.64 bug");
-  assert.ok(!/r\.dbuff/.test(htm), "and nothing routes a returned buff: the shared body lands it");
-  assert.match(htm, /const finishBlock = \(s\) => \{/,
-    "so the wall is told nothing — `defendValue` counts the `defMod` itself");
+test("the judge cites no second per-defender map", () => {
   /* AND THE REFUSAL THAT RESTED ON IT IS GONE FROM JUDGE. */
   const jd = strip(SRC("engine/judge.js"));
   assert.ok(!/per-defender bonus this board does not keep/.test(jd),

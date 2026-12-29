@@ -9,8 +9,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert");
-const fs = require("fs");
-const path = require("path");
 const L = require("../engine/local.js");
 
 function mem(init){
@@ -104,13 +102,3 @@ test("no name or person id is ever stored", () => {
   assert.deepStrictEqual(Object.keys(JSON.parse(ls.raw(L.RECORD_KEY)).pvp).sort(), ["foes", "mine", "seen"]);
 });
 
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-test("the board counts a person game: not local, not ranked, one stable id; the judge's device never mounts the board", () => {
-  const m = HTML.match(/DawnLocal\.recordPvp\(lsGet,[^;]*;/);
-  assert.ok(m, "the board makes the call");
-  assert.match(m[0], /them\.heroKey/); assert.match(m[0], /me\.heroKey/);
-  assert.match(HTML, /if\(!over \|\| local \|\| ranked[^)]*\) return;[\s\S]{0,200}recordPvp/, "gated off for local and ranked");
-  assert.match(HTML, /seedC[^;]*seedG|seedG[^;]*seedC/, "the id names the deal");
-  const judgeRoom = HTML.slice(HTML.indexOf("function JudgeRoom("), HTML.indexOf("function TableBoard("));
-  assert.ok(judgeRoom.length > 500 && !/DawnLocal\.record|<TableBoard/.test(judgeRoom), "the hub's screen never records");
-});

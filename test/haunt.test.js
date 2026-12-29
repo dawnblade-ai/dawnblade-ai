@@ -193,11 +193,7 @@ test("an unaffordable target off a wire is REFUSED, and an unpaid X is INERT, ne
 
 /* ---- 3. THE TRAINER ASKS THE SAME BOUNDED READER ------------------------ */
 
-test("the trainer's legality asks `abPickBound`, with the game's half of the cost", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(html, /DawnParser\.abPickBound\(act\(s\), card, costCtx\(s, actorOf\(s\)\)\)/,
-    "the trainer's pick legality does not bound X — one board would allow a paid-for-nothing activation");
+test("the judge's legality asks `abPickBound`, with the game's half of the cost", () => {
   const judge = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(judge, /PR\.abPickBound\(sd, ab, ctx\)/, "judge's legality does not bound X");

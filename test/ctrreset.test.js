@@ -120,11 +120,7 @@ test("DRIVEN: the clock runs out and the card reaches the graveyard without its 
 
 /* ---- the trainer half: its one commit point runs the same body ------ */
 
-test("the trainer commits every state through judge.stalemateCheck, which runs resetLeavers", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /const setG = updater => setGRaw\(s => \{\s*const n = withPriority\(DawnJudge\.stalemateCheck\(/,
-    "the trainer's setG is where the sweep reaches the trainer board");
-  assert.equal((html.match(/setGRaw\(/g) || []).length, 1, "and nothing else writes the trainer's state around it");
+test("judge.stalemateCheck runs resetLeavers first", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   assert.match(src, /function stalemateCheck\(g\)\{[\s\S]{0,400}?g = GM\.resetLeavers\(g\);/,
     "stalemateCheck runs the sweep first");

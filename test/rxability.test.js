@@ -358,21 +358,7 @@ test("…and it is the ACTOR, not a hardcoded seat", {skip}, () => {
 
 /* ---- 8. the trainer's own gate, which no drill can drive ------------ */
 
-test("THE TRAINER ASKS `abWindow` AND REFUSES THE WRONG WINDOW", {skip: false}, () => {
-  /* The trainer's play path is a React closure, so this is a SOURCE scan
-     and it is written down as one. What it can prove is that the gate
-     EXISTS and names the window; what it cannot prove is that the tap
-     reaches it on a phone. That half is validated on-device, per the
-     roadmap loop, and is recorded in HANDOFF.md as unvalidated rather
-     than reported as shipped. */
-  const fs = require("fs");
-  const src = fs.readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/card\._attackRx && !\(s\.mode==="stack"/.test(src),
-    "tryPlay must refuse an attack-reaction ability outside the reaction window");
-  assert.ok(/!card\._instant && !card\._attackRx\)\s*\n\s*return L\(s, "Combat chain is open/.test(src),
-    "…and must NOT tell it to close the chain first — the open chain is the only time it is legal");
-  assert.ok(/abWindow = DawnParser\.abWindow/.test(src),
-    "the trainer must ask the ONE reader, not re-derive the window");
+test("AN ARENA ABILITY IS STAMPED WITH ITS WINDOW", {skip: false}, () => {
   /* AND THE THIRD POWCARD BUILDER STAMPS THE WINDOW TOO (v3.63's rule).
      DRIVEN as of v4.47 rather than grepped: the builder moved into
      `build.js` so both boards could reach it, and a source slice rots
@@ -397,59 +383,6 @@ test("THE TRAINER ASKS `abWindow` AND REFUSES THE WRONG WINDOW", {skip: false}, 
   assert.equal(inst._attackRx, false);
 });
 
-test("…AND THE TAP REACHES IT: the reaction window is a door, not a wall (v4.85)", () => {
-  /* THE HALF THE DRILL ABOVE SAID IT COULD NOT PROVE. `tryPlay` opened by
-     returning on `s.mode==="stack"` — so the `_attackRx` legality above,
-     written for exactly that mode, was unreachable, and every attack-
-     reaction ABILITY was dead on this board in the one window it is legal
-     in. Driven on the page at phone dimensions: Prey Spotters peeked "tap
-     again — attack reaction", and the second tap did nothing. Found by
-     taking that recorded "unvalidated" at its word (v3.41).
-
-     A SOURCE SCAN, because `tryPlay` is a closure inside `Battle`. What it
-     pins is the WHOLE conditional (v4.55): a bare mention of `_attackRx`
-     in the guard line survives `&& false`. */
-  const fs = require("fs");
-  const src = fs.readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
-  const tp = src.slice(src.indexOf("const tryPlay = (card,from,idx,half)"), src.indexOf("const confirmPay = () => setG"));
-  const guard = tp.split("\n").find(l => /if\(s\.over\|\|s\.mode==="block"/.test(l));
-  assert.ok(guard, "tryPlay's opening guard moved — re-anchor this drill");
-  /* WIDENED AT v4.88 to an INSTANT ability as well (CR 8.1.6): the
-     dead-tap sweep found Enigma's and Fai's hero abilities enabled in this
-     window and refused by this line. Both flags are pinned, because
-     dropping either one kills a door the other does not reach. */
-  /* …AND THE REFUSAL LEFT THE SILENT GUARD FOR A STATEMENT OF ITS OWN
-     (v4.88), because it SPEAKS now: a weapon swing, an ally attack or an
-     action-speed ability refused in this window stays lit on its tile,
-     and a silent return there was a dead tap (Lyath's Stand Strong). */
-  const stk = tp.split("\n").find(l => /s\.mode==="stack" && !\(card/.test(l));
-  assert.ok(stk, "the reaction window's own refusal moved — re-anchor this drill");
-  assert.ok(stk.includes('if(!s.over && !s.inspect && s.mode==="stack" && !(card&&(card._attackRx||card._instant)))'),
-    "the reaction window refuses an activated attack reaction or instant again — the door is dead");
-  const stkNext = tp.split("\n")[tp.split("\n").indexOf(stk) + 1];
-  assert.match(stkNext, /^\s*return L\(s, `\$\{card \? card\.name : "That"\} is action speed — this is the reaction step\./,
-    "the reaction window refuses in SILENCE again — a lit tile that does nothing");
-  assert.ok(!/s\.mode==="stack"/.test(guard),
-    "a silent stack refusal came back in the opening guard");
-
-  /* THE WINDOW SURVIVES THE RESOLUTION. `resolvePlay` entered `execute` at
-     `mode:"act"`, which hands the player an action phase with a live link
-     on the stack; an activated reaction keeps `stack`, and is handed the
-     wall out of the reader `playRx` asks. */
-  const rp = src.slice(src.indexOf("function resolvePlay(s, card, from, idx){"), src.indexOf("function afterDeclare(n){"));
-  assert.match(rp, /const _arx = !!\(card && card\._attackRx\);/);
-  assert.match(rp, /const _inRx = s\.mode === "stack" \|\| !!\(s\.pending && s\.pending\.back === "stack"\);/,
-    "an instant activated in the reaction window must keep it — read off the mode or the paused payment");
-  assert.match(rp, /execute\(\{\.\.\.s, mode:\(_arx\|\|_inRx\)\?"stack":"act", pending:null\}, card, from, idx, _arx \? rxWall\(s\) : undefined\)/,
-    "the reaction window closes under the ability, or it resolves with no wall");
-  const rx = src.slice(src.indexOf("const playRx = (i, addPaid) => setG"), src.indexOf("const playRxA = () => setG"));
-  assert.match(rx, /const _wall = inAtk \? rxWall\(s\) : \{handBlockers:0, defenders:\[\]\};/,
-    "the reaction CARD route re-derives the wall — two readers of one fact");
-  /* AND A CANCELLED PAYMENT RETURNS TO THE WINDOW IT OPENED FROM. */
-  assert.match(tp, /pending:\{card,from,idx,back:s\.mode==="stack"\?"stack":"act"\}/);
-  assert.match(src, /const cancelPay = \(\) => setG\(s=>\{ const n = \{\.\.\.s, mode:\(s\.pending&&s\.pending\.back\)\|\|"act"/,
-    "cancelling a reaction's payment hands the player an action phase over a live link");
-});
 
 test("THE CREDIT IS CONDITIONAL — the clauses that refuse stay `skip`", {skip}, () => {
   /* `fxParse` marks the "Attack Reaction - …" clause read because

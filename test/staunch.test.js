@@ -162,16 +162,15 @@ test("the answer does not stick to the next card", {skip}, () => {
 
 /* ---- BOTH BOARDS ASK, AND NEITHER RESTATES THE RULE ------------------ */
 
-test("both boards ask, and both read the ONE reader", () => {
+test("the judge asks, and reads the ONE reader", () => {
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
   const jud = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8"));
-  const htm = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-  for(const [nm, src] of [["judge.js", jud], ["index.html", htm]]){
+  for(const [nm, src] of [["judge.js", jud]]){
     assert.match(src, /addPay/, nm + " must read the cost");
     /* AND MUST ACTUALLY PAUSE. Reading `fx.addPay` without asking is a
        card that silently never gets its option — the greps below are
        both satisfied by code no tap can reach. */
-    assert.match(src, nm === "judge.js" ? /kind: "addPay"/ : /mode:"rxaddpay"/,
+    assert.match(src, /kind: "addPay"/,
       nm + " must open a real pause");
     /* PIN THE GATE, NOT THE IDENTIFIER. `playRx` is a Battle closure and
        cannot be driven from Node, so this is a source guard — and a
@@ -185,7 +184,7 @@ test("both boards ask, and both read the ONE reader", () => {
     assert.match(gate, />=/, nm + ": …and on the seat being able to afford BOTH costs");
     /* the trainer threads it through `playAtSpeed` since v4.95, which sets
        `_addPaid` for `execute` exactly as judge's commit does */
-    assert.match(src, nm === "judge.js" ? /_addPaid/ : /_EFX\.playAtSpeed\(s, c, "hand", \{window: rxWin, addPaid,/,
+    assert.match(src, /_addPaid/,
       nm + " must thread the answer to the play");
     assert.ok(!/addCostPaid/.test(src),
       nm + " must not re-derive the rider's condition — that is defSelfMet's");
@@ -206,35 +205,8 @@ test("both boards ask, and both read the ONE reader", () => {
 
 /* ---- THE TRAINER'S OWN WALL, WHICH HAD NEVER ASKED defendValue ------- */
 
-test("the trainer's DEFENDING wall goes through defendValue", () => {
-  /* `defendValue` was called from `resolveStack` alone — the wall the
-     DUMMY raises when you attack. When the PLAYER blocked, every
-     defensive self-buff built since v3.23 did nothing, which in the
-     trainer is most of the game: Sigil of Suffering blocked for 3 here
-     and 4 at the table on the same board state. */
+test("a played defence reaction's value is read after its text has run", () => {
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
-  const htm = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-  const i = htm.indexOf("const finishBlock = (s) =>");
-  assert.ok(i > 0, "finishBlock moved — re-anchor this drill");
-  const body = htm.slice(i, i + 1400);
-  assert.match(body, /defendValue\(act\(s\), c,/, "the hand wall must ask it");
-  assert.match(body, /defendValue\(act\(s\), piece,/, "and the gear wall");
-  /* THE WEAR STAYS `gearDef`'s and rides in as `base` — re-deriving
-     Guardwell, Temper, battleworn and destruction inside `defendValue`
-     would be a second copy of the wear rules (v3.24). */
-  assert.match(body, /base:gearDef\(piece\)/, "the gear wall passes its wear as the base");
-  /* AND THE PLAYED REACTION TOO. Three walls, one reader. */
-  /* TWO SINCE v4.95: the played-reaction paths ask it inside
-     `effects.playAtSpeed`, AFTER the card's text has run — judge's order,
-     which is what lets Sigil of Suffering's own arcane meet its own +1{d}. */
-  /* THE MODULE'S BODY, NOT THE CONTEXT'S (1.0 polish audit). This pin read
-     `_EFX.defendValue(` — and `makeEffects` never returned `defendValue`, so
-     the two sites it counted were two calls of `undefined`, and the first
-     player block in the trainer blanked the page. A text pin cannot tell a
-     call from a crash; test/efxsurface.test.js now asks the context. */
-  assert.equal((htm.match(/DawnEffects\.defendValue\(/g) || []).length, 2,
-    "two sites: the hand wall and the gear wall");
-  assert.ok(!/_EFX\.defendValue\(/.test(htm), "defendValue is not a member of the effects context");
   const efx = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8"));
   const pas = efx.slice(efx.indexOf("const playAtSpeed = (s, c, from, o) =>"));
   assert.ok(pas.indexOf("defendValue(act(n), c,") > pas.indexOf("n = execute(n, c, from, idx,"),

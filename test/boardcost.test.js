@@ -23,8 +23,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser.js");
 const C = require("../engine/cards.js");
 const SP = require("../engine/sparring.js");
@@ -130,12 +128,3 @@ test("a cancelled payment takes the answer with it", {skip}, () => {
   assert.ok(J.PENDING_KINDS.includes("boardcost") && J.ACTIONS.includes("boardcost"));
 });
 
-test("both boards ask: the table's sheet and the trainer's door", () => {
-  const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(HTML, /const boardcost = kindIs\("boardcost"\);/, "the table's demux has no branch for the question");
-  assert.match(HTML, /fire\(\{t:"boardcost",uid:u\}\)/, "the table's button answers with the wrong action");
-  assert.match(HTML, /g\.mode==="boardpick" \? \(<>/, "the trainer's action bar has no buttons for the question");
-  assert.equal((HTML.match(/askBoardCost\(s, card, from, idx(?:, "instant")?\)/g) || []).length, 2,
-    "the trainer's two activation doors do not both ask");
-  assert.match(HTML, /DawnParser\.boardCostOffer\(card, act\(s\)\)/, "the trainer asks its own reader, not the shared one");
-});

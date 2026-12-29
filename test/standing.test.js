@@ -230,16 +230,14 @@ test("the chain grant expires when the CHAIN closes — one shared body", {skip}
   assert.deepEqual(n.sides[1].atkBuff, [], "both seats — a chain belongs to nobody");
 });
 
-test("BOTH boards call that body — a schedule written on one board is the bug",
+test("the judge calls that body, and keeps no schedule of its own",
      {skip}, () => {
   /* v3.01's rule. The trainer closes a chain in `closeChain` AND at the
      turn boundary; judge closes it in `closeChain`. Written into one of
      them, a chain grant lasts a whole turn on the other. */
   const fs = require("fs"), path = require("path");
   const rd = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-  const html = rd("index.html"), judge = rd("engine/judge.js");
-  assert.equal((html.match(/closeChainGrants\(/g) || []).length, 2,
-    "the trainer's two chain-close sites both call it");
+  const judge = rd("engine/judge.js");
   assert.match(judge, /E\.closeChainGrants\(n\)/, "and judge's does");
 });
 

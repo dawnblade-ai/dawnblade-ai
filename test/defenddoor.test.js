@@ -19,8 +19,6 @@
    ====================================================================== */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser");
 
 const atk = (name, kw, tx) => ({name, uid: "A", power: 6, def: 0, cost: 0, pitch: 1,
@@ -56,34 +54,4 @@ test("a granted cap rides on the link, and an attack with none caps nothing", ()
     /^that attack can't/);
 });
 
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const body = (a, b) => HTML.slice(HTML.indexOf(a), HTML.indexOf(b, HTML.indexOf(a) + 10));
 
-test("the trainer's defend door asks the cap for a hand card AND a piece, before it declares", () => {
-  const tb = body("const toggleBlock = (kind,v) => setG", "const moveToReact = () => setG");
-  assert.ok(tb.length > 400, "toggleBlock moved — re-anchor");
-  assert.match(tb, /if\(on\)\{ const _cw = DawnParser\.defCapWhy\(s\.pend, declared\(\), c, false\); if\(_cw\) return L\(s, _cw \+ "\."\); \}/,
-    "a hand card is declared past a cap");
-  assert.match(tb, /const _cw = DawnParser\.defCapWhy\(s\.pend, declared\(\), gr, true\); if\(_cw\) return L\(s, _cw \+ "\."\);/,
-    "a piece of equipment is declared past a cap");
-  /* the re-block, judge's words */
-  assert.match(tb, /if\(\(you\(s\)\.chainBlocked\|\|\[\]\)\.indexOf\(gr\.uid\) >= 0\) return L\(s, `\$\{gr\.name\} already blocked this chain\.`\);/,
-    "CR 7.3.2b — a spent piece is declared again");
-  /* and the two refusals SAY so */
-  assert.match(tb, /if\(c\.def==null\) return L\(s, `\$\{c\.name\} prints no defence\.`\);/);
-  assert.match(tb, /if\(cfx\.dr\) return L\(s, `\$\{c\.name\} is a defence reaction — play it in the reaction step\.`\);/);
-  assert.doesNotMatch(tb, /c\.def==null\) return s;|cfx\.dr\) return s;/, "a silent refusal came back");
-});
-
-test("the wall RECORDS what it spent, and the turn clears it", () => {
-  const fb = body("const finishBlock = (s) =>", "const takeIt = () => setG");
-  assert.match(fb, /defSide\.chainBlocked = \[\.\.\.\(act\(s\)\.chainBlocked\|\|\[\]\),\s*\.\.\.act\(s\)\.blockG\.map\(i=>act\(s\)\.gear\[i\] && act\(s\)\.gear\[i\]\.uid\)/,
-    "the player's spent gear is never recorded, so the refusal above can never fire");
-  const nt = body("function newTurn(s){", "\n  function ");
-  assert.match(nt, /youMut\(n\)\.chainBlocked = \[\];/, "a spent piece stays spent into the next turn");
-});
-
-test("every defend-step tap reaches the door, so a dimmed card is not a dead tap", () => {
-  const ha = body("const handAct = (c,i) => {", "const peekVerb = c => {");
-  assert.match(ha, /if\(g\.bphase==="react"\) playRx\(i\);\s*else toggleBlock\("h",c\.uid\);/);
-});

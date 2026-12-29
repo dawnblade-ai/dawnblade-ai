@@ -200,17 +200,15 @@ test("a side field is not real until every ledger carries it", () => {
   assert.ok(!/wardRider/.test(code(rd("sides.js") + rd("wire.js") + rd("report.js"))), "and the retired field is gone");
 });
 
-test("BOTH BOARDS ASK THE ONE BODY — neither keeps its own ward arithmetic", () => {
+test("THE JUDGE ASKS THE ONE BODY and keeps no ward arithmetic of its own", () => {
   /* The trainer's wall is a React closure, so this half is a source scan
      and says so. What it proves is that no second copy of the arithmetic
      survives: an inline `Math.min(ward, through)` in either file is the
      drift this whole version exists to delete. */
   const fs = require("fs"), path = require("path");
   const root = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-  const html = root("index.html"), judge = root("engine/judge.js");
-  assert.ok(/_EFX\.preventDamage\(/.test(html), "the trainer must call the shared body");
+  const judge = root("engine/judge.js");
   assert.ok(/fx\.preventDamage\(/.test(judge),  "and so must judge");
-  assert.ok(!/Math\.min\(ward\s*,/.test(html), "no second copy of the arithmetic in the trainer");
   assert.ok(!/Math\.min\(ward\s*,/.test(judge), "…nor in judge");
 });
 
@@ -623,15 +621,6 @@ test("`wardTotal` is the pool PLUS the permanents", {skip}, () => {
   assert.equal(P.wardTotal(Object.assign({}, sd, {gear: [{...arms, uid: 41, destroyed: true}]})), 0);
 });
 
-test("the trainer's three ward pips all ask it", {skip}, () => {
-  const html = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "");
-  const raw = (html.match(/\b(?:me|you\(g\))\.ward\b/g) || []);
-  assert.deepEqual(raw, [],
-    "a pip reading the side field alone shows nothing for a seat whose ward is on the board");
-  assert.ok((html.match(/wardTotal\(/g) || []).length >= 3,
-    "…and the scan is alive: three sites ask the one reader");
-});
 
 /* ---- the windowed family, and the writer that forgot it --------------- */
 

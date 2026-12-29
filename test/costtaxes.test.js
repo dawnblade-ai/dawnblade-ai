@@ -26,8 +26,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 
 const P = require("../engine/parser.js");
 const J = require("../engine/judge.js");
@@ -35,7 +33,6 @@ const C = require("../engine/cards.js");
 const H = require("./helpers/judged.js");
 
 const skip = !H.hasDb() && "no cached card database";
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 const card = (n, p, uid) => Object.assign({}, C.resolveEntry(H.db(), {name: n, p, code: null, q: 1}), {uid});
 const frost = uid => ({uid, kind: "aura", card: card("Frostbite", 0, uid), spent: false});
@@ -173,17 +170,3 @@ test("DRIVEN: an ally's attack is an action — it pays the first-action tax and
   assert.ok(n.sides[0].nextTurn.every(e => e.kind !== "firstActionTax" || e.spent));
 });
 
-/* ---- 3. THE TRAINER, WHICH NO DRILL CAN DRIVE ------------------------ */
-
-test("the trainer prices every payment through ONE reader, and it knows the ally route", () => {
-  assert.match(HTML, /const payCost = \(s, card, from\) => from==="ally"\n    \? \(\(DawnParser\.allyAttack\(card\)\|\|\{\}\)\.cost \|\| 0\) \+ DawnParser\.costTaxes\(card, act\(s\), costCtx\(s, actorOf\(s\)\), "ally"\)\n    : from==="aura"\n    \? \(\(auraAtkOf\(s, card\)\|\|\{\}\)\.cost \|\| 0\) \+ DawnParser\.costTaxes\(card, act\(s\), costCtx\(s, actorOf\(s\)\), "aura"\)\n    : effCost\(card, act\(s\), costCtx\(s, actorOf\(s\)\)\);/,
-    "an ally's or an aura's attack must be priced off its own line, with its taxes (v5.01: the aura arm)");
-  const tp = HTML.slice(HTML.indexOf("const tryPlay = (card,from,idx,half)"), HTML.indexOf("const confirmPay = () => setG"));
-  assert.match(tp, /const cost = payCost\(s, card, from\);/, "tryPlay prices a play its own way again");
-  const cp = HTML.slice(HTML.indexOf("const confirmPay = () => setG"), HTML.indexOf("const cancelPay = () =>"));
-  assert.match(cp, /const need = payCost\(s, s\.pending\.card, s\.pending\.from\)-you\(s\)\.res;/,
-    "confirmPay prices an ally's attack at the ally's PLAY cost — Limpit reads covered at 0 and charges 1");
-  assert.equal((HTML.match(/payCost\(g, g\.pending\.card, g\.pending\.from\)/g) || []).length, 2,
-    "the pay chip and the statusline must quote the price confirmPay charges");
-  assert.doesNotMatch(HTML, /effCost\(g\.pending\.card/, "a display site still prices the pending card itself");
-});

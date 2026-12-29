@@ -227,20 +227,23 @@ test("crindex — the verdict counts are pinned", () => {
      pool card makes, and CR 8.6 itself, are drill-only, named by the `tokens-the-pool-never-makes` probe. */
   /* 903 -> 905, 746 -> 748 guarded AT v9.39 (J284): CR 6.5.1 and 6.5.2, the order of a player's own replacement effects: which ward goes is
      asked (`parser.wardAsk`), driven in test/wardchoice.test.js. */
-  assert.equal(rs.length, 905, "the number of distinct CR rules this project cites moved");
+  /* 905 -> 903, 748 -> 746 guarded, 154 -> 155 drill-only, 3 -> 1 UNGUARDED and 0 -> 1 prose AT R4a (docs/RELICS.md): the classic
+     page left the corpus. No rule lost its drill: what moved are four SECTION numbers its comments cited, and every rule under
+     them that the judge runs is still guarded. */
+  assert.equal(rs.length, 903, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
-  assert.equal(by(rs, "guarded").length,  748, "guarded count moved");
-  assert.equal(by(rs, "UNGUARDED").length,  3, "UNGUARDED count moved");
-  assert.equal(by(rs, "drill-only").length, 154, "drill-only count moved");
+  assert.equal(by(rs, "guarded").length,  746, "guarded count moved");
+  assert.equal(by(rs, "UNGUARDED").length,  1, "UNGUARDED count moved");
+  assert.equal(by(rs, "drill-only").length, 156, "drill-only count moved");
   assert.equal(by(rs, "prose").length, 0, "prose count moved");
 });
 
 /* A COUNT IS NOT A SET. Two rules swapping buckets keeps every number
    above intact, which is exactly the shape v3.98's qualifier census had to
    fix — so the members are pinned too. */
-test("crindex — the UNGUARDED set is the three section pointers, by name", () => {
+test("crindex — the UNGUARDED set is the one section pointer, by name", () => {
   const rs = idx();
-  assert.deepEqual(by(rs, "UNGUARDED"), ["4.3.1", "4.4", "7"],
+  assert.deepEqual(by(rs, "UNGUARDED"), ["7"],
     "a rule crossed into UNGUARDED, or one of the section pointers grew a drill. " +
     "READ THE SITE FIRST — an UNGUARDED verdict is a LEAD, not a finding: it " +
     "measures CITATION coverage, and v3.17's own first run had a false alarm " +
@@ -292,6 +295,6 @@ test("crindex --check passes, and it is the gate that could not before", () => {
   const out = execFileSync(process.execPath,
     [path.join(ROOT, "tools", "crindex.js"), "--check"],
     {cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024});
-  assert.match(out, /check: the UNGUARDED set is exactly the 3 allowed section pointers/,
+  assert.match(out, /check: the UNGUARDED set is exactly the 1 allowed section pointer/,
     "`--check` no longer reports a clean verdict");
 });

@@ -35,8 +35,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser.js");
 const C = require("../engine/cards.js");
 const E = require("../engine/effects.js");
@@ -316,41 +314,6 @@ test("the question's refusals, and the AI answers through a reader with its own 
 /* a 1{p} card printing blood debt and nothing else (a drill twin) */
 function twinCard(name, tx){ return {...H.card("Fry", 3), name, tx, kw: ["Blood Debt"]}; }
 
-/* ---- THE TRAINER'S QUESTION, cut out of index.html and run ------------ */
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-test("the trainer asks the same reader, a decline is an answer, and the table has the buttons", {skip}, () => {
-  H.db();
-  const a = HTML.indexOf("const maybeBanCost = (s,card,from,idx) => {");
-  const b = HTML.indexOf("const maybeUsurp = (s,card,from,idx) => {");
-  assert.ok(a > 0 && b > a, "maybeBanCost .. maybeUsurp moved — re-anchor this drill");
-  const calls = [];
-  let held = null;
-  const T = new Function("act", "DawnParser", "DawnPrompts", "maybeCharge", "setG",
-    HTML.slice(a, b) + "\nreturn {maybeBanCost, confirmBanCost};")(
-    s => s.sides[0], P, PM, (s) => { calls.push(s); return {...s, charged: true}; },
-    f => { held = f(held); });
-  const scrap = staged("Looking for a Scrap", "sc1");
-  const g = start({hand: [scrap], grave: [fry("g1")]});
-  const q = T.maybeBanCost(g, scrap, "hand", 0);
-  assert.equal(q.mode, "bancostpick", "the trainer asked nothing");
-  assert.deepEqual(q.pending.uids, ["g1"]);
-  held = q; T.confirmBanCost(null);
-  assert.equal(held._banCostUid, null, "the decline does not ride on the state");
-  held = q; T.confirmBanCost("g1");
-  assert.equal(held._banCostUid, "g1", "the answer does not ride on the state");
-  assert.equal(calls.length, 2, "an answer does not go on to the next cost");
-  const plain = T.maybeBanCost(start({hand: [scrap]}), scrap, "hand", 0);
-  assert.ok(plain.charged && plain.mode !== "bancostpick", "an empty graveyard asked the trainer a question");
-  const wpn = T.maybeBanCost(g, scrap, "weapon", 0);
-  assert.ok(wpn.charged, "a swing was asked a play cost");
-  assert.match(HTML, /const bancost = kindIs\("bancost"\);/, "the table's demux has no branch for the question");
-  assert.match(HTML, /fire\(\{t:"bancost",uid:u\}\)/, "the table's button answers with the wrong action");
-  assert.match(HTML, /fire\(\{t:"bancost",uid:null\}\)/, "the table has no Decline");
-  assert.match(HTML, /g\.mode==="bancostpick" \? \(<>/, "the trainer's action bar has no buttons for the question");
-  /* the trainer's own routes into the shared facts */
-  assert.match(HTML, /n = _EFX\.noteAttacked\(n, 0\);/, "the dummy's swing does not count as an attack");
-  assert.match(HTML, /n = _EFX\.creditHeroDmg\(n, 1 - actorOf\(n\), through\);/, "the dummy's damage is not credited");
-});
 
 /* ---- USURP'S +2 IN THE READERS (Usurp open item b) --------------------- */
 

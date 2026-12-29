@@ -185,10 +185,7 @@ test("the turn-scoped check asks for a real discard — DRIVEN, one body", {skip
   /* the ACTOR's graveyard, never seat 0's */
   assert.equal(E.had6ThisTurn(at([], {actor: 1, sides: [{grave: [{...big, _gy: 5, _disc: true}]}, {grave: []}]})), false,
     "a rules question belongs to the ACTOR, not to seat 0");
-  /* and both contexts hand THIS body to `execute` */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const jd = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
-  assert.match(html, /const had6ThisTurn = DawnEffects\.had6ThisTurn;/, "the trainer wrote its own copy again");
   assert.match(jd, /had6ThisTurn: E\.had6ThisTurn,/, "judge wrote its own copy again");
 });
 
@@ -369,8 +366,7 @@ test("the token mint stamps the token's own printed clock", {skip}, () => {
     "token it also inflates every 'auras you control' count on the board");
 });
 
-test("neither board carries a second description of the sweep", {skip}, () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+test("the engine carries no second description of the sweep", {skip}, () => {
   const efx = fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8");
   /* The rule lives in effects.js and nowhere else. A board that re-reads
      the printed line to find these tokens is the second sweep coming
@@ -381,11 +377,6 @@ test("neither board carries a second description of the sweep", {skip}, () => {
   const decomment = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   assert.ok(!/at the start of your turn, destroy this/i.test(decomment(efx)),
     "effects.js works off the `sd` stamp, not off a re-read of the printed line");
-  const live = decomment(html);
-  assert.ok(!/\.board\s*\|\|\s*\[\]\)\.filter\(b\s*=>\s*\/at the start of your turn/i.test(live),
-    "the trainer must not re-grow its own start-of-turn sweep");
-  assert.ok(/DawnEffects\.sweepArena/.test(live),
-    "the trainer reaches the shared sweep");
 });
 
 /* Slice to the END of the function, not a fixed byte count: adding the
@@ -576,13 +567,6 @@ test("the gate can still fire — the clause grants the keyword", {skip}, () => 
     "just turn the card off, which is the opposite error");
 });
 
-test("the trainer asks whether dominate is ACTIVE, not whether it is mentioned", {skip}, () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /const dominating = hasKwNow\(card,"dominate"\) \|\| \(n\._kwGrant\|\|\[\]\)/,
-    "dummyDefence must read hasKwNow plus this resolution's granted keywords");
-  assert.ok(!/hasKw\(card,"dominate"\)/.test(html),
-    "the bare hasKw reading is what held the defender to one card on every Pulping swing");
-});
 
 /* ---- A BLOCK HAS NO PLAY ---------------------------------------------- */
 
@@ -591,11 +575,6 @@ test("Test of Might cannot be played as an action", {skip}, () => {
   const T = require("../engine/types.js");
   assert.equal(T.isBlock(tom), true, "Test of Might is a Block");
   assert.equal(T.isPlayable(tom), false, "and a Block has no play at all");
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /DawnTypes\.isBlock\(card\)/,
-    "tryPlay must refuse a Block — otherwise it is a free 0-cost play that spends " +
-    "an action point and does nothing. judge.js has refused it since v2.47; the " +
-    "trainer never did, and Kayo runs two copies.");
 });
 
 /* ---- A CARD IN HAND WITH AN ACTIVATED ABILITY -------------------------- */
@@ -647,31 +626,8 @@ test("a defence bonus raised before the block reaches the wall", {skip}, () => {
   assert.equal(E.defendValue(rebuilt.sides[0], rally, {}) - printed, 3,
     "held on the SIDE, so a state rebuild that names no bonus map cannot lose it");
 
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const code = html.replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.ok(!/\bdefBonus\b/.test(code),
-    "and no second per-defender map survives in the trainer to be forgotten again");
-  assert.ok(/const finishBlock = \(s\) => \{/.test(code),
-    "so the wall is told nothing — `defendValue` counts the `defMod` itself");
 });
 
-test("the hand-ability route is wired, and nothing is named", {skip}, () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /const handPow = c =>/, "the synthetic ability card");
-  assert.match(html, /const handAbilityOK = \(s, c\) =>/, "and the question of whether it is live now");
-  assert.match(html, /const activateHand = c => setG/, "and the reducer");
-  assert.match(html, /y\.hand\.forEach\(c => \{ const hp = handPow\(c\)/,
-    "peekables must span it, or the preview fails silently while the tap still arms");
-  assert.match(html, /hand\.flatMap\(handCell\)/,
-    "the ability is its own cell — one tap target cannot mean two things");
-  /* THE DEFENCE BUFF STILL MUST NOT GO THROUGH `runOps` — that case only
-     LOGS (v4.53's `defBuffOf` header) — and as of v4.53 the trainer does
-     not route it either: `activateHandAbility` lands it on the card. */
-  assert.ok(!/r\.dbuff/.test(html),
-    "the shared body lands the +{d}; a caller that routes one is a second record of it");
-  for(const nm of ["Agile Windup", "Rally the Coast Guard"])
-    assert.ok(!new RegExp('"' + nm + '"').test(html), `${nm} must not be special-cased by name`);
-});
 
 test("the ability reader claims exactly the cards that print one", {skip}, () => {
   /* Five pool cards, found by reading text — three of them nothing to do

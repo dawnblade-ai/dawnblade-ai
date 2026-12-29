@@ -36,7 +36,6 @@ const B = require("../engine/build.js");
 const H = require("./helpers/judged.js");
 
 const skip = !H.hasDb() && "no cached card database";
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 /* ---- fixtures ------------------------------------------------------ */
 
@@ -255,27 +254,4 @@ test("DRIVEN: the seat with nobody in it answers the first candidate — the old
 
 /* ---- 3. THE TRAINER, WHICH NO DRILL CAN DRIVE ------------------------ */
 
-const TRY = HTML.slice(HTML.indexOf("const tryPlay = (card,from,idx,half)"), HTML.indexOf("const confirmPay = () => setG"));
 
-test("the trainer asks the one reader, after every legality and before the payment", () => {
-  /* THE WHOLE STATEMENT, not the name (v4.55): `null && DawnPrompts.…`
-     keeps the name intact and never asks. */
-  const ask = TRY.indexOf("const _dcq = DawnPrompts.discCostChoice(card, act(s));\n      if(_dcq) return L({...s, mode:\"discpick\"");
-  assert.ok(ask > 0, "tryPlay never asks which card the discard cost spends");
-  assert.ok(ask > TRY.indexOf("DawnParser.abDiscardCost(card)"),
-    "asked before the refusal for an unpayable cost — a refused activation would be asked a question");
-  assert.ok(TRY.indexOf("const cost = payCost(s, card, from);") > 0, "tryPlay's cost line moved — re-anchor this drill");
-  assert.ok(ask < TRY.indexOf("const cost = payCost(s, card, from);"),
-    "asked after the payment opens — the cost is settled before the payment");
-  assert.match(TRY, /if\(s\._discCostUid == null\)\{/, "the question must be asked once, not again after it is answered");
-  assert.match(TRY, /s\.mode==="discpick"\|\|/, "a tap during the question plays a card");
-});
-
-test("the answer re-enters tryPlay, and the cancels take it back", () => {
-  const conf = HTML.slice(HTML.indexOf("const confirmDiscCost = uid =>"), HTML.indexOf("const cancelDiscCost = () =>"));
-  assert.match(conf, /_discCostUid:uid/, "the answer does not ride on the state");
-  assert.match(conf, /tryPlay\(pk\.card, pk\.from, pk\.idx\)/, "the answer does not re-enter tryPlay — every gate above it is skipped");
-  assert.match(conf, /\(pk\.uids\|\|\[\]\)\.indexOf\(uid\) < 0/, "an answer naming a card nobody offered is accepted");
-  assert.match(HTML, /const cancelPay = [^\n]*delete n\._discCostUid;/, "a cancelled payment leaves the discard declared");
-  assert.match(HTML, /g\.mode==="discpick" \? \(<>/, "the action bar has no buttons for the question");
-});

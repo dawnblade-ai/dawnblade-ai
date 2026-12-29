@@ -25,8 +25,6 @@
    ====================================================================== */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser");
 const H = require("./helpers/judged.js");
 
@@ -250,35 +248,3 @@ test("PREMISE: no pool reaction emits a `defBuff` op, so neither board extracts 
   assert.deepEqual(bad, []);
 });
 
-/* ---- THE FOUR DOORS ASK THE ONE BODY ------------------------------------ */
-
-test("every instant-speed door in the trainer goes through `playAtSpeed`", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "");
-  const door = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a) + 10));
-  const hand = door("const playRx = (i, addPaid) => setG", "const playRxA = () => setG");
-  const ars  = door("const playRxA = () => setG", "const playArsenalInstant = () => setG");
-  const ai   = door("const playArsenalInstant = () => setG", "const playFoeTurnRx = i => setG");
-  const ft   = door("const playFoeTurnRx = i => setG", "const foePassWindow = ");
-  assert.match(hand, /_EFX\.playAtSpeed\(s, c, "hand", \{window: rxWin,/);
-  /* THE HAND DOOR'S OWN TWO QUESTIONS, both about what the hand could
-     raise — the refusal and the additional-cost offer. Asked of the pool
-     alone, a reaction the body would happily pitch for is refused before
-     it is reached, and Staunch Response's choice is never offered on the
-     opponent's turn, when nothing floats. */
-  assert.match(hand, /const bank = act\(s\)\.res \+ DawnParser\.payCeiling\(act\(s\), c\);\s*if\(bank < cost\) return L\(s,/);
-  assert.match(hand, /if\(addPaid === undefined && fx\.addPay && bank >= cost \+ fx\.addPay\.cost\)/);
-  assert.match(ars,  /_EFX\.playAtSpeed\(s, c, "arsenal", \{window: "attack-reaction",/);
-  assert.match(ars,  /_EFX\.playAtSpeed\(s, c, "arsenal", \{window: "defense-reaction",/);
-  assert.match(ai,   /_EFX\.playAtSpeed\(s, c, "arsenal", \{window: "instant"\}\)/);
-  assert.match(ft,   /_EFX\.playAtSpeed\(s, c, "hand", \{window: "instant"\}\)/);
-  /* AND NONE OF THEM CHARGES OR RESOLVES ON ITS OWN ANY MORE — the four
-     shapes that were each door's private copy */
-  for(const [nm, body] of [["playRx", hand], ["playRxA", ars], ["playArsenalInstant", ai], ["playFoeTurnRx", ft]]){
-    assert.ok(body.length > 300, nm + " anchors moved");
-    assert.doesNotMatch(body, /c\.cost\|\|0/, nm + " prices the printed cost again");
-    assert.doesNotMatch(body, /runOps\(/, nm + " resolves through runOps again — nothing is recorded");
-    assert.doesNotMatch(body, /_EFX\.attackRx\(/, nm + " calls attackRx directly again");
-    assert.doesNotMatch(body, /float resources|not enough floating/, nm + " asks for floating resources again (RULING 2026-08-01)");
-  }
-});

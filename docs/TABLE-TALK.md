@@ -44,7 +44,7 @@ below `TableBoard` in index.html; `tools/talk.js` is the drill (page.js runs it 
 **How to run the shop for this mission** (deps as tools/page.js's header, incl. `@fontsource/caveat`; `PAGE_DEPS=<scratch>/pagedeps
 NODE_PATH=/opt/node22/lib/node_modules`; `open({query:"?talk=1"})` — the leading `?` matters):
 - `node tools/talk.js` — the new table's drill, three phones (~4 min); `SAB=pad|private|glimpse|result` must FAIL a row.
-- `node --test test/announce.test.js test/local.test.js test/glide.test.js` — the announcer, the pace, the flight.
+- `node --test test/announce.test.js test/local.test.js` — the announcer, the pace.
 - To LOOK at it with real card art: `page.route(/amazonaws\.com/, …)` fetching each URL with `curl` into a scratch
   cache and fulfilling it, then `page.reload()` and wait for `.hgrid .hcard`; then `talkTo(page)`. A loop that clicks the
   hub's buttons by label (/no response|any blocks|no block|end turn|leave it empty|pass/) while no `[data-talk-call]` is

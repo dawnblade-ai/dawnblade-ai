@@ -46,18 +46,13 @@ const B = require("../engine/build");
 const GM = require("../engine/game");
 const PR = require("../engine/parser");
 const RNG = require("../engine/rng");
-const { loadData, html } = require("./helpers/extract");
+const { loadData } = require("./helpers/extract");
 
 const CACHE = require("./helpers/extract").cardDbPath();
 const skip = !fs.existsSync(CACHE) && "no cached DB — run: node tools/audit.js";
 const W = loadData();
 
-/* ---- THE MIRROR --------------------------------------------------------
-   Compared as a FIELD MAP — key to expression — rather than as text. The
-   two blocks sit in different surroundings (the loader filters records
-   before it maps them) and carry different comments, so a whole-body
-   textual comparison would be noise. What has to agree is what each field
-   is read from, and that is exactly what this extracts. */
+/* ---- THE CARD SHAPE: `mapDbCard`'s literal, read as a field map (key -> expression) ---- */
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /* The object literal containing `anchor`, as {key: expression}. Comments
@@ -100,19 +95,9 @@ function fieldMap(src, anchor){
   return map;
 }
 
-test("the loader in index.html maps every field exactly as cards.js does", () => {
+test("the card shape `mapDbCard` writes is pinned, field by field", () => {
   const engine = fs.readFileSync(path.join(__dirname, "..", "engine", "cards.js"), "utf8");
-  const page = html();
   const a = fieldMap(engine, "n:c.name");
-  const b = fieldMap(page, "n:c.name");
-
-  assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort(),
-    "engine/cards.js and index.html's loader carry DIFFERENT FIELDS — the Node tools "
-    + "and the phone are resolving different cards, and each will agree with itself");
-  for(const k of Object.keys(a))
-    assert.equal(b[k], a[k],
-      `field "${k}" is read differently: cards.js has ${a[k]}, index.html has ${b[k]}`);
-
   /* Pinned, so ADDING a field is a deliberate edit here — which is where
      the reminder to bump DATA_VER belongs, because a warm cache written
      under the old schema will not carry it. `ty` is the standing example:
@@ -126,30 +111,9 @@ test("the loader in index.html maps every field exactly as cards.js does", () =>
      halves for free with no choice offered. */
   assert.deepEqual(Object.keys(a).sort(),
     ["c", "cx", "d", "gkw", "hp", "hz", "int", "kw", "n", "p", "pr", "prs", "pw", "tt", "tx", "ty"],
-    "the card shape changed — mirror it in BOTH files and bump DATA_VER");
+    "the card shape changed — pin it here and bump DATA_VER");
 });
 
-test("the printing loop is mirrored too — it decides which face a card wears", () => {
-  /* `prs` is what puts a card on its Silver Age printing instead of
-     whatever the database listed first. Drift here is not a rules bug, it
-     is fifteen decks showing four different art treatments side by side,
-     and only on the phone. */
-  const engine = fs.readFileSync(path.join(__dirname, "..", "engine", "cards.js"), "utf8");
-  const norm = s => stripComments(s).replace(/\s+/g, "");
-  const grab = src => {
-    const c = stripComments(src);
-    const i = c.indexOf("(c.printings||[]).forEach");
-    assert.ok(i > 0, "printing loop not found");
-    let depth = 0, end = i;
-    for(; end < c.length; end++){
-      if(c[end] === "{") depth++;
-      else if(c[end] === "}"){ depth--; if(depth === 0) break; }
-    }
-    return norm(c.slice(i, end + 1));
-  };
-  assert.equal(grab(html()), grab(engine),
-    "the printing loop drifted — the phone and the tools would pick different art");
-});
 
 /* ---- THE NUMBERS ------------------------------------------------------- */
 

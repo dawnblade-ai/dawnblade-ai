@@ -281,15 +281,14 @@ test("judge refuses heave where the printed gate is not met", {skip}, () => {
     /that card cannot be heaved/, "and the one costing 9 with 3 in the pool is not");
 });
 
-test("both boards ask the ONE body, and neither restates the rule", () => {
+test("the judge asks the ONE body and does not restate the rule", () => {
   /* A schedule, a route and a gate are all written per board (v3.01,
      v3.04), so the thing to check is not that both have code — it is that
      both delegate. Comments stripped: a grep is satisfied by a comment. */
   const fs = require("fs"), path = require("path");
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
   const jud = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8"));
-  const htm = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-  for(const [nm, src] of [["judge.js", jud], ["index.html", htm]]){
+  for(const [nm, src] of [["judge.js", jud]]){
     assert.match(src, /heaveOffer\(/, nm + " must ask whether the offer stands");
     assert.match(src, /\.heave\(/, nm + " must perform it through the shared body");
     /* SCAN THE HEAVE SLICES, NOT THE WHOLE FILE. `index.html` bridges
@@ -302,13 +301,6 @@ test("both boards ask the ONE body, and neither restates the rule", () => {
     for(let i = src.indexOf("heave"); i >= 0; i = src.indexOf("heave", i + 1))
       slices.push(src.slice(Math.max(0, i - 400), i + 400));
     assert.ok(slices.length >= 2, nm + " must actually mention heave more than once");
-    /* AND THE TRAINER MUST OFFER IT ON SCREEN. Deleting only the button
-       leaves `doHeave` in the file, so the two delegation greps above are
-       both satisfied by code no tap can reach — a dead affordance reads
-       as a broken screen, not as a rule. */
-    if(nm === "index.html")
-      assert.match(src, /onClick=\{doHeave\}/,
-        "the arsenal statusline must render a heave button");
     for(const sl of slices){
       assert.ok(!/arsEmpty|heaveOf\(/.test(sl),
         nm + " must not re-derive the gate near a heave site — one reader, in effects.js");
@@ -373,7 +365,7 @@ test("a card heaved face up FIRES its face-up trigger", {skip}, () => {
     "site is silent again, which is what v3.71 recorded and v4.05 closed");
 });
 
-test("both boards call it — neither heave site is the silent one", {skip}, () => {
+test("the judge's heave site fires the face-up trigger", {skip}, () => {
   /* A CLAIM ABOUT TWO CALL SITES, and one of them lives in a babel block
      no drill can execute. judge's half is DRIVEN below; the trainer's is
      pinned as source, precisely enough that deleting the call breaks this
@@ -382,20 +374,16 @@ test("both boards call it — neither heave site is the silent one", {skip}, () 
   const fs = require("fs"), path = require("path");
   const ROOT = path.join(__dirname, "..");
   const jd = fs.readFileSync(path.join(ROOT, "engine", "judge.js"), "utf8");
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
   const jHeave = jd.slice(jd.indexOf("E.heave(n, seat, a.uid)"));
   assert.match(jHeave.slice(0, 1400), /fx\.faceUpArsenal\(s2, \[\], "Heave", "hand", true\)/,
     "judge's arsenal step no longer fires the face-up trigger after a heave");
 
-  const tHeave = html.slice(html.indexOf("DawnEffects.heave(s, 0, off.uid)"));
-  assert.match(tHeave.slice(0, 1200), /faceUpArsenal\(\{\.\.\.n, actor:0\}, \[\], "Heave", "hand", true\)/,
-    "the trainer's arsenal step no longer fires it");
 
   /* AND THE ZONE IS "hand", NEVER "deck". Heave takes the card from hand;
      a default of "deck" would fire Back Alley Breakline's from-the-deck
      trigger off every heave (v3.72's rule, v3.79's card). */
-  assert.ok(!/faceUpArsenal\([^)]*"Heave",\s*"deck"\)/.test(jd + html),
+  assert.ok(!/faceUpArsenal\([^)]*"Heave",\s*"deck"\)/.test(jd),
     "a heave now claims to put from the DECK — that pays an action point off " +
     "Back Alley Breakline for a card that came out of the hand");
 });

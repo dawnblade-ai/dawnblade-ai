@@ -31,7 +31,6 @@ const EF = require("../engine/effects.js");
 const C  = require("../engine/cards.js");
 const W  = require("../engine/wire.js");
 const H  = require("./helpers/judged.js");
-const fs = require("fs");
 const path = require("path");
 
 const POOL = path.join(__dirname, "..", "data", "pool.js");
@@ -500,55 +499,6 @@ test("`ctrEnd` survives the wire", () => {
     "the round trip changed the fingerprint, which is the desync the bump exists to refuse");
 });
 
-/* ---- the sheet is ONE BODY, and the table has one at all -------------- */
-
-test("the prompt sheet is shared, and BOTH boards render it", () => {
-  /* THE TABLE HAD NO SHEET (v4.44). `judge.legal` freezes the game for
-     both seats while a prompt is live and refuses everything but the five
-     answering actions — so a card that asked its controller a question was
-     a hard livelock on the board this project calls CR-exact, and the word
-     "prompt" did not appear once in `TableBoard`. v3.01's shape at the
-     scale of an interaction layer.
-
-     A SOURCE SLICE ROTS WHERE A RULE MOVES (v3.22, v3.28) — so what is
-     pinned here is the thing that cannot be satisfied by finding nothing:
-     ONE `.psheet` in the file, and TWO renders of the component. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const count = re => (html.match(re) || []).length;
-  assert.equal(count(/className="psheet"/g), 1,
-    "a second copy of the sheet's markup appeared — that is the mirror that let the "
-    + "peek dock's measurement exist on one board and not the other (v2.52)");
-  assert.equal(count(/function PromptSheet\(/g), 1);
-  assert.equal(count(/<PromptSheet /g), 2,
-    "one of the two boards stopped rendering the sheet");
-  /* A TEXTUAL SCAN CANNOT TELL A LIVE RENDER FROM A NEUTERED ONE (v4.00,
-     verbatim: `if(false && …)` keeps the name intact). Wrapping either
-     render in a literal-false gate came back SILENT against the count
-     alone, so that one shape is refused by name — and the reach of the
-     scan ends there, which is stated rather than papered over. The
-     property that actually matters is carried by the DRIVEN census in the
-     next drill: every action judge accepts, the table can send. */
-  assert.equal(/(?:false|null|undefined)\s*&&\s*<PromptSheet /.test(html), false,
-    "a PromptSheet render is behind a literal-false gate — the sheet is on the page "
-    + "and dead, which is exactly how the table came to have none at all");
-  /* AND EVERY ANSWERING ACTION IS REACHABLE FROM THE TABLE, which is the
-     half a component count cannot see: the trainer answers with closures
-     and the table has to SEND each one. */
-  for(const a of ["promptSel", "promptChoose", "promptConfirm", "promptDecline",
-                  "promptTakeBack"])
-    assert.ok(new RegExp('t:"' + a + '"').test(html),
-      "the table cannot send `" + a + "` — a sheet needing it is a livelock there");
-});
-
-test("every prompt action judge accepts is one the table can send", () => {
-  /* THE CENSUS, not the list (v3.35's `PENDING_KINDS`, v4.17's partition).
-     A sixth answering action added to judge and forgotten in the table is
-     exactly the defect above, arriving again. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const missing = H.J.PROMPT_ACTIONS.filter(a => !new RegExp('t:"' + a + '"').test(html));
-  assert.deepEqual(missing, [],
-    "judge accepts prompt actions the table has no control for: " + missing.join(", "));
-});
 
 test("the armed wipe's feed line names the seat whose weapons they are (v5.00)", () => {
   /* The SUBJECT is the card's printed phrase — "weapons you control" — and

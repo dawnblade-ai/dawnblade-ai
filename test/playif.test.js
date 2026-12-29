@@ -162,11 +162,7 @@ test("the evaluator answers every kind the pool emits, and refuses one it does n
   P.fxReset();
 });
 
-test("ONE evaluator: the trainer asks the shared body, and so do both contexts", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /const playIfOk = DawnEffects\.playIfOk;/, "the trainer wrote its own evaluator again");
-  assert.match(html, /if\(pif && !playIfOk\(s, card\)\) return L\(s, `\$\{card\.name\} can't be played — \$\{pif\.why\}\.`\);/,
-    "the trainer's door stopped asking it");
+test("ONE evaluator: the table asks the shared body", () => {
   const jd = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(jd, /if\(!E\.playIfOk\(\{\.\.\.g, actor: seat\}, c\)\)/, "the table stopped asking it");

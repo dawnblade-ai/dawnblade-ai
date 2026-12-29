@@ -295,11 +295,10 @@ test("the declaration does not stick to the next card", {skip}, () => {
 
 /* ---- 5. BOTH BOARDS ASK --------------------------------------------- */
 
-test("both boards ask, and neither restates what a half is", () => {
+test("the judge asks, and does not restate what a half is", () => {
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/\/?[^\n]*/g, "");
   const jud = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8"));
-  const htm = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-  for(const [nm, src] of [["judge.js", jud], ["index.html", htm]]){
+  for(const [nm, src] of [["judge.js", jud]]){
     assert.match(src, /isSplit\(/, nm + " must ask whether the card is one");
     assert.match(src, /splitHalves\(/, nm + " must read the halves from the one reader");
     assert.match(src, /_half/, nm + " must thread the answer to the play");

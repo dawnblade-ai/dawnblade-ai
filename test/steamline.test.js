@@ -28,7 +28,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
 const path = require("path");
 const H = require("./helpers/judged.js");
 const P = require("../engine/parser.js");
@@ -36,7 +35,6 @@ const B = require("../engine/build.js");
 const J = require("../engine/judge.js");
 
 const skip = !H.hasDb() && "no cached DB";
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 const LINE = "Action - {r}{r}: If this has no steam counters, put a steam counter on it. Go again";
 
@@ -209,21 +207,6 @@ test("`abCtrGateFails` names the printed kind, and only when EVERY gate fails", 
   assert.equal(P.ctrLabel("steam"), "steam");
 });
 
-/* ---- 5. THE TRAINER ASKS THE SAME QUESTION -------------------------- */
-
-test("the trainer's `tryPlay` refuses the paid no-op too", () => {
-  /* A SOURCE SCAN CANNOT TELL A LIVE CHECK FROM A NEUTERED ONE (v4.00), so
-     the WHOLE conditional is pinned, opening paren included (v4.55) — an
-     `if(… && false)` fails it. The live property is judge's, driven above;
-     this pins that the trainer did not quietly go back to asking nothing. */
-  const i = HTML.indexOf("const tryPlay = (card,from,idx,half)");
-  const j = HTML.indexOf("const confirmPay = () => setG");
-  assert.ok(i > 0 && j > i, "tryPlay is bounded");
-  const body = HTML.slice(i, j);
-  assert.ok(body.includes("{ const _cg = DawnParser.abCtrGateFails(act(s), card);\n"
-                        + "      if(_cg) return L(s, "),
-    "tryPlay asks `abCtrGateFails` of the ACTING side and returns on it");
-});
 
 /* ---- 6. WHAT THE FIRST SABOTAGE PASS FOUND ---------------------------
    Four came back SILENT and three were fixtures that could not express

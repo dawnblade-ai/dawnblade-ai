@@ -168,14 +168,7 @@ test("a REAL weapon still swings, and is not sent down the ability route", {skip
     "a printed weapon is legal to swing");
 });
 
-test("the TRAINER has always asked the same question", {skip: false}, () => {
-  /* AND IT IS WHY THE BUG WAS INVISIBLE IN SOLO PLAY. `index.html` gates
-     its swing route on `isWeapon` and its ability route on `gr.pow`, and
-     `build.js` builds the powCard off `isWeapon` too — three readers
-     agreeing, and judge was the fourth asking something else. */
-  const html = fs.readFileSync(__dirname + "/../index.html", "utf8");
-  assert.match(html, /isWeapon\(gr\)&&!gr\.destroyed/,
-    "the trainer's swing route is power-gated");
+test("build.js decides the ability route off the same predicate", {skip: false}, () => {
   const bld = fs.readFileSync(__dirname + "/../engine/build.js", "utf8");
   /* TWO NAMED DOORS BESIDE IT, and both are narrow: `_armed` (v2.34, an
      arsenal put on a weapon) and `_wLine` (v4.63, a weapon that ALSO prints

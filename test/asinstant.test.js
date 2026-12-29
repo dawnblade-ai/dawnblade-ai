@@ -246,49 +246,6 @@ test("an INSTANT in the arsenal needs no grant (CR 8.1.6)", {skip}, () => {
     "the GRANT itself correctly declines it — an Instant is not an action card");
 });
 
-test("the TRAINER's arsenal route asks the SHARED reader, not a second copy", {skip}, () => {
-  /* A SOURCE SCAN, AND ITS WEAKNESS IS STATED. `playArsenalInstant` is a
-     `setG` closure inside `Battle`, so no drill can drive it — the same
-     compromise mirror.test.js and actor.test.js already make, and the
-     reason this route went four versions with no drill at all.
-
-     WHAT IT PINS is the thing that actually went wrong: the trainer had
-     a HAND-ROLLED copy of her printed line (`isAttack(c)` plus a pitch
-     test) beside the table's copy in `judge.legal`, and the two read
-     DIFFERENT FIELDS — `tt` against the structured array. Two
-     descriptions of one rule that can disagree about a card is the
-     no-mirror rule broken in the trainer.
-
-     Comments are stripped first: this file's own prose names both the
-     helper and the zone, and a guard a comment can satisfy is a guard
-     that has stopped asking. */
-  const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  const m = src.match(/const playArsenalInstant\b[\s\S]*?\n  \}\);/);
-  assert.ok(m, "playArsenalInstant moved — re-anchor this guard rather than letting it " +
-    "pass by finding nothing, which is how a source scan lies");
-  const body = m[0];
-
-  assert.match(body, /playsAsInstant\(/,
-    "the trainer must ask the shared reader — a second copy of her printed line here is " +
-    "free to disagree with the table's about which cards she may play");
-  assert.match(body, /zone\s*:\s*["']arsenal["']/,
-    "and it must name the ARSENAL: her line grants over that zone specifically, and the " +
-    "reader denies a zone it was not told about");
-  assert.ok(!/if\(isAttack\(c\)\)\s*return/.test(body),
-    "the hand-rolled `isAttack` gate is the second copy — it reads `tt` where the shared " +
-    "reader reads the structured array (v2.44), so it is the one that is wrong when they differ");
-
-  /* AND IT MUST STILL HONOUR AN INSTANT ON ITS OWN TYPE (CR 8.1.6). The
-     grant covers action cards only, so a route that asks about the grant
-     ALONE refuses a blue Instant set in the arsenal — a line of play the
-     trainer already had, and one the table allows for every hero. Driven
-     at the table by the drill above; here the trainer's own closure can
-     only be read. */
-  assert.match(body, /isInstantT\(/,
-    "the trainer's arsenal route must let an INSTANT through on its own printed type — " +
-    "asking only about the grant loses a line of play the table still allows");
-});
 
 /* ---- THE CLASS-AWARE TURN HISTORY (v3.38) ---------------------------
    `hist.non` counts non-attacks and records no CLASS, so Snapback's "if

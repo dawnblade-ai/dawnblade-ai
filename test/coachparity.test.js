@@ -52,12 +52,6 @@ function hand(n, names){ const sd = n.sides[0]; sd.deck.push(...sd.hand.filter(B
   for(const nm of names){ const c = take(sd, nm); assert.ok(c, "pool card " + nm); sd.hand.push(c); }
   if(sd.arsenal && n.arsenalFor !== 0){ sd.deck.push(sd.arsenal); sd.arsenal = null; } return sd.hand; }
 
-test("the trainer hands the Coach the four judge readers", () => {
-  const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const ctxLine = src.split("\n").find(l => l.includes("<Advisor g={g} ctx={{window:g.mode"));
-  assert.ok(ctxLine, "the trainer's Advisor ctx");
-  for(const k of Object.keys(READERS)) assert.ok(ctxLine.includes(k + ":DawnJudge." + k), "ctx passes " + k);
-});
 
 test("SPXFLIPCRUSH: no hero power coached onto a face-down card without crush; still coached onto crush", () => {
   const n0 = find("bravo", n => actHit(n) && n.sides[0].arsenal && !n.sides[0].arsenal._faceUp && J.legal(n, {t: "activate", from: "hero", uid: "hpow"}, 0) == null);

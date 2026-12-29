@@ -145,14 +145,12 @@ test("driven: it is the TURN-PLAYER's own end phase that settles it", {skip}, ()
 
 /* ---- 3. ONE BODY, BOTH BOARDS ---------------------------------------- */
 
-test("both boards call the shared body — neither restates it", () => {
+test("the judge calls the shared body and does not restate it", () => {
   /* v3.01/v3.17: a schedule written per board is how this bug happened.
      A comment saying "the trainer does the same" is not a mechanism. */
   const jd = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
-  const tr = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.match(jd, /E\.settleIntellect\(/, "judge.js must call it");
-  assert.match(tr, /DawnEffects\.settleIntellect\(/, "the trainer must call it");
-  for(const [nm, src] of [["judge.js", jd], ["index.html", tr]])
+  for(const [nm, src] of [["judge.js", jd]])
     assert.ok(!/intWas\s*!=\s*null|intWas\s*!==\s*null/.test(src),
       nm + " re-implements the restore — there is one body and it is effects.js's");
 });

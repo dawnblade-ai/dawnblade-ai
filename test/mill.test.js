@@ -281,7 +281,7 @@ test("a defBuff payload lands as a per-card `defMod`, not a wall number",
   assert.doesNotMatch((r.game.feed || []).join(" | "), /defense to the wall/);
 });
 
-test("BOTH boards hand in the declared GEAR, separately from `wall`", {skip}, () => {
+test("the judge hands in the declared GEAR, separately from `wall`", {skip}, () => {
   /* `wall` is pinned as the declared NON-EQUIPMENT cards because phantasm
      reads no other kind — widening it to serve a new reader would change
      what phantasm looks at, silently. A second named argument is the
@@ -290,7 +290,6 @@ test("BOTH boards hand in the declared GEAR, separately from `wall`", {skip}, ()
   const rd = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   assert.match(rd("engine/effects.js"), /const afterDefenders = \(s, wall, gearWall\) =>/);
   assert.match(rd("engine/judge.js"), /fx\.afterDefenders\(s, wall, gearWall\)/);
-  assert.match(rd("index.html"), /_EFX\.afterDefenders\(n, n\.stack[\s\S]{0,400}?gear\[l\.gi\]/);
   /* AND PHANTASM STILL READS ONLY THE NON-EQUIPMENT WALL. */
   const src = rd("engine/effects.js");
   const i = src.indexOf('if(hasKw(card,"phantasm")){');

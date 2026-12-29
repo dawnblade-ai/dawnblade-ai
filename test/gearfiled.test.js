@@ -137,30 +137,10 @@ test("DRIVEN: the trainer's resolveStack files it too, once the stack is cleared
   assert.ok(H.filed(n.sides[1], 71), "the dummy's worn piece is in its graveyard");
 });
 
-/* ---- 4. THE TRAINER'S BLOCK PATH, WHICH NO DRILL CAN DRIVE ------------ */
-
-test("the trainer's finishBlock files AFTER it releases the wall", {skip: false}, () => {
-  /* `finishBlock` is a closure inside `Battle`, so this is a source pin —
-     bounded at the next same-indent declaration (v4.57's safer form), and
-     asserting the ORDER: filed before `blockG` is emptied, the indices the
-     wall still holds would be renumbered underneath it. */
-  const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const a = src.indexOf("  const finishBlock = (s) => {");
-  assert.ok(a > 0, "finishBlock moved — re-anchor this drill");
-  const rest = src.slice(a + 1);
-  const body = rest.slice(0, rest.search(/\n  const \w+ = /));
-  const code = body.replace(/\/\*[\s\S]*?\*\//g, "");
-  const release = code.indexOf("defSide.blockG = []");
-  const fileAt = code.indexOf("_EFX.fileDestroyedGear(n)");
-  const wear = code.indexOf("gearBlockApply(gr)");
-  assert.ok(release > 0 && wear > 0, "the wall's release and wear are both in the body");
-  assert.ok(fileAt > release && fileAt > wear, "filed after the wall is released and the wear applied");
-  assert.ok(code.indexOf("return foeStep(n)") > fileAt, "and before control goes back to seat 1");
-});
 
 /* ---- 5. THE CALL SITES, AS A SET -------------------------------------- */
 
-test("the filing is called from exactly nine places across three files", {skip: false}, () => {
+test("the filing is called from exactly seven places across two files", {skip: false}, () => {
   /* Each is a place a resolution or a combat wall ENDS. A sixth is a
      deliberate edit — and so is losing one, which the driven drills above
      and across the suite would see anyway. Comments are stripped, because
@@ -171,7 +151,6 @@ test("the filing is called from exactly nine places across three files", {skip: 
   /* effects.js: the definition, the two entry-point wrappers, resolveStack */
   assert.equal(count("engine/effects.js"), 4);
   assert.equal(count("engine/judge.js"), 3, "strike, a phantasm pop's wall (v7.33), and a close step that files a declaration still standing (Alpha M6)");
-  assert.equal(count("index.html"), 2, "finishBlock, and a phantasm pop's wall (v7.33)");
   /* the stripper's control, routed through the count: a comment naming it
      must not be counted. Built by concatenation so this file's own source
      is not the thing being tested. */

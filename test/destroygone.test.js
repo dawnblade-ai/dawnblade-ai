@@ -19,8 +19,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 
 const P = require("../engine/parser.js");
 const PM = require("../engine/prompts.js");
@@ -99,9 +97,3 @@ test("OFF THE WIRE: an accepted answer whose piece is gone resolves nothing", {s
   assert.equal((ok.game || ok).sides[1].marked, true);
 });
 
-test("THE TRAINER's drain prints the same line, after the soak lapse", () => {
-  /* `openPrompt` is a closure inside `Battle`; the driven rows above go
-     through judge's twin, and this pins that the trainer asks the one body. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(html, /if\(lapse\) return _EFX\.applyAnswer\(\{\.\.\.s, promptQ:rest\}, lapse\);\s*\/\*[^*]*\*\/\s*\{ const why = DawnPrompts\.promptLapseLine\(s, p\); if\(why\) s = L\(s, why\); \}/);
-});

@@ -29,7 +29,6 @@ const path = require("path");
 
 const E = require("../engine/effects.js");
 const RNG = require("../engine/rng.js");
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 /* ---- the engine half: driven for real ------------------------------- */
 
@@ -135,81 +134,7 @@ test("payAddCost stores the rng back — a stalled stream repeats the last draw"
    so each pins the GATE that was missing rather than an identifier
    that survives deleting it. */
 
-function slice(from, to){
-  const a = HTML.indexOf(from);
-  assert.ok(a >= 0, "anchor moved, and a guard aimed at nothing PASSES: " + from);
-  const b = HTML.indexOf(to, a + 1);
-  assert.ok(b > a, "closing anchor moved: " + to);
-  return HTML.slice(a, b);
-}
 
-test("the no-play branch still ends the turn — the soft-lock (v2.65, v2.71)", () => {
-  /* THE BUG: the branch returned a bare `mode:"act"`. Seat 1's hand only
-     refilled in `newTurn` and `foePick` needs a hand — so once it fired it
-     could never un-fire. The turn counter froze and END TURN reproduced the
-     identical position forever. Found in play and only findable there: a
-     control-flow dead end is not an illegal STATE, so invariants.js cannot
-     see it by construction.
-
-     v2.71 moved the branch into `foeWindowOrEnd`, which either opens the
-     player's window or ends the turn — so the property is now that BOTH
-     exits reach `foeEnd`, and that `foeEnd` reaches `newTurn`. Every exit
-     is pinned; a new `return` that reaches neither is the bug returning. */
-  const win = slice("  function foeWindowOrEnd(s, why){", "  function foeEnd(s){");
-  assert.ok(/foeEnd\(/.test(win),
-    "the branch where the opponent cannot pay must still be able to END THE TURN");
-  assert.ok(/mode\s*:\s*"foeturn"/.test(win),
-    "and its other exit is the player's window, which foePassWindow closes into foeEnd");
-  const end = slice("  function foeEnd(s){", "  const toggleBlock = ");
-  assert.ok(/newTurn\(/.test(end), "foeEnd must hand back through newTurn");
-  /* PIN THE GATE, NOT THE IDENTIFIER. Written as /_opening/ this passed
-     with the whole guard deleted, because the COMMENT above it says the
-     word — the scan reads raw source, prose included. Proven by sabotage. */
-  assert.ok(/if\(n\._opening\)\s*\{/.test(end) && /_opening\s*:\s*false/.test(end),
-    "and must CONSUME _opening on that path: takeIt never runs here, so nothing else clears it");
-  /* The window must be able to skip ITSELF, or the vanilla dummy costs the
-     player a dead tap on every turn of every game. */
-  assert.ok(/foeTurnHasPlay\(/.test(win),
-    "a window with nothing in it must not open — buildPrompt's own rule");
-});
-
-/* ===================================================================
-   THE SOLO MIRROR IS BURNED (v2.83)
-
-   v2.81 ruled that a seat the dummy fills is ALWAYS the vanilla pile,
-   which made `foePick`/`foePlay` — the closures that played a real
-   hero's card in seat 1 — unreachable. They were kept one version
-   longer because the mechanics they recorded were still true of them.
-
-   They are gone now, and what replaces the three drills that pinned
-   their internals is the claim that actually matters going forward:
-   NONE OF IT IS THERE. The same substitution v2.81 made for the
-   opponent picker, and for the same reason — a second way to play a
-   card in seat 1 comes back one closure at a time, and while it exists
-   it is a second description of a rule that `judge.reduce` already
-   owns.
-
-   Nothing was lost with them. Every mechanic they held is asked of the
-   live path instead: the printed `playIf` gate, the additional cost,
-   and go-again-as-a-GAIN are all `execute`'s, drilled in
-   `test/kayo.test.js` and `test/judge.test.js` against the reducer a
-   player actually drives.
-   =================================================================== */
-test("the solo mirror is gone — seat 1 never plays a hero's card in Battle", () => {
-  /* Comments stripped: this file's own prose names both functions, and a
-     scan that reads them would report the mirror as live forever. Same
-     discipline as the sync guard's, and the reason v2.66's mirror-image
-     false positive is a documented shape. */
-  const CODE = HTML.replace(/\/\*[\s\S]*?\*\//g, "");
-  for(const dead of ["foePick", "foePlay"])
-    assert.ok(!new RegExp("\\b" + dead + "\\b").test(CODE),
-      dead + " is back in live code — a seat the dummy fills is always the vanilla pile (v2.81)");
-  /* AND THE SEAT STILL TAKES ITS TURN. Without this the drill above passes
-     just as well if somebody deleted seat 1's action phase along with the
-     mirror, which is the "passes by finding nothing" shape. */
-  assert.ok(/function foeVanilla\(s\)\{/.test(CODE) && /function foeBegin\(s\)\{/.test(CODE),
-    "seat 1 must still have a turn — only the hero-card path was burned");
-});
 
 test("promptConfirm pays out to the prompt's SIDE, not always to seat 0", () => {
   /* THE BODY MOVED to engine/effects.js in v2.77 (`applyAnswer`), so a
@@ -232,64 +157,6 @@ test("promptConfirm pays out to the prompt's SIDE, not always to seat 0", () => 
     "the payment must not be hardcoded to seat 0");
 });
 
-test("the next-swing prediction says what the dummy will actually swing", () => {
-  /* THE BUG (v2.65): the [3,4,5] escalation table was read
-     unconditionally, so the board announced "NEXT SWING 3" while a real
-     hero in seat 1 swung for 7 — the "displayed total is wrong" category,
-     where the player TRUSTS the number and the advisor's race maths sits
-     beside it. The gate that fixed it read `oppH`.
-
-     WITH THE SEAT ALWAYS VANILLA (v2.81) there is no hero to suppress it
-     for, so the gate is gone and the honest claim is the stronger one:
-     the number displayed is the SAME expression `foeVanilla` swings. A
-     prediction and a swing that compute separately is how they drift. */
-  const shown = slice('{g.mode==="block" ? "INCOMING "', "</span>");
-  const swung = slice("  function foeVanilla(s){", "  function foeWindowOrEnd");
-  const curve = /\[3,4,5\]\[\(?\w+\.turn-1\)%3\]\s*\+\s*\(\w+\.turn>6\?1:0\)/;
-  assert.match(shown, curve, "the board shows the escalation");
-  assert.match(swung, curve, "and the dummy swings the same one");
-  assert.ok(!/oppH/.test(shown),
-    "nothing left to gate on — a seat the dummy fills is always the vanilla pile");
-});
-
-/* ===================================================================
-   SEAT 1 TAKES A TURN (v2.71)
-
-   The five mechanics `parser.js` filed `noop` — arcane barrier, frostbite,
-   inertia, freeze, and "target hero may pay" — all carried the SAME
-   justification, and it was a fact about the prop rather than about the
-   rules: the dummy has no action phase, the dummy pays no costs. These
-   pin the phase they were waiting for.
-
-   Source scans, because foeBegin/foeStep/foeEnd are closures inside
-   Battle and Node cannot reach them. So: pin the GATE, never a bare
-   identifier, and every one of these was sabotaged.
-   =================================================================== */
-
-test("seat 1's turn is a TURN — start phase, action point, end phase", () => {
-  const begin = slice("  function foeBegin(s){", "  function foeStep(s){");
-  /* CR 4.3.2 — the action point is issued at the beginning of the action
-     phase, for whoever's phase it is. Without one, foeStep can never let
-     it act and Inertia has nothing to tax. */
-  assert.ok(/oppMut\(n\)\.ap\s*=\s*1/.test(begin),
-    "seat 1 must receive an action point at the start of its action phase");
-  /* CR 4.4.4 — hist is per-turn AND per-seat. Cleared for the incoming
-     seat only, "…this turn" reads the wrong turn all through theirs. */
-  assert.ok(/oppMut\(n\)\.hist\s*=\s*freshHist\(\)/.test(begin),
-    "and a fresh hist, or '…this turn' reads seat 1's PREVIOUS turn");
-});
-
-test("the vanilla escalation spends the action point — one swing per turn", () => {
-  /* THE REGRESSION THIS EXISTS FOR: finishBlock now returns to foeStep so
-     go again can chain a second link. Without the escalation spending its
-     point, foeStep would call it again and the tuned [3,4,5] curve would
-     swing forever. Verified in play: 3 swings across 3 turns. */
-  const van = slice("  function foeVanilla(s){", "  function foeWindowOrEnd(s, why){");
-  assert.ok(/oppMut\(n\)\.ap\s*=\s*opp\(n\)\.ap\s*-\s*1/.test(van),
-    "the scripted swing must spend the action point or it repeats forever");
-  assert.ok(/\[3,4,5\]\[\(n\.turn-1\)%3\]/.test(van),
-    "and the tuned curve itself is untouched — it is what difficulty is built on");
-});
 
 test("go again is a GAIN on the shared path, for whichever seat is acting", () => {
   /* THIS DRILL WAS SLICING `foePlay` (v2.83). That was the mirror's own
@@ -316,35 +183,6 @@ test("go again is a GAIN on the shared path, for whichever seat is acting", () =
     "and the cost itself is asked, never assumed to be 1");
 });
 
-test("seat 1's end phase is the SAME procedure, not a second copy", () => {
-  const end = slice("  function foeEnd(s){", "  const toggleBlock = ");
-  assert.ok(/endPhaseCF\(n,\s*1\)/.test(end),
-    "foeEnd must drive the shared CR 4.4.3 (c)-(f), or a rule fixed in one stays broken in the other");
-  assert.ok(/endPhaseAllies\(n\)/.test(end), "(a) is shared too");
-  assert.ok(/arsFree\(opp\(n\)\)/.test(end),
-    "(b) must ask arsenal CAPACITY, not assume the slot count is 1");
-});
-
-test("the stand-in refill is GONE from newTurn — or seat 1 draws twice", () => {
-  /* ROADMAP-OPPONENT.md's own warning: "the moment seat 1 gets a real end
-     phase this draw MOVES there. Adding that one without removing this one
-     draws twice." This is the removal half, and it is the half that is
-     invisible in play — two draws just looks like a generous opponent. */
-  const nt = slice("  function newTurn(s){", "  const toks = [");
-  assert.ok(!/opp\(s\)\.int\s*-\s*oHand\.length/.test(nt) && !/refilled\.hand/.test(nt),
-    "newTurn must no longer refill seat 1 — endPhaseCF's (f) does");
-  const cf = slice("  function endPhaseCF(s, si){", "  function afterArsenal(s){");
-  assert.ok(/act\(n\)\.int\s*-\s*act\(n\)\.hand\.length/.test(cf),
-    "and the end phase must actually draw the ending seat to ITS intellect");
-});
-
-test("the end phase is actor-relative, so neither seat is hardcoded", () => {
-  const cf = slice("  function endPhaseCF(s, si){", "  function afterArsenal(s){");
-  assert.ok(!/youMut\(|oppMut\(/.test(cf),
-    "a perspective helper here means the procedure only ever runs for one seat");
-  assert.ok(/\{\.\.\.s,\s*actor:si\}/.test(cf) && /actor:_prevActor/.test(cf),
-    "the actor is borrowed for the procedure and handed straight back");
-});
 
 /* ===================================================================
    INSTANT-SPEED ACTIVATION ON THEIR TURN (v2.71, step 2)
@@ -387,49 +225,6 @@ test("instantAbilityReady: the printed facts, and only those", () => {
   assert.equal(P.instantAbilityReady(null, sd()), false, "and it tolerates an empty slot");
 });
 
-test("both callers ask instantAbilityReady rather than re-deriving it", () => {
-  const gb = slice("  const gearBtn = (gr,i,extra,st,back) => {", "  const handAct = (c,i) => {");
-  assert.ok(/const instAb = instantAbilityReady\(gr, you\(g\)\)/.test(gb),
-    "the tap route reads the shared gate");
-  assert.ok(/if\(instAb\)\s*\n\s*return tapTwice\(gr\.powCard/.test(gb),
-    "and the ability branch is guarded BY it — pin the gate, not the call");
-  /* CR 7.3.3 gives priority to the turn-player in the defend step, so
-     declaring a defender must still win there. */
-  assert.ok(gb.indexOf('blockable && g.bphase==="defend"') < gb.indexOf("if(instAb)"),
-    "declaring a defender is tested first, or iron stops being able to block");
-  const h = slice("  function foeTurnHasPlay(s){", "  /* ---- SEAT 1'S TURN");
-  assert.ok(/instantAbilityReady\(gr, you\(s\)\)/.test(h),
-    "and so does the window-opening check, or the two can disagree");
-});
-
-test("activateInstant asks priority.js for the window, and restores it", () => {
-  /* THE END ANCHOR MOVED (v3.04): `activateIfOk` was shared into
-     `engine/effects.js`, and a slice whose end anchor is gone runs to the
-     end of the file and passes by reading everything — the exact failure
-     HANDOFF-MERGE.md lesson 3 records. `slice` asserts both anchors, which
-     is why this went red rather than quietly green. */
-  const ai = slice("  const activateInstant = (card, from, idx) => setG(s=>{",
-                   "  /* ONE READER FOR `fx.activateIf`");
-  /* CR 8.1.6 asked of the module that owns it. Restating it here is how
-     five copies of "may this be played here" drifted apart pre-rxAllowed. */
-  assert.ok(/DawnPriority\.speedAllowed\(s,\s*0\)\.includes\("instant"\)/.test(ai),
-    "the window is priority.js's question, never a hand-rolled mode test");
-  assert.ok(/execute\(paid, card, from, idx\)/.test(ai),
-    "and the card's semantics come from execute — there is ONE copy of those");
-  /* v2.72 had to capture and restore `mode`/`bphase` around this call,
-     because `execute` opened with `mode:"act"` and leaving that would hand
-     the player their own action phase in the middle of the opponent's turn
-     (sev-3, illegal play allowed). v2.73 split the phase out of `execute`
-     entirely, so the window simply survives and the workaround is GONE.
-     Pinned in the negative: if a `mode:` write reappears in this function,
-     something has started advancing the turn from inside an instant. */
-  /* Comments stripped first — this function's prose is ABOUT the phase
-     handling it no longer does, so a raw scan reads the bug it documents.
-     Trap 4b, in the direction where a comment causes a false FAIL. */
-  const aiCode = ai.replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.ok(!/mode\s*:/.test(aiCode),
-    "activateInstant must not need to restore a window execute no longer touches");
-});
 
 test("engine/effects.js states no PHASE — that is the whole of the split", () => {
   const fs = require("fs"), path = require("path");
@@ -482,7 +277,7 @@ test("engine/effects.js states no PHASE — that is the whole of the split", () 
 
 });
 
-test("the activateIf gate has ONE reader, and BOTH boards ask it", () => {
+test("the activateIf gate has ONE reader", () => {
   const E = require("../engine/effects.js");
   /* THE READER LEFT index.html IN v3.04. It was written inside `Battle`,
      so judge.js had no printed activation gate at all — 17 non-weapon
@@ -491,9 +286,6 @@ test("the activateIf gate has ONE reader, and BOTH boards ask it", () => {
      than grepping for its source, which is the project's own preference:
      a scan is satisfied by whatever survives deleting the gate. */
   assert.strictEqual(typeof E.activateIfOk, "function");
-  const tp = slice("      const afx = fxParse(card);", "      const pif = afx.playIf;");
-  assert.ok(/activateIfOk\(s, ?g2\)/.test(tp),
-    "tryPlay must not re-implement the gate beside activateInstant's call");
 
   /* "NOT YOUR TURN" IS BOTH their combat window and their action phase.
      Read as mode==="block" alone the ability was unreachable on any turn
@@ -510,7 +302,7 @@ test("the activateIf gate has ONE reader, and BOTH boards ask it", () => {
     "and their combat window");
 });
 
-test("perTurnCleared has one home, and the trainer uses it", () => {
+test("perTurnCleared has one home", () => {
   const P = require("../engine/parser.js");
   assert.strictEqual(typeof P.perTurnCleared, "function",
     "it reads a printed line, which is parser.js's job");
@@ -539,85 +331,10 @@ test("perTurnCleared has one home, and the trainer uses it", () => {
                             weaponUsed:{gp9:true}};
   assert.deepEqual(P.perTurnCleared(allowanceAbility), {},
     "and a NON-tapping ability's allowance still comes back — Crucible of Aetherweave");
-  const cf = slice("  function endPhaseCF(s, si){", "  function afterArsenal(s){");
-  assert.ok(/foeMut\(n\)\.weaponUsed = perTurnCleared\(foe\(n\)\)/.test(cf),
-    "the NON-ending seat keeps its taps and loses its allowance at the boundary");
 });
 
-test("the foeturn window will not open on an ability whose gate is unmet", () => {
-  const h = slice("  function foeTurnHasPlay(s){", "  /* ---- SEAT 1'S TURN");
-  assert.ok(/activateIfOk\(s, afx\.activateIf\)/.test(h),
-    "a piece whose printed gate is unmet must not open a window it cannot be used in");
-  /* AND IT MUST ASK WHAT `execute` CHARGES (v3.80, on this board at
-     v3.99). The call took `(card, side)` and `effCost`'s third argument
-     is the GAME's half — the Draconic chain-link count and whether the
-     defending hero is marked — so Fai's hero ability was quoted at full
-     price here while the table had the discount since v3.86. A source
-     slice that pinned the two-argument form went red when the third was
-     threaded, which is a slice rotting where a call changes (v3.22,
-     v3.28) — so it pins the STRONGER claim now. */
-  assert.ok(/effCost\(gr\.powCard, you\(s\), costCtx\([^)]*\)\)\s*<=\s*bank/.test(h),
-    "nor one the player cannot pay for, even counting what they could pitch — " +
-    "and the affordability check must read the same cost `execute` charges");
-});
 
-test("going second still opens turn 1 with an action point (CR 4.3.2)", () => {
-  /* THE BUG, found by playing and invisible to every drill and to
-     invariants.js: seat 1's end phase (v2.71) correctly zeroes BOTH
-     players' points (CR 4.4.3e), and the opponent-first opening hands over
-     WITHOUT ticking the clock — so it never passes through `newTurn`,
-     which is where every other turn is issued its point. Going second
-     meant opening turn 1 unable to play a single action card.
 
-     Zero action points is not an illegal state — it is what you have for
-     most of the game — so `invariants.js` cannot see this by construction,
-     which is why it is pinned here as a property of the branch. */
-  const end = slice("  function foeEnd(s){", "  const toggleBlock = ");
-  /* Bound the branch to itself — sliced to the end of foeEnd it swallows
-     the `return newTurn(n)` that follows it, and the "does not tick"
-     assertion below would then be reading the NORMAL path. */
-  const from = end.indexOf("if(n._opening)");
-  assert.ok(from > -1, "the opening branch moved — re-anchor this drill");
-  const opening = end.slice(from, end.indexOf("return newTurn(", from));
-  assert.match(opening, /youMut\(o\)\.ap\s*=\s*1/,
-    "the opening handoff must issue the action point — it IS the beginning of your action phase");
-  /* And the clock must still NOT tick here: score is turns + wasted, so
-     ticking would silently tax a point for going second. */
-  assert.ok(!/turn\s*:\s*\w+\.turn\s*\+\s*1/.test(opening) && !/newTurn\(/.test(opening),
-    "and must still hand over without ticking the clock");
-});
-
-/* ===================================================================
-   THE DECLARATION/DEFENCE SPLIT (v2.73, Phase 1 step 4)
-
-   `execute` used to call `dummyDefence` inline and set `mode:"stack"`
-   itself — it applied the card's effect AND advanced the turn. That is
-   the single knot that kept judge.js from ever calling the card
-   semantics: it drives combat through `phase`/`step`/`chainCards` and has
-   no dummy to ask. The module now declares and stops.
-   =================================================================== */
-
-test("execute hands back a DECLARATION for the caller to defend", () => {
-  const rp = slice("  function resolvePlay(s, card, from, idx){", "  const maybeBoost = ");
-  assert.match(rp, /if\(!n\._declared\) return n;/,
-    "a play that resolved fully must not fall into the defend step");
-  assert.match(rp, /dummyDefence\(n, total, atk\)/,
-    "declaring the opponent's blockers is the TRAINER's job now, not the module's");
-  /* THE WALL IS THE CALLER'S, and the trainer's is `{k:"def"}` entries on
-     the stack. Reading either shape from inside effects.js is what made
-     phantasm work here and do nothing at all at the table, so this pins
-     that the trainer hands its own declarations over rather than leaving
-     the module to guess which board it is on. */
-  assert.match(rp, /_EFX\.afterDefenders\(n, n\.stack\.filter/,
-    "and card text that needs the defenders to exist resolves after they do, " +
-    "off a wall this caller supplies");
-  /* The two phases the caller owns, and they are different outcomes:
-     a popped attack has no reaction window to open. */
-  assert.match(rp, /_fizzled[\s\S]{0,120}mode:"act"/,
-    "a phantasm pop returns to the action phase");
-  assert.match(rp, /return \{\.\.\.n, mode:"stack"\}/,
-    "and a surviving attack opens the reaction window");
-});
 
 test("dummyDefence is no longer part of the module's contract", () => {
   /* The measurable result of the split: the one context key that was a

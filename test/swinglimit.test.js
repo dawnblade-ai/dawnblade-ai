@@ -42,13 +42,7 @@ test("DRIVEN at the table: a swung Sledge is still legal, a swung Raydn is not",
     /has already swung this turn/);
 });
 
-test("both boards ask the one reader, and the trainer no longer refuses on the record alone", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(html, /if\(from==="weapon"\)\{ const _sw = DawnParser\.swingSpentWhy\(act\(s\), card\); if\(_sw\) return L\(s, _sw \+ "\."\); \}/);
-  assert.doesNotMatch(html, /\(from==="weapon"\|\|from==="hero"\) && act\(s\)\.weaponUsed\[card\.uid\]/,
-    "the blanket refusal came back");
-  assert.match(html, /isWeapon\(gr\)&&!gr\.destroyed&&!DawnParser\.swingSpentWhy\(you\(g\), gr\)/,
-    "the peek list still hides a swung Sledge");
+test("the judge asks the one reader", () => {
   const js = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   assert.match(js, /\{ const _sw = PR\.swingSpentWhy\(sd, piece\); if\(_sw\) return _sw; \}/);
 });

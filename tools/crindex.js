@@ -119,7 +119,6 @@ const GENERATED = (() => {
 /* ── the corpus, split by what a citation there MEANS ─────────────────── */
 const GROUPS = [
   { key: "engine", label: "engine",  files: fs.readdirSync(path.join(ROOT, "engine")).filter(f => f.endsWith(".js")).map(f => "engine/" + f) },
-  { key: "trainer", label: "trainer", files: ["index.html"] },
   { key: "drill", label: "drills",   files: fs.readdirSync(path.join(ROOT, "test")).filter(f => f.endsWith(".test.js")).map(f => "test/" + f) },
   /* THE TOOL'S OWN OUTPUT IS NOT AN INPUT (v4.02). `CR-INDEX.md` is
      written into the directory this line scans, so every rule the report
@@ -147,7 +146,7 @@ const GROUPS = [
   { key: "docs",  label: "docs",     files: GENERATED.docs },
 ];
 
-const rules = new Map();  // rule -> {rule, sites:{engine:[],trainer:[],drill:[],docs:[]}, gloss}
+const rules = new Map();  // rule -> {rule, sites:{engine:[],drill:[],docs:[]}, gloss}
 
 for (const g of GROUPS) {
   for (const rel of g.files) {
@@ -155,7 +154,7 @@ for (const g of GROUPS) {
     if (!fs.existsSync(p)) continue;
     const txt = fs.readFileSync(p, "utf8");
     for (const c of citationsIn(txt)) {
-      if (!rules.has(c.rule)) rules.set(c.rule, { rule: c.rule, sites: { engine: [], trainer: [], drill: [], docs: [] }, gloss: null });
+      if (!rules.has(c.rule)) rules.set(c.rule, { rule: c.rule, sites: { engine: [], drill: [], docs: [] }, gloss: null });
       const r = rules.get(c.rule);
       r.sites[g.key].push(rel + ":" + lineOf(txt, c.at));
       if (!r.gloss) r.gloss = glossAt(txt, c.at);
@@ -164,12 +163,12 @@ for (const g of GROUPS) {
 }
 
 /* ── the verdict ──────────────────────────────────────────────────────────
-   CODE is engine + trainer: a citation there is a rule the game RUNS ON.
+   CODE is engine/ alone (the classic page left the corpus at R4a, docs/RELICS.md): a citation there is a rule the game RUNS ON.
    A citation in docs alone is a rule we have written about; it costs nothing
    to restate and nothing turns red either way, so it is neither guarded nor
    at risk — it is filed apart rather than counted as a gap. */
 function verdict(r) {
-  const code = r.sites.engine.length + r.sites.trainer.length;
+  const code = r.sites.engine.length;
   const drl = r.sites.drill.length;
   if (code && drl) return "guarded";
   if (code && !drl) return "UNGUARDED";
@@ -181,8 +180,8 @@ const all = [...rules.values()].map(r => ({
   rule: r.rule,
   gloss: r.gloss,
   verdict: verdict(r),
-  engine: r.sites.engine, trainer: r.sites.trainer, drill: r.sites.drill, docs: r.sites.docs,
-  total: r.sites.engine.length + r.sites.trainer.length + r.sites.drill.length + r.sites.docs.length,
+  engine: r.sites.engine, drill: r.sites.drill, docs: r.sites.docs,
+  total: r.sites.engine.length + r.sites.drill.length + r.sites.docs.length,
 }));
 
 /* sort: the risky ones first, then by how deeply we lean on the rule */
@@ -199,7 +198,7 @@ if (process.argv.includes("--json")) {
 }
 
 /* ── console ─────────────────────────────────────────────────────────── */
-const cite = r => (r.engine.length ? "engine " : "") + (r.trainer.length ? "trainer " : "") + (r.drill.length ? "drills " : "") + (r.docs.length ? "docs" : "");
+const cite = r => (r.engine.length ? "engine " : "") + (r.drill.length ? "drills " : "") + (r.docs.length ? "docs" : "");
 console.log("\nCR CITATION INDEX — " + all.length + " distinct rules, " + all.reduce((n, r) => n + r.total, 0) + " citations\n");
 for (const v of ["UNGUARDED", "drill-only", "guarded", "prose"]) {
   const g = by(v);
@@ -215,7 +214,7 @@ if (by("UNGUARDED").length) {
   for (const r of by("UNGUARDED")) {
     console.log("  CR " + r.rule.padEnd(9) + " x" + String(r.total).padStart(2) + "  " + cite(r));
     if (r.gloss) console.log("               " + JSON.stringify(r.gloss).slice(0, 96));
-    for (const s of [...r.engine, ...r.trainer].slice(0, 4)) console.log("               " + s);
+    for (const s of r.engine.slice(0, 4)) console.log("               " + s);
   }
 }
 
@@ -234,7 +233,7 @@ md.push("the last one:");
 md.push("");
 md.push("| verdict | meaning |");
 md.push("|---|---|");
-md.push("| **guarded** | cited in engine or trainer code **and** pinned by at least one drill — change the rule upstream and something turns red |");
+md.push("| **guarded** | cited in engine code **and** pinned by at least one drill — change the rule upstream and something turns red |");
 md.push("| **UNGUARDED** | cited in code and in **no** drill — a rules change here ships green |");
 md.push("| drill-only | a drill pins it; no code comment cites it |");
 md.push("| prose | discussed in the docs, not encoded |");
@@ -257,7 +256,7 @@ for (const v of ["UNGUARDED", "guarded", "drill-only", "prose"]) {
   md.push("| rule | cites | where | what the source quotes |");
   md.push("|---|---|---|---|");
   for (const r of g) {
-    const where = [r.engine.length && "engine", r.trainer.length && "trainer", r.drill.length && "drills", r.docs.length && "docs"].filter(Boolean).join(", ");
+    const where = [r.engine.length && "engine", r.drill.length && "drills", r.docs.length && "docs"].filter(Boolean).join(", ");
     md.push("| CR " + r.rule + " | " + r.total + " | " + where + " | " + (r.gloss ? r.gloss.replace(/\|/g, "\\|").slice(0, 180) : "—") + " |");
   }
   md.push("");
@@ -266,18 +265,18 @@ md.push("## Where each rule is encoded");
 md.push("");
 md.push("Only rules cited in code. A rules revision is a lookup here, not an archaeology dig.");
 md.push("");
-for (const r of all.filter(x => x.engine.length + x.trainer.length)) {
-  md.push("**CR " + r.rule + "** — " + [...r.engine, ...r.trainer].join(", ") + (r.drill.length ? "  \n*drills:* " + r.drill.join(", ") : "  \n*no drill*"));
+for (const r of all.filter(x => x.engine.length)) {
+  md.push("**CR " + r.rule + "** — " + r.engine.join(", ") + (r.drill.length ? "  \n*drills:* " + r.drill.join(", ") : "  \n*no drill*"));
   md.push("");
 }
 fs.writeFileSync(path.join(ROOT, "CR-INDEX.md"), md.join("\n"));
 console.log("\nwrote CR-INDEX.md");
 
-/* THE THREE SECTION POINTERS. Each names a whole CR section rather than a
+/* THE SECTION POINTER. It names a whole CR section rather than a
    rule — there is no behaviour "CR 7" alone asserts — so no drill can
-   guard one, and demanding zero made the gate permanently red. Pinned, so
-   a fourth is a deliberate edit and anything else fails. */
-const ALLOWED_UNGUARDED = ["4.4", "4.3.1", "7"];
+   guard it, and demanding zero made the gate permanently red. Pinned, so
+   a second is a deliberate edit and anything else fails. */
+const ALLOWED_UNGUARDED = ["7"];
 if (process.argv.includes("--check")) {
   const bad = by("UNGUARDED").map(r => r.rule).filter(r => !ALLOWED_UNGUARDED.includes(r));
   const gone = ALLOWED_UNGUARDED.filter(r => !by("UNGUARDED").some(x => x.rule === r));

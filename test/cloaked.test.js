@@ -158,7 +158,7 @@ test("execute turns it face-up, and refuses a second use", {skip}, () => {
   assert.match(said(two), /already face-up/);
 });
 
-test("the trainer names the refusal, and `execute` is what enforces it", {skip}, () => {
+test("the judge names the refusal, and `execute` is what enforces it", {skip}, () => {
   /* ONE READER, BOTH BOARDS. A cost read in one place and re-derived in
      the other is two descriptions of one price, which is how an ability
      comes to be free on one board — v3.01, and the reason `abSoulCost`,
@@ -181,12 +181,6 @@ test("the trainer names the refusal, and `execute` is what enforces it", {skip},
      contains "TUNED", and a word-match that is not scoped to the region
      that must contain it proves nothing). */
   const fs = require("fs"), path = require("path");
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const i = html.indexOf("A SOUL BANISH IS A COST, SO IT IS A LEGALITY (v3.74)");
-  assert.ok(i > 0, "the trainer's activation legality block moved — re-anchor this drill");
-  const region = html.slice(Math.max(0, i - 2500), i + 2500);
-  assert.match(region, /DawnParser\.abFlipUp\(/,
-    "the trainer must ask the shared reader, beside the other two costs");
   const judge = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   assert.match(judge, /PR\.abFlipUp\(/, "and so must judge");
 });

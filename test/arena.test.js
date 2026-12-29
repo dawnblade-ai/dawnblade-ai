@@ -192,64 +192,13 @@ test("judge runs both schedules across a real turn boundary", {skip}, () => {
 
 test("the rule exists once — no board re-reads the printed line", {skip}, () => {
   const decomment = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  const html = decomment(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"));
   const judge = decomment(fs.readFileSync(path.join(ROOT, "engine", "judge.js"), "utf8"));
-  /* A board that filters its own arena by `sd` is the second sweep coming
-     back. Both must reach the shared one instead. */
-  assert.ok(!/\.filter\(\s*b\s*=>\s*b\.sd\s*[!=]==/.test(html),
-    "the trainer must not sweep its own arena inline");
   assert.ok(!/\.filter\(\s*b\s*=>\s*b\.sd\s*[!=]==/.test(judge),
     "and neither may judge.js");
-  assert.ok(/DawnEffects\.sweepArena/.test(html), "the trainer calls the shared sweep");
   assert.ok(/E\.sweepArena/.test(judge), "and so does judge.js");
 });
 
-/* THE OTHER CALL SITE, AND IT WAS LOST ONCE ALREADY. Rewriting the old
-   Kayo drill from a grep into a drive was right about the rule and wrong
-   about the call: deleting the trainer's start-of-turn sweep afterwards
-   left the whole suite green, because the only remaining source claim
-   asked whether `sweepArena` appeared in the file at all — and it appears
-   three times. A drive proves the rule works; only this proves the board
-   runs it. */
-test("the trainer's start phase reaches the sweep, with the TURN schedule", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const start = html.indexOf("  function newTurn(s){");
-  assert.ok(start > 0, "newTurn moved — re-anchor this drill");
-  const stop = html.indexOf("  const toks = [", start);
-  assert.ok(stop > start, "newTurn's end anchor moved");
-  const body = html.slice(start, stop).replace(/\/\*[\s\S]*?\*\//g, "");
-  const hits = body.match(/DawnEffects\.sweepArena\(\s*\w+\s*,\s*0\s*,\s*"turn"\s*\)/g) || [];
-  assert.equal(hits.length, 1,
-    "exactly one — the crumbling auras and the counter tokens are ONE schedule, " +
-    "and two blocks sweeping it is how the table came to have neither");
-});
 
-/* REPOINTED IN v3.17. These two used to scan each board for its own calls
-   to `resolveInertia` / `thawFrost` / `sweepArena` — which is what you write
-   when the event is assembled twice, and it passes happily while the two
-   assemblies drift. They did drift: three MORE beginning-of-end-phase rules
-   were sitting inline in the trainer and at the table there were none.
-   `effects.beginEndPhase` is the whole event now, so what these pin is that
-   each board DELEGATES and restates nothing. The event's own content and
-   its order are drilled in `test/endphase.test.js`. */
-test("the trainer's end phase delegates the whole event, restating none of it", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const start = html.indexOf("  function beginEndPhase(s, si){");
-  assert.ok(start > 0, "beginEndPhase moved — re-anchor this drill");
-  const stop = html.indexOf("\n  function ", start + 10);
-  assert.ok(stop > start, "beginEndPhase's end anchor moved");
-  const body = html.slice(start, stop).replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(body, /DawnEffects\.beginEndPhase\(s, si, db\)/,
-    "the trainer's half is to log the messages and run the ops, nothing more");
-  assert.ok(!/DawnEffects\.(sweepArena|resolveInertia|thawFrost)\(/.test(body),
-    "a board reaching past the shared body for one step of the event is that " +
-    "board growing its own copy of the order again");
-  /* `{...n, actor: si}` since v5.71: the trainer runs the ops AS the seat whose end phase it
-     is, as judge's `doEndTurn` does (`actor: seat`). Still the caller's run, not the event's. */
-  assert.match(body, /runOps\((?:n|\{\.\.\.n, actor: si\}), r\.ops/,
-    "the ops come back rather than being run inside — an op is actor-relative " +
-    "and the two boards reach runOps differently");
-});
 
 test("the shared body still runs every schedule the table never had", {skip}, () => {
   const eff = fs.readFileSync(path.join(ROOT, "engine", "effects.js"), "utf8");

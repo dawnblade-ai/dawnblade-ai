@@ -16,10 +16,10 @@
         · a rule about more than two players (Dawnblade seats two);
         · Living Legend (9.4) is a format's legality, outside a game.
    2. FOR A RELEVANT RULE, WHO STANDS BEHIND IT? Citations come from
-      tools/crindex.js (one scanner, never a second): its engine, trainer,
+      tools/crindex.js (one scanner, never a second): its engine,
       drill and docs sites. The ledger is tools/approx.js's `cr` field.
         approx-ledger   tools/approx.js records it as an approximation
-        guarded         cited in engine/trainer code AND in a drill
+        guarded         cited in engine code AND in a drill
         cited-only      cited in code, no drill (crindex's UNGUARDED)
         drill-only      a drill cites it, no code comment does
         GAP             nothing in code, drills or the ledger cites it
@@ -116,8 +116,8 @@ function census(){
   function sitesFor(n){
     const c = cites.get(n), l = ledger.get(n);
     if(!c && !l) return null;
-    return {code: c ? c.engine.length + c.trainer.length : 0, drill: c ? c.drill.length : 0, docs: c ? c.docs.length : 0,
-      ledger: l || [], where: c ? c.engine.concat(c.trainer, c.drill).slice(0, 2) : []};
+    return {code: c ? c.engine.length : 0, drill: c ? c.drill.length : 0, docs: c ? c.docs.length : 0,
+      ledger: l || [], where: c ? c.engine.concat(c.drill).slice(0, 2) : []};
   }
   function verdictOf(s){
     if(!s) return "GAP";
@@ -162,7 +162,7 @@ function render(c){
     "A rule is **relevant** unless a named reason says otherwise (a keyword no pool card prints, a card form the pool lacks,",
     "tournament rules, more than two players, a format's legality). Each relevant rule gets ONE verdict:", "",
     "| verdict | meaning |", "|---|---|",
-    "| guarded | cited in engine/trainer code **and** a drill |",
+    "| guarded | cited in engine code **and** a drill |",
     "| approx-ledger | `tools/approx.js` records it as an approximation |",
     "| cited-only | cited in code, no drill |",
     "| drill-only | a drill cites it, no code comment does |",

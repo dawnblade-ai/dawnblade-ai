@@ -246,27 +246,6 @@ test("the grant expires with the turn, like the other four", {skip}, () => {
     "every “this turn” grant is cleared in the shared end phase (v3.34)");
 });
 
-/* ---- 5. the trainer's wall ----------------------------------------- */
-
-test("THE TRAINER CAPS ITS HEURISTIC, IT DOES NOT REPLACE IT", () => {
-  /* Two different numbers live in `dummyDefence`: the 2 is a HEURISTIC —
-     how many cards this tuned dummy chooses to spend — and `defCap` is the
-     RULE. Folding them together would let the dummy block harder than it
-     was tuned to the moment a cap was looser than 2. A source scan,
-     because the wall is a React closure; what it can prove is that the
-     rule caps rather than assigns. */
-  const fs = require("fs"), path = require("path");
-  const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  /* v6.75: the cap is no longer a hand-card COUNT here — `parser.defCapWhy` judges each
-     candidate (equipment counts where the cap counts it). The heuristic stays 2, and
-     test/dummydefence.test.js runs the real body against Confidence, overpower and dominate. */
-  assert.ok(/const cap = 2;/.test(src) && /if\(!capOK\(x\.c, false\)\) continue;/.test(src),
-    "the heuristic stays 2 and the rule refuses past it (defCapWhy), never raises it");
-  assert.ok(/DawnParser\.defCapWhy\(_capPend, declared, c, gear\)/.test(src),
-    "the dummy asks the table's ONE body for every defender");
-  assert.ok(/DawnParser\.defCap\(card, n\.pend && n\.pend\.defCap, \{kwGrant: n\._kwGrant\}\)/.test(src),
-    "the trainer must ask the ONE reader, and hand it the granted keyword");
-});
 
 /* ---- 6. the branch this version restructured ------------------------
    The cap check had to sit BELOW both branches (a gear-only `return null`
@@ -415,7 +394,3 @@ test("…the controls: no hand defender yet, a plain attack, and a defence react
     "dominate counts cards from hand; one from the arsenal is not refused by it");
 });
 
-test("the trainer's hand door asks the same body", () => {
-  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/DawnParser\.defCapRxWhy\(s\.pend, _decl, DawnParser\.rxDefenders\(_ds\), c, "hand"\)/.test(src));
-});

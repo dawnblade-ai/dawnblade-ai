@@ -116,7 +116,7 @@ test("the keyword list is CLOSED — an unknown word still refuses", () => {
 
 /* ---- 3. THE DEFENDS TRIGGER, ON BOTH BOARDS ------------------------- */
 
-test("the defends trigger fires from `defendsTriggers` — the one body BOTH walls call", () => {
+test("the defends trigger fires from `defendsTriggers` — the one body the wall calls", () => {
   /* A schedule is written per board (v3.01), so the thing that matters is
      that this one is NOT. It used to be anchored at `afterDefenders`, and
      that was only ever HALF the claim: v4.53 measured that the trainer
@@ -142,11 +142,6 @@ test("the defends trigger fires from `defendsTriggers` — the one body BOTH wal
   assert.ok(!/blockH|k\s*===\s*"def"/.test(body),
     "and the wall is still the caller's answer — reading either board's shape "
     + "is how phantasm came to work on one board and not the other");
-  /* BOTH CALLERS, or the extraction is a relocation. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(html, /_EFX\.defendsTriggers\(s, actorOf\(s\),/,
-    "the trainer's block wall asks it with its OWN seat — the player defends AND acts there");
   const after = src.slice(src.indexOf("const afterDefenders"));
   assert.match(after, /defendsTriggers\(n, 1 - actorOf\(n\),/,
     "and the attacker's path asks it with the defender's — `tapFoeHero`'s inversion (v3.48)");

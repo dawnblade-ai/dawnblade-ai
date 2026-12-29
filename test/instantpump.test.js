@@ -155,21 +155,8 @@ test("THE FAMILY: the readers this asks are exactly the instant pumps the pool p
 });
 
 test("EVERY DOOR ASKS IT, as a whole conditional (v4.55: an identifier alone survives `&& false`)", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const judge = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   const efx = fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8");
-  const tp = html.slice(html.indexOf("const tryPlay = "), html.indexOf("const confirmPay"));
-  assert.ok(tp.length > 1000, "tryPlay anchors moved");
-  /* v5.07: the play doors ask `playTargetWhy`, which asks this reader
-     FIRST and then each targeted op — the activation door still asks it
-     directly. */
-  assert.match(tp, /\{ const _pw = DawnEffects\.playTargetWhy\(s, card, actorOf\(s\)\); if\(_pw\) return L\(s, _pw \+ "\."\); \}/,
-    "the trainer's play door asks it before anything is paid");
-  const ai = html.slice(html.indexOf("const activateInstant = "), html.indexOf("\n  const ", html.indexOf("const activateInstant = ") + 30));
-  assert.ok(ai.length > 200, "activateInstant anchors moved");
-  /* v6.00: every printed target, through `playTargetWhy` (which asks the pump reader first) */
-  assert.match(ai, /\{ const _pw = DawnEffects\.playTargetWhy\(s, card, actorOf\(s\)\); if\(_pw\) return L\(s, _pw \+ "\."\); \}/,
-    "the trainer's instant-ability door asks it, before the ability is paid");
   assert.match(judge, /\{ const pw = E\.playTargetWhy\(g, c, seat\); if\(pw\) return pw; \}/, "judge's play branch asks it");
   assert.match(judge, /if\(want !== "attack-reaction"\) return E\.playTargetWhy\(g, ab, seat\);/,
     "and every activation route, through `rxTargetWhy`");

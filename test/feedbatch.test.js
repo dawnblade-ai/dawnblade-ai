@@ -89,17 +89,6 @@ test("[16] TABLE: a start-phase trigger prints under its own turn's header", () 
   assert.ok(head >= 0 && swept > head, "header " + head + " before the sweep " + swept);
 });
 
-test("[16] TRAINER: the start-phase header opens `newTurn`'s lines", () => {
-  /* The trainer's `newTurn` is a closure inside Battle, so this is a source
-     pin of WHERE the header is written: before the thaw, the suspense tick
-     and the sweep, never after them. */
-  const src = require("fs").readFileSync("index.html", "utf8");
-  const at = src.indexOf("let n = L({...s}, `— Turn ${s.turn+1}. Start phase");
-  assert.ok(at > 0, "the header is the first line of the start phase");
-  const thaw = src.indexOf("DawnEffects.thawFreeze(n, 0)");
-  assert.ok(thaw > at, "and the thaw comes after it");
-  assert.equal(src.indexOf("let out = L(fresh, `— Turn"), -1, "and it is not written a second time below");
-});
 
 /* [17] Waxing Specter's entry clause is not asked when Cosmo swings it. */
 function cosmoTable(auraName){

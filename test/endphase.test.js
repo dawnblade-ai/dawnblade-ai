@@ -38,7 +38,6 @@ const E = require("../engine/effects.js");
 const H = require("./helpers/judged.js");
 const J = H.J;
 
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 /* a Sword that prints the rust clause, built from the printed line so the
    threshold under test is the CARD's number and not this drill's */
@@ -224,29 +223,7 @@ test("nothing is stranded: a pile on either seat is swept", () => {
   assert.equal(out.game.sides[1].hand.length, 1);
 });
 
-/* ---- the no-mirror rule, for this event ---------------------------- */
 
-test("the trainer holds NO beginning-of-end-phase rule of its own", () => {
-  /* Comments stripped: this file is full of prose about exactly these
-     three rules, and a grep is satisfied by a comment in both directions.
-     Same discipline as the frostbite call-site drill. */
-  const code = HTML.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-
-  /* ANCHOR TO THE PAYLOAD, NOT THE WORD — v3.16's lesson, and this drill
-     needed it on its first run. The trainer legitimately still says
-     "rust": `.cc.rust` styles the counter chip, the chip renderer reads
-     `ct.rust` to draw it, and Dorinthea's list contains Valiant *Thrust*.
-     What must be gone is the DESTRUCTION. */
-  assert.ok(!/rust[^;\n]{0,80}destroyed|destroyed[^;\n]{0,80}rust/i.test(code),
-    "the rust filter was inline in `endTurn` against `you(n)` with a literal 3; " +
-    "the destruction belongs to `effects.beginEndPhase`, which both boards call");
-  assert.ok(!/idleCounterWipes\(/.test(code),
-    "so does the idle counter wipe — no CALL to it survives here");
-  assert.ok(!/intimidated/.test(code),
-    "so does intimidate's return");
-  assert.match(code, /DawnEffects\.beginEndPhase\(s, si, db\)/,
-    "and the trainer's `beginEndPhase` must DELEGATE to it");
-});
 
 test("judge.js calls the shared body rather than restating the event", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");

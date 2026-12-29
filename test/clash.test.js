@@ -354,7 +354,7 @@ test("driven at the TABLE: a declared clash card resolves its clash", {skip}, ()
 
 /* ---- 3b. THE TRAINER CALLS THE SHARED BODY --------------------------- */
 
-test("the trainer's block path reaches `resolveClash` through the shared body, and reads no card text",
+test("the shared wall body reaches `resolveClash`, on the caller's seat",
      {skip}, () => {
   /* `takeIt` is a React closure and no drill can reach it, so this is a
      SOURCE guard — the same shape `staunch.test.js` uses for the trainer's
@@ -373,14 +373,7 @@ test("the trainer's block path reaches `resolveClash` through the shared body, a
      relaxed, because `resolveClash` must still be reached with this
      seat's own answer, one layer in. */
   const fs = require("fs"), path = require("path");
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "");
-  const code = strip(html);
-  assert.match(code, /_EFX\.defendsTriggers\(s, actorOf\(s\),/,
-    "takeIt must hand the shared body its wall and the DEFENDER's seat");
-  assert.ok(!/_EFX\.resolveClash\(/.test(code),
-    "and no longer reaches past it to the clash half alone — that is how the "
-    + "other three families came to be missing from this wall");
   const efx = strip(fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8"));
   const i = efx.indexOf("const defendsTriggers = (s, defSeat, wall, gearWall) =>");
   assert.ok(i > 0, "defendsTriggers moved — re-anchor this drill");
@@ -389,12 +382,6 @@ test("the trainer's block path reaches `resolveClash` through the shared body, a
     "the shared body runs the clash on the caller's seat, before the sheets — "
     + "a clash moves a defender's value, so a prompt answered first resolves "
     + "against a board the clash has not yet changed");
-  /* and the three inline readers are gone */
-  assert.ok(!/the winner creates\?/.test(code), "the token regex is the parser's now");
-  assert.ok(!/if you win, this gets/.test(code), "and the defence bonus");
-  assert.ok(!/when you win a clash revealing this/.test(code), "and the reveal payoff");
-  assert.ok(!/clashDef/.test(code),
-    "the defence bonus is a `defMod` the wall already reads, not a local term");
 });
 
 /* ---- 4. NO CARD IS NAMED --------------------------------------------- */

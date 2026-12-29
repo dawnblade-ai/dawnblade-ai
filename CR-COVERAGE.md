@@ -8,7 +8,7 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 
 | verdict | meaning |
 |---|---|
-| guarded | cited in engine/trainer code **and** a drill |
+| guarded | cited in engine code **and** a drill |
 | approx-ledger | `tools/approx.js` records it as an approximation |
 | cited-only | cited in code, no drill |
 | drill-only | a drill cites it, no code comment does |
@@ -23,13 +23,13 @@ tournament rules, more than two players, a format's legality). Each relevant rul
 | 1 Game Concepts | 219 | 2 | 152 | 65 | 0 | 0 | 0 |
 | 2 Object Properties | 98 | 0 | 76 | 19 | 0 | 3 | 0 |
 | 3 Zones | 109 | 1 | 86 | 22 | 0 | 0 | 0 |
-| 4 Game Structure | 64 | 0 | 37 | 26 | 1 | 0 | 0 |
+| 4 Game Structure | 64 | 0 | 37 | 26 | 0 | 1 | 0 |
 | 5 Layers, Cards, & Abilities | 78 | 0 | 48 | 30 | 0 | 0 | 0 |
 | 6 Effects | 90 | 0 | 42 | 48 | 0 | 0 | 0 |
 | 7 Combat | 82 | 0 | 59 | 18 | 0 | 5 | 0 |
 | 8 Keywords | 436 | 97 | 238 | 81 | 0 | 20 | 0 |
 | 9 Additional Rules | 27 | 2 | 19 | 6 | 0 | 0 | 0 |
-| **all** | 1203 | 102 | 757 | 315 | 1 | 28 | 0 |
+| **all** | 1203 | 102 | 757 | 315 | 0 | 29 | 0 |
 
 ## The tutorial's rules (docs/TUTORIAL.md §3, the TIPS table)
 
@@ -80,7 +80,7 @@ Each verbatim from `data/cr.js`; T3 cites these numbers.
 
 **approx-ledger (26):** 4.0.2, 4.0.3 (via 4.0.3c), 4.0.3c, 4.1.7, 4.1.7a, 4.1.7b, 4.1.7c, 4.1.8 (via 4.1.8a), 4.1.8a, 4.1.9, 4.1.9a, 4.1.9b, 4.2.1, 4.2.2, 4.3.3, 4.4.1, 4.4.3, 4.5.1a, 4.5.2 (via 4.5.2b), 4.5.2b, 4.5.3, 4.5.3b (via 4.5.3), 4.5.4 (via 4.5.4a), 4.5.4a, 4.5.4b, 4.5.4c
 
-**cited-only (1):** 4.3.1
+**drill-only (1):** 4.3.1
 
 ## Chapter 5 — Layers, Cards, & Abilities
 

@@ -457,18 +457,7 @@ test("DRIVEN: two attacks cannot be confirmed at the table either", {skip}, () =
    5. ONE BOARD IS NOT TWO (v3.01)
    ===================================================================== */
 
-test("the TRAINER asks the same legality, out of the same readers", () => {
-  /* v3.01's shape is the recurring defect in exactly this area: a rule that
-     exists on one board only. Scanned with comments stripped, because this
-     project's own prose names the shapes it forbids and a raw scan reports
-     the sentence as the defect (v4.27, v4.32, v4.44). */
-  const raw = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const src = raw.replace(/\/\*[\s\S]*?\*\//g, " ");
-  assert.ok(!src.includes("/*"), "the comment stripper is not stripping");
-  assert.ok(src.includes("const tryPlay"), "…and it has eaten the code it was meant to read");
-  assert.match(src, /abPickSpec\(card\)/, "the trainer must ask the same reader");
-  assert.match(src, /promptPickAskable\(promptPickPool\(act\(s\), _pk\), _pk\)/,
-    "…of the same side, through the same predicate `buildPrompt` refuses on");
+test("the judge's legality and the sheet ask one predicate", () => {
   const jsrc = fs.readFileSync(path.join(ROOT, "engine", "judge.js"), "utf8")
     .replace(/\/\*[\s\S]*?\*\//g, " ");
   assert.match(jsrc, /PR\.abPickSpec\(ab\)/, "and so must `abCostWhy`");

@@ -244,20 +244,6 @@ test("and it expires with the CHAIN, for both seats", {skip}, () => {
   assert.equal(out.sides[1].dracNext, false, "seat 1 keeps it — the sweep reads one seat");
 });
 
-test("the trainer grew no second clear of its own", {skip}, () => {
-  /* A CLAIM ABOUT A BABEL BLOCK no drill can execute, so it is pinned as
-     source — and the POSITIVE half is driven above. The clear that used
-     to live here was seat 0 only, on one board, at a TURN boundary for a
-     grant printed "this combat chain"; a second clear left standing is
-     dead rules code, which reads as a rule somebody can reach (v3.82). */
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const code = html.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  assert.ok(!/dracNext\s*=/.test(code),
-    "index.html assigns `dracNext` again — the expiry belongs to " +
-    "`effects.closeChainGrants`, which both boards call");
-  assert.match(html, /closeChainGrants/,
-    "the trainer no longer calls the shared close-step sweep at all");
-});
 
 /* ============================================================
    C. THE COST IS READ ONCE

@@ -17,36 +17,10 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const {match} = require("../tools/selfplay.js");
 const J = require("../engine/judge.js");
 const SP = require("../engine/sparring.js");
 
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const CODE = HTML.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-
-test("the opponent step offers Sharp and Steady for an AI hero, remembers the pick, and Sharp is the default", () => {
-  assert.match(CODE, /const \[level,setLevelS\] = uS\(\(\)=>store\.get\("aiLevel","sharp"\)==="steady" \? "steady" : "sharp"\)/,
-    "the level opens on Sharp unless the player chose Steady before");
-  assert.match(CODE, /const setLevel = v => \{ store\.set\("aiLevel", v\); setLevelS\(v\); \}/, "a tap is remembered");
-  const ctl = CODE.match(/\{pick\.k && <div className="ailevel"[\s\S]*?<\/div>\}/);
-  assert.ok(ctl, "the control sits under the picker and only for an AI hero (the Dummy has no level)");
-  assert.match(ctl[0], /onClick=\{\(\)=>setLevel\("sharp"\)\}/);
-  assert.match(ctl[0], /onClick=\{\(\)=>setLevel\("steady"\)\}/);
-  assert.equal((ctl[0].match(/<button /g) || []).length, 2, "two tiles, never a select (v2.81)");
-  assert.ok(!/<select/.test(ctl[0]));
-});
-
-test("the level rides on the table start, onto the match, into the AI seat and the call", () => {
-  assert.match(CODE, /onStart\(\{gearIdx:sel, cuts, table:true, aiFoe: pickedFoe, sharp: !!pickedFoe && aiLevel==="sharp"\}\)/,
-    "Sharp only for an AI hero, and only when the player left it on Sharp");
-  assert.match(CODE, /setLocalTable\(\{\.\.\.m, sharp: !!cfg\.sharp, g: DawnJudge\.newMatch/, "the App seats it on the match");
-  assert.match(CODE, /policy: \(st, i\) => DawnSparring\.act\(st, i, \{search: !!match\.sharp\}\)/, "the AI seat reads it");
-  assert.match(CODE, /DawnSparring\.explain\(g, mySeat, \{search: !!match\.sharp\}\)/, "and so does the player's call");
-  assert.match(CODE, /report: \(\) => \(\{seat: mySeat, local: true, sharp: !!match\.sharp,/, "and a report says which it was");
-  assert.ok(!/DawnSparring\.act\(st, i\)\s*,/.test(CODE), "no policy call left that ignores the level");
-});
 
 test("Steady is the rule policy and Sharp is the search, at a position where they differ", () => {
   let g = match("arakni", "kayo", "ailevel", 0), seen = 0;

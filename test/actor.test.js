@@ -21,9 +21,6 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
-const { html } = require("./helpers/extract.js");
-
-const src = html();
 
 /* THE RULES CORE IS MOVING OUT OF index.html (v2.53, the effects port), so
    the ledger has to FOLLOW a function to its new home rather than lose
@@ -32,11 +29,10 @@ const src = html();
    Each anchor therefore names its source file, and adding a source here is
    the deliberate edit that admits a rules function has left the trainer. */
 const SOURCES = {
-  html: src,
   effects: fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8")
 };
 
-/* ---- slice one function body out of index.html ----------------------
+/* ---- slice one function body out of engine/effects.js ----------------
    Brace-matching is the obvious approach and the WRONG one here: `execute`
    contains regex literals, and a lexer that is not regex-literal-aware
    miscounts braces inside them (the same hazard html-balance.test.js
@@ -79,75 +75,9 @@ const ANCHORS = [
      nothing (v2.53's lesson — a ledger that stops scanning a body keeps
      reporting it green). */
   ["__endEffects", "  return {runOps, execute, afterDefenders, defendsTriggers, resolveClash, resolveStack,", "effects"],
-  /* --- index.html: what is still a closure inside Battle ---------------
-     playRx is a BOUNDARY, not a rules function: with runOps and execute
-     gone from this file, dummyDefence would otherwise slice all the way
-     to resolveStack and swallow three unrelated handlers. An anchor list
-     that stops bounding things stops being a guard. */
-  ["dummyDefence", "  const dummyDefence = (s, total, card) => {"],
-  ["playRx",       "  const playRx = (i, addPaid) => setG(s=>{"],
-  ["tryPlay",      "  const tryPlay = (card,from,idx,half) => setG(s=>{"],
-  ["confirmPay",   "  const confirmPay = () => setG(s=>{"],
-  /* `allySwing` LEFT THE LEDGER AT v3.44, and it left by being DELETED
-     rather than migrated. It was a fabrication — it took the ally's
-     printed power straight off the opposing hero's life, charged no cost,
-     collapsed `{t}` and `Once per Turn` into one blanket `spent`, dropped
-     Limpit's printed go again and opened no defend step. An ally attack
-     is an activated ability now and goes through `tryPlay(card, "ally",
-     i)`, which is already anchored below, so the body this line bounded
-     no longer exists to scan. Removing an anchor is a deliberate edit:
-     the rule it guarded is not gone, it moved into a body the ledger
-     already covers. */
-  /* THE END PHASE IS A RULES FUNCTION AND IT IS MIGRATED (v2.71). It runs
-     CR 4.4.3 (c)-(f) for WHICHEVER seat is ending, so it is actor-relative
-     throughout and `foeEnd` drives it with the actor borrowed to seat 1.
-     It is anchored before afterArsenal, which is now a two-line caller. */
-  ["endPhaseCF",   "  function endPhaseCF(s, si){"],
-  /* The seat-1 turn machinery (v2.71) is the opponent's turn. It stays
-     seat-1-specific for the reason foeSwing did — the block path reads
-     act(s).blockH, so the actor stays 0 for the swing — and each function
-     is anchored so its body is not silently swallowed by a neighbour's
-     slice. `foeSwing` itself is GONE: v2.71 decomposed it into a start, a
-     step, a window and an end phase, and an anchor left pointing at a
-     declaration that no longer exists throws rather than passing by
-     finding nothing.
-
-     `foePick`/`foePlay` (v2.63) were anchored here and are GONE TOO — the
-     solo mirror retired with the opponent picker (v2.81), and v2.83 burned
-     the closures it left behind. THE ANCHOR IS REPLACED, NOT DROPPED:
-     without one here, `endPhaseCF`'s slice runs on to `foeBegin` and
-     swallows `instantBank`/`foeTurnHasPlay`, whose `you(s)` reads are then
-     charged to a MIGRATED function that does not contain them — which is
-     exactly how it failed when the anchor was first dropped. A ledger that
-     silently widens its own slice reports the wrong body, the same shape as
-     the stale end-anchor that passed by reading everything.
-
-     It anchors `instantBank` rather than `foeTurnHasPlay` because
-     `instantBank` is the FIRST declaration past the burn, and an anchor
-     that starts one function late leaves the gap it was added to close. */
-  ["instantBank",  "  const instantBank = s => you(s).res"],
-  ["foeBegin",     "  function foeBegin(s){"],
-  ["foeStep",      "  function foeStep(s){"],
-  ["foeVanilla",   "  function foeVanilla(s){"],
-  ["foeEnd",       "  function foeEnd(s){"],
-  /* finishBlock (v2.39) is new, not in RULES_FNS — the ledger covers
-     exactly the seven the roadmap names, deliberately not grown here — but
-     it still needs its own anchor or its body would be silently swallowed
-     into takeIt's slice, being defined just before it.
-
-     `confirmDefPay` LEFT THIS LIST AT v4.57, and that is the deliberate
-     edit an anchor list exists to force. It was the trainer's own pause for
-     ONE of the four "when this defends" families, and it is retired: the
-     shared `promptQ` carries all four now, `takeIt` holds the wall with
-     `_wallPending` and `openPrompt` resumes `finishBlock`. A name leaving a
-     ledger is as deliberate an edit as one arriving (v4.12). */
-  ["finishBlock",  "  const finishBlock = (s) => {"],
-  ["takeIt",       "  const takeIt = () => setG(s=>{"],
-  ["newTurn",      "  function newTurn(s){"],
-  ["__end",        "  const toks = ["]
 ];
 
-const srcOf = a => SOURCES[a[2] || "html"];
+const srcOf = a => SOURCES[a[2]];
 
 const OFFSETS = (() => {
   const out = {};
@@ -168,35 +98,19 @@ function bodyOf(name){
   const i = ANCHORS.findIndex(a => a[0] === name);
   if(i < 0) throw new Error("not an anchored function: " + name);
   const text = srcOf(ANCHORS[i]);
-  const here = ANCHORS[i][2] || "html";
-  const next = ANCHORS.slice(i + 1).find(a => (a[2] || "html") === here);
+  const here = ANCHORS[i][2];
+  const next = ANCHORS.slice(i + 1).find(a => a[2] === here);
   return text.slice(OFFSETS[name], next ? OFFSETS[next[0]] : text.length);
 }
 
-/* THE RULES CORE — exactly the seven functions ROADMAP-MULTIPLAYER.md names
-   ("`Battle` holds runOps, execute, resolveStack, newTurn, takeIt, tryPlay,
-   foeSwing — the entire rules core"). All seven resolve game effects and so
-   must speak in ACTOR terms. Keeping the denominator honest matters: a
-   ledger that quietly omits two functions makes the remaining work look
-   smaller than it is.
-
-   `foeSwing` left the file in v2.71 and `endPhaseCF` takes its place in
-   this list rather than the count quietly dropping to six. That is the
-   honest substitution: half of what foeSwing did was "end seat 1's turn",
-   and that half is now a real, shared, actor-relative rules function. The
-   other half — the scripted escalation — is `foeVanilla`, which is seat-1
-   specific by construction and is anchored above rather than counted here. */
-const RULES_FNS = ["runOps", "execute", "linkPumps", "linkPayload", "resolveStack",
-                   "tryPlay", "takeIt", "newTurn", "endPhaseCF"];
+/* THE RULES CORE: the shared bodies in engine/effects.js. (The four that were closures of the classic
+   board — tryPlay, takeIt, newTurn, endPhaseCF — left with it at R4a, docs/RELICS.md.) */
+const RULES_FNS = ["runOps", "execute", "linkPumps", "linkPayload", "resolveStack"];
 
 /* Migrated to act()/foe(). Add a name here ONLY together with its edit. */
-const MIGRATED = ["runOps", "execute", "linkPumps", "linkPayload", "resolveStack",
-                  "tryPlay", "takeIt", "endPhaseCF"];
-/* Still on perspective helpers — the last of the Phase A step-1 work.
-   `newTurn` is the player's turn setup and reads `you` throughout; it is
-   the natural pair to giving seat 1 a start phase of its own, which
-   `foeBegin` now has and this does not yet share. */
-const PENDING  = ["newTurn"];
+const MIGRATED = ["runOps", "execute", "linkPumps", "linkPayload", "resolveStack"];
+/* Still on perspective helpers: none. The classic board's own bodies left this ledger at R4a (docs/RELICS.md). */
+const PENDING  = [];
 
 const PERSPECTIVE = /\b(you|opp|youMut|oppMut)\(/g;
 const hits = s => (s.match(PERSPECTIVE) || []);
@@ -208,12 +122,12 @@ test("the anchors are unique and in true file order", () => {
      taken from the other file — a slice that is silently too long or
      empty, which is a guard that reports green while scanning nothing. */
   for(const key of Object.keys(SOURCES)){
-    const inSrc = ANCHORS.filter(a => (a[2] || "html") === key);
+    const inSrc = ANCHORS.filter(a => a[2] === key);
     for(let i = 1; i < inSrc.length; i++)
       assert.ok(OFFSETS[inSrc[i][0]] > OFFSETS[inSrc[i-1][0]],
         `ANCHORS are out of file order at ${inSrc[i][0]} — reorder the list to match ${key}`);
   }
-  const seen = ANCHORS.map(a => (a[2] || "html"));
+  const seen = ANCHORS.map(a => a[2]);
   assert.deepEqual(seen, [...new Set(seen)].flatMap(k => seen.filter(x => x === k)),
     "ANCHORS must be grouped by source, not interleaved");
 });
@@ -224,8 +138,6 @@ test("bodyOf extracts a real, complete function body", () => {
   assert.ok(b.includes('k==="noop"'), "runOps body missing its last op");
   /* must stop at runOps and not swallow the next function */
   assert.ok(!b.includes("const execute ="), "body ran past the function end");
-  /* and must not start early */
-  assert.ok(!b.includes("const dummyDefence"), "body started before the function");
 });
 
 /* ---- the guard the roadmap asks for --------------------------------- */
@@ -412,7 +324,7 @@ const RETIRED_NAMES = {
 };
 
 test("no shipped file names a retired trainer function", () => {
-  const files = ["index.html", "engine/judge.js", "engine/effects.js",
+  const files = ["engine/judge.js", "engine/effects.js",
                  "engine/parser.js", "engine/sparring.js", "engine/game.js",
                  "engine/build.js", "engine/prompts.js", "engine/local.js",
                  "tools/approx.js", "tools/audit.js"];
@@ -432,28 +344,28 @@ test("and the control: the scan can see a name that IS there", () => {
   /* Without this the whole check passes against a regex that matches
      nothing, which is the shape v4.00 and v3.81 both record — a scan aimed
      wrong fails by finding nothing exactly as a clean codebase does. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  for(const live of ["foeStep", "foeVanilla", "foeEnd"])
-    assert.match(html, new RegExp("\\b" + live + "\\b"),
-      "the successor " + live + " is not in index.html — the retirement note "
+  const src = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
+  for(const live of ["foeVanilla"])
+    assert.match(src, new RegExp("\\b" + live + "\\b"),
+      "the successor " + live + " is not in engine/judge.js — the retirement note "
       + "above is pointing at a name that does not exist either");
-  assert.equal(/\bfoeSwingButNotReally\b/.test(html), false,
+  assert.equal(/\bfoeSwingButNotReally\b/.test(src), false,
     "the scan matches a name nothing mentions and proves nothing");
 });
 
 test("`allySwing` is named only where it is said to be GONE", () => {
-  /* The exemption above, as a measurement rather than a sentence. Two
-     sites, both past tense; a THIRD means somebody has started describing
+  /* The exemption above, as a measurement rather than a sentence. One
+     site, past tense; a SECOND means somebody has started describing
      today's code with a name that left at v3.44, and the judgement this
      file makes about the set has to be re-made. */
   const sites = [];
-  for(const f of ["index.html", "engine/judge.js"]){
+  for(const f of ["engine/judge.js"]){
     const src = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
     const rx = /\ballySwing\b/g; let m;
     while((m = rx.exec(src))) sites.push({f, at: m.index,
       near: src.slice(Math.max(0, m.index - 90), m.index + 90)});
   }
-  assert.equal(sites.length, 3,
+  assert.equal(sites.length, 1,
     "the `allySwing` site count moved — read the new site and decide whether "
     + "it is history (leave it) or a claim about today (reword it, and consider "
     + "putting the name in RETIRED_NAMES)");

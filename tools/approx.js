@@ -1733,7 +1733,7 @@ const APPROX = {
       "if its whole pile is out of play; and its scripted swing moves the player's life or "+
       "cards on every turn it is not wholly blocked by equipment that is not destroyed. "+
       "So the draw is a net under the trainer, not a path through it, and it is drilled "+
-      "from constructed positions through the real `setG` source (test/trainerdraw.test.js) "+
+      "from constructed positions through the real `setG` source (its drill left at R4a) "+
       "and shown on the real page by injecting the position (tools/page.js harness). The "+
       "probe is turned round: it asserts the trainer's funnel ends the draw and that it is "+
       "the table's body."},

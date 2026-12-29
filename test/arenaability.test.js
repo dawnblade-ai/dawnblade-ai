@@ -33,8 +33,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert");
-const fs = require("fs");
-const path = require("path");
 const H = require("./helpers/judged.js");
 const J = H.J;
 const PR = require("../engine/parser.js");
@@ -43,8 +41,6 @@ const TY = require("../engine/types.js");
 const CD = require("../engine/cards.js");
 const skip = H.hasDb() ? false : "no card database";
 
-const ROOT = path.join(__dirname, "..");
-const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
 /* An action-phase table state with `entries` in seat 0's arena. */
 function arena(entries, o){
@@ -210,46 +206,6 @@ test("the TAP is the arena's record, not a per-turn allowance", {skip}, () => {
     "allowance makes the cost payable again on the opponent's turn");
 });
 
-/* ---- 3. the shared builder, and the flags ---------------------------- */
-
-test("the trainer refuses a tapped arena permanent too", () => {
-  /* A PRINTED RULE ON ONE BOARD IS v3.01's SHAPE whether or not anything
-     reaches it, so the trainer's gate is asserted — and `tryPlay` is a
-     React closure, so this is a SOURCE SCAN and it is written down as one
-     (the same treatment `rxability.test.js` gives the trainer's window
-     gate). What it can prove is that the gate EXISTS and asks the one
-     reader; what it cannot prove is that the tap reaches it on a phone,
-     which is validated on-device per the roadmap loop.
-
-     It is here because the sabotage that deletes the gate came back SILENT
-     with no drill at all — a reach limit of the harness is not a licence
-     to leave the rule unasserted (v3.62, v4.34). */
-  const T = HTML.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  assert.match(T, /if\(from === "board"\)\{\s*\n\s*const _tb = act\(s\)\.board\[idx\];/,
-    "tryPlay must look the permanent up by the index the board cell passed");
-  assert.match(T, /_tb\.spent && DawnParser\.tapsToActivate\(_tb\.card\.tx \|\| ""\)/,
-    "…and refuse a TAPPED one, reading the PERMANENT's printed line — the powCard " +
-    "has had its cost prefix stripped, so asking it finds no {t} at all");
-  assert.ok(!/_tb\.spent && DawnParser\.tapsToActivate\(_tb\.powCard/.test(T),
-    "and never the powCard's");
-  /* A SOURCE SCAN CANNOT TELL A LIVE TEST FROM A NEUTERED ONE (v4.00,
-     verbatim: `if(false && …)` keeps every name intact), and that is
-     exactly what came back SILENT here — so the one shape is refused BY
-     NAME and the reach of the scan is STATED rather than assumed. The
-     property that is genuinely covered is `judge.legal`'s half, which is
-     DRIVEN two drills up; this is the one-board guard beside it. */
-  assert.ok(!/if\(\s*(?:false|0)\s*&&[^)]*_tb/.test(T),
-    "the gate is neutered rather than deleted — a source scan cannot see that " +
-    "unless it refuses the shape by name");
-});
-
-test("the trainer reads the SHARED builder", () => {
-  assert.match(HTML, /const boardPow = DawnBuild\.boardPow;/,
-    "a second copy in `index.html` is the no-mirror rule, and it is what kept " +
-    "`judge.legal` from having the route at all");
-  assert.equal((HTML.match(/const boardPow = /g) || []).length, 1,
-    "exactly one binding");
-});
 
 test("`boardPow` stamps the window, and refuses an ALLY", () => {
   const line = tx => BD.boardPow({uid: 5, kind: "token",
@@ -369,18 +325,6 @@ test("`boardAbilityOf` is how a caller asks, so no UI reads card text", {skip}, 
   assert.ok(J.boardAttackOf(ga, 0, 922), "…and the attack reader DOES answer for it");
   assert.equal(J.boardAttackOf(g, 0, 921), null,
     "…and the ATTACK reader answers null for the same entry — two questions");
-  /* THE TABLE ASKS IT, and asks the attack FIRST: `boardPow` answers null
-     for an ally, but an aura Cosmo has turned into a weapon can print an
-     ability too and the attack is the route its deck is built for. */
-  const TABLE = HTML.slice(HTML.indexOf("function TableBoard("))
-    .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  assert.match(TABLE, /DawnJudge\.boardAbilityOf\(g, mySeat, b\.uid\)/,
-    "the arena tile must offer the ability, or the route has no caller here (v3.50)");
-  assert.ok(TABLE.indexOf("boardAttackOf") < TABLE.indexOf("boardAbilityOf"),
-    "the attack is asked first");
-  assert.ok(!/parseHeroPower|fxParse/.test(TABLE.slice(TABLE.indexOf("InPlayRow entries={me.board}"),
-                                                       TABLE.indexOf("InPlayRow entries={me.board}") + 900)),
-    "and the tile reads NO card text — judge asks the parser (v3.84's contract)");
 });
 
 test("all three activation branches refuse a tapped or unpayable ability", {skip}, () => {
