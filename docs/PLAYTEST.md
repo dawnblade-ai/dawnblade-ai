@@ -234,6 +234,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - A damage number is named only when it holds on three deals of the hidden cards; otherwise the words say "can land more damage"
   (v8.94). A number that is off because of hidden cards is not a bug. A number that is off when nothing hidden matters is one.
 - The card in the middle of an empty table is the LAST play, already over (v9.00). It is not on the chain and it leaves when a card is played.
+- A phone on its side shows "Turn your phone" and nothing else (v9.68), on purpose: the game is drawn upright. The game waits under it, a clock does not. Test at an upright size. Seen on a tablet, a computer or with the keyboard open, or a game that is not where it was afterwards, it IS a bug.
 - The Marked card on a marked hero's side (v9.01) is a picture of a condition, not a permanent: it cannot be attacked or targeted. The small crosshair on the portrait says the same thing.
 - A hand card's name stands above it and its type under it (v9.03). "Cosmo, Scroll of Ancestral Tapestry" ends in "..." there on most phones; tapped, the
   whole name shows. The type leaves out keywords like Stealth on purpose: they do not fit a small phone.
