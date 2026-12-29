@@ -205,7 +205,7 @@ async function main(){
   }
   const R = LC.makeRow(), row = R.row, url = (() => { const i = process.argv.indexOf("--url"); return i >= 0 ? process.argv[i + 1] : LC.PAGE_URL; })();
   console.log("liveranked " + url + "  (" + new Date().toISOString() + ")");
-  let html = ""; try { html = await (await LC.fetchT(url + (url.includes("?") ? "&" : "?") + "liveranked=" + Date.now())).text(); } catch(e){ row(false, "the live page answers", String(e && e.message || e)); }
+  let html = ""; try { html = await (await LC.fetchT(url + (url.includes("?") ? "&" : "?") + "liveranked=" + Date.now())).text() + await LC.siteText(url); } catch(e){ row(false, "the live page answers", String(e && e.message || e)); }
   const cfgSrc = (html.match(/window\.SERVER_TABLE\s*=\s*(\{[^}]*\});/) || [])[1];
   let cfg = null; try { cfg = cfgSrc && new Function("return " + cfgSrc)(); } catch(_){}
   if(!row(!!cfg && !!cfg.url && !!cfg.key, "the live page names its server project")) process.exit(1);

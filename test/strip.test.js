@@ -13,10 +13,11 @@ test("min/ is current: run `node tools/strip.js` after editing ui/ or engine/, a
   const d = S.diff();
   assert.deepEqual(d.stale.map(s => s.file), [], "stale copies: run node tools/strip.js");
   assert.deepEqual(d.extra, [], "copies no tag of play.html names");
+  assert.ok(S.stamped().current, "sw.js's VER is not data/site.js's APP_VER: run node tools/strip.js");
   assert.ok(d.files.length > 70 && d.files.includes("engine/judge.js") && d.files.includes("ui/table.css") && d.files.includes("ui/worker/ai.js"));
 });
 test("play.html loads no script or sheet of ours with its comments on", () => {
-  const raw = [...read("play.html").matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="((?:ui|engine)\/[^"]+)"/g)].map(m => m[1]);
+  const raw = [...read("play.html").matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="((?:ui|engine|data\/site)[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(raw, [], "write the tag as min/" + raw[0]);
 });
 test("a comment goes; a string, a template and a regex that look like one stay", () => {

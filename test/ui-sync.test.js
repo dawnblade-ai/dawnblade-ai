@@ -1,16 +1,15 @@
 /* CRESCENDO's static guards (no browser): play.html loads the same engine, in the same order, as index.html;
    no Babel / modules; ui/ never re-declares an engine export or touches index.html's bridge names; the viewport is
-   read in one place; ui/data.js is current; each ui file stays readable. docs/crescendo/FRAMEWORK.md 4.1 / 5. */
+   read in one place; one copy of the version and the lists (data/site.js); each ui file stays readable. docs/crescendo/FRAMEWORK.md 4.1 / 5. */
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
 
 const ROOT = path.join(__dirname, "..");
 const read = f => f === "play.html" ? require("./helpers/extract").playHtml() : fs.readFileSync(path.join(ROOT, f), "utf8");
 const srcList = h => [...h.matchAll(/<script src="((?:engine|data)\/[a-z0-9]*\.js)"/g)].map(m => m[1]);
-const uiFiles = () => fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.js$/.test(f) && f !== "data.js");
+const uiFiles = () => fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.js$/.test(f));
 /* comments and string literals removed, so prose cannot pass or fail a scan */
 const code = s => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:\\])\/\/[^\n]*/g, "$1").replace(/`(?:\\.|[^`\\])*`/g, "``").replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, '""');
 
@@ -94,15 +93,21 @@ test("every ui file is one namespace, and none re-declares a Dawn namespace the 
 });
 
 test("the viewport is read in one place: no 100vh / innerHeight in ui/ outside boot.js", () => {
-  fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.(js|css)$/.test(f) && f !== "data.js" && f !== "boot.js").forEach(f => {
+  fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.(js|css)$/.test(f) && f !== "boot.js").forEach(f => {
     const s = code(read("ui/" + f));
     assert.ok(!/\b\d+(\.\d+)?vh\b/.test(s), f + " uses a vh unit");
     assert.ok(!/innerHeight/.test(s), f + " reads innerHeight");
   });
 });
 
-test("ui/data.js is current (tools/ui-data.js --check)", () => {
-  execFileSync(process.execPath, [path.join(ROOT, "tools", "ui-data.js"), "--check"], { stdio: "pipe" });
+test("one copy of the version and the lists: data/site.js, loaded by both pages and declared nowhere else (v9.64)", () => {
+  const pages = { "play.html": read("play.html"), "index.html": read("index.html") };
+  for(const p in pages) assert.equal(pages[p].split('<script src="data/site.js"></script>').length - 1, 1, p + " loads it once, with no defer: the title reads it");
+  for(const name of ["APP_VER", "DATA_VER", "HEROES", "DECKS", "SERVER_TABLE", "PUB", "CDN"]){
+    const re = new RegExp("window\\." + name + "\\s*=[^=]");
+    assert.match(read("data/site.js"), re, name);
+    for(const p in pages) assert.ok(!re.test(pages[p]), p + " declares its own " + name);
+  }
 });
 
 test("the mat pages: play.html links ui/mat.css and loads ui/mat.js before ui/table.js; the mat sheet reads no viewport unit", () => {

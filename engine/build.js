@@ -1208,7 +1208,7 @@ const buildSeed = (code, i) => String(code == null ? 0 : code) + ":build:" + i;
    by the trainer, the loadout, the pregame and the table.
 
    THE DECK LIST IS DATA AND IS PASSED IN, exactly as `buildSide` takes
-   `d` rather than looking it up. It lives in index.html's data script
+   `d` rather than looking it up. It lives in data/site.js
    beside the hero decks; hardcoding thirty card names in the engine
    would make the pool two things instead of one, and a drill could then
    only check the copy it was told about.

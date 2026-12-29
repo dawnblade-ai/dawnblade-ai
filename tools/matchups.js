@@ -338,7 +338,7 @@ const list = a => (a && a.trim()) ? a.split(",").map(x => x.trim()).filter(Boole
 const A = list(pos[0]), Bk = list(pos[1]), seeds = +(pos[2] || 2);
 [...A, ...Bk].forEach(k => { if(!keys.includes(k)) { console.error("unknown hero " + k + " (one of " + keys.join(",") + ")"); process.exit(2); } });
 const fs = require("fs"), path = require("path");
-const ver = (fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").match(/APP_VER = "([^"]+)"/) || [])[1];
+const ver = (fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8").match(/APP_VER = "([^"]+)"/) || [])[1];
 const valueOf = f => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
 if(flags.has("--table")){
   const t = tableOf(valueOf("--table").split(",").map(f => JSON.parse(fs.readFileSync(f, "utf8"))), keys); fs.writeFileSync(path.join(__dirname, "..", "data", "matchups.js"), tableFile(t, ver));

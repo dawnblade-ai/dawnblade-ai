@@ -18,7 +18,7 @@ const ENG = arg("--engine") || "chromium", SHOTS = arg("--shots"), URL0 = "file:
 globalThis.self = globalThis;
 const S = require("../ui/session.js"), AG = require("../ui/again.js"), TL = require("../ui/tally.js"), L = require("../ui/look.js"), M = require("../ui/moments.js"), H = require("../ui/shelf.js"), PAD = require("../ui/pad.js"), RP = require("../ui/replay.js"), X = require("../ui/send.js");
 globalThis.DawnUITally = TL; globalThis.DawnUIAgain = AG;
-const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIAgain: AG, DawnUITally: TL, DawnUIShelf: H, DawnUIMoments: M, DawnUIPad: PAD, APP_VER: (/APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "../index.html"), "utf8")) || [])[1], CompressionStream, Response}), J = env.DawnJudge;
+const env = Object.assign(R.pageEnv(), {DawnUISession: S, DawnUIAgain: AG, DawnUITally: TL, DawnUIShelf: H, DawnUIMoments: M, DawnUIPad: PAD, APP_VER: (/APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "../data/site.js"), "utf8")) || [])[1], CompressionStream, Response}), J = env.DawnJudge;
 const REC = (() => { const SP = env.DawnSparring, rec = {hero: "bravo", foe: "dorinthea", seed: "look-1", first: 0, askPitch: false, board: null, actions: []}; let g = AG.dealt(rec, env); while(!g.over){ const s = J.waitingOn(g), a = SP.act(g, s, {search: false}); rec.actions.push({s, a}); g = J.reduce(g, a, s).state; } return rec; })();
 const CUT = REC.actions.map((x, i) => [x, i]).filter(([x]) => x.s === 0).pop()[1], C = TL.count(REC, env), LEFT = [0, 1].map(i => TL.left(C.end, i, env)), T = RP.tape(REC, env), CH = AG.choices(REC, env);
 const NAMES = ["Bravo", "Dorinthea"], MS = M.momentsOf(C, NAMES[1], NAMES[0]), LAST = T.stops.length - 1;

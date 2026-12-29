@@ -33,7 +33,7 @@ the $2,000,000 World Tour"). The roster:
 - **Chapter 3:** Blaze (Wizard), Boltyn (Light Warrior), Briar (Elemental Runeblade),
   Gravy Bones (Pirate Necromancer), Lyath Goldmane (Reviled Guardian)
 
-All 15 exact 55-card lists are embedded in `index.html` (`window.DECKS`), sourced from
+All 15 exact 55-card lists are in `data/site.js` (`window.DECKS`), sourced from
 fabtcg.com and Star City Games. They are verified and sacred — 15 decks × exactly 55.
 
 **Judging culture:** FaB has a professional judge program and a rules apparatus we

@@ -39,12 +39,14 @@ const makeRow = () => { const st = { failed: 0 }; return { st, row: (ok, name, d
 const R = makeRow(), row = R.row, out = {};
 const fetchT = (u, o) => fetch(u, { ...(o || {}), signal: AbortSignal.timeout(30000) });
 
+/* the version, the server switch and the lists: data/site.js, in the copy play.html loads (v9.64; a folder tools/site.js made has only that one) */
+const siteText = async url => { try { const d = await fetchT(new URL("min/data/site.js", url).href + "?livecheck=" + Date.now()); return d.status === 200 ? "\n" + await d.text() : ""; } catch(_){ return ""; } };
+
 /* ---------------- (a) the live page and every script it names ---------------- */
 async function pageAndScripts(){
   const res = await fetchT(PAGE_URL + (PAGE_URL.includes("?") ? "&" : "?") + "livecheck=" + Date.now());
   let html = await res.text();
-  /* S6: a page that names no APP_VER (play.html, or tools/site.js's folder served by itself) keeps it in ui/data.js: read that too */
-  if(res.status === 200 && !/window\.APP_VER\s*=/.test(html)){ try { const d = await fetchT(new URL("ui/data.js", PAGE_URL).href); if(d.status === 200) html += "\n" + await d.text(); } catch(_){} }
+  if(res.status === 200) html += await siteText(PAGE_URL);
   if(!row(res.status === 200 && html.length > 1000, "live page answers 200", PAGE_URL + " " + res.status + ", " + html.length + " bytes")) return null;
   const app = (html.match(/window\.APP_VER\s*=\s*"([^"]+)"/) || [])[1], data = (html.match(/window\.DATA_VER\s*=\s*"([^"]+)"/) || [])[1];
   const cfgSrc = (html.match(/window\.SERVER_TABLE\s*=\s*(\{[^}]*\});/) || [])[1];
@@ -59,7 +61,7 @@ async function pageAndScripts(){
   /* v9.11: the page a player gets, and every file it names (min/, the light copies) */
   const playUrl = new URL("play.html", PAGE_URL).href, ph = playUrl === PAGE_URL ? html : await fetchT(playUrl + "?livecheck=" + Date.now()).then(r => r.text()).catch(() => "");
   const named = require("./strip.js").list(ph).map(f => "min/" + f), gone = [];
-  await Promise.all(named.map(async f => { try { const r = await fetchT(new URL(f, playUrl).href + "?livecheck=" + Date.now()), t = await r.text(); if(r.status !== 200) gone.push(f + " -> " + r.status); else if(f === "min/ui/data.js" && !t.includes('APP_VER="' + app + '"') && !t.includes('APP_VER = "' + app + '"')) gone.push(f + " is not v" + app); } catch(e){ gone.push(f + " -> " + e.message); } }));
+  await Promise.all(named.map(async f => { try { const r = await fetchT(new URL(f, playUrl).href + "?livecheck=" + Date.now()), t = await r.text(); if(r.status !== 200) gone.push(f + " -> " + r.status); else if(f === "min/data/site.js" && !t.includes('APP_VER="' + app + '"')) gone.push(f + " is not v" + app); } catch(e){ gone.push(f + " -> " + e.message); } }));
   row(named.length > 60 && !gone.length, "every light copy play.html names answers 200, and carries this version", named.length + " files" + (gone.length ? "; BAD: " + gone.join(", ") : ""));
   return { app, data, cfg };
 }
@@ -365,7 +367,7 @@ async function twoPhones(cfg){
   } finally { await browser.close().catch(() => {}); }
 }
 
-module.exports = { probeWaitQuery, ladderOverHttp, seekOverHttp, makeRow, wait, fetchT, launchBrowser, phoneToken, functionPost, pageAndScripts, health, PAGE_URL };
+module.exports = { probeWaitQuery, ladderOverHttp, seekOverHttp, makeRow, wait, fetchT, launchBrowser, phoneToken, functionPost, pageAndScripts, health, PAGE_URL, siteText };
 if(require.main === module) (async () => {
   const t0 = Date.now();
   console.log("livecheck " + PAGE_URL + "  (" + new Date().toISOString() + ")");

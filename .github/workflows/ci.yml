@@ -96,10 +96,10 @@ jobs:
           URL=https://dawnblade-ai.github.io/dawnblade-ai
           # Wait for THIS version, not just a 200: Pages can serve the previous
           # build for a minute or more after the push (v5.92 failed that race).
-          want=$(grep -oP 'APP_VER = "\K[0-9.]+' index.html | head -1)
+          want=$(grep -oP 'APP_VER = "\K[0-9.]+' data/site.js | head -1)
           for i in $(seq 1 30); do
             code=$(curl -s -o /dev/null -w '%{http_code}' "$URL/")
-            got=$(curl -s "$URL/index.html?ci=$GITHUB_RUN_ID-$i" | grep -oP 'APP_VER = "\K[0-9.]+' | head -1)
+            got=$(curl -s "$URL/data/site.js?ci=$GITHUB_RUN_ID-$i" | grep -oP 'APP_VER = "\K[0-9.]+' | head -1)
             [ "$code" = "200" ] && [ "$got" = "$want" ] && break
             echo "attempt $i: $code, live v$got, want v$want — waiting for the deploy"; sleep 20
           done
@@ -109,7 +109,8 @@ jobs:
           # read "all 15 engine files" when the real number was 21.
           bad=0
           # data/ too since v5.74: the pinned pool is a script the page loads.
-          for f in $(grep -oE '<script src="(engine|data)/[a-z0-9]*\.js"' index.html | sed 's/.*src="//;s/"//' | sort -u); do
+          # play.html's own (min/, every script and sheet, v9.64) and the classic board's.
+          for f in $(grep -ohE '(src|href)="(min|engine|data)/[^"]+"' play.html index.html | sed 's/.*="//;s/"//' | sort -u); do
             c=$(curl -s -o /dev/null -w '%{http_code}' "$URL/$f")
             [ "$c" = "200" ] || { echo "::error::$f is $c"; bad=1; }
           done
@@ -121,8 +122,8 @@ jobs:
           done
           [ "$bad" = "0" ] || exit 1
 
-          ver=$(curl -s "$URL/index.html" | grep -oP 'APP_VER = "\K[0-9.]+' | head -1)
-          local=$(grep -oP 'APP_VER = "\K[0-9.]+' index.html | head -1)
+          ver=$(curl -s "$URL/data/site.js" | grep -oP 'APP_VER = "\K[0-9.]+' | head -1)
+          local=$(grep -oP 'APP_VER = "\K[0-9.]+' data/site.js | head -1)
           echo "live=$ver repo=$local"
           [ "$ver" = "$local" ] || { echo "::error::live is $ver, repo is $local"; exit 1; }
           echo "verified: $URL serves v$ver and every script and icon it loads 200s"

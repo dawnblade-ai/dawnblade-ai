@@ -7,12 +7,13 @@
 
    THE LIST IS play.html ITSELF: a tag that names min/ui/x.js means "ui/x.js, light". Nothing in min/ is ever edited; the sources are.
 
-     node tools/strip.js                 write what is stale, remove what no tag names
-     node tools/strip.js --check         exit 1 if min/ is not exactly what the sources make (test/strip.test.js)
+     node tools/strip.js                 write what is stale, remove what no tag names, and stamp sw.js with APP_VER
+     node tools/strip.js --check         exit 1 if min/ (or the stamp) is not exactly what the sources make (test/strip.test.js)
      node tools/strip.js --prove <dir>   Babel (the @babel/standalone in <dir>/node_modules) reads each source and its copy and must
                                          print the same program for both (CI runs it: a second opinion on the reader below)
 
-   tools/ui-data.js (every version bump) and tools/page.js (every browser drive) write it too, so a drive never plays an old copy.
+   tools/page.js (every browser drive) writes min/ too, so a drive never plays an old copy.
+   THE STAMP: sw.js's VER is the second copy of data/site.js's APP_VER. The cache is keyed by it, so a release must move it.
 
    THE READER. Telling a comment from a string, a template or a regex is the whole job, and the one hard question in JavaScript is what a
    `/` starts. It is answered from the token before it. The one place that cannot be answered without a full parser, a `/` straight after a
@@ -156,7 +157,16 @@ function prove(dir){
   }
   return wrong;
 }
-module.exports = {js, css, light, list, diff, write, prove, DIR};
+/* sw.js as it should read: its VER is data/site.js's APP_VER */
+const SW_RE = /const VER = "[^"]*";/;
+function stamped(){
+  const m = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "data", "site.js"), "utf8")), sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  if(!m) throw new Error("strip: data/site.js has no window.APP_VER");
+  if(!SW_RE.test(sw)) throw new Error('strip: sw.js has no `const VER = "...";` line');
+  const text = sw.replace(SW_RE, 'const VER = "' + m[1] + '";');
+  return {text, current: text === sw};
+}
+module.exports = {js, css, light, list, diff, write, prove, stamped, DIR};
 
 if(require.main === module){
   const at = process.argv.indexOf("--prove");
@@ -167,9 +177,11 @@ if(require.main === module){
   } else if(process.argv.includes("--check")){
     const d = diff();
     if(d.stale.length || d.extra.length){ console.error("min/ is stale (" + d.stale.map(s => s.file).concat(d.extra.map(f => "extra: " + f)).join(", ") + ") — run: node tools/strip.js"); process.exit(1); }
-    console.log("min/ is current (" + d.files.length + " files)");
+    if(!stamped().current){ console.error("sw.js's VER is stale — run: node tools/strip.js"); process.exit(1); }
+    console.log("min/ is current (" + d.files.length + " files); sw.js's VER matches");
   } else {
-    const d = write();
+    const d = write(), s = stamped();
+    if(!s.current) fs.writeFileSync(path.join(ROOT, "sw.js"), s.text);
     console.log("min/: " + d.files.length + " files, " + d.stale.length + " written, " + d.extra.length + " removed");
   }
 }

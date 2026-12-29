@@ -8,7 +8,7 @@ const P = require("../tools/playtest-smoke.js");
 
 test("the sw.js version is read the way sw.js writes it", () => {
   const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-  assert.strictEqual(P.verOfSw(sw), /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"))[1]);
+  assert.strictEqual(P.verOfSw(sw), /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8"))[1]);
   assert.strictEqual(P.verOfSw("nothing"), null);
 });
 

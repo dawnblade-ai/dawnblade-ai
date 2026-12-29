@@ -39,13 +39,13 @@
 <body>
 <!-- CRESCENDO, the release UI (docs/crescendo/README.md). No Babel, no modules: classic scripts, in order.
      The data and engine scripts below are the SAME list (light copies, min/), in the SAME order, as index.html's (test/ui-sync.test.js
-     holds it); ui/data.js is index.html's data script, generated (tools/ui-data.js).
+     holds it); data/site.js holds the version, the heroes and the deck lists (the classic board loads it too).
      THE TITLE FIRST (V7): a tag without `defer` is what the title and the hero select need, and it runs as it arrives, so the
      title is drawn and answers a tap while the engine is still on its way. Everything else is `defer`: it runs after this page is
      parsed, in this same order, before DOMContentLoaded, which is when ui/app.js opens every other screen. A new tag is `defer`
      unless the title reads it; test/ui-early.test.js loads the eager ones alone and fails if one of them needs more.
      min/ (v9.11): the same files without their comments, a third of the bytes. Edit ui/ and engine/, then `node tools/strip.js`;
-     a tag that names min/ui/x.js is what puts ui/x.js there. data/ is served as it is. -->
+     a tag that names min/ui/x.js is what puts ui/x.js there. data/ is served as it is, but for data/site.js. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-ap" viewBox="0 0 24 24"><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="#D8A23E"/><path d="M12 2.5 21 12H3z" fill="#F2C66E"/><path d="M12 2.5 21 12l-9 9.5L3 12z" fill="none" stroke="#0A0E10" stroke-opacity=".55" stroke-width="1.2"/><path d="M12 6 17.5 12 12 18 6.5 12z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 12-4.9M19 12a7 7 0 0 1-12 4.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.6 3.4v4.8h-4.8M5.4 20.6v-4.8h4.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -115,10 +115,10 @@
 <link rel="dawn-later" data-group="review" href="min/ui/replay.js">
 <link rel="dawn-later" data-group="rope" href="min/ui/rope.css">
 <link rel="dawn-later" data-group="app" href="app.webmanifest">
+<script src="min/data/site.js"></script>
 <script src="data/pool.js" defer></script>
 <script src="data/crkw.js" defer></script>
 <script src="data/boards.js" defer></script>
-<script src="min/ui/data.js"></script>
 <script src="min/engine/rng.js" defer></script>
 <script src="min/engine/parser.js" defer></script>
 <script src="min/engine/game.js" defer></script>

@@ -115,7 +115,7 @@ console.log(`  pool ${A.poolUnique} · ${full} full · ${rows.length} unfinished
 /* A STALE READ MUST BE VISIBLE. This reads a build artifact, so a version
    older than the app is a report about a codebase that no longer exists. */
 try {
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8");
   const m = html.match(/APP_VER\s*=\s*"([\d.]+)"/);
   if(m && m[1] !== A.appVer)
     console.log((TTY ? "\x1b[33m" : "") + "  ⚠ audit.json is v" + A.appVer

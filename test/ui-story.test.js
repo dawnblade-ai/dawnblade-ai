@@ -9,6 +9,7 @@ test("the opening plays by itself once, at the front door alone", () => {
   const e = phone(), q = {screen: "f1", pace: null};
   assert.equal(S.due(e, q), true);
   assert.equal(S.due(e, {screen: "f9", pace: null}), false, "a friend's link goes to the table"); assert.equal(S.due(e, {screen: "shared", pace: null}), false); assert.equal(S.due(e, {screen: "f1", pace: "0"}), false);
+  assert.equal(S.due(e, q, true), false, "a table or a saved game that waits comes first (v9.64)"); assert.equal(S.due(e, q, false), true, "and the opening is only put off");
   S.told(e); assert.equal(S.due(e, q), false);
   assert.equal(S.due({get localStorage(){ throw new Error("no"); }}, q), false, "a phone that keeps nothing is not told every time");
 });

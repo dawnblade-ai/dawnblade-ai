@@ -24,7 +24,8 @@ var BEATS=[
 function seen(env){try{return(env||root).localStorage.getItem(KEY)==="1";}catch(e){return true;}}
 function told(env){try{(env||root).localStorage.setItem(KEY,"1");}catch(e){}}
 
-function due(env,q){return !!q&&q.screen==="f1"&&q.pace==null&&!seen(env);}
+
+function due(env,q,owed){return !!q&&q.screen==="f1"&&q.pace==null&&!owed&&!seen(env);}
 function still(){try{return root.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}}
 
 var P=root.htmPreact||{},html=P.html;

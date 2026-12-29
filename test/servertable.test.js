@@ -34,6 +34,7 @@ const path = require("path");
 const T = require("./helpers/judgetable.js");
 const {makeWorld, SERVER} = require("./helpers/servertransport.js");
 const PH = require("./helpers/serverphone.js");
+const {siteJs} = require("./helpers/extract.js");
 const ST = require("../engine/servertable.js");
 const {Wr, R, J, Hub} = T;
 
@@ -493,15 +494,15 @@ test("a 404 from the function is final (not retried); a network error is retried
   posts = 0; assert.equal(await guard(whyOf(ST.sitAt({transport: mk(404), code: "ABCDEF", sleep: PH.FAST.sleep}))), "unavailable"); assert.equal(posts, 1, "a missing function is not asked again");
   posts = 0; assert.equal(await guard(whyOf(ST.sitAt({transport: mk(undefined), code: "ABCDEF", sleep: PH.FAST.sleep}))), "unavailable"); assert.equal(posts, 3, "a failing network is asked three times, then given up on");
 });
-test("THE SWITCH in index.html: one config value gates every entry; the table screen renders the option only behind it", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const m = html.match(/window\.SERVER_TABLE = (\{[^}]*\});/);
+test("THE SWITCH in data/site.js: one config value gates every entry; the table screen renders the option only behind it", () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8"), site = siteJs();
+  const m = site.match(/window\.SERVER_TABLE = (\{[^}]*\});/);
   assert.ok(m, "window.SERVER_TABLE is declared in the data script");
   const cfg = new Function("return " + m[1])();
   assert.equal(typeof cfg.on, "boolean"); assert.equal(cfg.fn, "table");
   assert.match(cfg.url, /^https:\/\/[a-z0-9]+\.supabase\.co$/); assert.match(cfg.key, /^sb_publishable_/);
-  assert.ok(!/service_role|sb_secret_|eyJ[A-Za-z0-9_-]{20,}/.test(html.slice(html.indexOf("window.SERVER_TABLE"), html.indexOf("window.SERVER_TABLE") + 600)), "no secret in the config");
-  assert.ok(!/SERVER_CFG/.test(html), "the old unguarded config name is gone");
+  assert.ok(!/service_role|sb_secret_|eyJ[A-Za-z0-9_-]{20,}/.test(site), "no secret in the config");
+  assert.ok(!/SERVER_CFG/.test(html + site), "the old unguarded config name is gone");
   assert.equal(html.split("Join a server table").length - 1, 1, "the entry is rendered in one place");
   assert.match(html, /\{srvOn && (?:only!=="direct" && )?<div className="tblgroup">(?:(?!<\/div>\}\s)[\s\S])*>Join a server table<\/button>[\s\S]*?<\/div>\}/, "and that place is behind the switch");
   assert.match(html, /const srvSit = \(how, c, role\) => \{\s*if\(!srvOn\) return;/, "so is the only caller of the server transport");
@@ -509,7 +510,7 @@ test("THE SWITCH in index.html: one config value gates every entry; the table sc
 });
 test("THE DOOR: the shipped switch is open; ?server=0 hides the server table on one phone (remembered); ?server=1 brings it back", () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.equal(new Function("return " + html.match(/window\.SERVER_TABLE = (\{[^}]*\});/)[1])().on, true, "open for everyone (user, 2026-11-14: \"Go ahead and open it up\")");
+  assert.equal(new Function("return " + siteJs().match(/window\.SERVER_TABLE = (\{[^}]*\});/)[1])().on, true, "open for everyone (user, 2026-11-14: \"Go ahead and open it up\")");
   const mk = () => { const m = new Map(); return {get: (k, f) => m.has(k) ? JSON.parse(m.get(k)) : f, set: (k, v) => m.set(k, JSON.stringify(v)), m}; };
   const keep = mk();
   assert.equal(ST.doorChoice(keep, ""), null, "no query, nothing stored: no choice, the shipped switch decides");
@@ -641,9 +642,8 @@ test("a friends' second pipe: its own socket on the public broadcast channel, si
 });
 
 test("PERF: the page-shaped config, through supabaseTransport with NO `lib:` shortcut, asks for the script at the CDN constant, never the project address", async () => {
-  /* exactly what index.html builds: {...window.SERVER_TABLE, on: true}, read from the page's own data script */
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const line = html.match(/window\.SERVER_TABLE = (\{[^\n]*\});/);
+  /* exactly what index.html builds: {...window.SERVER_TABLE, on: true}, read from data/site.js */
+  const line = siteJs().match(/window\.SERVER_TABLE = (\{[^\n]*\});/);
   assert.ok(line, "the page's SERVER_TABLE line");
   const cfg = {...new Function("return " + line[1])(), on: true};
   assert.ok(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg.url), "the page's config carries the PROJECT address as `url`");

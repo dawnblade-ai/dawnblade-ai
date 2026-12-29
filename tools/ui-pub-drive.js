@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* tools/ui-pub-drive.js — THE TWO DOORS AND THE PUB (B6b, v9.46), on real pages that share nothing but a stand-in for the server's channel (tools/ui-link-drive.js):
-     the doors    closed (index.html PUB.on false) they are Ranked and "Find a player"; open, Ranked, Join and Create; every size and engine, by their boxes
+     the doors    closed (data/site.js PUB.on false) they are Ranked and "Find a player"; open, Ranked, Join and Create; every size and engine, by their boxes
      the list     empty, it says so, names table night and offers a table; two tables opened by two phones, each with the rules its host chose; a row somebody made up
                   (a script for a name, a rule nobody has, a key that is no key) is not there, one of another build is there and cannot be pressed
      the bell     the host plays the computer while its table stands; a guest picks a table and a hero, and the bell rings over the practice game: "Not now" ends it

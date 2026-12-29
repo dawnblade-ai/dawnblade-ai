@@ -3,8 +3,8 @@
    plays offline. Served as authored (no build). Registered by ui/boot.js on https only — never on file://, never by
    the classic index.html.
 
-   HOW A VERSION MOVES. VER below is STAMPED from index.html's APP_VER by tools/ui-data.js (one hand-kept copy;
-   test/ui-sync.test.js fails a stale stamp). The browser re-checks this file on every visit, byte for byte; a new
+   HOW A VERSION MOVES. VER below is STAMPED from data/site.js's APP_VER by tools/strip.js (one hand-kept copy;
+   test/strip.test.js fails a stale stamp). The browser re-checks this file on every visit, byte for byte; a new
    VER is a new worker: it installs beside the old one, fills its own cache from the network, takes over
    (skipWaiting + clients.claim) and drops every older cache. The page that was open keeps the files it started
    with (one version, never a mix); the NEXT visit runs the new one.
@@ -20,7 +20,7 @@
    Advanced > Website Data, remove the site.
    ============================================================ */
 "use strict";
-const VER = "9.63"; /* STAMPED by tools/ui-data.js from APP_VER — do not edit by hand */
+const VER = "9.64"; /* STAMPED by tools/strip.js from APP_VER — do not edit by hand */
 const PREFIX = "dawnblade-";
 const CACHE = PREFIX + VER;
 const CDN_HOSTS = ["cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];

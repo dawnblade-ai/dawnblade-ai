@@ -165,7 +165,7 @@ var v=voice(p.me),c=p.c,foe=p.foe,left=p.left,op=P.useState(null),open=op[0],set
 var next=c.next||(c.end.sides[0].deck||[]).slice(0,c.end.sides[0].int||4);
 return html`<div class="lk-card lk-tab" data-b="look-stats"><div class="lk-hd" aria-hidden="true"><span></span><b><i class="y"></i><u>${v.You}</u></b><b><i class="o"></i><u>${foe}</u></b></div>
       ${STATS.map(function(r){var on=open===r.k,a=r.num(c.seats[0],left[0]),b=r.num(c.seats[1],left[1]);
-var small=r.small !=null?r.small:v.yours + " in " + many(left[0].cards,"card")+(left[1]?", " + foe + "'s in " + left[1].cards:"");
+var small=r.small !=null?r.small:v.yours + " in " + many(left[0].cards,"card")+(left[1]?", " + foe + "'s\u00a0in\u00a0" + left[1].cards:"");
 return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expanded=${on} aria-label=${r.label + ": " + v.you + " " + a + ", " + foe + " " + b} onClick=${function(){setOpen(on?null:r.k);}}><span>${r.label}${small?html`<small>${small}</small>`:null}</span><b>${a}</b><b>${b}</b></button>${on?html`<p class="lk-say" data-b="look-say">${r.say(foe,left,p.me)}</p>`:null}`;})}
       ${more?moreRows(c).map(function(r){return html`<div class="lk-row thin" data-b="look-more-row"><span>${r.label}</span><b>${r.v[0]}</b><b>${r.v[1]}</b></div>`;}):null}
       <button class="lk-more" data-tap data-b="look-more" aria-expanded=${more} onClick=${function(){setMore(!more);}}>${more?"Fewer numbers":"More numbers"}</button></div>

@@ -380,7 +380,7 @@ function analyzeHero(rec, heroName){
 }
 
 async function main(){
-  const W = loadData(); // window.* from index.html — DECKS, HEROES, DUMMY_GEAR, DATA_VER
+  const W = loadData(); // window.* from data/site.js — DECKS, HEROES, DUMMY_GEAR, DATA_VER
   const refresh = process.argv.includes("--refresh");
   const live = refresh || process.argv.includes("--live");
   const raw = await loadDB(refresh, UPSTREAM, live);

@@ -7,7 +7,7 @@
 
      POST  https://fokcpzplomjsraquaaid.supabase.co/functions/v1/table
      header  apikey: <the publishable key>      content-type: application/json
-             (the key is PUBLIC — index.html ships it as SERVER_TABLE.key; nothing here is a secret. DAWN_SERVER_URL /
+             (the key is PUBLIC — data/site.js ships it as SERVER_TABLE.key; nothing here is a secret. DAWN_SERVER_URL /
               DAWN_SERVER_KEY override both, for a staging project. Never commit a service key; none is needed.)
      body    {"op": "report", "report": {
                "note":     string, <= 2000 chars (may be empty: a screen is a report)
@@ -42,13 +42,13 @@ if(require.main === module && process.env.HTTPS_PROXY && !process.env.NODE_USE_E
 const KINDS = ["rules", "ai", "screen", "other"];
 const NOTE_MAX = 2000, REPORT_MAX = 200 * 1024;
 
-/* the endpoint and the public key, from the environment or from the page's own data block (one hand-kept copy: index.html) */
+/* the endpoint and the public key, from the environment or from data/site.js */
 function config(){
   let url = process.env.DAWN_SERVER_URL, key = process.env.DAWN_SERVER_KEY, fn = "table";
   if(!url || !key){
-    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    const html = fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8");
     const m = /window\.SERVER_TABLE\s*=\s*\{[^}]*\burl:\s*"([^"]+)"[^}]*\bkey:\s*"([^"]+)"/.exec(html);
-    if(!m) throw new Error("could not read SERVER_TABLE from index.html (set DAWN_SERVER_URL and DAWN_SERVER_KEY)");
+    if(!m) throw new Error("could not read SERVER_TABLE from data/site.js (set DAWN_SERVER_URL and DAWN_SERVER_KEY)");
     url = url || m[1]; key = key || m[2];
   }
   return { url: url.replace(/\/+$/, ""), key, fn };

@@ -183,7 +183,7 @@ test("DRIVEN: the real card, both sides of its own gate", {skip}, () => {
 
 test("Spectral Rider is LIVE, not latent — Enigma decks two", {skip}, () => {
   /* A build nobody can reach is a claim about today (v3.54). */
-  const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const src = fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8");
   assert.match(src, /2\|Spectral Rider\|3\|/,
     "if the deck list moves, this build stops being live and the note above must say so");
 });

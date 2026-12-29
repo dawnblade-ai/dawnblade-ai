@@ -1,5 +1,17 @@
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 window.CDN="https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/normal/";
 
 
@@ -11,7 +23,7 @@ window.SERVER_TABLE={on:true,url:"https://fokcpzplomjsraquaaid.supabase.co",key:
 
 
 window.PUB={on:true,night:{day:6,hour:19}};
-window.APP_VER="9.63";
+window.APP_VER="9.64";
 
 
 

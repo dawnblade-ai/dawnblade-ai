@@ -12,7 +12,7 @@ precons JOIN as they are built (`ROADMAP-NEWDECKS.md`); until then their cards w
 `data/formats.json` holds it (`test/formats.test.js`). Silver Age's own legality sits BESIDE it (`silverAge.banned`, from
 `tools/silver-age.js` — rerun after every re-pin).
 
-**Live:** https://dawnblade-ai.github.io/dawnblade-ai/ (GitHub Pages serves `main`). **Version:** `grep APP_VER index.html`.
+**Live:** https://dawnblade-ai.github.io/dawnblade-ai/ (GitHub Pages serves `main`). **Version:** `grep APP_VER data/site.js`.
 
 ## How the docs work — read this first
 
@@ -45,18 +45,19 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md`.
 
 ## The one hard constraint — no bundler, and one build step
 
-**`min/` is GENERATED** (`node tools/strip.js`; RULING, user, 2026-12-24): play.html loads comment-free copies of `ui/` and
-`engine/`, line for line. Edit the sources, rerun the tool, commit both (`test/strip.test.js`); a new tag names `min/…`.
+**`min/` is GENERATED** (`node tools/strip.js`; RULING, user, 2026-12-24): play.html loads comment-free copies of `ui/`,
+`engine/` and `data/site.js`, line for line. Edit the sources, rerun the tool, commit both (`test/strip.test.js`); a new tag names `min/…`.
 No bundler, no ES modules, no framework CLI, no dependency. Pages serves the repo, it is played
 on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>` tags at exact versions.
 
 - Engine modules are plain UMD scripts (`engine/*.js`) loaded by `<script src>`; `parser.js` first. play.html loads
   `ui/*.js` the same way (`test/ui-sync.test.js` guards its order; split a full file by re-exporting, as `ui/model.js`).
   A new tag is `defer` unless the TITLE reads it (v9.10; `test/ui-early.test.js`, `tools/ui-early-drive.js`).
-- `index.html` (classic): one `<style>` · a data `<script>` (`APP_VER`, `DATA_VER`, `HEROES`, `DECKS`, CDN paths) ·
-  engine tags + a plain-JS **bridge** (`var` globals) · `script0` + `script1a/1b/1c` (`text/babel`; the mount stays
+- **`data/site.js`** = the one copy of `APP_VER`, `DATA_VER`, the switches, `HEROES`, `DECKS`: both pages, the server bundle and every drill
+  (`loadData`) read it. After an edit: `node tools/strip.js` (`min/`, and `sw.js`'s stamp).
+- `index.html` (classic): one `<style>` · engine tags + a plain-JS **bridge** (`var` globals) · `script0` + `script1a/1b/1c` (`text/babel`; the mount stays
   LAST; each block ≤ 450,000 chars, `test/html-balance.test.js`). Babel blocks compile as *scripts*: top-level `const`
-  becomes a global — load-bearing, do not "fix" it. `ui/data.js` is GENERATED from the data block (`node tools/ui-data.js --check`).
+  becomes a global — load-bearing, do not "fix" it.
 - **No mirrors:** one copy of every shared function, in `engine/`; never re-declare an engine export in a page
   (`test/sync.test.js` scans raw source incl. comments — reword prose that reads like a call). Known collisions:
   `endTurn`, `other`. Headless modules: `test/wire.test.js`'s `HEADLESS`.
@@ -80,7 +81,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 
 ## Release
 
-- `APP_VER` +0.01 per release, its comment ONE sentence; summary at the top of `CHANGELOG.md`.
+- `APP_VER` +0.01 per release (`data/site.js`, then `node tools/strip.js`), its comment ONE sentence; summary at the top of `CHANGELOG.md`.
 - Validate (below), then **`git push origin <sha>:main` is the deploy** (one worker pushes main at a time). Then
   `node tools/livecheck.js` (exit 1 on any failure), and verify every loaded script + `.nojekyll` is in the commit:
   `for f in $(git show origin/main:play.html | grep -oE '"min/[^"]+' | tr -d '"') $(git show origin/main:index.html | grep -oE '<script src="(engine|data)/[a-z0-9]*\.js"' | sed 's/.*src="//;s/"//' | sort -u) .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`

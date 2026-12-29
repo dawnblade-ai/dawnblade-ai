@@ -45,7 +45,7 @@ const DB = Cards.buildMaps(pool.filter(c => c && c.name).map(Cards.mapDbCard));
 Judge.setDb(DB);
 const tDb = now() - t; t = now();
 const {loadData} = require(path.join(ROOT, "test", "helpers", "extract.js"));
-const W = loadData();                                                          /* HEROES and DECKS: index.html's data script */
+const W = loadData();                                                          /* HEROES and DECKS: data/site.js */
 const tData = now() - t;
 console.log("COLD LOAD engine modules " + fmt(tEngine) + " · pool.js (" + pool.length + " records) " + fmt(tPool) + " · card maps " + fmt(tDb) +
             " · hero/deck data " + fmt(tData) + " · total " + fmt(tEngine + tPool + tDb + tData));

@@ -154,7 +154,7 @@ async function main(){
       const names = await p.evaluate(async () => { await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("the service worker never became ready (60 s)")), 60000))]); return caches.keys(); });
       row("Cache Storage", names.join(", "), names.indexOf("dawnblade-" + v.app) >= 0);
     } else row("Cache Storage", "skipped: not https, the page registers no worker", null);
-    try { const repo = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")); if(repo) row("this checkout's APP_VER", repo[1] + (repo[1] === v.app ? "" : " — the target is not this checkout's build"), null); } catch(_){}
+    try { const repo = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8")); if(repo) row("this checkout's APP_VER", repo[1] + (repo[1] === v.app ? "" : " — the target is not this checkout's build"), null); } catch(_){}
     await shot(p, "title-393x852");
   });
 

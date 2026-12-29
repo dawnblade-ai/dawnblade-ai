@@ -4,7 +4,7 @@
    the title, which loads behind it. Shown once to a phone that arrives by the front door; the sword on the title, and Settings, play it again.
    A friend's link, a sent game and a page with no time (`?pace=0`, the drives) go straight on.
      BEATS       {w: when and where, h: the line, p: under it}. EVERY FACT HERE HAS A SOURCE (`src`, never shown); no fact without one.
-     due(env, q) may it play by itself now?          told(env)  it has been seen
+     due(env, q, owed) may it play by itself now?          told(env)  it has been seen
    A tap, Enter, Space or the right arrow goes on; Escape or Skip ends it; left alone it goes on by itself, but never past the last moment.
    With motion off nothing moves or goes on by itself.
    ============================================================ */
@@ -23,8 +23,9 @@ var BEATS = [
 ];
 function seen(env){ try { return (env || root).localStorage.getItem(KEY) === "1"; } catch(e){ return true; } }   /* a phone that keeps nothing would be told every time */
 function told(env){ try { (env || root).localStorage.setItem(KEY, "1"); } catch(e){} }
-/* `q` = the page's opening state (ui/app.js fromQuery) */
-function due(env, q){ return !!q && q.screen === "f1" && q.pace == null && !seen(env); }
+/* `q` = the page's opening state (ui/app.js fromQuery); `owed` = a table or a saved game waits on this phone (v9.64: whoever came by a friend's link and
+   had to open the page again met the opening on top of "Back to your table"). It plays another time */
+function due(env, q, owed){ return !!q && q.screen === "f1" && q.pace == null && !owed && !seen(env); }
 function still(){ try { return root.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } }
 
 var P = root.htmPreact || {}, html = P.html;

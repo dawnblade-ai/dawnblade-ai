@@ -57,7 +57,7 @@ These are not style preferences. Each one has broken the page in production.
 |---|---|
 | 10–12 | the three CDN tags (React, ReactDOM, Babel) |
 | 13–788 | the single `<style>` block |
-| 789–1383 | plain data script — `APP_VER`, `DATA_VER`, `HEROES`, `DECKS` (then `data/pool.js`, the cards) |
+| — | `data/site.js` — `APP_VER`, `DATA_VER`, `HEROES`, `DECKS` (then `data/pool.js`, the cards) |
 | 1390–1454 | the 21 `engine/*.js` `<script src>` tags |
 | 1455–1527 | the **bridge** (plain JS, not babel) — lifts engine exports to bare names |
 | (grep `text/babel`) | `script0`, then `script1a`, `script1b`, `script1c` |

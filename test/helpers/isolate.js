@@ -13,7 +13,7 @@
                the DOM and every node API.
 
    Into it go, as plain scripts in the page's own load order, `data/pool.js`,
-   index.html's data script (HEROES, DECKS) and every engine module the page
+   data/site.js (HEROES, DECKS) and every engine module the page
    loads — what a Worker bundle of this repo would be, with no build step:
    the UMD files attach to `self` exactly as they do in a browser. Then a
    Durable-Object-shaped `TableObject` (written below, in the isolate's own
@@ -29,20 +29,8 @@ const path = require("path");
 const {webcrypto} = require("crypto");
 
 const ROOT = path.join(__dirname, "..", "..");
-const INDEX = path.join(ROOT, "index.html");
+const {pageScripts, dataScript} = require("../../tools/supabase-bundle.js");   /* the page's scripts in order (engine/ and data/ only), and data/site.js */
 const SERVER_SCRIPT = "server/referee.js";
-
-/* the scripts the page loads, in order (engine/ and data/ only) */
-function pageScripts(){
-  const html = fs.readFileSync(INDEX, "utf8");
-  return [...html.matchAll(/<script src="((?:engine|data)\/[a-z0-9]+\.js)"/g)].map(m => m[1]);
-}
-/* index.html's data script: window.CDN … HEROES, DECKS (extract.js's slice) */
-function dataScript(){
-  const src = fs.readFileSync(INDEX, "utf8");
-  const start = src.indexOf("window.CDN");
-  return src.slice(start, src.indexOf("</script>", start));
-}
 
 /* THE TABLE OBJECT — source evaluated INSIDE the isolate. Shaped like a
    Durable Object: one per table, holding the hub; `webSocket(server)` is

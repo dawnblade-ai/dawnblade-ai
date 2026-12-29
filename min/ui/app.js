@@ -138,7 +138,7 @@ function App(){
 const P=root.htmPreact,html=P.html,useState=P.useState,useEffect=P.useEffect;
 const K=root.DawnUIFlow,cat=K.catalog,D=dir(),S=root.DawnUISession,FR=root.DawnUIFriend;
 const st=useState(()=>{const q=fromQuery(root.location&&root.location.search,root.location&&root.location.hash),o=q.screen==="table"||q.shared?null:FR.straight(root,q.join);
-return{...q,story:!!root.DawnUIStory&&root.DawnUIStory.due(root,q),who:whoNow(),...(o?{screen:"f9",kind:"rejoin",v:"rejoin",hero:o.hero,straight:o,rj:{code:o.code,friend:o}}:{})};}),s=st[0],setS=st[1];
+return{...q,story:!!root.DawnUIStory&&root.DawnUIStory.due(root,q,!!(FR.read(root)||S.readSave(root)||savedSeat(root))),who:whoNow(),...(o?{screen:"f9",kind:"rejoin",v:"rejoin",hero:o.hero,straight:o,rj:{code:o.code,friend:o}}:{})};}),s=st[0],setS=st[1];
 const tk=useState(0),bump=()=> tk[1](n=> n + 1);
 const nav=patch=> setS(x=>({...x,...patch}));
 

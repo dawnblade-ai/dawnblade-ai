@@ -111,8 +111,6 @@ test("single </style> block", () => {
   assert.equal((src.match(/<\/style>/g) || []).length, 1);
 });
 
-test("data script is valid plain JavaScript", () => {
-  const start = src.indexOf("window.CDN");
-  const end = src.indexOf("</script>", start);
-  assert.doesNotThrow(() => new Function("window", src.slice(start, end)));
+test("data/site.js is valid plain JavaScript", () => {
+  assert.doesNotThrow(() => new Function("window", require("./helpers/extract.js").siteJs()));
 });

@@ -165,7 +165,7 @@ function seatingNet(s, foeName){
   if(again && c.first == null) return {label: "Who starts", text: again, first: null, choices: w === "seat" ? SEAT_CHOICES : null, ready: false, coin: true};
   if(again) rule = "Game " + pr.info().n;
   if(w === "seat") return {label: (j ? j.label : "The throw") + sec, text: "You won the throw", first: null, choices: SEAT_CHOICES, ready: false, coin: true, won: true};
-  if(c && c.first != null) return {label: rule || "The throw", text: c.first === me ? "You go first" : (foeName || "They") + " goes first", first: c.first === me ? 0 : 1, choices: null, ready: s.phase && s.phase() === "playing", coin: true};
+  if(c && c.first != null) return {label: rule || "The throw", text: c.first === me ? "You go first" : (foeName || "They") + " goes first", first: c.first === me ? 0 : 1, choices: null, ready: !!(s.phase && s.phase() === "playing" && s.state && s.state()), coin: true};   /* v9.64: "playing" comes a moment before the deal lands at a refereed table */
   /* the other player owes this lobby its next word, and it does not come: nothing is lost by getting up (v9.50) */
   if(j) return {label: j.label, text: j.text, first: null, choices: null, ready: false, coin: true};
   if(!tb && s.owed && s.owed() > OWED_MS) return {label: (foeName || "The other player") + " is not answering", text: "You may leave", first: null, choices: null, ready: false, coin: true};

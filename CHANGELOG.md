@@ -1,3 +1,10 @@
+## v9.64 — One list, one place
+
+- **Shuffle up** waits until the cards are on your phone. At a table the server deals, it could light a moment early.
+- **The opening waits its turn.** If you joined by a friend's link and had to open the page again, it played over "Back to your table". A table or a saved game comes first now.
+- The title's sword reaches the edge of every phone, tip and star on the glass (J416), and a number in Look back no longer stands alone on a line (J418). Both found by Gemini.
+- Under the hood: the version, the heroes and the deck lists stand in one file (`data/site.js`) that both pages load, instead of inside the old board with a generated copy beside it.
+
 ## v9.63 — The first ten minutes
 
 - **The tutorial opens on how you win.** A phone that has never played reads one line first: two heroes fight, bring theirs to 0 life. The hero's strategy waits until you have seen a card.

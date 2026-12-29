@@ -6,7 +6,7 @@
 # page ($GITHUB_STEP_SUMMARY). It never touches ci.yml, never deploys, and never joins a real table or queue (the server and PeerJS
 # hosts are blocked inside the lazy-load check).
 #
-# IT RUNS BY ITSELF on every release: a push to main that changes index.html (APP_VER lives there). It waits for GitHub Pages to serve
+# IT RUNS BY ITSELF on every release: a push to main that changes data/site.js (APP_VER lives there). It waits for GitHub Pages to serve
 # that version, plays it, and files the verdict in the JUDGE!! inbox (source "playtester"), so the next relay's first command
 # (`node tools/reports.js --status new`) reads the live phone's verdict on the release it just shipped. A docs-only push does not run it.
 #
@@ -19,7 +19,7 @@ name: playtest
 on:
   push:
     branches: [main]
-    paths: [index.html]
+    paths: [data/site.js]
   workflow_dispatch:
     inputs:
       target_url:
@@ -83,7 +83,7 @@ jobs:
       - name: the playtest
         run: |
           WAIT=""
-          if [ "$PLAYTEST_TRIGGER" = "push" ]; then WAIT=$(grep -oP 'window\.APP_VER = "\K[^"]+' index.html); fi
+          if [ "$PLAYTEST_TRIGGER" = "push" ]; then WAIT=$(grep -oP 'window\.APP_VER = "\K[^"]+' data/site.js); fi
           node tools/playtest-smoke.js --url "$TARGET_URL" --lens "$LENS" --seeds "$SEEDS" --out playtest-out --wait "$WAIT"
 
       # always, 7 days: the screenshots of a pass are how a person sees what the phone saw

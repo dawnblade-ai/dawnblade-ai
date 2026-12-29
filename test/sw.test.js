@@ -44,8 +44,8 @@ test("only the alphabet the game is written in is kept for offline play", () => 
   assert.deepEqual(sw.fontsOf(css), ["https://fonts.gstatic.com/s/notoserif/v33/lat.woff2"]);
 });
 
-test("the cache is keyed by APP_VER (stamped from index.html)", () => {
-  const ver = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "index.html"), "utf8"))[1];
+test("the cache is keyed by APP_VER (stamped from data/site.js)", () => {
+  const ver = /window\.APP_VER = "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "data", "site.js"), "utf8"))[1];
   assert.equal(sw.VER, ver);
   assert.equal(sw.CACHE, "dawnblade-" + ver);
 });

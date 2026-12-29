@@ -105,7 +105,7 @@ function keep(rows){
 const parseMatchups = txt => txt.split("\n").filter(l => l.startsWith("MATCHUP ")).map(l => JSON.parse(l.slice(8)));
 
 function dataVer(){
-  const m = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/window\.DATA_VER = "([^"]+)"/);
+  const m = fs.readFileSync(path.join(ROOT, "data", "site.js"), "utf8").match(/window\.DATA_VER = "([^"]+)"/);
   return m ? m[1] : null;
 }
 /* one board-ab.js log -> [{hero, pilot, cut, delta, n, won, lost}] */

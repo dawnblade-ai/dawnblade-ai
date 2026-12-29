@@ -182,7 +182,7 @@ function report(res, opts){
     const hero = judgeCard(d.hero, C, cardObj);
     decks[h.k] = {hero: d.hero, heroOps: hero.ops, cards: d.cards.map(x => ({...judgeCard(x.name, C, cardObj), gear: x.gear}))};
   }
-  const ver = (fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").match(/APP_VER\s*=\s*"([^"]+)"/) || [])[1];
+  const ver = (fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8").match(/APP_VER\s*=\s*"([^"]+)"/) || [])[1];
   const L = [];
   L.push("# WITNESS — what self-play actually resolved, card by card (GENERATED)");
   L.push("");

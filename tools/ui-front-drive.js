@@ -51,6 +51,7 @@ async function size(browser, vp){
     await page.waitForTimeout(500);
     const T = [b_("alpha-title"), b_("gear"), b_("full"), ".f1 .w1", b_("who-chip"), ".f1 .who b", b_("lead-tut"), b_("play"), b_("multi"), b_("rules"), b_("notice")];
     await look(T, "the title's words and buttons stand apart"); await look([b_("sun"), b_("sword"), b_("gear"), b_("lead-tut")], "the sun and the sword can be touched");
+    { const w = await page.evaluate(() => { const b = document.querySelector(".f1 .blade").getBoundingClientRect(), s = document.querySelector(".stage").getBoundingClientRect(); return [b.right, s.right]; }); ok(vp[0] < 700 ? Math.abs(w[0] - w[1]) < 1.5 : w[0] <= w[1], "the blade ends where the glass does, its star on it (J416)", w.join(" of ")); }
     await tap("sword"); await see("story"); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Escape"); ok(await gone("story") && await page.$(b_("title")), "the sword plays the opening again, Escape ends it");
     const sky = () => page.evaluate(() => { const h = document.documentElement; return [h.dataset.sky, h.dataset.you, getComputedStyle(h).getPropertyValue("--mat-1").trim(), getComputedStyle(h).getPropertyValue("--you").trim()]; });
     const s0 = await sky(); await tap("sun"); const s1 = await sky(); ok(s0[0] === "slate" && s1[0] === "night" && s0[2] !== s1[2], "the sun turns the table's color", [s0, s1].join(" | "));

@@ -9,7 +9,7 @@ const TP = require("../ui/tips.js");
 
 const SRC = fs.readFileSync(path.join(__dirname, "../ui/tips.js"), "utf8");
 const SPX = fs.readFileSync(path.join(__dirname, "../engine/sparring.js"), "utf8");
-const HEROES = [...fs.readFileSync(path.join(__dirname, "../ui/data.js"), "utf8").matchAll(/\{k:"([a-z]+)",n:"/g)].map(m => m[1]);
+const HEROES = [...fs.readFileSync(path.join(__dirname, "../data/site.js"), "utf8").matchAll(/\{k:"([a-z]+)",n:"/g)].map(m => m[1]);
 const T4A = HEROES;
 const seats = name => (SPX.match(new RegExp("const " + name + "_SEATS = \\[([^\\]]*)\\]")) || [, ""])[1].match(/[a-z]+/g) || [];
 

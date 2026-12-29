@@ -52,7 +52,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 | file | job |
 |---|---|
 | `min/` | v9.11: what the page really loads: every `ui/` and `engine/` file without its comments, line for line, written by `node tools/strip.js` (a new tag names `min/ui/x.js`; every drive refreshes it; `test/strip.test.js` fails a stale one) |
-| `ui/boot.js` · `ui/data.js` | the stage, `--vh`, bands · GENERATED from index.html's data block (`node tools/ui-data.js --check`) |
+| `ui/boot.js` · `data/site.js` | the stage, `--vh`, bands · the version, the switches, the heroes and the deck lists (after an edit: `node tools/strip.js`) |
 | `ui/session.js` · `ui/worker/ai.js` | ONE adapter `{state, legal, submit, onStep}`: local AI, the Dummy (`?foe=dummy`), server table, two phones (`openNetworked`), rematch, the roll/throw seam, `modes()` · Sharp's search in a Worker (main-thread fallback wherever one is refused, e.g. Chrome file://) |
 | `ui/table.*` `layout.js` `card.js` `pad.js` | the table T1–T10 (two-faced medallion, HIT FOR / NO HIT from the engine's `pend.total` + `rxPumpTotal` − `sparring.wallNow`) |
 | `ui/director.js` `audio.js` · `sheets.*` `panels.js` · `announce-view.*` | every animation (MOTION beats, exact end poses) and WebAudio · prompt sheets (F5), inspect, menu · the announcer's slab + glimpse |

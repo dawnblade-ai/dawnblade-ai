@@ -18,7 +18,7 @@ const A = freshArt();
 
 const Ses = require("../ui/session.js");
 /* the page's own globals over the pinned pool, as ui/session.js takes them; its pictures arrive at once */
-const w = {}; w.window = w; w.self = w; vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../ui/data.js"), "utf8"), w);
+const w = {}; w.window = w; w.self = w; vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../data/site.js"), "utf8"), w);
 let asked = new Set();
 const env = Object.assign(w, {DAWN_POOL: require("../data/pool.js"), DawnCards: C, DawnJudge: J, DawnGame: require("../engine/game.js"), DawnBuild: B, DawnSparring: SP,
   Image: function(){ const im = this; Object.defineProperty(im, "src", {set(u){ asked.add(u); im.onload(); }}); }});

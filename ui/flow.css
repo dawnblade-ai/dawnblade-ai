@@ -387,7 +387,7 @@ html[data-band=compact] .stage.fl .pr .foot{padding-top:6px;padding-bottom:10px}
 .stage.fl .f1 .mark{position:relative;flex:none;height:calc(var(--wm)*1.82 + 20px)}
 .stage.fl .f1 .mark .wm{left:var(--gut)}
 .stage.fl .f1 .mark .w1{top:0}
-.stage.fl .f1 .mark .blade{position:absolute;left:0;right:0;top:calc(var(--wm)*.86 + 2px);height:22px;filter:drop-shadow(0 0 7px rgba(242,198,110,.7))}
+.stage.fl .f1 .mark .blade{position:absolute;left:0;width:100%;top:calc(var(--wm)*.86 + 2px);height:22px;filter:drop-shadow(0 0 7px rgba(242,198,110,.7))}
 .stage.fl .f1 .mark .w2{top:calc(var(--wm)*.86 + 26px)}
 .stage.fl .f1 .shade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(to top,rgba(10,14,16,.92),transparent)}
 .stage.fl .f1 .band{position:relative;flex:1;min-height:96px;margin:4px 0 10px}

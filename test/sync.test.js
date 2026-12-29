@@ -79,10 +79,10 @@ test("every engine module loads after the modules it takes as arguments", () => 
     }
 });
 
-/* The engine scripts must load AFTER the plain data script, because
+/* The engine scripts must load AFTER data/site.js, because
    cards.js is handed window.CDN by the bridge. */
 test("the engine loads after the data script that window.CDN lives in", () => {
-  assert.ok(htmlSrc.indexOf("window.CDN =") < htmlSrc.indexOf('<script src="engine/parser.js">'),
+  assert.ok(htmlSrc.includes('<script src="data/site.js">') && htmlSrc.indexOf('<script src="data/site.js">') < htmlSrc.indexOf('<script src="engine/parser.js">'),
     "window.CDN must be defined before the bridge calls DawnCards.setCDN");
 });
 

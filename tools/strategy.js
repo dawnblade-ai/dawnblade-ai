@@ -290,7 +290,7 @@ const A = list(pos[0]), Bk = list(pos[1]), seeds = +(pos[2] || 2);
 const t0 = Date.now();
 const res = runGrid(A, Bk, seeds, n => { if(n % 50 === 0) process.stderr.write(`  ${n} games, ${Math.round((Date.now() - t0) / 1000)} s\n`); });
 const fs = require("fs"), path = require("path");
-const ver = (fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").match(/APP_VER = "([^"]+)"/) || [])[1];
+const ver = (fs.readFileSync(path.join(__dirname, "..", "data", "site.js"), "utf8").match(/APP_VER = "([^"]+)"/) || [])[1];
 const out = report(res, {ver, seeds, args: [pos[0] ? `'${pos[0]}'` : "''", pos[1] ? `'${pos[1]}'` : "''", seeds].join(" ") + (flags.has("--write") ? " --write" : "")});
 console.log(out);
 if(flags.has("--write")) fs.writeFileSync(path.join(__dirname, "..", "STRATEGY.md"), out + "\n");

@@ -35,9 +35,9 @@ test("what is loaded: the engine in the page's own order, straight copies; the A
     assert.equal(m.out["supabase/functions/table/src/" + f], fs.readFileSync(path.join(ROOT, f), "utf8"), f + " is a straight copy");
   const pool = fs.readFileSync(path.join(ROOT, "data/pool.js"), "utf8");
   assert.ok(m.out["supabase/functions/table/src/data/pool.ts"].includes(pool), "the pool is inside its wrapper byte for byte");
-  assert.ok(m.out["supabase/functions/table/src/data/page-data.ts"].includes(B.dataScript()), "the page's data script, likewise");
+  assert.ok(m.out["supabase/functions/table/src/data/page-data.ts"].includes(B.dataScript()), "data/site.js, likewise");
   assert.equal(B.FN, "table");
-  const cfg = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/window\.SERVER_TABLE = \{[^}]*fn: "([^"]+)"/);
+  const cfg = B.dataScript().match(/window\.SERVER_TABLE = \{[^}]*fn: "([^"]+)"/);
   assert.equal(cfg[1], B.FN, "the page calls the function the bundle is named for");
   assert.match(m.out["supabase/config.toml"], /\[functions\.table\][\s\S]*verify_jwt = false/);
 });

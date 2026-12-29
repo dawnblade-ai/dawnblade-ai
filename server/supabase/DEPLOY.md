@@ -8,8 +8,8 @@
 
 | value | public? | where it lives |
 |---|---|---|
-| project URL `https://fokcpzplomjsraquaaid.supabase.co` | public | `index.html` (`SERVER_TABLE.url`) |
-| publishable key `sb_publishable_…` | **public** by design | `index.html` (`SERVER_TABLE.key`) |
+| project URL `https://fokcpzplomjsraquaaid.supabase.co` | public | `data/site.js` (`SERVER_TABLE.url`) |
+| publishable key `sb_publishable_…` | **public** by design | `data/site.js` (`SERVER_TABLE.key`) |
 | **service-role / secret key** | **SECRET** | only the function's own environment (Supabase provides it) — never in a repo, a chat, a commit, an issue |
 | **Supabase access token** (`sbp_…`, for path B) | **SECRET** | only the cloud environment's secure credential form — never in chat |
 | a table's seat keys, channel names, claim tokens | secret per table | the `tables` row, which only the function can read |

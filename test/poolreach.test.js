@@ -24,7 +24,7 @@ const vm = require("vm");
 const P = require("../engine/parser");
 const G = require("../engine/game");
 const C = require("../engine/cards");
-const { html, loadData, readPool } = require("./helpers/extract");
+const { html, siteJs, loadData, readPool } = require("./helpers/extract");
 
 const W = loadData();
 
@@ -99,11 +99,11 @@ test("a pool that did not load is an error, not an empty game", () => {
 });
 
 test("the page fetches no card database", () => {
-  const src = html();
+  const src = html() + siteJs();
   assert.ok(!/raw\.githubusercontent\.com/.test(src), "index.html names the upstream host");
   assert.ok(!/\bDBSRC\b/.test(src), "index.html still carries DBSRC");
   assert.ok(!/dbcache_"\s*\+\s*DATA_VER/.test(src.replace(/\/\*[\s\S]*?\*\//g, "")),
     "index.html still reads or writes the localStorage card cache");
   const tags = [...src.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]).filter(t => !/^https?:/.test(t));
-  assert.equal(tags[0], "data/pool.js", "the pool must load before every engine script");
+  assert.deepEqual(tags.slice(0, 2), ["data/site.js", "data/pool.js"], "the lists and the pool must load before every engine script");
 });

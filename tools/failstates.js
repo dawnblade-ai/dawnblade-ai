@@ -512,7 +512,7 @@ function sourceText(){
   if(sourceText._t != null) return sourceText._t;
   const srcOf = f => { try { return fs.readFileSync(f, "utf8"); } catch(e){ return ""; } };
   const ENG = path.join(HERE, "..", "engine");
-  let TR = srcOf(path.join(HERE, "..", "index.html"));
+  let TR = srcOf(path.join(HERE, "..", "index.html")) + "\n" + srcOf(path.join(HERE, "..", "data", "site.js"));   /* v9.64: the lists left the page; the count reads both, as it always did */
   try {
     for(const f of fs.readdirSync(ENG).filter(x => x.endsWith(".js")).sort())
       TR += "\n" + srcOf(path.join(ENG, f));

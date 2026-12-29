@@ -16,17 +16,17 @@ const C = require("../engine/cards.js");
 
 const ROOT = path.join(__dirname, "..");
 const CACHE = require("./helpers/extract").cardDbPath();
-const HTML = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+const SITE = require("./helpers/extract").siteJs();
 
 /* The pool drills need the card cache; skip cleanly without it, the way
    coverage.test.js does, so a fresh clone still runs green. */
 const haveCache = fs.existsSync(CACHE);
 
-const heroes = () => [...HTML.matchAll(/\{k:"(\w+)",n:"([^"]+)".*?code:"(\w{3})001"/g)]
+const heroes = () => [...SITE.matchAll(/\{k:"(\w+)",n:"([^"]+)".*?code:"(\w{3})001"/g)]
   .map(m => ({k:m[1], name:m[2], set:m[3]}));
 
 const deckLines = (key) => {
-  const block = HTML.slice(HTML.indexOf("window.DECKS"));
+  const block = SITE.slice(SITE.indexOf("window.DECKS"));
   const m = block.match(new RegExp(key + ":`([\\s\\S]*?)`", ""));
   if(!m) return [];
   return m[1].split("\n").map(l => l.split("|")).filter(p => p.length >= 3)

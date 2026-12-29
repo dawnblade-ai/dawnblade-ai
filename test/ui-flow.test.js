@@ -78,11 +78,13 @@ test("seatingNet: the throw, the seating call, then the coin's answer", () => {
   assert.equal(thinking.choices, null); assert.equal(thinking.ready, false);
   assert.equal(thinking.label, "The throw", "one name for it on both phones (J344)");
   assert.deepEqual([F.seatingNet(fake({phase: "lobby", coin: {winner: 1, first: null}}), "Fai")].map(x => [x.label, x.text]), [["The throw", "They choose"]]);
-  const mine = F.seatingNet(fake({phase: "playing", coin: {winner: 0, first: 0}}), "Fai");
+  const mine = F.seatingNet(fake({phase: "playing", state: {over: null}, coin: {winner: 0, first: 0}}), "Fai");
   assert.deepEqual([mine.text, mine.first, mine.ready], ["You go first", 0, true]);
   const theirs = F.seatingNet(fake({phase: "playing", coin: {winner: 1, first: 1}}), "Fai");
   assert.deepEqual([theirs.text, theirs.first], ["Fai goes first", 1]);
   assert.equal(F.seatingNet(fake({phase: "lobby", coin: {winner: 1, first: 1}}), "Fai").ready, false, "SHUFFLE UP waits until the table has dealt");
+  /* v9.64: a refereed table says "playing" a moment before its deal arrives; a tap in between opened the table on no game */
+  assert.equal(F.seatingNet(fake({phase: "playing", coin: {winner: 0, first: 0}}), "Fai").ready, false, "and until the deal is on THIS phone");
 });
 
 test("rematchKind: local, server, and a room's honest 'New table'", () => {

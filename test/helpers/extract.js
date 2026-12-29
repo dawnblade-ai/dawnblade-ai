@@ -24,15 +24,12 @@ const effects = () => fs.readFileSync(path.join(ROOT, "engine", "effects.js"), "
    loads, in what order, is about ui/x.js. That each copy is its source is test/strip.test.js's business. */
 const playHtml = () => fs.readFileSync(path.join(ROOT, "play.html"), "utf8").replace(/((?:src|href)=")min\//g, "$1");
 
-/* The plain data <script> (window.CDN ... DECKS ... TROPHIES), evaluated
-   with a bare window stub so tests can read the real deck lists. */
+/* data/site.js (window.CDN ... DECKS ... TROPHIES), evaluated with a bare
+   window stub so tests can read the real deck lists. */
+const siteJs = () => fs.readFileSync(path.join(ROOT, "data", "site.js"), "utf8");
 function loadData(){
-  const src = html();
-  const start = src.indexOf("window.CDN");
-  if(start < 0) throw new Error("data script not found");
-  const end = src.indexOf("</script>", start);
   const w = {};
-  new Function("window", src.slice(start, end))(w);
+  new Function("window", siteJs())(w);
   return w;
 }
 
@@ -78,4 +75,4 @@ function readCards(p){
 }
 const readPool = () => readCards(POOL);
 
-module.exports = { ROOT, html, playHtml, effects, loadData, cardDbPath, hasLiveDb, liveDbPath, readCards, readPool, poolJson, POOL, LIVE };
+module.exports = { ROOT, html, playHtml, siteJs, effects, loadData, cardDbPath, hasLiveDb, liveDbPath, readCards, readPool, poolJson, POOL, LIVE };

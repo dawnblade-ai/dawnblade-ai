@@ -59,7 +59,7 @@ let READY: any = null;
 function ready(){
   if(READY) return READY;
   const win: any = {};
-  runData(win);                              // window.CDN, APP_VER, DATA_VER, HEROES, DECKS (index.html's data script, verbatim)
+  runData(win);                              // window.CDN, APP_VER, DATA_VER, HEROES, DECKS (data/site.js, verbatim)
   runPool.call(G, win);                      // window.DAWN_POOL (data/pool.js, verbatim)
   G.DawnCards.setCDN(win.CDN);
   const db = G.DawnCards.buildMaps(win.DAWN_POOL.filter((c: any) => c && c.name).map(G.DawnCards.mapDbCard));
