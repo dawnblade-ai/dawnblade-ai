@@ -16,12 +16,12 @@ const effects = () => fs.readFileSync(path.join(ROOT, "engine", "effects.js"), "
    loads, in what order, is about ui/x.js. That each copy is its source is test/strip.test.js's business. */
 const playHtml = () => fs.readFileSync(path.join(ROOT, "play.html"), "utf8").replace(/((?:src|href)=")min\//g, "$1");
 
-/* data/site.js (window.CDN ... DECKS ... TROPHIES), evaluated with a bare
-   window stub so tests can read the real deck lists. */
+/* data/site.js (window.CDN ... DECKS), evaluated with a bare window stub so tests can read the real deck lists; the Dummy's own beside it. */
 const siteJs = () => fs.readFileSync(path.join(ROOT, "data", "site.js"), "utf8");
 function loadData(){
   const w = {};
   new Function("window", siteJs())(w);
+  require("./dummy.js")(w);
   return w;
 }
 

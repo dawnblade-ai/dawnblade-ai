@@ -24,40 +24,7 @@ window.SERVER_TABLE={on:true,url:"https://fokcpzplomjsraquaaid.supabase.co",key:
 
 window.PUB={on:true,night:{day:6,hour:19}};
 window.APP_VER="9.66";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-window.THROW_MODE="coin";
 window.DATA_VER="sage-v20";
-window.DUMMY_GEAR=["Ironrot Helm","Ironrot Plate","Ironrot Gauntlet","Ironrot Legs"];
-
-
-
-
-
-window.DUMMY_DECK=[
-["Raging Onslaught",1,2],["Raging Onslaught",2,2],["Raging Onslaught",3,2],
-["Brutal Assault",1,3],["Brutal Assault",2,3],["Brutal Assault",3,3],
-["Critical Strike",1,3],["Critical Strike",2,3],["Critical Strike",3,3],
-["Wounding Blow",1,2],["Wounding Blow",2,2],["Wounding Blow",3,2]
-];
-window.DUMMY_INT=4;
-
 window.HEROES=[
 {k:"kayo",n:"Kayo",cls:"Brute",ch:1,code:"SKA001",blurb:"Hit big, laugh bigger. Kayo clashes and gambles his way through every fight."},
 {k:"iyslander",n:"Iyslander",cls:"Elemental Wizard",ch:1,code:"SIY001",blurb:"Frostbite arcane pressure. Chip, freeze, and let the ice do the arguing."},
@@ -653,22 +620,3 @@ G|Silent Stilettos|0|SAT010
 2|Pierce Reality|3|SAT031
 2|Angelic Wrath|3|SAT032`
 };
-
-window.JUDGE_QS=[
-{q:"Your opponent declares a card with no defense value as a blocker. Legal?",a:["Yes, it blocks for 0","No — a card without a defense value can't be declared as a defending card","Only if they pitch it first"],c:1,x:"Cards with no defense value (like many instants and some actions) can never be declared as defending cards."},
-{q:"Where do pitched cards go?",a:["Graveyard immediately","Bottom of the deck at end of turn","Banished face-down"],c:1,x:"Pitched cards sit in the pitch zone, then go to the BOTTOM of your deck at end of turn — Silver Age games often come down to knowing what you pitched early."},
-{q:"End of your turn, you have 2 cards in hand and an empty arsenal. What happens?",a:["Discard both, draw 4","Optionally arsenal 1 face-down, then draw up to intellect","Keep both, draw nothing"],c:1,x:"You may set one card into arsenal if it's empty, then draw up to your hero's intellect. No discarding."},
-{q:"An attack reaction adds +3 power mid-chain. When is power checked?",a:["When the attack was declared","At the damage step, after reactions","At start of combat only"],c:1,x:"Attack power is calculated when damage would be dealt — after both players' reaction windows."},
-{q:"A card is banished face-down. Who can look at it?",a:["Its owner","Both players","Neither player"],c:2,x:"Face-down banished cards are hidden information for BOTH players unless an effect says otherwise."},
-{q:"Is the soul zone public?",a:["Yes — cards in soul are face up","No — face down","Only the count is public"],c:0,x:"Soul (used by Light heroes like Boltyn) is face-up, public information."},
-{q:"Two of your triggered effects go off at once. Who orders them?",a:["Random","You — their controller chooses the order","Opponent chooses"],c:1,x:"When multiple effects you control trigger simultaneously, you stack them in the order you choose."},
-{q:"Azalea wants to play an arrow from her hand. Legal?",a:["Yes, arrows play like any attack","No — arrows can only be played from arsenal","Only with a bow equipped AND from hand"],c:1,x:"Arrows can only be played from the arsenal zone — the heart of Ranger play. Get them there first."}
-];
-
-window.TROPHIES=[
-{n:"Command and Conquer",r:"Majestic",w:40},{n:"Enlightened Strike",r:"Majestic",w:40},
-{n:"Art of War",r:"Majestic",w:40},{n:"Fyendal's Spring Tunic",r:"Majestic",w:40},
-{n:"Arknight Shard",r:"Legendary",w:10},{n:"Crown of Seeds",r:"Legendary",w:10},
-{n:"Heartened Cross Strap",r:"Legendary",w:10},
-{n:"Eye of Ophidia",r:"Fabled",w:3},{n:"Heart of Fyendal",r:"Fabled",w:3}
-];

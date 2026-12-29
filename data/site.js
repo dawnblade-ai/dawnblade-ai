@@ -24,40 +24,7 @@ window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co"
    a password should be an option"). Switched off, a page opened once with ?pub=1 still has it on that phone alone. `night`: table night, the hour everybody tries to be there, on a New Zealand clock (day 0 = Sunday; RULING, user, 2026-12-27: "Time zone for everything should be New Zealand"), shown beside the reader's own time */
 window.PUB = {on: true, night: {day: 6, hour: 19}};
 window.APP_VER = "9.66"; /* v9.66 - The old board is gone: index.html is a small page that sends every old link to the game */
-/* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
-   now I like the speed of it. Let's plan for the ranked Elo ladder we will
-   use rock paper scissors but for vs ai use coin flip." So against the AI the
-   COIN IS PERMANENT — no longer the testing affordance the 2026-08-08 ruling
-   made it (the throw is slow when you are starting your ninth Kayo game of
-   the afternoon, and its ties replay). Rock-paper-scissors is reserved for
-   the future ranked ladder (ROADMAP-MULTIPLAYER.md); two-phone casual games
-   keep the throw they already use (`TableThrow`, `engine/lobby.js`).
-
-   `engine/rps.js` IS UNTOUCHED AND STILL DRILLED, and so is every line of
-   the throw UI below — set this to "rps" and the throw returns here exactly
-   as it was.
-
-   WHAT DOES NOT CHANGE: the flip is drawn from the SAME seeded sub-stream
-   the throw used, so a match is still reproducible from its seed; and the
-   WINNER STILL CHOOSES, because "the winner decides who goes first" is the
-   rule, not a feature of throwing hands. A coin that seated you directly
-   would be a rules change wearing a convenience hat. */
-window.THROW_MODE = "coin";   /* "coin" (fast) | "rps" (the real thing) */
 window.DATA_VER = "sage-v20"; /* The pool diet (S4, v8.66): each record keeps only the fields the page or a drill reads (tools/pin-pool.js KEEP), its plain text derived from its functional text. Before that, Prism, Advent of Thrones opens (v6.47): her staged records joined the pool, both faces of Figment of Hope (Suraya) included, every other record unchanged. Before that, Viserai, Between Worlds opens (v6.46): his staged records joined the pool, both hero faces included, every other record unchanged. Before that, the full re-pin (2026-11-13): Hyper Inflation yellow and blue power and the ban metadata moved, no deck-played text did, so the bump keeps a phone on the old pool off a table with one on the new. Before that, the Line Crossers re-pin (2026-11-10): one pinned record's text changed ("as a hero" -> "as another hero", read the same), so the bump keeps a phone on the old pool off a table with one on the new. v5.74: the cards come from the PINNED POOL (data/pool.js) and nowhere else — RULING (user, 2026-11-02) — so there is no localStorage card cache any more; the bump retires every sage-v14 build id, so a table never seats a phone still playing live upstream text against one playing the pool. v4.72: cards carry `cx`, the X count of a printed "XX" cost — a warm sage-v13 cache has none, so Ice Eternal's X would be free. v3.76: the loader keeps DEMI-HERO records by type, the way it already keeps tokens. Arakni prints "you become a random Agent of Chaos" and the six Agents are Demi-Heroes no deck lists, so a warm sage-v12 cache has none of them and her hero ability finds nothing to become. v3.34: cards carry `hz` (`played_horizontally`), which is the database SAYING a card is a SPLIT card — two halves on one card, told apart by `tt`, playable one or both (Meld). A warm sage-v11 cache has no `hz` on any card, so both split cards would silently keep running BOTH halves for free with no choice offered. v2.44: cards carry `ty`, the STRUCTURED type array. `tt` is a display string and the two disagree on 5 database records — it calls Den of the Spider an "Action Defense Reaction", and a reaction cannot be an action. A warm sage-v10 cache has no `ty` on any card, so every type question would fall back to parsing the display string. v2.35: cards carry `prs` (image per SET), which is what lets a card resolve to its Silver Age printing instead of the database's arbitrary first — a warm sage-v9 cache has no `prs` at all and every card would fall back. v2.23: resolveEntry now carries an ally's `life` (the DB's `health`). It used to drop it, so allies had no life and could not be attacked at all — a warm sage-v8 cache has no life on any ally. v2.13: Crouching Tiger + Inner Chi join NEEDED — a warm sage-v7 cache has neither */
-window.DUMMY_GEAR = ["Ironrot Helm","Ironrot Plate","Ironrot Gauntlet","Ironrot Legs"];
-/* The dummy's 30-card pile: [name, pitch, copies]. Every one is a real
-   Silver-Age-legal Generic attack action with NO rules text, chosen on
-   purpose — the dummy blocks with printed defense and swings with printed
-   power, so nothing about its cards is faked or needs the parser. Give it
-   carded effects only once the engine can actually read them. */
-window.DUMMY_DECK = [
-  ["Raging Onslaught",1,2],["Raging Onslaught",2,2],["Raging Onslaught",3,2],
-  ["Brutal Assault",1,3],["Brutal Assault",2,3],["Brutal Assault",3,3],
-  ["Critical Strike",1,3],["Critical Strike",2,3],["Critical Strike",3,3],
-  ["Wounding Blow",1,2],["Wounding Blow",2,2],["Wounding Blow",3,2]
-];
-window.DUMMY_INT = 4;
-
 window.HEROES = [
  {k:"kayo",n:"Kayo",cls:"Brute",ch:1,code:"SKA001",blurb:"Hit big, laugh bigger. Kayo clashes and gambles his way through every fight."},
  {k:"iyslander",n:"Iyslander",cls:"Elemental Wizard",ch:1,code:"SIY001",blurb:"Frostbite arcane pressure. Chip, freeze, and let the ice do the arguing."},
@@ -653,22 +620,3 @@ G|Silent Stilettos|0|SAT010
 2|Pierce Reality|3|SAT031
 2|Angelic Wrath|3|SAT032`
 };
-
-window.JUDGE_QS = [
- {q:"Your opponent declares a card with no defense value as a blocker. Legal?",a:["Yes, it blocks for 0","No — a card without a defense value can't be declared as a defending card","Only if they pitch it first"],c:1,x:"Cards with no defense value (like many instants and some actions) can never be declared as defending cards."},
- {q:"Where do pitched cards go?",a:["Graveyard immediately","Bottom of the deck at end of turn","Banished face-down"],c:1,x:"Pitched cards sit in the pitch zone, then go to the BOTTOM of your deck at end of turn — Silver Age games often come down to knowing what you pitched early."},
- {q:"End of your turn, you have 2 cards in hand and an empty arsenal. What happens?",a:["Discard both, draw 4","Optionally arsenal 1 face-down, then draw up to intellect","Keep both, draw nothing"],c:1,x:"You may set one card into arsenal if it's empty, then draw up to your hero's intellect. No discarding."},
- {q:"An attack reaction adds +3 power mid-chain. When is power checked?",a:["When the attack was declared","At the damage step, after reactions","At start of combat only"],c:1,x:"Attack power is calculated when damage would be dealt — after both players' reaction windows."},
- {q:"A card is banished face-down. Who can look at it?",a:["Its owner","Both players","Neither player"],c:2,x:"Face-down banished cards are hidden information for BOTH players unless an effect says otherwise."},
- {q:"Is the soul zone public?",a:["Yes — cards in soul are face up","No — face down","Only the count is public"],c:0,x:"Soul (used by Light heroes like Boltyn) is face-up, public information."},
- {q:"Two of your triggered effects go off at once. Who orders them?",a:["Random","You — their controller chooses the order","Opponent chooses"],c:1,x:"When multiple effects you control trigger simultaneously, you stack them in the order you choose."},
- {q:"Azalea wants to play an arrow from her hand. Legal?",a:["Yes, arrows play like any attack","No — arrows can only be played from arsenal","Only with a bow equipped AND from hand"],c:1,x:"Arrows can only be played from the arsenal zone — the heart of Ranger play. Get them there first."}
-];
-
-window.TROPHIES = [
- {n:"Command and Conquer",r:"Majestic",w:40},{n:"Enlightened Strike",r:"Majestic",w:40},
- {n:"Art of War",r:"Majestic",w:40},{n:"Fyendal's Spring Tunic",r:"Majestic",w:40},
- {n:"Arknight Shard",r:"Legendary",w:10},{n:"Crown of Seeds",r:"Legendary",w:10},
- {n:"Heartened Cross Strap",r:"Legendary",w:10},
- {n:"Eye of Ophidia",r:"Fabled",w:3},{n:"Heart of Fyendal",r:"Fabled",w:3}
-];

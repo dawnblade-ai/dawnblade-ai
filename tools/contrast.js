@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* ============================================================
    THE READABILITY MEASURE — WCAG AA contrast and minimum text size, on the
-   REAL rendered page (QUEUE item 4, readability sweep).
+   REAL rendered page (play.html since v9.67).
 
    `measure` runs IN the page. For every element that owns visible text it
    takes the computed foreground (alpha and every ancestor's opacity folded
@@ -18,21 +18,13 @@
    Decorative glyphs with no letters or digits (arrows, pips, dots) are
    skipped as `glyph`: not text a player reads.
 
-   SIZE: text under MIN_PX (default 10) is a `small` finding, reported apart
+   SIZE: text under MIN_PX (tokens.css --min-type) is a `small` finding, reported apart
    from contrast.
 
-   USE
-     node tools/contrast.js               drive the main screens, both sizes
-     const { measure, MIN_PX } = require("./contrast");
-     const r = await page.evaluate(measure, { minPx: MIN_PX });
-       -> { n, fails:[{sel,text,fg,bg,ratio,need,px}], small:[...], skipped:{...} }
-   The page has ONE theme (UI-GUIDE: "there is no dark/light split"), so
-   "both themes" is one pass. NOT part of npm test (needs a browser); the
-   page.js smoke check calls `measure` on every screen it visits and fails a
-   row if any text is below AA.
+   USE   node tools/contrast.js [--engine webkit]      exit 1 on any text below AA or under MIN_PX. DEPS as tools/ui-drive.js
    ============================================================ */
 "use strict";
-const MIN_PX = 10;
+const MIN_PX = 11;
 
 function measure({ minPx }) {
   const parse = s => { const m = String(s).match(/rgba?\(([^)]+)\)/); if (!m) return null;
@@ -97,43 +89,38 @@ function measure({ minPx }) {
   return out;
 }
 
+function scrollAll(to) {
+  const de = document.scrollingElement;
+  for (const el of [de, ...document.querySelectorAll("*")]) {
+    if (el !== de) { const o = getComputedStyle(el).overflowY; if (!/auto|scroll/.test(o) || el.scrollHeight <= el.clientHeight + 1) continue; }
+    el.scrollTop = to === "end" ? el.scrollHeight : 0;
+  }
+}
+
 /* the screen as it stands, at the top of every scroller and at its end (clipped text is skipped, so both ends are read) */
 async function judgeText(page, minPx = MIN_PX) {
-  const { scrollAll } = require("./tapjudge.js");
   const one = async to => { await page.evaluate(scrollAll, to); await page.waitForTimeout(120); return page.evaluate(measure, { minPx }); };
   const a = await one("top"), b = await one("end");
   await page.evaluate(scrollAll, "top");
   const merge = (x, y) => x.concat(y.filter(f => !x.some(g => g.sel === f.sel && g.fg === f.fg && g.bg === f.bg && g.px === f.px)));
   return { n: Math.max(a.n, b.n), fails: merge(a.fails, b.fails), small: merge(a.small, b.small), skipped: a.skipped };
 }
-const say = f => `${f.sel} "${f.text}" ${f.fg} on ${f.bg} = ${f.ratio}:1 (want ${f.need}) ${f.px}px`;
 
-module.exports = { measure, judgeText, say, MIN_PX };
-
-/* ============================================================
-   THE DRIVE — the main screens, at both phone sizes
-   ============================================================ */
-if (require.main === module) {
-  const { open } = require("./page.js");
-  const SIZES = [[393, 852], [320, 568]];
-  (async () => {
-    let bad = 0;
-    for (const [w, h] of SIZES) {
-      const kit = await open({ w, h }); const { page } = kit;
-      const tally = {};
-      const take = async name => { await page.waitForTimeout(250);
-        const r = await page.evaluate(measure, { minPx: MIN_PX }); tally[name] = r;
-        console.log(`${w}x${h}  ${name}: ${r.n} texts, ${r.fails.length} below AA, ${r.small.length} under ${MIN_PX}px, skipped ${JSON.stringify(r.skipped)}`);
-        for (const f of r.fails) console.log(`    AA   ${f.ratio}<${f.need}  ${f.sel} "${f.text}" ${f.fg} on ${f.bg} ${f.px}px`);
-        for (const f of r.small) console.log(`    SIZE ${f.px}px  ${f.sel} "${f.text}"`);
-        bad += r.fails.length; };
-      await take("first screen");
-      for (const [name, sel] of [["how to play", ".howbtn"]]) {
-        const l = page.locator(sel).first();
-        if (await l.isVisible().catch(() => false)) { await l.click().catch(() => {}); await take(name);
-          await page.locator(".howsheet button").last().click().catch(() => {}); } }
-      await kit.close();
+/* the screens a player meets, each at its own address */
+const SCREENS = [["title", "", '[data-b="title"]'], ["heroes", "?screen=f3", ".f3"], ["sit down", "?screen=f4&hero=iyslander&foe=viserai&first=0", ".f4"], ["select", "?screen=sel&hero=viserai&foe=kayo", '[data-b="sel-rec"],[data-b="vs"]'],
+  ["the Circuit", "?screen=c6", '[data-b="c6"]'], ["today", "?screen=c8", '[data-b="c8"]'], ["the table", "?hero=kayo&foe=bravo&seed=3&first=0&pace=0", '[data-b="bout"]']];
+if (require.main === module) (async () => {
+  const pw = require("playwright"), D = require("./ui-drive.js"), { pathToFileURL } = require("url"), at = process.argv.indexOf("--engine"), engine = at < 0 ? "chromium" : process.argv[at + 1];
+  const browser = await D.launch(pw, engine); let bad = 0;
+  await Promise.all([[393, 852], [320, 568]].map(async vp => {
+    for (const [name, q, sel] of SCREENS) {
+      const { page, context } = await D.openPage(pw, browser, engine, vp, pathToFileURL(D.PLAY).href + q, [], false);
+      await page.waitForSelector(sel, { timeout: 20000 }); await page.waitForTimeout(name === "sit down" ? 2800 : 900);
+      const r = await judgeText(page); bad += r.fails.length + r.small.length;
+      console.log([`${r.fails.length + r.small.length ? "FAIL" : "ok  "} ${engine} ${vp.join("x")} ${name}: ${r.n} texts, skipped ${JSON.stringify(r.skipped)}`]
+        .concat(r.fails.map(f => `     ${f.sel} "${f.text}" ${f.fg} on ${f.bg} = ${f.ratio}:1 (want ${f.need}) ${f.px}px`), r.small.map(f => `     ${f.sel} "${f.text}" is ${f.px}px`)).join("\n"));
+      await context.close();
     }
-    process.exit(bad ? 1 : 0);
-  })().catch(e => { console.error(e); process.exit(2); });
-}
+  }));
+  await browser.close(); console.log(bad ? `contrast: ${bad} FAILED` : "contrast: all PASS"); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });
