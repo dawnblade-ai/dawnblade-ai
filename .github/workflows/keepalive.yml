@@ -7,7 +7,7 @@
 # touches nothing: no row is read or written, and no secret is used.
 #
 # EVERYTHING HERE IS PUBLIC: the project address and the publishable key are
-# the same two values index.html ships (window.SERVER_TABLE). The service-role
+# the same two values data/site.js ships (window.SERVER_TABLE). The service-role
 # key and the access token are never in this repo.
 name: keepalive
 

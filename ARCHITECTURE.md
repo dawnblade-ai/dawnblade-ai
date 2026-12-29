@@ -1,22 +1,14 @@
 # Dawnblade AI — Architecture
 
 Dawnblade AI is a fan-made, non-commercial training tool for the Flesh and Blood
-Silver Age (SAGE) format: single player versus a training dummy, or two players
-at a table over a room code. It is in no way affiliated with Legend Story
+Silver Age (SAGE) format: a player against an AI-piloted hero, or two players
+at a table over a link. It is in no way affiliated with Legend Story
 Studios. Flesh and Blood™ and set names are trademarks of Legend Story
 Studios®. All card names, card text, characters, and artwork are © Legend Story
 Studios.
 
-> **THIS FILE IS A MAP, NOT A SPEC.** It describes what is here; it asserts
-> nothing. **A doc claim is a test with no assertion** (`CLAUDE.md`, v3.41), and
-> this file proved it — every engineering section below was rewritten at v4.54
-> because the previous text described a prototype whose modules no longer exist
-> and still read as the design (see "The prototype this file used to
-> describe"). So every count here carries the command that reproduces it.
-> **Re-derive before trusting.**
->
-> Last measured against the source at **v4.54, 2026-09-15**.
-> `CLAUDE.md` is the working manual and the accurate one; this is orientation.
+> **THIS FILE IS A MAP, NOT A SPEC.** It says what is here; it asserts nothing. `CLAUDE.md` is the working manual and wins.
+> Counts are not written down; each has the command that gives it.
 
 ## How we use FaB materials (the Talishar logic)
 
@@ -52,15 +44,10 @@ judge.reduce(state, action, seat) -> { state, error }
 ```
 
 `engine/judge.js` owns the CR turn structure and is a pure function of state and
-a serializable action, which is what lets the same engine back a React UI, a
-replay, a self-play harness and a networked peer without modification. There is
-no `getView` — a client reads the state object directly and `engine/wire.js`
-serializes it — and there is no `processInput`. Both names survive in this
-repository in exactly two dead files:
-
-```sh
-grep -rl 'getView\|processInput' --include='*.js' --include='*.html' .
-```
+a serializable action, which is what lets the same engine back the page, a
+replay, a self-play harness and a networked peer without modification. A client
+draws `view(state, seat)` (`engine/view.js`: what that seat may know), and
+`engine/wire.js` serializes the state.
 
 Where we diverge from Talishar deliberately: **cards are not wired to behaviour
 by an association table.** `engine/parser.js` reads the printed text at runtime
@@ -71,34 +58,22 @@ does something new, the fix is always a parser rule.
 
 ## The one hard constraint
 
-**No bundler, no framework, no dependencies.** `min/` is the one thing a tool writes for the page: copies of `ui/` and `engine/` without their comments (more than
-half the download), made by `node tools/strip.js` and committed, line for line with the sources. Edit the sources, never `min/`;
-`test/strip.test.js` fails a stale copy.
+**No bundler, no framework CLI, no dependencies.** `play.html` loads plain UMD scripts with ordinary `<script src>` tags;
+Preact and htm come from a CDN at exact versions. GitHub Pages serves the repository root as-is, and the whole thing
+runs from `file://`: open `play.html`, that is the setup. `index.html` is a small page that sends every old link there.
 
-No bundler, no ES modules on the page, no framework
-CLI, no `package.json` build script. `index.html` plus plain UMD scripts in
-`engine/`, loaded with ordinary `<script src>` tags; React and Babel come from a
-CDN. GitHub Pages serves the repository root as-is and the whole thing runs from
-`file://`.
+`min/` is the one thing a tool writes for the page: copies of `ui/`, `engine/` and `data/site.js` without their comments
+(more than half the download), made by `node tools/strip.js` and committed, line for line with the sources. Edit the
+sources, never `min/`; `test/strip.test.js` fails a stale copy.
 
-```sh
-git clone git@github.com:dawnblade-ai/dawnblade-ai.git
-cd dawnblade-ai && open index.html      # that is the whole setup
-```
-
-`npm` is used only to run the test suite and the offline tools (`node --test`,
-zero dependencies). `test/sync.test.js` enforces the constraint: every engine
-module is loaded in the right order, the bridge lifts every export the page
-calls bare, and no engine export may be re-declared inside `index.html`.
+`npm` only runs the test suite and the offline tools (`node --test`, zero dependencies). `test/sync.test.js` holds the
+load order, `test/ui-sync.test.js` that no page file re-declares an engine export.
 
 ## Engine layout
 
-**22 modules; 21 are loaded by the page and one is deliberately headless.**
-Re-derive both halves:
-
 ```sh
-ls engine/*.js | wc -l
-grep -o '<script src="engine/[a-z]*\.js"' index.html | sed 's/.*src="//;s/"//' | sort -u
+ls engine/*.js                                   # every module
+grep -oE '"min/engine/[^"]+' play.html | sort -u  # what the page loads
 ```
 
 `test/wire.test.js` holds the ledger — a module is either loaded or declared
@@ -109,7 +84,7 @@ grep -o '<script src="engine/[a-z]*\.js"' index.html | sed 's/.*src="//;s/"//' |
 | module | what |
 |---|---|
 | `judge.js` | the CR turn structure as `reduce(state, action, seat)`. Phases, steps, the combat chain, costs, legality |
-| `effects.js` | **the one copy of the card semantics.** `runOps`, `execute`, `linkPumps`, `linkPayload`, the end phase. Phase-free on purpose, so both boards call it |
+| `effects.js` | **the one copy of the card semantics.** `runOps`, `execute`, `linkPumps`, `linkPayload`, the end phase. Phase-free on purpose |
 | `parser.js` | the reading eye. `classifyClause`, `fxParse`, every printed-shape reader and keyword predicate |
 | `priority.js` | who may act, right now. CR-grounded and counter-intuitive where the CR is |
 | `types.js` | what a card *is*, off its structured type array — where it may be played from, in which window, where it goes afterwards |
@@ -126,7 +101,7 @@ grep -o '<script src="engine/[a-z]*\.js"' index.html | sed 's/.*src="//;s/"//' |
 |---|---|
 | `sparring.js` | a seat as a policy: `act(game, seat) -> action`. Reads **no** card text — it proposes and `judge.legal` disposes |
 | `local.js` | a session with no network: the merged engine, played alone; `pace` / `onStep` (v7.18) let a board show the other seat's actions one at a time |
-| `announce.js` | Table Talk (v7.18, `docs/TABLE-TALK.md`): one accepted action and the states either side, as what is said across the table (`say`, never naming a card the viewer may not see) and the pad's life marks (`marks`) |
+| `announce.js` | the announcer (`docs/archive/TABLE-TALK.md` is where it began): one accepted action and the states either side, as what is said across the table (`say`, never naming a card the viewer may not see) and the pad's life marks (`marks`) |
 | `lobby.js` | the pre-game negotiation — hero, throw, sideboard. Write-once, so it needs no sequencer |
 | `rps.js` | the pregame throw |
 | `rng.js` | a seeded, pure, serializable random source. One seed per match |
@@ -139,37 +114,22 @@ grep -o '<script src="engine/[a-z]*\.js"' index.html | sed 's/.*src="//;s/"//' |
 | `net.js` | the session: handshake, sequencing, desync detection, resync, reconnect. Names no transport |
 | `room.js` | the only file that knows a network exists. PeerJS over WebRTC, loaded lazily |
 | `pipe.js` | the second way to a friend's phone: a PeerJS-shaped line over the server's broadcast channel, sealed end to end (play.html only) |
-| `report.js` | **JUDGE!!** — the whole board written down, from either board |
+| `report.js` | **JUDGE!!** — the whole board written down |
 
 **Not rules**
 
 | module | what |
 |---|---|
-| `advisor.js` | "Claude's call" — pure move evaluation. State in, coaching out |
+| `advisor.js` | the first Coach's call: pure move evaluation, state in, words out |
 | `actions.js` | **headless.** A blank reference reducer — six actions over cards with no rules text, kept as proof that `priority.js` can drive a whole game with no card semantics in it |
 
-## The two boards
+The table above names the first modules, not all of them: `CLAUDE.md` "Engine map" has one line for each.
 
-There are two turn structures and **one copy of the card semantics**. This is
-the single most important thing to know before changing a rule.
+## One board
 
-```
-SOLO  →  index.html's `Battle`   speaks mode / bphase   the tuned [3,4,5] dummy
-TABLE →  engine/judge.js         speaks phase / step / priority
-              ↓                        ↓
-              └──────  engine/effects.js  ──────┘
-```
-
-Both resolve real card text through the same module. What differs is the
-machine the cards run inside, and the recurring defect in this project is
-**a rule that exists on one board only** — `CLAUDE.md` names it v3.01's shape
-and it has cost well over a dozen bugs. When you add a schedule, a route, a
-legality or a feed line, ask which board runs it.
-
-`Battle` is still the regression harness: it plays every card effect and the
-drills that prove the semantics are right were written against it. It also owns
-the *tuned* difficulty curve, which is why retiring it is sequenced with tuning
-rather than before it (`docs/archive/FINISH.md`).
+`engine/judge.js` runs the turn (phase / step / priority) and `engine/effects.js` resolves the cards. Until v9.66 there
+was a second board, the trainer on the old `index.html`, and most of the comments that speak of "both boards", "the
+trainer" or `mode` / `bphase` are about it (`docs/RELICS.md`, `LESSONS.md`).
 
 ## Card data pipeline
 
@@ -189,22 +149,11 @@ local file over `file://`: the page loads it with a `<script src>` (it assigns
 `window.DAWN_POOL`), and under Node it is `module.exports`. `readPool()` in
 `test/helpers/extract.js` slices out the JSON array for a fresh copy.
 
-`index.html`'s `useCardDB` keeps the records the pool can reach (every deck
-entry, plus tokens and Demi-Heroes by *type*, plus a small `NEEDED` set for
-cards an effect can mint) and maps them into the engine's shape. There is no
-download, no progress bar and no `localStorage` card cache: the phone plays
-exactly the text the drills tested, the game survives upstream moving or
-disappearing, and the first load is the pool instead of a 22 MB file. The cost
-is that errata reach a player only when a release re-pins. `DATA_VER` (the
-table's build id) bumps when the loader's schema, field handling or source
-changes; its comment in `index.html` is a running list of exactly what each
-bump was for. `test/poolreach.test.js` runs the page's own loader against the
-pool and asserts every name the page resolves is in it.
-
-Two field maps have to agree — `engine/cards.js`'s `mapDbCard` and the mirror
-inside `index.html`'s loader, which lives beside a React hook. `test/loader.test.js`
-guards the pair as a field map and pins the field list, so adding one is a
-deliberate edit. **That is where the reminder to bump `DATA_VER` lives.**
+The page's loader (`engine/cards.js`, asked by `ui/session.js` `openDb`) maps the records into the engine's shape. There
+is no download and no card cache: the phone plays exactly the text the drills tested, and errata reach a player only
+when a release re-pins. `DATA_VER` (`data/site.js`) bumps when the loader's schema, field handling or source changes;
+`test/loader.test.js` pins the field list. `test/poolreach.test.js` deals through the page's own loader and asserts that
+every name it asks for is in the pool.
 
 That file is why `npm test` needs no network and skips nothing. Before it
 existed a fresh clone ran 749 passes and **304 silent skips**, which hid 22 pool
@@ -229,69 +178,23 @@ Coverage is not faithfulness, so there are several instruments and each asks a
 different question. None of them is the others' substitute.
 
 ```sh
-npm test          # 2856 drills, no network. `# fail 0`, `# skipped 5`
+npm test          # every drill, no network. `# fail 0`, `# skipped 5`
 npm run audit     # how much of each card's printed text the parser READS
 npm run fairness  # is any card STRONGER than printed? (one-sided, on purpose)
 npm run sweep     # hero abilities, tokens, rulings understood but not built
 npm run scenes    # does the card DO what it prints? (drives it, reads no text)
 npm run anchors   # which parser READERS has the pool never reached?
-npm run play      # 210 self-play games, with the invariant judge on every state
+npm run play      # self-play games, with the invariant judge on every state
 npm run cup       # the same instrument as a bracket; `npm run eight` to READ one
 node tools/approx.js   # the approximation ledger — every stated deviation
 ```
 
 **The approximation ledger is where "what this does not model" lives**, and it
 is data with a drill behind it rather than prose: every record carries a status,
-a CR rule, the board it lives on and a probe that *drives the engine*. A
+a CR rule and a probe that *drives the engine*. A
 `stated`/`open` record's probe asserts the deviation, so it goes red the day
 somebody closes the gap — which forces the record to be updated rather than
-leaving a stale sentence behind. That mechanism exists because prose does not
-do it: this file's own "Current simplifications" section made four claims and
-every one of them had stopped being true.
-
-## The prototype this file used to describe
-
-Everything above was rewritten at v4.54. The previous text described an
-`engine/engine.js` state machine with `getView(state)` / `processInput(state,
-input)`, an `engine/state.js`, an `effects.js` that was an *"association layer"*
-where *"cards never contain code"* and abilities were `{trigger, effect, params}`
-tuples, a `data/ingest-fab-cube.js` pipeline emitting `data/sage-pool.json`, and
-a dummy that *"never attacks, defends, or holds cards, so there is no defense
-step, no defense reactions, no attack reactions, and no opposing turn."*
-
-**None of that is true, and most of it has not been true since v2.0.** The dummy
-has held a real hand since v2.05 and seat 1 has had a real action phase since
-v2.71. Measured:
-
-```sh
-ls engine/engine.js engine/state.js        # No such file or directory
-node demo.js                               # ERR_MODULE_NOT_FOUND
-```
-
-Four files from that prototype are still in the tree and **none of them is
-reachable**: nothing in `index.html`, `engine/`, `test/` or `tools/` references
-any of them, and the two entry points throw on import because the modules they
-need were deleted.
-
-| file | state |
-|---|---|
-| `demo.js` · `sim/demo.js` | byte-identical duplicates (`md5 aeb68bb7…`); import `engine/state.js` and `engine/engine.js`, which do not exist |
-| `data/demo-cards.js` | **invented placeholder cards** — hand-typed stats and abilities. Imported only by the two dead demos |
-| `data/ingest-fab-cube.js` | emits `data/sage-pool.json`, which does not exist. The real pipeline is `tools/pin-pool.js` → `data/pool.js` |
-
-They are recorded here rather than quietly deleted, because that is a call for
-the repo's owner to make — but the debt is real and it is the reason this file
-rotted. `data/demo-cards.js` in particular is the one file in the repository
-with hand-typed Flesh and Blood card data, which is the exact shape the golden
-rule forbids; it is labelled a placeholder and it still reads like permission.
-Removing the lot is one command:
-
-```sh
-# done in the repo diet (S1): demo.js, sim/, data/demo-cards.js, data/ingest-fab-cube.js are gone
-```
-
-No drill pins them, deliberately: **a guard that pins an anomaly legitimises
-it** (`CLAUDE.md`, v3.13).
+leaving a stale sentence behind.
 
 ## Where the real documentation is
 
@@ -302,6 +205,6 @@ it** (`CLAUDE.md`, v3.13).
 | `QUEUE.md` (branch `findings/queue`) | the handoff: current state and what to pick up next |
 | `LESSONS.md` | the long-form why behind every rule in `CLAUDE.md` |
 | `docs/archive/` | finished plans and old handoffs (`HANDOFF.md`, `FINISH.md`, …) |
-| `UI-GUIDE.md` | the UI surface: components, screens, the design system, the interaction contract |
-| `ROADMAP-MULTIPLAYER.md` | the road to online play, and why in this order |
+| `docs/crescendo/README.md` | the page: its files, its design, the drives |
+| `docs/MULTIPLAYER.md` | two phones: time, modes, the Pub, ranked |
 | `CR-INDEX.md` | every CR rule this project cites, and whether a drill guards it |

@@ -15914,3 +15914,24 @@ phone's story and must wait as long as an honest sleeper could need.
 - **`rm report-J*.json` in the repo root also matches eight kept reports.** `tools/reports.js show` writes there unless `--out` names a scratch folder: always give it.
 - **A chip that never wraps needs a measured width.** The refusal over a hand card was one line centred on its card: fine for "Not now", off both sides for a sentence.
 - **Compare two versions by turns, not one after the other.** `ui-learn-drive` (its deal has no seed) failed 4 of 11 on the new version and 0 of 11 on the old in separate lanes; with the two alternating in every lane it was 0 of 12 and 4 of 12. Over all 23 runs each: 4 and 4. The drive is what is loose.
+
+## v9.67: the sweep (R5b, 2026-12-30 NZ; `docs/RELICS.md`)
+
+- **A plate made for "Not now" was asked to carry a sentence.** 1,940 different refusals were taken from 68 games by asking `judge.legal` about every card a seat could tap: the longest is 131 letters. Eighty of them in 11 px spaced
+  capitals is three lines at 320 px; the same words as a sentence in the text face are two, at a larger size.
+- **WebKit sets the same name wider.** Clearing the portrait's ring by moving a nine-letter name was free in Chromium and put it on the life total in WebKit: measure a squeeze in both.
+- **What the player sees first is what waits for them.** The title had one rule for a kept game and none for a waiting table.
+- **A record nothing writes any more may still be read** (`dawnblade.aiRecord`: `ui/circuit.js` `legacyRead`, `ui/backup.js`): the writer went, the readers stay.
+- **`SP=…; cmd > $SP/x` in one shell call does not reach the next one:** `$SP` was empty and the files went to `/`. Source one env file at the head of every call.
+
+### What left CLAUDE.md at v9.67, word for word
+
+- **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life OR POWER moves must `hear(…)` who did it: `test/tally.test.js`, `test/gifts.test.js`); `ui/sums.js` `ui/replay.js` `ui/moments.js` `ui/shelf.js` `ui/send.js` (a game as a link, `#g=`, read as a stranger's text). A friend's game is only counted (`session.story`), never kept, sent or replayed: `docs/AFTER-THE-GAME.md`.
+- **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): a friends' table plays by its host's RULE SHEET (`engine/house.js`, `ui/house.js`; ranked = Standard only), `ui/nettable.js` is one game's surface and `ui/round.js` THE PAIR that outlives it (another round, best of three), `ui/draft.js` the hero draft (v9.56: a phone's own lobby words are said again on every new line, and the other's asked for), `ui/openhand.js` shows open hands (never by a deck seed), `ui/takeback.js` asks for a move back, THE PUB is a list of strangers' words, a password optional and never sent (`engine/pub.js`, `ui/pub.js`), `ui/friend.js` keeps the game, `ui/parley.js` + `engine/parley.js` a RANKED table before its deal (signed words; it counts once both `sit`), `ui/line.js` the line and the way back (a new ending: `docs/MULTIPLAYER.md` "How a table ends"; `ui/app.js` asks `stage` alone), `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table keeps the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
+- **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), the only page since v9.66;
+  `index.html` is a small page that sends every old link to it, query and hash whole (never link play.html back: it loops; never log the hash;
+  `tools/ui-door-drive.js`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
+  `SCREENS-*.md` / `mockups/`. `UI-GUIDE.md` was the classic board's guide.
+- **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
+  --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-small-drive` (last row, long names), `ui-{link,draft,round,ranked,pub,ends}-drive` (real phones; `--pipe` = no direct line; ranked `--part 1|2|3`), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf,sums,send}-drive` (Look back), `ui-{ward,lastact,middle}-drive` (middle = an attack in an iPhone's short middle), `ui-chaos` (Chromium +
+  WebKit at `/opt/pw-webkit`); `ui-door-drive` (old links), `tools/page.js` (the offline CDN every drive uses). Deps: see QUEUE.md's handoff.

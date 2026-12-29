@@ -226,7 +226,7 @@ test("H11: a piece whose whole payout is resources is never destroyed by the fal
 });
 
 test("the call is the hero's: no Claude's call anywhere", () => {
-  for(const f of ["engine/advisor.js", "engine/build.js", "engine/README.md"])
+  for(const f of ["engine/advisor.js", "engine/build.js"])
     assert.ok(!/Claude's (call|read)|CLAUDE'S CALL/.test(read(f)), f);
 });
 

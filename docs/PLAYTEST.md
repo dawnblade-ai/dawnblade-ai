@@ -87,6 +87,10 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - The chain's numbered dots carry no word, and screens carry no line saying what to tap when the buttons are named. File it only if you could not tell what a thing does after touching it.
 - An unplayed hero in The Circuit shows no record, and a card in Look back shows its sentence only after its row is tapped.
 
+**v9.67**
+- With a table waiting, the title offers "Back to your table", then "Single player", and no Multiplayer row until that table is over or let go: one table at a time.
+- A few very long reasons (an arrow asked for from the hand, Savage Feast) take three lines on a narrow phone.
+
 **v9.65**
 - The hand's right edge is dimmed while more cards wait past it; at the row's end it is clear. A card that cannot be played stays where it is in the hand: the order is the player's (J434).
 - A selected card's name stands over its neighbour's (J430): it is the only name that matters at that moment.

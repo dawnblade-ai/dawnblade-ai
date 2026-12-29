@@ -3,7 +3,7 @@
 Written 2026-12-29 NZ at v9.62. The user (2026-12-28): "Remove old relics of the past." Nothing below is deleted before its step.
 
 **GONE at v9.66 (R5a).** `index.html` (791 KB) was the classic board; it is a small page now that sends every visit to `play.html`.
-What is below is how it left, and what is still to sweep (R5b, R6).
+What is below is how it left. **SWEPT at v9.67 (R5b).** R6 is what is left.
 
 ## What still needs it (measured)
 
@@ -40,13 +40,14 @@ Kept: every file in `engine/` that `play.html` loads (`advisor.js`, `rps.js`, `v
 | R4a | sort the 116 files: (1) guards only the classic board → delete, with the reason; (2) guards a rule the live page follows, read through classic source → R4b; (3) a census that also scans `index.html` → drop that file from its list | opus · medium | ✅ 2026-12-29: the table below; 95 + 4 files of (1), 4 of (3) |
 | R4b | the 11 files marked **R4b** below: write the drill against `ui/`, see it fail, then drop the classic half | opus · high | ✅ 2026-12-29, v9.65: cutting the babel blocks fails only the six files marked R5 (18 tests). Two of the eleven rules were not kept on the live page (`dichotomy`, `zonerule`), and are now |
 | R5a | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the server bundle and CI read `play.html`'s tags | opus · high | ✅ 2026-12-30 NZ, v9.66: `tools/ui-door-drive.js` (every old link, Chromium and WebKit), `tools/ui-link-drive.js` (its friend opens the old address on two sizes) |
-| R5b | the classic-only tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · medium | no live use is left behind |
+| R5b | the classic-only tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · medium | ✅ 2026-12-30 NZ, v9.67: below |
 | R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | no comment or drill names a missing file |
 
 **The recovery sheet** (the classic lobby's "Get a recovery code"): `play.html` gets none now. The code brings back a name and a seat at a refereed table, that is ranked, which is not open; a player's ID and
 key are in the backup (`ui/backup.js`). `recoveryMint` and `recoveryRedeem` stay in `engine/servertable.js` for the day ranked opens. CEO default, the user may overrule.
 
-**Left in `data/site.js` for the classic board alone** (R5 takes them out): `THROW_MODE`, `DUMMY_GEAR`, `DUMMY_DECK`, `DUMMY_INT`, `JUDGE_QS`, `TROPHIES`.
+**Left `data/site.js` at v9.67:** `THROW_MODE`, `JUDGE_QS`, `TROPHIES` (no reader) and the Dummy's three lists, which the cup, the audit and some drills still spar with: `test/helpers/dummy.js`.
+The coin was the user's ruling (2026-11-07: "Keep the coin flip for now I like the speed of it. Let's plan for the ranked Elo ladder we will use rock paper scissors but for vs ai use coin flip"); `ui/session.js` keeps it.
 
 **Found at R2, fixed at v9.64:** at a table the server referees, "Shuffle up" lights when the phase says `playing`, and the deal lands a moment
 later; a tap in between opened the table on no game ("Cannot read properties of null (reading 'sides')"). The two-second hold hides it from a hand,
@@ -186,13 +187,14 @@ The six marked R5, at R5a: `html-balance` and `shadow` are deleted; `efxsurface`
 `cloaked-display`, was a picture the live board never had: it stands as `cloaked-face-drawn`, open (RULING, user, 2026-07-25: a card back).
 `.github/workflows/tapsweep-weekly.yml` swept the classic page alone and is deleted.
 
-Found on the way, for R5b and R6:
+**What R5b did (v9.67).** Deleted: `liveranked` `serverpage` `twophone` `trainchaos` `promptsweep` `tapsweep` `tapjudge` `judge-drive` `talk` `perf-page`
+`perf-practice` `page-audit` `phone/`, all of `page.js` but the offline CDN, and the old record in `engine/local.js` with its two drills (`ui/circuit.js` still
+reads what it once wrote, `legacyRead`). `tools/contrast.js` reads `play.html` now: 7 screens, two sizes, all clean. `UI-GUIDE.md`, `docs/TABLE-TALK.md` and
+`engine/README.md` stand in `docs/archive/`.
 
-- Tools that open the classic board and cannot run any more: `liveranked`, `serverpage`, `twophone`, `trainchaos`, `promptsweep`, `tapsweep`, `judge-drive`, `talk`, `perf-page`,
-  `perf-practice`, `page-audit`, `contrast` (its page half), `phone/`, and `page.js`'s own smoke check and `open()`. `page.js`'s `makeAnswer`, `depsDir` and font list serve every ui drive: they stay.
+Left for R6:
 
-- `tools/livecheck.js` read its script list off `index.html`: it reads `play.html` since v9.66, and asks that the bare address sends a visitor on.
-- `DawnLocal.recordResult` / `recordPvp` have only the classic page as a caller now.
-- Some drills still open `index.html` and pass without its blocks: `grep -ln "index.html" test/*.test.js` lists them.
+- Comments in `engine/` and `test/` that tell what the old `index.html` did are history, and stay. Plans and papers that still point at it: `ROADMAP-MULTIPLAYER.md`,
+  `DESKTOP-TASKS.md`, `SUPABASE.md`, `docs/GRAPHICS-PLAN.md`, `docs/ux/UX-ROADMAP.md`, `docs/crescendo/FRAMEWORK.md` and `PHONE.md`.
 - `SWEEP.md` counts a keyword's name in the engine alone now. One row moved: Uphold Tradition's Cloaked. Its rule is carried
   (`test/cloaked.test.js`); its picture is not (a face-down piece as a card back), as `tools/ledger.js` says.

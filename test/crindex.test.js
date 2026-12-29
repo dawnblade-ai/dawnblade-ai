@@ -230,6 +230,7 @@ test("crindex — the verdict counts are pinned", () => {
   /* 905 -> 903, 748 -> 746 guarded, 154 -> 155 drill-only, 3 -> 1 UNGUARDED and 0 -> 1 prose AT R4a (docs/RELICS.md): the classic
      page left the corpus. No rule lost its drill: what moved are four SECTION numbers its comments cited, and every rule under
      them that the judge runs is still guarded. */
+  /* AT v9.67 the concession rule lost its drill with the old record and has one where the judge ends the game (test/judge.test.js). */
   assert.equal(rs.length, 903, "the number of distinct CR rules this project cites moved");
   /* 50 -> 51 guarded and 6 -> 5 drill-only AT v4.66: CR 7.1.2, built. */
   assert.equal(by(rs, "guarded").length,  746, "guarded count moved");

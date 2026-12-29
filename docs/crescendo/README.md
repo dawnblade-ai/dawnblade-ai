@@ -39,7 +39,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 1. **The new shell is a second page, `play.html` + `ui/*.js`, Preact 10 + `htm` tagged templates — no Babel at
    all** (FRAMEWORK.md §4). It reads the engine only through namespaced exports (view, legal, prompts, announce,
    local, servertable) — nothing new in `engine/`, so sync/wire drills are untouched; a new `test/ui-sync.test.js`
-   guards play.html's load order and the no-mirror rule. play.html IS the default since v7.27 (index.html redirects a plain visit before Babel runs).
+   guards play.html's load order and the no-mirror rule. play.html IS the only page since v9.66 (index.html sends every old link to it).
 2. **Layout:** FRAMEWORK.md §4.3 — one unit `--u = min(100vw/393, var(--vh)/620)` so DESIGN-SYSTEM's px at 393 map
    1:1 (the SE then scales to ≈0.88, matching the art director's SE values); `--vh` from visualViewport in ONE place;
    the stage is fixed, never scrolls, pads the safe areas once; bands compact/regular/tall change only what the
@@ -132,3 +132,19 @@ turned 180° · the bout stays, everything below pans, mats are for reading, the
 the table page stays unchanged (the lane echo is dropped) · the bout portraits are the tap way · the piles follow the
 stream's mat (pitch beside the deck) · a spent card turns upright · permanents and tokens stay on the table page.
 All applied in v7.25.
+
+## The drives (`tools/`, a real browser on the real page; each header is its manual)
+
+| drive | what it holds |
+|---|---|
+| `ui-drive.js --only <section>` | the table, section by section (`UI_VP=393x852` = one size; all of it takes over half an hour: split it) |
+| `ui-flow-drive.js` | every screen before and after a game (`--only boxes\|modes\|…`; `--only modes --mode "server clock"` = the ranked clock, `--mode rejoin` = Back to your table) |
+| `ui-circuit-drive` `ui-result-drive` | The Circuit · the KO and the result sheet |
+| `ui-mat-drive` `ui-safe-drive` `ui-desktop-drive` | 29 phone sizes · the icon's insets · a wide window |
+| `ui-small-drive` | the last row, the long names, the portrait's ring, the red reason, at 320 px and up |
+| `ui-link-drive` `ui-draft-drive` `ui-round-drive` `ui-ranked-drive` `ui-pub-drive` `ui-ends-drive` | two real phones (`--pipe` = no direct line; ranked `--part 1\|2\|3`) |
+| `ui-rope-drive` `ui-learn-drive` `ui-front-drive` `ui-hero-drive` | the practice clock · the tutorial · the opening and the title · the hero sheet |
+| `ui-look-drive` `ui-replay-drive` `ui-shelf-drive` `ui-sums-drive` `ui-send-drive` `ui-again-drive` | Look back |
+| `ui-ward-drive` `ui-lastact-drive` `ui-middle-drive` | a choice of ward · the last act at rest · an attack in an iPhone's short middle |
+| `ui-early-drive` `ui-door-drive` `ui-autosave-drive` `ui-sound-drive` `sw-drive` | the first load · the old links · the saved game · sound · the service worker |
+| `ui-chaos.js` · `contrast.js` | random taps through whole games · every text's contrast and size |

@@ -1,3 +1,11 @@
+## v9.67 — First things first
+
+- **A table that waits for you comes first.** If you left a friend's game, "Back to your table" is the big button on the title, not the second one (J448).
+- **Why a card can't be played** is a sentence now, in plain letters instead of small capitals, and takes two lines on the narrowest phone (J450).
+- The names at the top of the table stand clear of the ring around each portrait on phones under 375 px (J451).
+- A knock at your table and a question for a move back are announced as questions by a screen reader (J445), and a broken backup file is read more strictly (J449). All five found by Gemini.
+- Under the hood: the last leftovers of the old board are gone, about 6,000 lines of it, and the check on every text's contrast and size reads the live page.
+
 ## v9.66 — The old address
 
 - **The old board is gone.** `index.html` was the first version of this game, 768 KB of it, and nobody had opened it on purpose for a month. It is a small page now that sends you on. Every link ever shared still works: a friend's table, a game someone sent you, a bookmark.

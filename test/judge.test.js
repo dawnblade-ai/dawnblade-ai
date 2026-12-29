@@ -1467,6 +1467,7 @@ test("the only ways the reducer ends a game are CR 4.5.3's, the user's draw, and
     "judge.js ends a game some way CR 4.5.3 does not name");
 });
 
+/* CR 4.5.3c, the concession: the other seat wins, at once. */
 test("conceding is always legal and hands the win over", {skip}, () => {
   const g = match({seed: "concede"});
   const out = J.reduce(g, {t: "concede"}, 1);

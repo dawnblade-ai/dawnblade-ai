@@ -93,7 +93,7 @@ was never noticing — it was reconstructing what went wrong afterwards.
 | `ARCHITECTURE.md` | how the project uses Flesh and Blood materials, and the engine map |
 | `LESSONS.md` | the long-form why behind every rule in `CLAUDE.md` |
 | `docs/archive/` | finished plans and old handoffs, kept because the history cites them |
-| `UI-GUIDE.md` | the UI surface — components, screens, the design system |
+| `docs/crescendo/README.md` | the page — its files, its design, the drives |
 | `POLISH.md` | the quality bar the screen is held to |
 | `ROADMAP-MULTIPLAYER.md` | the road to online play, and why in this order |
 

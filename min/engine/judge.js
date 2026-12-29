@@ -4735,6 +4735,7 @@ let n={...g,actor:seat};
 
 switch(a.t){
 case "concede":
+
 n={...n,over:{winner:P.other(seat),how:"concession"},priority:null};
 n=say(n,at(n,seat).name + " concedes.");
 break;

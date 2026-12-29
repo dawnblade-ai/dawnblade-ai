@@ -4735,6 +4735,7 @@ function reduceBody(g, a, seat){
 
   switch(a.t){
     case "concede":
+      /* CR 4.5.3c: a concession is a loss */
       n = {...n, over: {winner: P.other(seat), how: "concession"}, priority: null};
       n = say(n, at(n, seat).name + " concedes.");
       break;

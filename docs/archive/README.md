@@ -29,3 +29,6 @@ replaced it.
 | `JOB-AID-TESTERS.md` | the BUILDER/JUDGE card-pass procedure (pool now read 405/405) | `CLAUDE.md`, `npm run audit` |
 | `PROMPT-KAYO-MIRROR.md` | launch prompt for the Kayo-mirror build thread | done |
 | `PROMPT-TESTER-THREAD.md` | launch prompt for the tester thread | done |
+| `UI-GUIDE.md` | the classic board's screen guide (moved at v9.67) | `docs/crescendo/README.md` |
+| `TABLE-TALK.md` | the design mission before CRESCENDO; the announcer began here (moved at v9.67) | `docs/crescendo/BRIEF.md` |
+| `ENGINE-README.md` | `engine/README.md`, written at v2.20 (moved at v9.67) | `CLAUDE.md` "Engine map", `ARCHITECTURE.md` |
