@@ -1,19 +1,10 @@
 /* ============================================================
    effects.test.js — the SEAM of the card-semantics port.
 
-   engine/effects.js holds bodies that were closures inside Battle.
-   Moving them is only safe while the handover stays honest, so what
-   is pinned here is not the bodies (they are ordinary code, drilled
-   by parser/game/judge like everything else) but the two ways this
-   particular move can rot:
-
-     1. a dependency is added to the module and the trainer's call
-        site is not updated — the module then silently captures a
-        global, or throws deep inside a card nobody plays for weeks;
-     2. someone re-declares a moved function back inside index.html,
-        which is the no-mirror rule (v2.20) one layer down.
-
-   Both failure modes are invisible to every other drill here.
+   engine/effects.js is handed its context by judge.js. A dependency
+   added to the module and not to the caller would silently capture a
+   global, or throw deep inside a card nobody plays for weeks; so the
+   module refuses an incomplete context, by name.
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert");
@@ -27,7 +18,6 @@ const E = require("../engine/effects.js");
    using the same name. It bit here in the FAILING direction, which is the
    lucky one; the documented hazard is a misleading PASS. */
 const P = require("../engine/parser.js");
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 /* A context whose every value is a distinguishable stub. The point is
    the SHAPE of the handover, not the behaviour of the trainer. */
@@ -71,42 +61,6 @@ test("makeEffects REFUSES a missing context key rather than capturing a global",
       `starts reading a global that only exists in the browser`);
   }
   assert.ok(E.makeEffects(stubCtx()), "a complete context builds");
-});
-
-/* THE CALL SITE IS THE OTHER HALF. A key added to CTX_KEYS and not to
-   the trainer's literal is exactly the drift this port could hide. */
-test("index.html hands makeEffects exactly the keys the module declares", () => {
-  const m = HTML.match(/DawnEffects\.makeEffects\(\{([^}]*)\}\)/);
-  assert.ok(m, "the trainer must build its effects engine with DawnEffects.makeEffects({...})");
-  const passed = m[1].split(",").map(s => s.trim().split(":")[0].trim()).filter(Boolean).sort();
-  assert.deepEqual(passed, [...E.CTX_KEYS].sort(),
-    "the trainer's context literal and engine/effects.js's CTX_KEYS have drifted");
-});
-
-/* The no-mirror rule, applied to the moved bodies specifically. */
-test("no moved body is re-declared inside index.html", () => {
-  for(const fn of ["runOps", "execute"]){
-    const re = new RegExp("(?:const|let|var|function)\\s+" + fn + "\\s*=\\s*\\(s", "g");
-    assert.equal((HTML.match(re) || []).length, 0,
-      `${fn} is defined again in index.html — that is two copies of the card semantics, ` +
-      `which is the state v2.20 deleted 51 duplicated definitions to escape`);
-    assert.ok(new RegExp("const " + fn + " = _EFX\\." + fn + ";").test(HTML),
-      `the trainer must take ${fn} from the module`);
-  }
-  /* resolveStack keeps a React wrapper in the trainer — it is a reducer the
-     UI calls, so `setG` stays behind while the BODY lives in the module.
-     v2.73 gave that wrapper one more job: the module no longer says what
-     phase the game is in when a link resolves, so the trainer says
-     `mode:"act"` (CR 7.6.3 hands priority back to the turn-player). The
-     guard is still that the BODY is the module's — a wrapper that
-     delegates is fine, a wrapper that reimplements is the thing v2.20
-     deleted 51 duplicated definitions to escape. */
-  assert.ok(!/const resolveStack = \(\) => setG\(s=>\{[\s\S]{200}/.test(HTML),
-    "resolveStack's body is back in index.html — that is two copies again");
-  assert.match(HTML, /_EFX\.resolveStack\(s\)|_EFX\.resolveStack\)/,
-    "the trainer must call the module's pure body, not its own");
-  assert.match(E.makeEffects(stubCtx()).resolveStack.toString(), /^\(?s\)? *=>|^function/,
-    "and the module's resolveStack must be a plain state function, not a reducer");
 });
 
 /* A behavioural smoke test: the moved body still runs, still returns a NEW

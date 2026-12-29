@@ -2,17 +2,17 @@
 
 Written 2026-12-29 NZ at v9.62. The user (2026-12-28): "Remove old relics of the past." Nothing below is deleted before its step.
 
-`index.html` (791 KB) is the classic board. No player opens it on purpose: a plain visit is sent to `play.html`.
-It is still **the source of truth for the release** and **part of the ship gate**, so it cannot simply be removed.
+**GONE at v9.66 (R5a).** `index.html` (791 KB) was the classic board; it is a small page now that sends every visit to `play.html`.
+What is below is how it left, and what is still to sweep (R5b, R6).
 
 ## What still needs it (measured)
 
 | # | who | what it reads |
 |---|---|---|
 | a | ~~the version and the lists~~ | done at R3: `data/site.js`, one copy, both pages. `tools/strip.js` stamps `sw.js` |
-| b | `tools/supabase-bundle.js` `pageScripts` (`test/helpers/isolate.js` borrows it) | the page's `engine/`+`data/` tag list, in order. R5 points it at `play.html` (its tags name `min/`) |
+| b | ~~`tools/supabase-bundle.js` `pageScripts`~~ | done at R5a: it reads `play.html`'s tags, the on-demand ones after. The same 27 engine files; `court.js` before `parley.js`, which takes it |
 | c | ~~`tools/livecheck.js`~~ | done at R2. Its classic half (the lobby walk, the recorder) now stands in `tools/liveranked.js`, which still plays the classic board and goes with it |
-| d | `.github/workflows/ci.yml` | the Babel compile, and its own tags beside `play.html`'s on the live site |
+| d | ~~`.github/workflows/ci.yml`~~ | done at R5a |
 | e | ~~`.github/workflows/playtest.yml`~~ | done at R3: it runs when `data/site.js` changes |
 | f | drills | with the babel blocks cut out: 255 tests failed in 116 files; after R4a 35 in 15 files; after R4b only the six R5 files ("The 116", below) |
 | g | tools | `trainchaos`, `promptsweep --trainer`, `serverpage`, `twophone`, `tapsweep` and other drives that open it |
@@ -39,7 +39,7 @@ Kept: every file in `engine/` that `play.html` loads (`advisor.js`, `rps.js`, `v
 | R3 | `ui/flow.js` `seatingNet`: "ready" waits for `s.state()` too (below); then the data script becomes its own file, `data/site.js`, loaded by both pages; `ui/data.js` and its generator go (the `sw.js` stamp stays) | opus · medium | ✅ 2026-12-29, v9.64 |
 | R4a | sort the 116 files: (1) guards only the classic board → delete, with the reason; (2) guards a rule the live page follows, read through classic source → R4b; (3) a census that also scans `index.html` → drop that file from its list | opus · medium | ✅ 2026-12-29: the table below; 95 + 4 files of (1), 4 of (3) |
 | R4b | the 11 files marked **R4b** below: write the drill against `ui/`, see it fail, then drop the classic half | opus · high | ✅ 2026-12-29, v9.65: cutting the babel blocks fails only the six files marked R5 (18 tests). Two of the eleven rules were not kept on the live page (`dichotomy`, `zonerule`), and are now |
-| R5a | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the server bundle and CI read `play.html`'s tags | opus · high | every old query and link lands on `play.html`; `?join=` still opens a table; the bundle holds the same files |
+| R5a | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the server bundle and CI read `play.html`'s tags | opus · high | ✅ 2026-12-30 NZ, v9.66: `tools/ui-door-drive.js` (every old link, Chromium and WebKit), `tools/ui-link-drive.js` (its friend opens the old address on two sizes) |
 | R5b | the classic-only tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · medium | no live use is left behind |
 | R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | no comment or drill names a missing file |
 
@@ -181,10 +181,17 @@ source (moved to `ui/` at R4b: **✅**) · **3** a census (the file is off its l
 | wproute | 1 | 1 | the trainer's weapon route | trimmed to the judge |
 | zonerule | 3 | 1, 2 | the trainer's door refused on the zone | its own judge drills. ✅ **a find:** Enigma's Chi cost read "Paid 3/3" over a dead button; `ui/model.js` asks for a Chi now |
 
-Found on the way, for R5 and R6:
+The six marked R5, at R5a: `html-balance` and `shadow` are deleted; `efxsurface` asks `ui/` instead (every `Dawn<Module>.<name>` it writes is exported);
+`sync` holds `play.html`'s load order; `effects` keeps its engine half; `approx` lost seven trainer rows (the six, and `trainer-attack-target`). One of them,
+`cloaked-display`, was a picture the live board never had: it stands as `cloaked-face-drawn`, open (RULING, user, 2026-07-25: a card back).
+`.github/workflows/tapsweep-weekly.yml` swept the classic page alone and is deleted.
+
+Found on the way, for R5b and R6:
+
+- Tools that open the classic board and cannot run any more: `liveranked`, `serverpage`, `twophone`, `trainchaos`, `promptsweep`, `tapsweep`, `judge-drive`, `talk`, `perf-page`,
+  `perf-practice`, `page-audit`, `contrast` (its page half), `phone/`, and `page.js`'s own smoke check and `open()`. `page.js`'s `makeAnswer`, `depsDir` and font list serve every ui drive: they stay.
 
 - `DawnLocal.recordResult` / `recordPvp` have only the classic page as a caller now.
-- `test/helpers/trainerfunnel.js` serves `test/approx.test.js` alone.
 - Some drills still open `index.html` and pass without its blocks: `grep -ln "index.html" test/*.test.js` lists them.
 - `SWEEP.md` counts a keyword's name in the engine alone now. One row moved: Uphold Tradition's Cloaked. Its rule is carried
   (`test/cloaked.test.js`); its picture is not (a face-down piece as a card back), as `tools/ledger.js` says.

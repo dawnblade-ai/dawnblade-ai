@@ -229,7 +229,7 @@ test("`drxBarred` and `drxBarWhy` are the only readers of the field", () => {
   /* ONE BODY BECAUSE THREE DOORS ASK IT (judge.legal, playRx, playRxA).
      A board that hand-rolled the phrase or read `fx.noDrx` itself is the
      mirror the no-mirror rule exists to stop. */
-  for(const f of ["engine/judge.js", "index.html", "engine/effects.js",
+  for(const f of ["engine/judge.js", "ui/model.js", "ui/table.js", "engine/effects.js",
                   "engine/sparring.js", "engine/prompts.js"]){
     let src = codeOf(read(f));
     /* effects.js CARRIES a granted bar (v4.69) — stamps its source on the

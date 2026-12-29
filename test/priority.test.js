@@ -692,7 +692,6 @@ test("bridge — PRI_FIELDS names exactly what fromTrainer returns", () => {
    =================================================================== */
 const fs = require("node:fs");
 const path = require("node:path");
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 
 /* ===================================================================
@@ -742,25 +741,6 @@ test("arena — a board ability is built off its printed line, and execute pays 
      engine/effects.js in v2.53 — the other two anchors are still UI. */
   assert.match(require("./helpers/extract.js").effects(), /if\(from==="board" && card\.sd\)\{/,
     "and execute must actually pay the destroy cost");
-});
-
-/* ===================================================================
-   THE PEEK OVERLAY MUST NOT EAT THE TAP (v2.36).
-
-   Found on a 393x852 phone viewport, invisible on a tall window.
-   `.peekwrap` is position:fixed, full width, and mostly empty space.
-   With pointer-events:auto that empty space sat on top of the hand rail:
-   the first tap armed the peek, the peek covered the rail, and the
-   second tap hit the wrapper's own dismiss handler instead of the card.
-   Tap, peek, tap, peek — hand cards were UNPLAYABLE on a phone, which is
-   the only device this game is built for.
-   =================================================================== */
-test("peek — the overlay lets taps through to the rail underneath", () => {
-  const css = HTML.slice(HTML.indexOf(".peekwrap{"), HTML.indexOf(".peekcard{"));
-  assert.match(css, /pointer-events:\s*none/,
-    ".peekwrap must not take pointer events — it covers the hand rail on a phone");
-  assert.match(HTML, /\.peekwrap>\*\{pointer-events:auto\}/,
-    "but the visible preview itself must stay tappable, so its dismiss still works");
 });
 
 /* ===================================================================

@@ -29,6 +29,10 @@ function up(s){return s.charAt(0).toUpperCase()+ s.slice(1);}
 function voice(me){var s=me + "'s";return me?{You:me,you:me,Your:s,your:s,Yours:s,yours:s}:{You:"You",you:"you",Your:"Your",your:"your",Yours:"Yours",yours:"yours"};}
 
 
+
+function near(t){return t.replace(/ (?=\(\d+\))/g,"\u00a0").replace(/ (\d+\.?)$/,"\u00a0$1");}
+
+
 var STATS=[
 {k:"through",label:"Damage a turn",small:"",num:function(s){return one(TL().per(s.through,s.turns));},
 say:function(foe,l,me){return me?"The life each one lost to the other, divided by the turns the other took.":"The life " + foe + " lost to you, divided by the turns you took. Theirs is the life you lost to them, by their turns.";}},
@@ -166,7 +170,7 @@ var next=c.next||(c.end.sides[0].deck||[]).slice(0,c.end.sides[0].int||4);
 return html`<div class="lk-card lk-tab" data-b="look-stats"><div class="lk-hd" aria-hidden="true"><span></span><b><i class="y"></i><u>${v.You}</u></b><b><i class="o"></i><u>${foe}</u></b></div>
       ${STATS.map(function(r){var on=open===r.k,a=r.num(c.seats[0],left[0]),b=r.num(c.seats[1],left[1]);
 var small=r.small !=null?r.small:v.yours + " in " + many(left[0].cards,"card")+(left[1]?", " + foe + "'s\u00a0in\u00a0" + left[1].cards:"");
-return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expanded=${on} aria-label=${r.label + ": " + v.you + " " + a + ", " + foe + " " + b} onClick=${function(){setOpen(on?null:r.k);}}><span>${r.label}${small?html`<small>${small}</small>`:null}</span><b>${a}</b><b>${b}</b></button>${on?html`<p class="lk-say" data-b="look-say">${r.say(foe,left,p.me)}</p>`:null}`;})}
+return html`<button class="lk-row" data-tap data-b=${"stat-" + r.k} aria-expanded=${on} aria-label=${r.label + ": " + v.you + " " + a + ", " + foe + " " + b} onClick=${function(){setOpen(on?null:r.k);}}><span>${r.label}${small?html`<small>${small}</small>`:null}</span><b>${a}</b><b>${b}</b></button>${on?html`<p class="lk-say" data-b="look-say">${near(r.say(foe,left,p.me))}</p>`:null}`;})}
       ${more?moreRows(c).map(function(r){return html`<div class="lk-row thin" data-b="look-more-row"><span>${r.label}</span><b>${r.v[0]}</b><b>${r.v[1]}</b></div>`;}):null}
       <button class="lk-more" data-tap data-b="look-more" aria-expanded=${more} onClick=${function(){setMore(!more);}}>${more?"Fewer numbers":"More numbers"}</button></div>
     <div class="lk-card"><span class="k">Turn by turn</span><${Chart} c=${c} turn=${p.turn} onTurn=${p.onTurn}/>
@@ -224,5 +228,5 @@ return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-l
   </div><${AG().Read} c=${read} onClose=${function(){setRead(null);}}/>`;
 }
 
-return{Sheet:Sheet,Face:Face,voice:voice,STATS:STATS,moreRows:moreRows,rowWords:rowWords,giftWords:giftWords,lent:lent,valueOf:valueOf,total:total,hitWords:hitWords,grouped:grouped,chartOf:chartOf,BOX:BOX,times:times};
+return{Sheet:Sheet,near:near,Face:Face,voice:voice,STATS:STATS,moreRows:moreRows,rowWords:rowWords,giftWords:giftWords,lent:lent,valueOf:valueOf,total:total,hitWords:hitWords,grouped:grouped,chartOf:chartOf,BOX:BOX,times:times};
 });

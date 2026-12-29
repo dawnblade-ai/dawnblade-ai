@@ -2,7 +2,7 @@
   "name": "dawnblade",
   "private": true,
   "version": "1.20.0",
-  "description": "Dawnblade \u2014 FaB Silver Age sim. engine/ is the pure rules engine; index.html is the single-file trainer (served as-is by GitHub Pages).",
+  "description": "Dawnblade \u2014 FaB Silver Age sim. engine/ is the pure rules engine; play.html is the game (served as-is by GitHub Pages).",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "quick": "node tools/quick.js",

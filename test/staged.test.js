@@ -18,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 
 const C = require("../engine/cards.js");
-const { html, readCards, readPool } = require("./helpers/extract.js");
+const { playHtml, readCards, readPool } = require("./helpers/extract.js");
 const { tokenNames } = require("../tools/pin-pool.js");
 const ST = require("../tools/pin-staged.js");
 
@@ -123,7 +123,7 @@ test("a card the pool already holds reads the same staged as pinned", () => {
 });
 
 test("the phone does not load the staged cards, and the file says where it came from", () => {
-  assert.ok(!/staged\.js/.test(html()), "index.html loads or names data/staged.js");
+  assert.ok(!/staged\.js/.test(playHtml()), "play.html loads or names data/staged.js");
   const src = fs.readFileSync(ST.OUT, "utf8");
   assert.ok(!/DAWN_POOL/.test(src), "the staged file writes the pool's global");
   assert.match(ST.SOURCE.commit, /^[0-9a-f]{40}$/, "the source is a commit, not a branch name");

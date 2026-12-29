@@ -40,9 +40,7 @@
 
    DRIVE IT, DON'T GREP IT. A textual scan cannot tell a test from a
    NEUTERED one and a source slice rots where a rule moves (v3.22,
-   v3.28, v3.94). Where a claim is genuinely ABOUT the source — "the
-   trainer still gates its windows on `mode`" is a claim about
-   index.html's babel blocks, which no drill can execute — the probe
+   v3.28, v3.94). Where a claim is genuinely ABOUT the source, the probe
    says so in the drill and pins the shape precisely enough that
    neutering it breaks the test.
 
@@ -81,16 +79,6 @@ const APPROX = {
     swept: "v4.53",
     claim: "\"When this defends, you may pay {r}. If you do, it gets +2{d}\" — Brothers in Arms, live in Kayo's and Gravy Bones' lists at three pitches — is offered on BOTH boards. `afterDefenders` scans the declared wall for a `payCost` whose trigger is `defends` beside the `optCost` and `millCost` families it already carried, and the answered +{d} lands on the card as a `defMod`, which `defendValue` counts on both boards.",
     why: "RECORDED AT v4.52 AND BUILT AT v4.53, which is what an `open` record is for (v4.02) — its probe asserted the deviation and is turned round here. It was never `offerPayCost`'s shape: that body scans the GEAR and the ARENA for a WATCHER, and a declared defender is in neither — it is a card in the wall, which `afterDefenders` already receives. The +{d} reaches `defendValue`'s `defMod` (v3.89, v3.90) rather than a per-board map, because v4.53 retired the trainer's `defBonus` as a second record of that same fact. `OFFER_TRIGGERS` still keeps the `destroy this` cost verb away from this trigger and that is DELIBERATE rather than left over: measured, no pool record prints a `defends` payCost carrying `destroySelf`, and `applyAnswer` resolves a `destroyUid` against the gear and the arena — a card in the HAND wall would pay nothing. Half-building a cost is worse than the honest gap (v3.23), and vocabulary with no claimant is dead rules code that reads like a rule (v4.52)."
-  },
-
-  "trainer-blocks-wall-no-defends-body": {
-    status: "closed",
-    cr: null,
-    board: "trainer",
-    since: "v4.53",
-    swept: "v4.57",
-    claim: "The trainer has TWO walls and only one of them reached a shared `defends` body. When the PLAYER attacks, `resolvePlay` calls `afterDefenders`, which runs all four families. When the PLAYER BLOCKS — which in the trainer is most of the game — `takeIt` called `resolveClash` and its own hand-rolled `payCost` scan and nothing else, so Crash and Bash's `optCost` (3 records) and Washed Up Wave's `millCost` (1) were never offered on the wall the player raises. BUILT AT v4.57: `effects.defendsTriggers` is the one body, both walls call it, and the bespoke `mode: \"defpay\"` pause is retired.",
-    why: "IT COULD NOT SIMPLY CALL `afterDefenders`, and that is why the fix is an extraction rather than a call — a distinction this record did not draw. That function opens `if(!card) return n;` and on the trainer's block path there IS no attacking card, because `foeVanilla` fabricates the swing as the [3,4,5] escalation. So the call would have returned immediately, doing nothing, and looked exactly like a fix (v3.50). What needs the card is PHANTASM alone; the four families are about the DEFENDERS. THE SEAT IS THE CALLER'S ANSWER, exactly as the wall is: `1 - actorOf` on the attacker's path, `actorOf` on the block path, so a derived seat is right on one wall and wrong on the other (v3.48). THE PAUSE was the real cost the record named, and it generalised rather than growing: `takeIt` holds the wall with `_wallPending` and `openPrompt` — the one place that knows the queue is empty — resumes `finishBlock`, which replaces `defpay`'s whole private copy of that control flow (a mode, a queue, an action bar, a statusline and a peek chip, for one family). AND CLOSING IT CLOSED A SECOND DEFECT THE RECORD DID NOT NAME: `confirmDefPay` paid out of FLOATING resources only, and CR 4.4.3e takes every floating resource from BOTH seats at every end phase — so on the opponent's turn, the only turn this wall is raised on, the player held 0 and the Pay button was disabled. Brothers in Arms' printed +2{d}, built at v4.53 for this exact wall, was unreachable unless the player happened to have overpaid for an instant in the same window. The shared sheet pitches on demand (RULING 2026-08-01), which is what the DUMMY's wall has always done with the identical card."
   },
 
 /* ---- A. THE RULES MACHINE — the two-player question ---------------- */
@@ -1084,22 +1072,6 @@ const APPROX = {
       "The pool's nine are upkeep clauses: a permanent destroys itself or its owner banishes a card, and no "+
       "card in the pool answers a triggered layer. The day one can, this is work."},
 
-"trainer-fatigue-loss": {
-  status:"closed", cr:"CR 4.5.3", board:"trainer", since:"v2.45", swept:"v4.26",
-  claim:"index.html used to end the game when seat 0's deck ran out — 'fatigued'. "+
-        "CR 4.5.3 has THREE ways to lose and no more: life to zero or no hero, an "+
-        "effect that says so, and concede. BUILT AT v4.26 — both boards now draw "+
-        "what the deck holds and say so.",
-  why:"judge.js removed it at v2.45 and the trainer kept it for four dozen "+
-      "versions, so the invented rule lived on the board a PLAYER USES while the "+
-      "CR-exact board had it right — v3.01's shape with the sign that matters, "+
-      "because a trainer TEACHES. This record justified leaving it on the grounds "+
-      "that seat 1 reshuffles rather than decking out, 'which makes it a decision "+
-      "about solo play': that is a fact about the DUMMY, and the rule being broken "+
-      "is the PLAYER's loss condition. A reason that does not reach the thing it "+
-      "excuses is not a reason (v3.69). The dummy still swings every turn, so a "+
-      "decked-out solo game still ends — the CR's way."},
-
 "attack-ops-at-resolution": {
   status:"stated", cr:"CR 7.2", board:"both", since:"v3.88", swept:"v4.78",
   claim:"On an ATTACK card a bare \"when this attacks\" payload rides to "+
@@ -1148,25 +1120,6 @@ const APPROX = {
       "the old worry (the grant taken by its own attack) no longer holds, and that was "+
       "checked by routing one there and driving it."},
 
-"trainer-priority-machine": {
-  status:"stated", cr:"CR 4.2-4.4, 7.x", board:"trainer", since:"v2.27", swept:"v4.02",
-  claim:"`Battle` gates its windows on `mode`/`bphase` rather than on "+
-        "priority.js's phase/step/priority machine. The machine runs in SHADOW "+
-        "there, deriving state through `fromTrainer` and driving nothing.",
-  why:"The trainer is the solo board and the regression harness; the CR machine "+
-      "drives the TABLE, which is where two players meet. Retiring `Battle`'s "+
-      "rules is FINISH.md's phase A and sequences with tuning (v3.00), because it "+
-      "retires the tuned [3,4,5] escalation with them."},
-
-"trainer-attack-target": {
-  status:"stated", cr:"CR 1.4.5", board:"trainer", since:"v3.46", swept:"v4.02",
-  claim:"The trainer never asks the player to choose an attack-target. judge.js "+
-        "declares, validates and resolves them.",
-  why:"MEASURED BEFORE BEING LEFT (v3.46): the trainer's opponent is DUMMY_DECK — "+
-      "twelve vanilla attacks with no allies — and its swing is the [3,4,5] "+
-      "fabrication with no target choice. It can never field an ally to attack, so "+
-      "a target picker there is dead code."},
-
 /* ---- B. CARD SEMANTICS -------------------------------------------- */
 
 "x-cost-declared": {
@@ -1185,35 +1138,6 @@ const APPROX = {
       "declaration is what removed the reason. The property it protected is kept "+
       "— the parse carries the LETTER X, and a mint with no declared X creates "+
       "NONE, so an X nothing paid for is inert rather than free (v2.04)."},
-
-"trainer-instant-doors-no-declarations": {
-  status:"closed", cr:null, board:"trainer", since:"v4.95", swept:"v5.70",
-  claim:"WAS: the trainer's instant-speed doors (a reaction from hand or arsenal, "+
-        "Iyslander's arsenal instant, an instant on the opponent's turn) asked no "+
-        "DECLARATION before the payment — no fusion reveal and no X — where the table "+
-        "asks both, as pendings, for every play. IS: each door asks `askInstantDecl` "+
-        "after its legality and before its payment: X first (the same `askX` and "+
-        "`xpick` sheet `tryPlay` uses, every value from 0 up to what the seat could "+
-        "raise), then fusion (the same `fusionOffer` reader and `fusepick` sheet), in "+
-        "the table's order and ahead of a reaction's additional cost. Declining is "+
-        "always a button. A fused Aether Icevein, Brain Freeze or Ice Eternal played at "+
-        "instant speed gets its rider, and Ice Eternal's X mints X Frostbites.",
-  why:"CLOSED AT v5.70. No reaction or instant in the pool PRINTS fusion or an X "+
-      "(measured over the pinned pool), so the exposure was a GRANT freeing a card to "+
-      "instant speed: Iyslander's arsenal window frees blue non-attack actions (Aether "+
-      "Icevein, Brain Freeze and Ice Eternal in blue) and Stir the Aetherwinds frees "+
-      "the next Wizard non-attack action from the hand. The answers ride on the state "+
-      "as `_x` and `_fuseUid`, `execute` reads them, and `playAtSpeed` spends them on "+
-      "every exit so the next card is asked afresh; the door restores the mode it was "+
-      "asked from (`back`) and re-enters through `redoDoor`, `confirmDiscCost`'s shape. "+
-      "TWO THINGS THE TABLE GETS FOR FREE AND THESE DOORS HAD TO BUILD: the table pays "+
-      "first and offers fusion from the hand that is LEFT, but these doors pay on demand "+
-      "after the question, so a revealed card the price needed would be pitched out from "+
-      "under its own reveal and the bonus lost in silence — the offer lists only cards "+
-      "the cost can do without, and `playAtSpeed` keeps the revealed card out of the "+
-      "pitch. CHARGE IS NOT THE SAME GAP: the one reaction that prints charge (Roaring "+
-      "Beam) charges as an EFFECT, answered by a prompt, so `chargeOffer` never offers "+
-      "it as an additional cost at any door."},
 
 "activation-target-declared": {
   status:"closed", cr:"CR 5.2.2b, 5.1.4a, 1.8.5, 1.8.9", board:"both", since:"v2.17", swept:"v5.72",
@@ -1573,23 +1497,12 @@ const APPROX = {
       "attack's structured type and its controller, and both boards ask it through "+
       "`activateIfOk`."},
 
-"cloaked-display": {
-  status:"closed", cr:null, board:"both", since:"v3.99", swept:"v5.57",
-  claim:"A Cloaked piece that is still face-down is drawn as a CARD BACK in its "+
-        "armour slot on both boards, for both seats; once it is turned face-up the "+
-        "normal face renders. Built at v5.57.",
-  why:"RULING (user, 2026-07-25): 'SHOW CARD BACK ON THE PLAYERS BOARD.' It is one "+
-      "shared component, so both boards got it in one edit: `ArmorGrid` hands each "+
-      "board's own cell a `CloakedBack` for a `_faceDown` piece, and the cell puts "+
-      "it where the face would go and keeps its own tap. The back is asymmetric "+
-      "like the face-down graveyard (2026-07-25): the owner's carries the name "+
-      "small and its tile still peeks and activates (the flip is that tap's "+
-      "ability); the other seat's carries 'Cloaked' and nothing that names the "+
-      "card, and tapping it opens no zoom. DISPLAY ONLY — what a face-down piece "+
-      "does is `parser.abilitiesLive` (`cloaked-face-down-values`). Not built: a "+
-      "Cloaked WEAPON, which would sit in the hero row outside `ArmorGrid`; the "+
-      "pool's only Cloaked record is Uphold Tradition, an armour piece (Enigma's "+
-      "deck), so this is a premise the probe pins."},
+"cloaked-face-drawn": {
+  status:"open", cr:null, board:"table", since:"v9.66", swept:"v9.66",
+  claim:"A player's own Cloaked piece that is still face-down is drawn with its face on `play.html`, where the ruling asks for a card back.",
+  why:"RULING (user, 2026-07-25): 'SHOW CARD BACK ON THE PLAYERS BOARD.' Built at v5.57 on the classic board (`cloaked-display`, closed) and gone with it: "+
+      "`ui/` reads `_faceDown` nowhere. The other seat gets a placeholder from `view.js`, so nothing is given away; what is missing is the picture. The pool's "+
+      "one Cloaked record is Uphold Tradition, Enigma's armour."},
 
 "peers-hold-full-state": {
   status:"stated", cr:null, board:"table", since:"v2.49", swept:"v4.02",
@@ -1707,36 +1620,6 @@ const APPROX = {
       "the probe is turned round and asserts the refusal."},
 
 /* ---- C. A GAME THAT CANNOT MOVE ANY MORE ------------------------------ */
-
-"trainer-no-stalemate-draw": {
-  status:"closed", cr:"CR 4.5.3", board:"both", since:"v5.62", swept:"v5.72",
-  claim:"WAS: the table ended a game as a DRAW when both decks were empty and nothing a "+
-        "seat holds had moved for twenty turns (`judge.stalemateCheck`), and the trainer "+
-        "did not: `Battle` ended a game only on life, its own `over` is `{win}` rather "+
-        "than `{winner, how}`, and it kept no stillness tracker. IS: the trainer's `setG` "+
-        "- its `reduce` - runs every committed state through the SAME `judge.stalemateCheck` "+
-        "(no second copy: the tracker rides in `g.still`, the window is `STALEMATE_TURNS`, "+
-        "the cycle ring is `LOOP_RING`), and a dead position ends `over: {winner: null, "+
-        "how: \"stalemate\"}` with the table's words (`judge.drawText`) on a draw panel. "+
-        "The trainer's own results stay `{win}`; `drawText` reads only a `winner` that is "+
-        "exactly null as a draw. A cycle longer than `LOOP_RING` turns, and a change in a "+
-        "place the census does not read, is not seen on either board.",
-  why:"R8 (v5.75), RULING (user, 2026-11-02): \"Should 'nothing at all changes for 20 turns' end the game as a draw even when a deck still has cards?\" - \"Yes, draw\". The empty-decks precondition is gone on both boards (a deck is part of the census, so a deck still drawn from restarts the window). "+
-      "CLOSED AT v5.72. RULING (user, 2026-10-31): \"A match can certainly end in a draw - in "+
-      "the future we may need a sudden death mechanic, there is one in place for "+
-      "tournaments already.\" The first record held the trainer back because it shared no "+
-      "end check with the table and had no draw screen; both reasons were plumbing, and "+
-      "the trainer already had a funnel (`setG`, where `withPriority` and the invariants "+
-      "run), so the table's body is one call there. REACHABILITY, MEASURED: a real "+
-      "trainer game does not get there. The dummy recycles its graveyard into its deck "+
-      "when it draws short (`endPhaseCF` (f), gated on `_dummy`), so its deck is spent only "+
-      "if its whole pile is out of play; and its scripted swing moves the player's life or "+
-      "cards on every turn it is not wholly blocked by equipment that is not destroyed. "+
-      "So the draw is a net under the trainer, not a path through it, and it is drilled "+
-      "from constructed positions through the real `setG` source (its drill left at R4a) "+
-      "and shown on the real page by injecting the position (tools/page.js harness). The "+
-      "probe is turned round: it asserts the trainer's funnel ends the draw and that it is "+
-      "the table's body."},
 
 "no-sudden-death": {
   status:"stated", cr:null, board:"table", since:"v5.62", swept:"v5.62",

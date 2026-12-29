@@ -27,7 +27,7 @@ const P = require("../engine/parser.js");
 const G = require("../engine/game.js");
 const S = require("../engine/sides.js");
 const I = require("../engine/invariants.js");
-const { html, effects } = require("./helpers/extract.js");
+const { effects } = require("./helpers/extract.js");
 
 /* the real token record, shaped as the loader hands it over */
 const TOKEN = {name:"Runechant", pitch:0, cost:null, power:null, def:null,

@@ -136,12 +136,12 @@ test("the TABLE refuses Run Through off a non-sword attack", {skip}, () => {
 /* ---- EVERY ASKER ASKS THE ONE READER ------------------------------------ */
 
 const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const MODEL = fs.readFileSync(path.join(__dirname, "..", "ui", "model.js"), "utf8");
 const JUDGE = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
 const EFX = fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8");
 
 test("no board hand-rolls the target question any more", () => {
-  for(const [nm, src] of [["index.html", HTML], ["judge.js", JUDGE]]){
+  for(const [nm, src] of [["ui/model.js", MODEL], ["judge.js", JUDGE]]){
     const code = strip(src);
     assert.doesNotMatch(code, /qualMatches\(\s*(?:fx|PR\.fxParse\([a-z]+\))\.(?:selfQ|gaQ)/,
       nm + " asks a reaction's target qualifier itself — a second reader drifts (v4.88)");

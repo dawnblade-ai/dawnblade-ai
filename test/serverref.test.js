@@ -428,8 +428,8 @@ test("a referee rebuilt from storage commits exactly what a continuous one does 
 });
 
 test("LEDGER — server/referee.js is headless (not a page script) and re-declares no engine export", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.ok(!html.includes("server/"), "index.html must not load the server");
+  const html = fs.readFileSync(path.join(ROOT, "play.html"), "utf8");
+  assert.ok(!html.includes("server/"), "play.html must not load the server");
   const names = new Set();
   for(const f of fs.readdirSync(path.join(ROOT, "engine")).filter(x => x.endsWith(".js"))){
     let m; try { m = require(path.join(ROOT, "engine", f)); } catch(_){ continue; }

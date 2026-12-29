@@ -386,19 +386,15 @@ test("the shared wall body reaches `resolveClash`, on the caller's seat",
 
 /* ---- 4. NO CARD IS NAMED --------------------------------------------- */
 
-test("no clash card is named anywhere in the engine or the trainer", {skip}, () => {
+test("no clash card is named anywhere in the engine or the table", {skip}, () => {
   const fs = require("fs"), path = require("path");
-  const files = ["engine/effects.js", "engine/parser.js", "engine/judge.js", "index.html"];
+  const files = ["engine/effects.js", "engine/parser.js", "engine/judge.js", "ui/model.js", "ui/sheets.js", "ui/panels.js"];
   for(const f of files){
     const src = fs.readFileSync(path.join(__dirname, "..", f), "utf8")
       .replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     for(const [nm] of CLASHERS.concat([["Unexpected Backhand"]])){
-      /* the deck lists in index.html name every card, by design */
       const hits = (src.match(new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length;
-      /* the DECK LISTS in index.html name every card by design, and a
-         card printed at two pitches appears on two lines */
-      const allowed = f === "index.html" ? 3 : 0;
-      assert.ok(hits <= allowed, nm + " appears " + hits + " times in " + f);
+      assert.equal(hits, 0, nm + " appears " + hits + " times in " + f);
     }
   }
 });

@@ -38,8 +38,8 @@
 </head>
 <body>
 <!-- CRESCENDO, the release UI (docs/crescendo/README.md). No Babel, no modules: classic scripts, in order.
-     The data and engine scripts below are the SAME list (light copies, min/), in the SAME order, as index.html's (test/ui-sync.test.js
-     holds it); data/site.js holds the version, the heroes and the deck lists (the classic board loads it too).
+     THE LIST OF ENGINE SCRIPTS IS THIS PAGE'S (light copies, min/): the server bundle reads it here (tools/supabase-bundle.js), and
+     test/sync.test.js holds the order; data/site.js holds the version, the heroes and the deck lists.
      THE TITLE FIRST (V7): a tag without `defer` is what the title and the hero select need, and it runs as it arrives, so the
      title is drawn and answers a tap while the engine is still on its way. Everything else is `defer`: it runs after this page is
      parsed, in this same order, before DOMContentLoaded, which is when ui/app.js opens every other screen. A new tag is `defer`

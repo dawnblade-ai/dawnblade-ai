@@ -108,9 +108,6 @@ test("the sheet says what each one stops and the counters that go with it", () =
   assert.deepEqual(sub, {a: "STOPS 1 · 3 COUNTERS", b: "STOPS 1", w: "STOPS 1 · 1 COUNTER"}); assert.equal(m.primary.enabled, false); assert.equal(m.secondary, null, "ward is no 'you may'");
   assert.equal(UI.model(g.prompt, {seat: 0, names: ["A", "B"]}, {}).layout, "waiting", "the other seat waits");
 });
-test("the classic board is never asked: it cannot wait", () => {
-  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8"); assert.ok(!/askWard/.test(src));
-});
 test("the books balance over a game that asks, also when the token that dealt the damage is gone before the answer", () => {
   globalThis.self = globalThis; const R = require("../tools/reports.js"), T = require("../ui/tally.js"), AG = require("../ui/again.js");
   const env = Object.assign(R.pageEnv(), {DawnUISession: require("../ui/session.js"), DawnUIAgain: AG}), rec = {hero: "enigma", foe: "azalea", seed: "bk0", first: 0, askPitch: false, board: null, actions: []};

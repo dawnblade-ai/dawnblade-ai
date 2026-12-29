@@ -424,71 +424,16 @@ test("the encoder actually visits every declared zone", () => {
   assert.ok(p.board.every(b => Array.isArray(b.card)), "board entries were not interned");
 });
 
-test("every engine module is loaded by index.html, or declared headless", () => {
-  /* wire, net, actions and room are all loaded by index.html and all four
-     are in test/sync.test.js's MODULES, so the bridge guard covers them.
-
-     `judge` is headless ON PURPOSE. It is the Phase 1 reducer and it
-     models the turn structure, the combat chain and the costs — but not
-     yet card EFFECTS, which are still `runOps`/`execute` in the trainer.
-     Loading it before that port lands would put a second, quieter rules
-     engine on the page next to the real one. It comes off this list in
-     the same edit that adds it to MODULES and wires `Battle` to dispatch.
-
-     A new engine module that nothing loads yet belongs here, and moving
-     one out must be the same edit that adds it to MODULES — otherwise a
-     module can be wired into the page with nothing watching for a
-     shadowed export. */
-  /* `types` is headless with `judge`, and deliberately NOT bridged: its
-     natural names (`isAttack`, `isWeaponType`, `isAllyCard`) sit next to
-     parser.js's and game.js's, and two of those pairs mean genuinely
-     different things — `parser.isWeapon` is "a weapon with printed
-     power" and `game.isAlly` takes a board entry, not a card. Bridging
-     both sets into one bare namespace is the same-name-different-meaning
-     trap that KNOWN_COLLISIONS exists to police. It comes off this list
-     with judge.js, and the names get resolved then, not silently now. */
-  /* judge.js and types.js came off this list in v2.49, when the table
-     screen stopped playing actions.js's blank decks and started playing
-     two real hero decks. sparring.js stays headless: nothing on the page
-     calls it, and loading a policy that proposes actions next to a
-     trainer that has its own dummy is exactly the second-quiet-engine
-     hazard this list exists to name. */
-  /* EMPTY AS OF v2.79, and that is the ledger's whole point: every
-     engine module is now on the page. `sparring` was the last entry —
-     it stayed off for as long as nothing called it, and `local.js` is
-     what calls it. Coming off this list must be the SAME edit that adds
-     the module to test/sync.test.js's MODULES, or the guard goes dark. */
-  /* `actions` IS HEADLESS AGAIN AS OF v3.15, and it went back the way this
-     ledger is meant to be used.
-
-     It is the BLANK reference reducer — six actions over cards with no
-     rules text, written to prove that `priority.js` can drive a whole game
-     and that a transport bug can never be confused with a card being read
-     wrong. CLAUDE.md said from the start what would happen to it: "when
-     judge.js lands (Phase B step 6) it replaces this reducer wholesale;
-     net.js takes `reduce` as a parameter for exactly that reason."
-
-     judge.js landed. The table passes `DawnJudge.reduce` at both session
-     sites, and `DawnActions` then appeared exactly three times in the whole
-     repository: its own factory line and two comments. Nobody removed the
-     script tag, so 20K of unreachable reducer shipped on every page load —
-     and, worse, a second quiet rules engine sat on the page, which is the
-     precise hazard this list exists to name.
-
-     The MODULE stays: its 21 drills are a specification for priority.js
-     that nothing else provides. Only the script tag went. */
-  /* `referee` (HIDDEN HANDS H2) was headless for one increment, until
-     net.js's referee mode drove it; it moved to sync.test's MODULES then. */
-  const HEADLESS = ["actions", "pipe", "heads", "parley", "court", "pub", "back", "nz"];   /* `nz`: the calendar's clock, play.html's */   /* `back` (B6c): a move taken back at a friends' table, play.html's */   /* `court` (B4): the judge's clock, which only the server runs */   /* `pub` (B6b): the list of open tables, play.html's */   /* `heads` (B3): the signatures of a lean game, which only play.html plays */   /* `pipe` (B2b): a friends' game on play.html; the classic page has the direct line only */
-  const dir = path.join(__dirname, "..", "engine");
-  const mods = fs.readdirSync(dir).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
-  const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const loaded = mods.filter(m => src.includes('<script src="engine/' + m + '.js"></script>'));
-
-  assert.deepEqual(mods.filter(m => loaded.indexOf(m) < 0 && HEADLESS.indexOf(m) < 0), [],
-    "an engine module is neither loaded by index.html nor declared headless here");
-  assert.deepEqual(HEADLESS.filter(m => loaded.indexOf(m) >= 0), [],
-    "a headless module is now loaded — add it to test/sync.test.js's MODULES and remove it here");
+test("every engine module is loaded by play.html, or declared headless", () => {
+  /* `actions` is the BLANK reference reducer: judge.js replaced it on the page (v3.15), and its drills are a specification for priority.js
+     that nothing else provides. A second, quieter rules engine beside the real one is the hazard this list exists to name.
+     `court` (B4) is the judge's clock, which only the server runs. */
+  const HEADLESS = ["actions", "court"];
+  const mods = fs.readdirSync(path.join(__dirname, "..", "engine")).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
+  const src = require("./helpers/extract").playHtml();
+  const loaded = mods.filter(m => src.includes('<script src="engine/' + m + '.js"') || src.includes('data-group="net" href="engine/' + m + '.js"'));
+  assert.deepEqual(mods.filter(m => loaded.indexOf(m) < 0 && HEADLESS.indexOf(m) < 0), [], "an engine module is neither loaded by play.html nor declared headless here");
+  assert.deepEqual(HEADLESS.filter(m => loaded.indexOf(m) >= 0), [], "a headless module is on the page now: take it off this list");
 });
 
 test("dropping the log is opt-in, and does not disturb the fingerprint", () => {

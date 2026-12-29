@@ -58,8 +58,7 @@ Plain UMD scripts in `engine/` and `ui/`. No bundler, no modules, no dependencie
 `min/` is the one thing a tool writes for the page: copies of `ui/` and `engine/` without their comments (more than
 half the download), made by `node tools/strip.js` and committed, line for line with the sources. Edit the sources, never `min/`;
 `test/strip.test.js` fails a stale copy.
-The game is `play.html`; `index.html` sends a plain visit there and holds the older board, kept as a test harness
-(`?ui=classic`). Libraries come from a CDN at exact versions. GitHub Pages serves the repository root as-is, and the
+The game is `play.html`; `index.html` sends every old link there. Libraries come from a CDN at exact versions. GitHub Pages serves the repository root as-is, and the
 whole thing runs from `file://` too.
 
 ```

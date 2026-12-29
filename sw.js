@@ -1,7 +1,7 @@
 /* ============================================================
    sw.js — THE CACHE (S2, v8.56): a service worker, so a return visit downloads only what changed and the game
    plays offline. Served as authored (no build). Registered by ui/boot.js on https only — never on file://, never by
-   the classic index.html.
+   index.html, which only sends an old link on.
 
    HOW A VERSION MOVES. VER below is STAMPED from data/site.js's APP_VER by tools/strip.js (one hand-kept copy;
    test/strip.test.js fails a stale stamp). The browser re-checks this file on every visit, byte for byte; a new
@@ -20,7 +20,7 @@
    Advanced > Website Data, remove the site.
    ============================================================ */
 "use strict";
-const VER = "9.65"; /* STAMPED by tools/strip.js from APP_VER — do not edit by hand */
+const VER = "9.66"; /* STAMPED by tools/strip.js from APP_VER — do not edit by hand */
 const PREFIX = "dawnblade-";
 const CACHE = PREFIX + VER;
 const CDN_HOSTS = ["cdn.jsdelivr.net", "unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -107,7 +107,7 @@ if(typeof module === "object" && module.exports){
     const url = new URL(req.url);
     if(req.mode === "navigate"){
       if(url.origin !== self.location.origin) return;
-      /* play.html from the cache (any query); any other page (the classic board, ?ui=classic) from the network,
+      /* play.html from the cache (any query); any other page (index.html, 404.html) from the network,
          falling back to play.html offline */
       const isPlay = /\/play\.html$/.test(url.pathname);
       e.respondWith((async () => {

@@ -40,7 +40,6 @@ const fs = require("fs");
 const path = require("path");
 
 const P = require("../engine/parser.js");
-const HTML = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 /* fxParse memoizes on name|pitch — every fixture needs a unique name or
    results collide in the cache and produce a misleading pass. */
@@ -217,12 +216,6 @@ test("the reaction resolution is ONE body, and the judge grows no other", () => 
   assert.ok(pas.length > 200 && /n = execute\(n, c, from, idx,/.test(pas), "and the shared body resolves through execute");
   const JS = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
   assert.ok(!/\{\s*k:\s*"rx"/.test(JS), "judge must not grow its own rx layer either");
-});
-
-test("rxPump is bridged into the trainer's bare namespace", () => {
-  /* an engine export the babel blocks call bare needs a bridge line, or
-     the trainer throws a ReferenceError no other drill would catch */
-  assert.ok(/rxPump\s*=\s*DawnParser\.rxPump/.test(HTML));
 });
 
 /* ============================================================
@@ -738,9 +731,6 @@ test("the REAL Dawnblade loses its counters through the shared end-phase body", 
   g2.sides[0].hist = {wpnHits: {[blade.uid]: 1}};
   assert.equal(E.beginEndPhase(g2, 0).game.sides[0].counters[blade.uid].pow, 2,
     "RULING (user, 2026-08-09): the counters PERSIST across turns");
-
-  assert.ok(!/idleCounterWipes\(/.test(HTML.replace(/\/\*[\s\S]*?\*\//g, "")),
-    "and the trainer must hold no copy of the decision of its own");
 });
 
 /* ============================================================

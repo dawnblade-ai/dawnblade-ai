@@ -69,13 +69,11 @@ function momentsOf(c, foe, me){
   return kept.map(function(m){ return {k: m.k, title: m.title, say: m.say, turn: m.turn, by: m.by, face: m.face, span: m.span, at: m.at}; });
 }
 
-/* J408: "for 9" stays together on a narrow phone; the words themselves are untouched (the link's sentence and the drills read them) */
-function unwidowed(t){ var x = /^(.*) (for \d+)$/.exec(t); return x ? html`${x[1]} <span style="white-space:nowrap">${x[2]}</span>` : t; }
 function List(p){
-  var ms = P.useMemo(function(){ return momentsOf(p.c, p.foe, p.me); }, [p.c]), Face = root.DawnUILook.Face;
+  var ms = P.useMemo(function(){ return momentsOf(p.c, p.foe, p.me); }, [p.c]), Face = root.DawnUILook.Face, near = root.DawnUILook.near;
   if(!ms.length) return html`<p class="lk-p" data-b="look-nomoments">No moment of this game stood out from the rest.${p.onWatch ? " Replay has all of it." : ""}</p>`;
   return html`<div data-b="look-moments">${ms.map(function(m, i){ return html`<div class=${"lk-m " + (m.by ? "o" : "y")} data-b="look-moment" data-turn=${m.turn} key=${m.turn + m.k[0]}><${Face} c=${m.face} onRead=${p.onRead}/>
-    <div><span class="k">${m.k.join(" · ")} <i>${"· Turn " + m.turn}</i></span><b>${unwidowed(m.title)}</b><p>${m.say}</p></div>
+    <div><span class="k">${m.k.join(" · ")} <i>${"· Turn " + m.turn}</i></span><b>${near(m.title)}</b><p>${near(m.say)}</p></div>
     ${p.onWatch ? html`<div class="lk-mb"><button class="lk-play" data-tap data-b="look-moment-watch" aria-label=${"Watch: " + m.title + ", turn " + m.turn} onClick=${function(){ p.onWatch(m.turn, p.c, m.span || {turn: true}); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></svg></button>${p.onSend ? html`<${root.DawnUISend.Button} b="look-moment-send" label=${"Send this moment: " + m.title} onClick=${function(){ p.onSend(m, i); }}/>` : null}</div>` : null}</div>`; })}</div>`;
 }
 

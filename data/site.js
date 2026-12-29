@@ -1,7 +1,7 @@
 /* ============================================================
    data/site.js — THE ONE HAND-KEPT COPY of the game's version and its lists: APP_VER, DATA_VER, CDN, SERVER_TABLE, PUB, HEROES, DECKS
-   (v9.64; until then a <script> inside index.html, and a generated second copy). play.html loads it light (min/data/site.js), the
-   classic board loads it as it is, tools/supabase-bundle.js puts it in the server function, and every drill reads it (loadData).
+   (v9.64). play.html loads it light (min/data/site.js), tools/supabase-bundle.js puts it in the server function, and every drill
+   reads it (loadData).
    After any edit: `node tools/strip.js` (it writes min/ and stamps sw.js with APP_VER).
 
    DATA — Official Silver Age precon decklists (Chapters 1–3)
@@ -23,7 +23,7 @@ window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co"
 /* THE PUB (v9.46, ui/pub.js): `on` puts the list of open tables on play.html's Multiplayer page, for everybody. ON since v9.53 (RULING, user, 2026-12-27: "Pub list open to all but adding
    a password should be an option"). Switched off, a page opened once with ?pub=1 still has it on that phone alone. `night`: table night, the hour everybody tries to be there, on a New Zealand clock (day 0 = Sunday; RULING, user, 2026-12-27: "Time zone for everything should be New Zealand"), shown beside the reader's own time */
 window.PUB = {on: true, night: {day: 6, hour: 19}};
-window.APP_VER = "9.65"; /* v9.65 - A Chi cost asks for a Chi, chosen cards show their order, and a refusal is never cut off */
+window.APP_VER = "9.66"; /* v9.66 - The old board is gone: index.html is a small page that sends every old link to the game */
 /* HOW SEATING IS DECIDED. RULING (user, 2026-11-07): "Keep the coin flip for
    now I like the speed of it. Let's plan for the ranked Elo ladder we will
    use rock paper scissors but for vs ai use coin flip." So against the AI the

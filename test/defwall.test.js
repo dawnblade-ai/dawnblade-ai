@@ -288,27 +288,8 @@ test("`afterDefenders` still runs the families, through the shared body", {skip}
   P.fxReset();
 });
 
-/* ---- THE TRAINER'S WIRING (SOURCE SCANS, REACH STATED) ---------------- */
-
-const HTML = strip(SRC("index.html"));
-
-
-test("the bespoke `defpay` pause is GONE, in live code", () => {
-  /* A whole mode, a queue, an action bar, a statusline and a peek chip —
-     one family's private copy of the control flow above, which is why the
-     other three never got it. Comments are stripped, so the note recording
-     the retirement does not keep the drill green. */
-  for(const name of ["defPayQueue", "confirmDefPay", '"defpay"'])
-    assert.ok(!HTML.includes(name),
-      name + " survives in live code — the pause is one body now");
-  /* AND `applyDefMod` LOSES ITS ONE OUTSIDE CALLER WITH IT. It was exposed
-     at v4.53 for `confirmDefPay` alone; the +{d} lands through
-     `applyAnswer`'s `defUid` now, which is the same one body. An export
-     nothing calls is a global that reads like a rule (v4.11, v4.47). */
-  assert.ok(!/_EFX\.applyDefMod\(/.test(HTML),
-    "the trainer writes no defMod of its own any more");
-  assert.ok(!/\n\s*applyDefMod,/.test(strip(SRC("engine/effects.js"))),
-    "…so it is not exposed either — a name leaving a surface is a deliberate edit (v4.12)");
+test("`applyDefMod` is not exposed: the +{d} lands through `applyAnswer`'s `defUid`", () => {
+  assert.ok(!/\n\s*applyDefMod,/.test(strip(SRC("engine/effects.js"))), "a name leaving a surface is a deliberate edit (v4.12)");
 });
 
 test("the floating-only payment is gone, and that was the second defect", () => {

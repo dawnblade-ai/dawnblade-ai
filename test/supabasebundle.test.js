@@ -29,7 +29,12 @@ test("the cut is deterministic and its build line is the page's own DawnLobby.bu
 test("what is loaded: the engine in the page's own order, straight copies; the AI seat, the local table and the page's own channel are left out", () => {
   const m = B.cut(), page = B.pageScripts().filter(f => f.startsWith("engine/"));
   const loaded = m.manifest.loaded;
-  assert.deepEqual(loaded.filter(f => f.startsWith("engine/")), page.filter(f => !B.NOT_NEEDED.has(f)).concat(["engine/heads.js", "engine/court.js", "engine/parley.js"]), "page order, minus the unneeded, then the three only a lean game's judge needs");
+  assert.deepEqual(loaded.filter(f => f.startsWith("engine/")), page.filter(f => !B.NOT_NEEDED.has(f) && !B.SERVER_ONLY.includes(f)).concat(["engine/court.js", "engine/parley.js"]), "page order, minus the unneeded, then the server's own");
+  /* a module that runs before one it takes as a factory argument gets `undefined`, and says so only at the first ranked lobby */
+  let deps = 0;
+  loaded.filter(f => f.startsWith("engine/")).forEach((f, i, all) => { const line = /else\s+root\.\w+\s*=\s*factory\(([\s\S]*?)\);/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));
+    for(const d of line ? [...line[1].matchAll(/root\.Dawn(\w+)/g)].map(x => "engine/" + x[1].toLowerCase() + ".js") : []) if(fs.existsSync(path.join(ROOT, d))){ deps++; assert.ok(all.slice(0, i).includes(d), d + " must load before " + f); } });
+  assert.ok(deps >= 20, "the factory arguments were read: " + deps);
   for(const f of B.NOT_NEEDED) assert.ok(!loaded.includes(f), f + " is not loaded by the function");
   for(const f of loaded.filter(f => f.startsWith("engine/") || f === "server/referee.js"))
     assert.equal(m.out["supabase/functions/table/src/" + f], fs.readFileSync(path.join(ROOT, f), "utf8"), f + " is a straight copy");

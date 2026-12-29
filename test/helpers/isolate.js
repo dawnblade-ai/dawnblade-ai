@@ -29,7 +29,7 @@ const path = require("path");
 const {webcrypto} = require("crypto");
 
 const ROOT = path.join(__dirname, "..", "..");
-const {pageScripts, dataScript} = require("../../tools/supabase-bundle.js");   /* the page's scripts in order (engine/ and data/ only), and data/site.js */
+const {pageScripts, dataScript, SERVER_ONLY} = require("../../tools/supabase-bundle.js");   /* the page's scripts in order (engine/ and data/ only), and data/site.js */
 const SERVER_SCRIPT = "server/referee.js";
 
 /* THE TABLE OBJECT — source evaluated INSIDE the isolate. Shaped like a
@@ -80,10 +80,10 @@ function makeIsolate(o){
   const w = {};
   new Function("window", dataScript())(w);
   sb.__DATA = JSON.parse(JSON.stringify({HEROES: w.HEROES, DECKS: w.DECKS}));
-  for(const f of pageScripts()) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
+  for(const f of pageScripts().filter(f => SERVER_ONLY.indexOf(f) < 0)) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
   run(TABLE_OBJECT, "table-object.js");
   /* the hosted referee (SERVER S1) is not a page script: a plain script after them */
-  for(const f of require("../../tools/supabase-bundle.js").SERVER_ONLY) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
+  for(const f of SERVER_ONLY) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
   run(fs.readFileSync(path.join(ROOT, SERVER_SCRIPT), "utf8"), SERVER_SCRIPT);
   return {ctx, run, TableObject: sb.TableObject, runtime: sb.__runtime, scripts: pageScripts(),
           server: sb.DawnServer, deal: sb.__deal, serverScripts: [SERVER_SCRIPT]};

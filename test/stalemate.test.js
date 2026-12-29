@@ -322,6 +322,6 @@ test("a cycle of up to LOOP_RING positions is dead, and a longer one is a stated
     assert.ok(end.over && end.over.winner === null, "a cycle of " + k + " positions is dead (turn " + end.turn + ")");
   }
   const long = walk(J.LOOP_RING + 1);
-  assert.ok(!long.over, "STATED LIMIT: a cycle longer than the ring is not drawn (tools/approx.js, `trainer-no-stalemate-draw`) - turn " + long.turn);
+  assert.ok(!long.over, "STATED LIMIT: a cycle longer than the ring is not drawn - turn " + long.turn);
   assert.equal(J.LOOP_RING, 8, "the ring is the measured choice: change it with the numbers in the header of the cycle block in judge.js");
 });

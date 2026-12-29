@@ -23,12 +23,10 @@ test("the site carries no tests, tools, docs, server code or markdown", () => {
   const bad = r.files.filter(f => /^(test|tools|docs|server|\.github)\//.test(f) || /\.md$/.test(f) || f === "package.json");
   assert.deepEqual(bad, []);
 });
-test("every copied file is byte-for-byte the repo's (only index.html is generated)", () => {
+test("every file is byte-for-byte the repo's", () => {
   const { out, r } = built();
-  r.files.filter(f => f !== "index.html").forEach(f =>
+  r.files.forEach(f =>
     assert.ok(fs.readFileSync(path.join(out, f)).equals(fs.readFileSync(path.join(ROOT, f))), f + " differs"));
-  assert.equal(fs.readFileSync(path.join(out, "index.html"), "utf8"), site.INDEX);
-  assert.ok(/location\.replace\("play\.html"\+location\.search\+location\.hash\)/.test(site.INDEX), "the redirect keeps query and hash");
 });
 test("the AI worker's engine list is inside the site", () => {
   const { out } = built();

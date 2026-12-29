@@ -180,12 +180,12 @@ test("CENSUS: every site that front-inserts onto a deck asks `deckTopTo`", () =>
      spelling), and requires `deckTopTo` within the preceding lines.
 
      ITS REACH IS STATED: it sees a literal array on the right-hand side,
-     including behind a conditional, across the engine and the trainer. A
+     including behind a conditional, across the engine. A
      write built in a variable first and assigned later is not seen — none
      exists today, and the opt branch (which is exactly that shape) is
      pinned by name below so it cannot leave unnoticed. */
   const files = ["engine/effects.js", "engine/prompts.js", "engine/judge.js",
-                 "engine/game.js", "engine/build.js", "index.html"];
+                 "engine/game.js", "engine/build.js"];
   const sites = [];
   for(const f of files){
     const src = fs.readFileSync(path.join(ROOT, f), "utf8");

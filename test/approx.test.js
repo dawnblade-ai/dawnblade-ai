@@ -57,7 +57,6 @@ const S  = require("../engine/sides.js");
 const W  = require("../engine/wire.js");
 const J  = require("../engine/judge.js");
 
-const HTML = X.html();
 
 /* The pinned pool, in the shape everything above `mapDbCard` reasons
    about. `resolveEntry`'s output is what a card IS at the table; this is
@@ -325,7 +324,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
      `exchange-never-printed` (stated). */
   /* 133 -> 134 AT v8.48 (P5g5, CR 8.6): `tokens-the-pool-never-makes` (stated). */
   /* 134 -> 135 AT v8.99: `action-phase-triggers-no-window` (stated), found by test/turnwatch.test.js's sweep. */
-  assert.equal(Object.keys(APPROX).length, 135, "record count moved");
+  assert.equal(Object.keys(APPROX).length, 129, "record count moved");   /* v9.66: - 6, the classic board left with its seven rows; + `cloaked-face-drawn` */
   /* 10 -> 12 stated AT v4.34: `ward-spend-order` (the CR gives the
      controller the order two wards apply in) and `ward-does-not-stop-
      arcane` (unchanged by that version and recorded rather than left as
@@ -399,7 +398,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 20 -> 19 stated AT v6.02: `look-named-in-shared-feed` closed (HIDDEN HANDS H1). */
   /* 19 -> 20 AT v6.44: `traverse-life-carries` (the back face prints life "*"). */
   /* 20 -> 21 AT v6.47: `spectra-trigger-at-once` (no layer for Spectra's destroy). */
-  assert.equal(n("stated"), 91, "stated count moved");   /* v8.99: + 1 (the turn watcher); v8.48: + 1 (P5g5); v8.46: + 3 (P5g4c); v8.45: + 3 (P5g4b); v8.44: + 1 (P5g4); v8.41: + 11 (P5g3); v8.40: + 2 (P5g2); v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
+  assert.equal(n("stated"), 89, "stated count moved");   /* v8.99: + 1 (the turn watcher); v8.48: + 1 (P5g5); v8.46: + 3 (P5g4c); v8.45: + 3 (P5g4b); v8.44: + 1 (P5g4); v8.41: + 11 (P5g3); v8.40: + 2 (P5g2); v8.39: + 3 (P5g1); v8.28: + topsy-turvy-flips-every-deck (open -> stated, RULING user 2026-12-14), + attack-queue-never-filled (P5f3); v8.26: + 3 (P5f); v8.25: + 3 (P5e2); v8.24: + 3 (P5e); v8.23: + 2 (P5d3); v8.22: + 3 (P5d2); v8.21: + 2 (P5d); v8.20: - 1, `attack-power-fixed-at-declaration` closed, + 1 `attack-forms-the-pool-lacks` (P5c); v8.08: + 4, CR chapter 4; v8.09: + 5, CR chapter 7; v8.10: + 11, CR chapters 5 + 9; v8.11: + 3, CR chapter 6 (P5b); v8.12: + 2 (P5b2); v8.13: + 1 (P5b3) */
     /* v7.41: + arcane-any-target-opposing-only */
   /* 9 -> 8 open, 8 -> 9 closed AT v4.26: `trainer-fatigue-loss` was
      built. That is the reversal a `stated`/`open` record exists to force
@@ -461,7 +460,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 1 -> 0 AT v6.66: `destroy-a-runechant-cost-unasked` is CLOSED (`boardcost`). */
   /* 0 -> 1 AT v8.08: `simultaneous-ko-seat-zero-first` (CR 4.5.4a), recorded by P4a; the fix crosses the server. */
   /* 1 -> 2 AT v8.26: + `topsy-turvy-flips-every-deck` (P5f). 2 -> 1 AT v8.28: it is STATED by the user's ruling (both decks flip). */
-  assert.equal(n("open"),    1, "open count moved");
+  assert.equal(n("open"),    2, "open count moved");
   /* 16 -> 17 AT v4.63: `steam-build-powcard-read`. 17 -> 18 AT v4.66:
      `play-held-on-the-stack`. 19 -> 20 AT v4.72: `x-cost-declared`.
      20 -> 21 AT v4.73: `crush-halving-rider-read`. 21 -> 22 AT v4.74:
@@ -483,7 +482,7 @@ test("the ledger's shape is pinned — moving a record is a deliberate edit", ()
   /* 39 -> 40 closed AT v6.45: `zero-defence-gear-refused`. */
   /* 40 -> 41 closed AT v6.60: `dealt-damage-reads-attacks`. */
   /* 41 -> 42 closed AT v6.66: `destroy-a-runechant-cost-unasked`. */
-  assert.equal(n("closed"), 43, "closed count moved");   /* v8.20: + `attack-power-fixed-at-declaration` (CR 1.4.3d) */
+  assert.equal(n("closed"), 38, "closed count moved");   /* v8.20: + `attack-power-fixed-at-declaration` (CR 1.4.3d) */
 });
 
 /* ============================================================
@@ -555,27 +554,6 @@ probe("paycost-defends-at-the-table", () => {
   assert.equal(E.defendValue(n.sides[1], card, {}) - printed, 2,
     "and the +{d} reaches `defendValue`, which is the one reader both walls use");
 
-  /* AND THE TRAINER'S OWN PAUSE IS GONE (v4.57). This used to assert the
-     opposite — that `index.html` kept its own `defends` scan and its own
-     `mode: "defpay"` — which was true and was the OTHER gap:
-     `trainer-blocks-wall-no-defends-body`, one wall over. Both walls call
-     `effects.defendsTriggers` now and both sheets are the shared one, so
-     the trainer has no private copy of either. See `test/defwall.test.js`. */
-  /* COMMENTS STRIPPED. Both of these read the RAW source in their first
-     draft and both PASSED-then-FAILED on prose: the note recording the
-     retirement names `mode: "defpay"` in as many words, so a raw scan
-     reports the pause still there. v4.27's own defect, inside this probe,
-     and the control is routed through the scan rather than sitting beside
-     it (v4.32). */
-  const bare = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/[^\n]*/gm, "");
-  const ctl = "/* " + "defpay" + " */";
-  assert.equal(bare("x " + ctl + " y").indexOf("defpay"), -1, "the stripper works");
-  const live = bare(HTML);
-  assert.ok(!/px\.trigger\s*===\s*"defends"/.test(live),
-    "no hand-rolled defends scan survives in the trainer");
-  assert.ok(!/mode:\s*"defpay"/.test(live),
-    "…and no private pause either — the queue carries all four families");
-
   /* THE DESTROY VERB IS STILL WITHHELD, AND ON PURPOSE. Measured: no pool
      record prints a `defends` payCost carrying `destroySelf`, and
      `applyAnswer` resolves a `destroyUid` against the GEAR and the ARENA
@@ -583,69 +561,6 @@ probe("paycost-defends-at-the-table", () => {
      claimant is dead rules code that reads like a rule (v4.52). */
   assert.ok(PR.OFFER_TRIGGERS.indexOf("defends") < 0,
     "the destroy cost verb stays away from this trigger until a record prints one");
-});
-
-/* THE TRAINER HAS TWO WALLS AND ONE OF THEM REACHES NO SHARED `defends`
-   BODY (v4.53). An `open` record, so the probe asserts the DEVIATION: it
-   goes red the day `takeIt` reaches `afterDefenders`, which is what forces
-   the record to be deleted rather than left to rot (v4.02). */
-probe("trainer-blocks-wall-no-defends-body", () => {
-  /* TURNED ROUND AT v4.57. It used to assert the DEVIATION — that `takeIt`
-     never reached `afterDefenders` — and it went RED the moment the site
-     landed, which is exactly what an `open` record's probe is for (v4.02).
-     `closed` now, so it asserts the thing is BUILT.
-
-     THE PREMISE STAYS DRIVEN: two pool families emit a `defends` trigger
-     that is NOT the payCost the trainer's old scan handled. */
-  const pool = require("../data/pool.js");
-  const arr = Array.isArray(pool) ? pool : (pool.cards || Object.values(pool));
-  const orphan = new Set();
-  for(const c of arr){
-    PR.fxReset();
-    const fx = PR.fxParse({name: c.name, pitch: +(c.pitch || 0), tt: c.type_text || "",
-      ty: c.types || [], tx: c.functional_text || "", kw: c.card_keywords || [],
-      cost: c.cost, power: c.power, def: c.defense});
-    for(const k of ["optCost", "millCost"])
-      if(fx[k] && fx[k].trigger === "defends") orphan.add(c.name);
-  }
-  PR.fxReset();
-  /* + Corrupted Crown AT v6.46: an EQUIPMENT optCost "defends" offer (v6.40), dealt now. The
-     trainer hands its declared gear to the same body (`takeIt` passes `blockG`'s pieces as the
-     `gearWall`), so the Crown reaches it on both boards. */
-  assert.deepEqual([...orphan].sort(), ["Corrupted Crown", "Crash and Bash", "Washed Up Wave"],
-    "the families that could not reach the player-blocks wall before v4.57");
-
-  /* THE BUILD. Bounded at the next same-indent declaration, never by a byte
-     count — a bound too WIDE hides findings and one too NARROW invents them
-     (v4.05), and this probe's own first draft used `i + 6000`, which
-     swallowed `confirmDefPay` and reported the deviation closed. */
-  const i = HTML.indexOf("const takeIt = () => setG");
-  assert.ok(i > 0, "takeIt moved — re-anchor this probe");
-  const j = HTML.indexOf("\n  const ", i + 10);
-  assert.ok(j > i, "the next declaration moved — re-anchor this probe");
-  /* COMMENTS STRIPPED, WITH THE STRIPPER'S CONTROL ROUTED THROUGH THE SCAN
-     (v4.27, v4.32). This body's prose names the shared function, so a raw
-     scan would pass on the strength of a sentence rather than a call. The
-     control is built by CONCATENATION, because written as a literal it would
-     appear in THIS file rather than in the one being scanned. */
-  const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/[^\n]*/gm, "");
-  const ctrl = "/* " + "defendsTriggers" + " */";
-  assert.equal(strip("x " + ctrl + " y").indexOf("defendsTriggers"), -1,
-    "the stripper works, proved through the scan rather than beside it");
-  const body = strip(HTML.slice(i, j));
-  assert.match(body, /_EFX\.defendsTriggers\(s, actorOf\(s\),/,
-    "the block wall calls the ONE body, naming its OWN seat as the defender");
-  assert.ok(!/trigger\s*===\s*"defends"/.test(body),
-    "and keeps no private scan — that copy is what made the other three families a gap");
-  /* AND THE PAUSE IS THE HALF THIS RECORD SAID WOULD COST A CONTROL-FLOW
-     CHANGE. It was right; the change is `_wallPending`, which generalises
-     `defpay`'s private pause to the whole queue. */
-  assert.match(body, /return openPrompt\(\{\.\.\.dt\.game, _wallPending: true\}\);/,
-    "a queued sheet holds the wall until it is answered");
-  /* AGAINST THE STRIPPED SOURCE, for the reason two lines of this file's own
-     prose demonstrate: the note recording the retirement names the function. */
-  assert.ok(!strip(HTML).includes("confirmDefPay"),
-    "…and the family-specific pause it replaces is gone");
 });
 
 /* BUILT AT v4.66, AND THE PROBE IS TURNED ROUND. It was `layer-step-window`,
@@ -1920,38 +1835,11 @@ probe("start-phase-passthrough", () => {
     "the handoff now stops in the start phase, where CR 4.2.1 gives nobody priority");
 });
 
-/* CR 4.5.3 has three ways to lose and no more. judge.js removed the
-   invented fatigue loss at v2.45 and the trainer kept it for four dozen
-   versions — v3.01's shape with the invented rule on the board a PLAYER
-   USES. CLOSED AT v4.26, and this probe is REVERSED: it asserted the
-   deviation while the record was `open`, went red the day it was built,
-   and now asserts the fix. That reversal is what a `stated`/`open`
-   record is FOR (v4.02).
-
-   THE JUDGE HALF IS DRIVEN. The trainer half is a claim about a babel
-   block no drill can execute, so it is pinned as source — in BOTH
-   directions (v3.98), because "the invented line is gone" is satisfied
-   perfectly by a block that draws nothing and says nothing. */
-probe("trainer-fatigue-loss", () => {
-  /* judge: an empty deck is not a loss. */
-  const g = H.state({deck:[], hand:[], hp:12}, {hp:12});
-  assert.ok(!g.over, "fixture");
-  const drawn = H.runOps(g, [["draw", 1]], "probe");
-  assert.ok(!drawn.over, "judge.js now ends the game on an empty deck — CR 4.5.3 " +
-                         "has three ways to lose and this would be a fourth");
-  /* the trainer: the invented loss is GONE… */
-  assert.ok(!/fatigued/.test(HTML) && !/wins by attrition/.test(HTML),
-    "the invented fatigue loss is back in index.html");
-  assert.ok(!/n\.over\s*=\s*\{win:\s*false\}\s*;\s*return\s*\{\.\.\.L\(n,\s*`Deck empty/.test(HTML),
-    "…and so is the assignment that ended the game");
-  /* …AND THE CR-CORRECT LINE IS THERE. Both halves, or a block that
-     silently stopped drawing satisfies the first perfectly. */
-  assert.ok(/CR 4\.5\.3: that is not a loss/.test(HTML),
-    "the trainer no longer tells the player what an empty deck means — in a " +
-    "training sim the sequence is the lesson");
-  const J2 = fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8");
-  assert.ok(/CR 4\.5\.3: that is not a loss/.test(J2),
-    "…and the two boards no longer say it the same way");
+/* CR 4.5.3 has three ways to lose and no more: an empty deck is not one of them. */
+test("an empty deck is not a loss (CR 4.5.3)", () => {
+  const drawn = H.runOps(H.state({deck:[], hand:[], hp:12}, {hp:12}), [["draw", 1]], "probe");
+  assert.ok(!drawn.over, "judge.js now ends the game on an empty deck");
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "engine", "judge.js"), "utf8"), /CR 4\.5\.3: that is not a loss/, "and the feed says so");
 });
 
 /* On an ATTACK card, `fx.ops` ride to RESOLUTION while the printed
@@ -2032,24 +1920,9 @@ probe("attack-ops-at-resolution", () => {
     "probe can no longer tell the two moments apart");
 });
 
-probe("trainer-priority-machine", () => {
-  assert.ok(/\bbphase\b/.test(HTML), "index.html no longer speaks bphase — the " +
-    "trainer has been migrated onto priority.js and this record is closed");
-  assert.equal(typeof P.fromTrainer, "function", "the shadow derivation is gone");
-  assert.ok(/fromTrainer/.test(HTML), "the trainer no longer derives the CR machine at all");
-  /* TWO FIXTURES WERE WRONG BEFORE THE ENGINE WAS, and both are shapes
-     this project already names.
-
-     A FLAT SCAN OF priority.js IS A FALSE POSITIVE: `fromTrainer` reads
-     `t.bphase` legitimately — it is the shadow derivation and takes the
-     TRAINER's state as its argument.
-
-     AND `makeGame` REALLY DOES CARRY `bphase`. Every game carries both
-     state vocabularies on purpose (v2.83), so asking the shape proves
-     nothing. The claim that matters is that the CR machine never WRITES
-     it: judge seeds the field and then freezes it, which is exactly the
-     trap v2.83 records — a field that is present, plausible and never
-     updated reads as an answer. */
+/* EVERY GAME CARRIES `bphase` (makeGame seeds it, v2.83) AND THE CR MACHINE NEVER WRITES IT: a field that is present, plausible and
+   never updated reads as an answer, so what is asserted is that it stays frozen. */
+test("the table never writes the frozen `bphase`: one rules vocabulary is live", () => {
   assert.deepEqual(P.PRI_FIELDS.filter(f => /^(mode|bphase)$/.test(f)), [],
     "priority.js's merged field list now carries a trainer field — the split is gone");
   let t0 = table();
@@ -2063,53 +1936,14 @@ probe("trainer-priority-machine", () => {
     "table again, and the record must move");
 });
 
-/* CR 1.4.5 makes choosing an attack-target mandatory, and the trainer
-   never asks. THE MEASUREMENT IS THE ARGUMENT: its opponent is
-   DUMMY_DECK, which holds no ally, so there is never a target to choose.
-   This goes red the day the dummy deck gains one. */
-probe("trainer-attack-target", () => {
-  const W2 = X.loadData();
-  assert.ok(Array.isArray(W2.DUMMY_DECK) && W2.DUMMY_DECK.length,
-    "DUMMY_DECK is gone — the trainer's opponent changed shape");
-  const names = W2.DUMMY_DECK.map(e => Array.isArray(e) ? e[0] : e.name);
-  const allies = names.filter(nm => {
-    const r = byName(nm)[0];
-    return r && /\bAlly\b/i.test(r.tt || "");
-  });
-  assert.deepEqual(allies, [],
-    "the trainer's dummy deck now holds an ally, so an attack-target choice is " +
-    "reachable there and CR 1.4.5 must be built on that board");
-});
-
 /* ============================================================
    B. CARD SEMANTICS
    ============================================================ */
 
 /* An X cost and an X quantity are refused rather than guessed. */
-/* BUILT AT v5.70, AND THE PROBE IS TURNED ROUND. It was `stated` from v4.95:
-   neither the arsenal-instant door nor the opponent's-turn door (nor the two
-   reaction doors) paused for fusion or an X. A source probe for the wiring,
-   because the doors are closures inside `Battle`, and DRIVEN for the effect:
-   Ice Eternal played from the arsenal on their turn with X = 2 and a revealed
-   Ice card mints two Frostbites and lands the fused arcane. The answers are
-   what the sheets leave on the state; `test/instantdecl.test.js` runs the
-   trainer's own question and sabotages each half. A regression to a door that
-   asks nothing is red. */
-probe("trainer-instant-doors-no-declarations", () => {
-  const html = require("fs").readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "");
-  const door = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a) + 10));
-  for(const [nm, a, b] of [["playRx", "const playRx = (i, addPaid) => setG", "const playRxA = () => setG"],
-      ["playRxA", "const playRxA = () => setG", "const playArsenalInstant = () => setG"],
-      ["playArsenalInstant", "const playArsenalInstant = () => setG", "const playFoeTurnRx = i => setG"],
-      ["playFoeTurnRx", "const playFoeTurnRx = i => setG", "const foePassWindow = "]]){
-    const body = door(a, b);
-    assert.ok(body.length > 300, "door anchors moved");
-    assert.match(body, /askInstantDecl\(/, nm + " asks no declaration again — the record must move");
-  }
-  const ask = door("const askInstantDecl = ", "const redoDoor = ");
-  assert.match(ask, /askX\(/, "the instant doors never ask for X");
-  assert.match(ask, /DawnParser\.fusionOffer\(/, "the instant doors never offer fusion");
+/* No reaction or instant prints fusion or an X, so what reaches an instant door with one is a GRANT; DRIVEN: Ice Eternal played from the
+   arsenal on their turn with X = 2 and a revealed Ice card mints two Frostbites and lands the fused arcane. */
+test("a card freed from the arsenal at instant speed keeps the X and the fusion declared for it", () => {
   H.db();
   /* THE PREMISE: no reaction or instant prints either, so what reaches a door is a GRANT */
   const direct = [];
@@ -2729,12 +2563,8 @@ probe("runechant-same-swing", () => {
 });
 
 /* An ally attack is charged: its ability's own cost, and the action
-   point. `allySwing` — which took the printed power off the hero's life
-   for free — is gone from the live trainer. */
+   point. */
 probe("ally-swing-free", () => {
-  const live = HTML.replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.ok(!/\ballySwing\s*\(/.test(live),
-    "index.html calls allySwing again — the free ally swing is back");
   assert.equal(typeof PR.allyAttack, "function", "parser.allyAttack is gone");
   /* and the route exists on the shared path */
   const src = fs.readFileSync(path.join(X.ROOT, "engine", "effects.js"), "utf8");
@@ -2884,63 +2714,12 @@ probe("scorpio-lightning-attack", () => {
     "a RESOLVED Lightning link at link 1 no longer satisfies it from link 3");
 });
 
-/* BUILT AT v5.57, AND THE PROBE IS TURNED ROUND. It was `open` and asserted
-   that `ArmorGrid` did NOT read `_faceDown`, which is what made closing it a
-   deliberate edit here rather than a stale sentence (v4.02). `closed` now: it
-   asserts the shared component DRAWS a face-down piece as a back and goes red
-   if that regresses.
-
-   A CLAIM ABOUT A REACT COMPONENT IN A BABEL BLOCK, which no drill can mount
-   (no build step, no DOM here), so it is pinned as source — precisely enough
-   that neutering any half breaks it. The rendered result is driven against the
-   real page at 393x852 by `tools/page.js` (that is where the geometry, the
-   opponent's nameless back and the flip live; it is not part of `npm test`).
-   THE FILE-WIDE SCAN WAS THE WRONG SHAPE (index.html reads `_faceDown` once in
-   the flip-cost legality, a rules read): ask the component itself. */
-probe("cloaked-display", () => {
-  const i = HTML.indexOf("function ArmorGrid");
-  assert.ok(i > 0, "ArmorGrid is gone — the shared cell moved and this pin is stale");
-  const body = HTML.slice(i, HTML.indexOf("\n}", i));
-  /* 1. THE DECISION LIVES IN THE SHARED COMPONENT, for armour and misc alike. */
-  assert.ok(/cell\(x, z, x\._faceDown \? <CloakedBack card=\{x\} own=\{!!own\}\/> : null\)/.test(body),
-    "ArmorGrid no longer hands a _faceDown piece's cell a CloakedBack — a Cloaked " +
-    "piece shows its face again");
-  assert.equal(body.split("draw(").length - 1, 2,
-    "both the four slots and the misc piece must go through the one `draw`");
-  assert.ok(!/cell\(x(,|\s*,)\s*(z|"misc")\)/.test(body), "a cell is called without the back");
-
-  /* 2. THE BACK IS THE DECK'S BACK, AND IT IS ASYMMETRIC: the name is gated on
-     the owner everywhere it could appear (the tag, the title and the caption). */
-  const j = HTML.indexOf("function CloakedBack");
-  assert.ok(j > 0 && j < i, "CloakedBack is gone");
-  const back = HTML.slice(j, HTML.indexOf("\n}", j));
-  assert.ok(/className="deckback gback clip-sm"/.test(back), "the back is not the deck back");
-  assert.ok(/<span className="gbtag">Cloaked<\/span>/.test(back), "the back no longer says what it is");
-  const ungated = back
-    .replace(/own \? card\.name\+" — face down \(Cloaked\)"/, "")
-    .replace(/\{own && <span className="gbname">\{card\.name\}<\/span>\}/, "");
-  assert.ok(!/card\./.test(ungated),
-    "the opponent's back reads the card — a name (or anything of the card) leaks past `own`");
-
-  /* 3. EVERY SEAT OF EVERY ArmorGrid SAYS WHOSE ARMOUR IT IS (left off, the
-     name stays hidden — but a call that forgets is a back that cannot be read
-     by its owner), and every cell that receives a back puts it on the tile. */
-  const calls = HTML.match(/<ArmorGrid [^\n]*/g) || [];
-  assert.equal(calls.length, 4, "the armour grid is drawn in four places (two boards, two seats)");
-  assert.ok(calls.every(c => /\bown(=\{(true|false)\})?\s/.test(c)), "an ArmorGrid call does not say whose armour it is");
-  assert.equal(calls.filter(c => /own=\{false\}/.test(c)).length, 2, "the opponent's seat is `own={false}` on both boards");
-  const tiles = HTML.match(/\{back \|\| <CardFrame/g) || [];
-  assert.ok(tiles.length >= 4, "the trainer's two cells and the table's two tiles must draw `back` in place of the face");
-  assert.equal((HTML.match(/if\(!back\) setZoom\(/g) || []).length, 2,
-    "the opponent's tile must not open the card when it is a back (trainer and table)");
-
-  /* 4. THE PREMISE: the pool's only Cloaked record is armour (Enigma's Uphold
-     Tradition, Arms), so no Cloaked weapon sits outside ArmorGrid. The day one
-     does, the hero row needs the same back. */
-  const pool = require("../data/pool.js");
-  const cloaked = pool.filter(r => (r.card_keywords || []).some(k => /^cloaked$/i.test(k)));
-  assert.deepEqual(cloaked.map(r => r.name), ["Uphold Tradition"],
-    "a second Cloaked record is in the pool — is it a weapon? the hero row draws it face-up");
+/* OPEN: the owner's face-down piece shows its face on play.html. Red the day `ui/` reads the mark. The premise: one Cloaked record, armour. */
+probe("cloaked-face-drawn", () => {
+  const dir = path.join(X.ROOT, "ui"), src = fs.readdirSync(dir).filter(f => /\.js$/.test(f)).map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  assert.ok(!/_faceDown/.test(src), "ui/ reads the mark now: close the record, and drive the back");
+  const cloaked = require("../data/pool.js").filter(r => (r.card_keywords || []).some(k => /^cloaked$/i.test(k)));
+  assert.deepEqual(cloaked.map(r => r.name), ["Uphold Tradition"]);
   assert.ok(!(cloaked[0].types || []).includes("Weapon"), "the Cloaked piece is a weapon");
 });
 
@@ -2959,44 +2738,6 @@ probe("peers-hold-full-state", () => {
   assert.deepEqual(oppHand, ["Secret"],
     "the wire no longer carries the opponent's hand — hidden information has been " +
     "built and the Phase B record must move");
-});
-
-/* A DEAD POSITION ENDS AS A DRAW AT THE TABLE AND IN THE TRAINER (v5.62, v5.72).
-   RULING (user, 2026-10-31). THE PROBE IS TURNED ROUND at v5.72 (v4.02's two
-   directions): it used to assert the DEVIATION - no tracker in the trainer's
-   source, a game-over built only from `{win:` shapes - and went red the day the
-   draw was built, which is what a `stated` record is for. It asserts the BUILT
-   thing now. BOTH HALVES ARE DRIVEN: the table's body ends a position with both
-   decks spent and a stillness a window old, and, since R8 (2026-11-02), a card left
-   in a deck does not keep it open; the trainer's real `setG` source (test/helpers/trainerfunnel.js - `Battle`
-   is a closure no drill can call) runs the same states through the same body and
-   ends the same position, with the same words. The page is driven by tools/page.js. */
-probe("trainer-no-stalemate-draw", () => {
-  const g = H.state({deck:[], hand:[], hp:12}, {deck:[], hand:[], hp:12}, {turn: 30});
-  const still = {sig: J.stillSig(g), since: g.turn - J.STALEMATE_TURNS};
-  const end = J.stalemateCheck({...g, still});
-  assert.ok(end.over && end.over.winner === null, "the table no longer draws a dead position");
-  const stocked = H.state({deck:[], hand:[], hp:12}, {deck:[{uid:"z", name:"Z", pitch:1, tt:"Generic Action", ty:["Generic","Action"], tx:"", kw:[]}], hand:[], hp:12}, {turn: 30});
-  /* RULING (user, 2026-11-02): a card left in a deck is NOT a way out - nothing changing for a window draws */
-  assert.ok(J.stalemateCheck({...stocked, still: {sig: J.stillSig(stocked), since: stocked.turn - 99}}).over,
-    "a dead position with a card left in a deck is a draw too (R8)");
-  assert.ok(!J.stalemateCheck({...stocked, still: {sig: "a position the deck has since left", since: stocked.turn - 99}}).over,
-    "control: a position that moved (a deck drawn from) is not dead");
-  /* THE TRAINER, driven: the same two states through its own funnel */
-  const T = require("./helpers/trainerfunnel.js");
-  const trainer = T.trainerFunnel({...g, mode: "act", over: null, log: [], feed: [], still});
-  trainer.setG(s => s);
-  assert.deepEqual(trainer.g.over, {winner: null, how: "stalemate"},
-    "the trainer no longer draws a dead position through its funnel - the record must move");
-  const open = T.trainerFunnel({...stocked, mode: "act", over: null, log: [], feed: [], still: {sig: J.stillSig(stocked), since: stocked.turn - 99}});
-  open.setG(s => s);
-  assert.deepEqual(open.g.over, {winner: null, how: "stalemate"}, "a card left in a deck does not keep the trainer open either (R8)");
-  /* ONE BODY: the trainer's source asks the engine and keeps no tracker of its own */
-  const html = T.HTML.replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.ok(/DawnJudge\.stalemateCheck\(/.test(html), "the trainer calls the table's check");
-  assert.ok(!/\bstillSig\b|\bloopSig\b|\bdecksSpent\b|\bSTALEMATE_TURNS\b/.test(html),
-    "the trainer re-declares the rule: it has one copy, in judge.js");
-  assert.ok(/<DrawPanel\b/.test(html), "and the trainer's result screen shows a draw");
 });
 
 /* NO SUDDEN DEATH (v5.62). Driven for the draw, scanned for the absence. */

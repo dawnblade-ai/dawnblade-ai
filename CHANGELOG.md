@@ -1,3 +1,9 @@
+## v9.66 — The old address
+
+- **The old board is gone.** `index.html` was the first version of this game, 768 KB of it, and nobody had opened it on purpose for a month. It is a small page now that sends you on. Every link ever shared still works: a friend's table, a game someone sent you, a bookmark.
+- A number at the end of a sentence in Look back no longer stands alone on the last line of a narrow phone (J444, found by Gemini).
+- Under the hood: the server's copy of the rules is cut from the live page's own list, and a new check holds the order it loads them in. The old trainer's drills, its weekly sweep and its seven rows in the rules ledger left with it.
+
 ## v9.65 — Say it whole
 
 - **When a card can't be played, you can read why.** A long reason ran off both sides of a phone. It now stands in the middle, on two lines when it needs them.

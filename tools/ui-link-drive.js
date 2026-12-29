@@ -184,7 +184,8 @@ async function run(browser, vp, web, R){
     await R.down(); await A.page.waitForTimeout(900);
     ok(await A.page.locator(b_("waiting-phone")).count() === 1, "a lost rendezvous is not shown as a dead table"); await R.up(); await A.page.waitForTimeout(3500);
 
-    const B = await go(link); if(WAY === "pipe"){ await B.see("waiting-guest"); ok(/Joining your friend/i.test(await B.text(".f9 h1")), "the friend's own wait"); await B.fits("the friend's wait fits"); await B.shot("friend-wait"); }
+    const B = await go(OWN ? link.replace("/play.html?", "/index.html?") : link);   /* an old link names index.html, which sends it on whole (R5a) */
+    if(WAY === "pipe"){ await B.see("waiting-guest"); ok(/Joining your friend/i.test(await B.text(".f9 h1")), "the friend's own wait"); await B.fits("the friend's wait fits"); await B.shot("friend-wait"); }
     const t0 = Date.now(); await B.see("house-invite", 45000); await B.page_("the invitation fits"); await B.shot("invite"); if(WAY === "pipe") console.log("      " + n + ": the friend waited " + ((Date.now() - t0) / 1000).toFixed(1) + " s for the pipe");
     { const on = await B.page.locator(b_("rules-list") + " .on").allInnerTexts(), all = (await B.page.locator(b_("rules-list") + " li").allInnerTexts()).join(" ");
       ok(OWN ? on.length === 5 && on.some(x => x === "You both start at 10 life.") && on.some(x => x === "You start with 5 more life.") && on.some(x => /^Not allowed: Fai\.$/.test(x)) && on.some(x => /120 seconds for a turn/.test(x)) : !on.length && /printed life/.test(all) && /15 minutes each/.test(all), "the friend reads the table's rules, from their own chair", all); }

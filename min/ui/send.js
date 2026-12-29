@@ -194,7 +194,7 @@ return wrap(html`<div class="sg-sky" aria-hidden="true">${face(1)}${face(0)}<b><
       <h1 data-b="shared-title"><span>${look.me}</span> <small>against</small> <span>${look.foe}</span></h1>
       <p class="sg-end" data-b="shared-end">${end.line}.</p>
       ${look.why?html`<p class="sg-old" data-b="shared-why">${look.why==="newer"?"It was played on a newer Dawnblade than the one on this phone. Load the page again in a moment to watch it.":"It was played on another version of Dawnblade. This one plays the same moves out differently, so it can not be watched here."}</p>`:null}
-      ${mo?html`<div class=${"sg-mo " +(mo.by?"o":"y")} data-b="shared-moment">${mo.face&&mo.face.img?html`<img alt="" src=${mo.face.img}/>`:null}<div><span class="k">${mo.k[0]} · ${"Turn " + mo.turn}</span><b>${mo.title}</b><p>${mo.say}</p></div></div>`
+      ${mo?html`<div class=${"sg-mo " +(mo.by?"o":"y")} data-b="shared-moment">${mo.face&&mo.face.img?html`<img alt="" src=${mo.face.img}/>`:null}<div><span class="k">${mo.k[0]} · ${"Turn " + mo.turn}</span><b>${root.DawnUILook.near(mo.title)}</b><p>${root.DawnUILook.near(mo.say)}</p></div></div>`
 :S?html`<p class="sg-at" data-b="shared-at">It opens at a moment on turn ${S.turn}.</p>`:null}
       ${look.why?html`<div class="sg-acts">${look.why==="newer"?html`<button class="btn" data-tap data-b="shared-again" onClick=${function(){root.location.reload();}}>Load it again</button>`:null}<button class=${"btn" +(look.why==="newer"?" sec":"")} data-tap data-b="shared-play" onClick=${p.onPlay}>Play Dawnblade</button></div>`
 :html`<div class="sg-acts"><button class="btn" data-tap data-b="shared-watch" onClick=${watch}>${mo?"Watch this moment":"Watch it"}</button>

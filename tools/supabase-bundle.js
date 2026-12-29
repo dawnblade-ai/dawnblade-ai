@@ -41,19 +41,22 @@ const TEMPLATE = path.join(ROOT, "server", "supabase", "entry.template.ts");
 const STAMP_DEFAULT = path.join(ROOT, "server", "supabase", "DEPLOYED.json");
 const DEFAULT_OUT = path.join(ROOT, "server", "supabase", "dist");
 const FN = "table";
-/* the page's scripts the referee does NOT need: the AI seat, the local table, Table Talk's announcer, the PeerJS room,
-   the phone's own channel to this function, the bug-report builder */
-const NOT_NEEDED = new Set(["engine/sparring.js", "engine/local.js", "engine/announce.js", "engine/room.js", "engine/pipe.js", "engine/servertable.js", "engine/report.js"]);
+/* the page's scripts the referee does NOT need: the AI seat, the local table, the announcer, the PeerJS room, the second line,
+   the phone's own channel to this function, the bug-report builder, the calendar, the list of open tables, a move taken back */
+const NOT_NEEDED = new Set(["engine/sparring.js", "engine/local.js", "engine/announce.js", "engine/room.js", "engine/pipe.js", "engine/servertable.js", "engine/report.js", "engine/nz.js", "engine/pub.js", "engine/back.js"]);
 
-/* …and two the classic page does not load: the signatures of a lean game and the judge's clock (B4) */
-const SERVER_ONLY = ["engine/heads.js", "engine/court.js", "engine/parley.js"];
+/* …and what loads last, in this order: the judge's clock (B4), which the page does not load at all, and the lobby's signed words, which take the
+   clock as a factory argument (the page loads them too, without it: only the server times a word) */
+const SERVER_ONLY = ["engine/court.js", "engine/parley.js"];
 
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 
-/* the page's own script order (index.html), engine/ and data/ only — what the isolate drills load */
+/* the page's own script order (play.html), engine/ and data/ only: what every visit loads, then what a networked table adds (rel="dawn-later",
+   ui/lazy.js). The page names the light copies (min/, tools/strip.js); the server and the isolate drills run the sources. */
 function pageScripts(){
-  return [...read("index.html").matchAll(/<script src="((?:engine|data)\/[a-z0-9]+\.js)"/g)].map(m => m[1]).filter(f => f !== SITE);
+  const h = read("play.html"), names = re => [...h.matchAll(re)].map(m => m[1]);
+  return names(/<script src="(?:min\/)?((?:engine|data)\/[a-z0-9]+\.js)"/g).concat(names(/<link rel="dawn-later" data-group="net" href="(?:min\/)?(engine\/[a-z0-9]+\.js)"/g)).filter(f => f !== SITE);
 }
 /* the version and the lists: written for a `window`, which the server has not got, so whoever runs it hands it one (runData) */
 const SITE = "data/site.js", dataScript = () => read(SITE);
@@ -62,8 +65,8 @@ const q = s => JSON.stringify(s);
 function cut(){
   const all = pageScripts();
   const poolPath = "data/pool.js";
-  if(all.indexOf(poolPath) < 0) throw new Error("index.html does not load data/pool.js");
-  const engine = all.filter(f => f.startsWith("engine/") && !NOT_NEEDED.has(f)).concat(SERVER_ONLY);
+  if(all.indexOf(poolPath) < 0) throw new Error("play.html does not load data/pool.js");
+  const engine = all.filter(f => f.startsWith("engine/") && !NOT_NEEDED.has(f) && SERVER_ONLY.indexOf(f) < 0).concat(SERVER_ONLY);
   for(const must of ["engine/hub.js", "engine/judge.js", "engine/build.js", "engine/cards.js", "engine/wire.js", "engine/sha256.js", "engine/invariants.js", "engine/effects.js", "engine/lobby.js", "engine/house.js"])
     if(engine.indexOf(must) < 0) throw new Error("the page no longer loads " + must);
   const w = {}; new Function("window", dataScript())(w);

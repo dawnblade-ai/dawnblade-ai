@@ -48,7 +48,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
-const FILES = ["index.html", "engine/effects.js", "engine/judge.js", "engine/parser.js",
+const FILES = ["engine/effects.js", "engine/judge.js", "engine/parser.js",
                "engine/build.js", "engine/prompts.js", "engine/game.js", "engine/sides.js",
                "engine/priority.js", "tools/selfplay.js", "tools/approx.js"];
 const SRC = {};
@@ -188,9 +188,6 @@ test("which SOURCE FILE each slice reads is pinned, or the resolver is unwatched
   const by = {};
   for(const r of census()) by[r.f] = (by[r.f] || 0) + 1;
   assert.deepEqual(by, {
-    /* 47 -> 1 AT R4a (docs/RELICS.md), READ FIRST: the drills that sliced the classic board's own doors are gone with the
-       claim they made. */
-    "index.html": 1,
     "engine/build.js": 1,
     /* +2 AT v4.59, READ FIRST: `dichotomy.test.js` pins that `buildPrompt`
        names the new `filters` field (v2.34's rule, ninth field) and that

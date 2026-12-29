@@ -29,11 +29,16 @@ test("the number of heroes it promises is the number there are", () => {
   assert.ok(cards(play)["og:description"].startsWith(WORDS[n] + " heroes"), n + " heroes");
 });
 
-const door = search => { let to = null; const js = /<script>(\/\* CRESCENDO[\s\S]*?)<\/script>/.exec(front)[1];
-  vm.runInNewContext(js, {location: {search, hash: "", replace: x => { to = x; }}}); return to; };
-test("the front page opens the game, whatever mark an app left on the link; the classic board answers only its own words", () => {
-  for(const q of ["", "?fbclid=IwAR0x", "?utm_source=reddit&utm_medium=social", "?ref=discord", "?ui=crescendo", "?ui=crescendo&title=0", "?subtitle=1"]) assert.equal(door(q), "play.html" + q, q || "(none)");
-  for(const q of ["?ui=classic", "?title=0", "?server=1", "?join=ABCD&title=0", "?talk=1", "?drill=1", "?server=1&ui=classic"]) assert.equal(door(q), null, q);
+test("the old address sends every visit on, its query and its hash whole, before the page asks for anything", () => {
+  const js = [...front.matchAll(/<script>([\s\S]*?)<\/script>/g)]; assert.equal(js.length, 1, "one script, and nothing else runs"); assert.doesNotMatch(front, /<script[^>]+src=/);
+  const door = (search, hash) => { const to = []; vm.runInNewContext(js[0][1], {location: {search, hash: hash || "", replace: x => to.push(x)}}); return to; };
+  for(const q of ["", "?ui=classic", "?ui=crescendo", "?title=0", "?talk=1", "?drill=1", "?server=1", "?fbclid=IwAR0x", "?hero=fai&foe=kano&seed=7"]) assert.deepEqual(door(q), ["play.html" + q], q || "(none)");
+  assert.deepEqual(door("?join=K7QM", "#k=0123"), ["play.html?join=K7QM#k=0123"], "a friend's table keeps its key"); assert.deepEqual(door("", "#g=abc"), ["play.html#g=abc"], "a game someone sent");
+  const at = front.indexOf("<script>"); for(const later of ["<link", "<style", "<title", "<meta property"]) assert.ok(at > 0 && at < front.indexOf(later), "it runs before " + later);
+  assert.match(front, /<noscript>[\s\S]*href="play\.html"[\s\S]*<\/noscript>/, "with no script there is a link"); assert.ok(front.length < 4096, "it is a small page: " + front.length);
+  assert.doesNotMatch(js[0][1], /console|Storage|cookie|fetch|sendBeacon/, "the hash is a secret: it is passed on and never kept");
+  const ui = fs.readdirSync(path.join(ROOT, "ui")).filter(f => /\.js$/.test(f)).map(f => read("ui/" + f)).join("\n") + play;
+  assert.doesNotMatch(ui, /(?:href=|location(?:\.href)?\s*=\s*|replace\(|assign\()["']index\.html/, "and the game never links back to it: that would loop");
 });
 
 const last = /<script src="min\/ui\/boot\.js"><\/script>\s*(?:<!--[\s\S]*?-->\s*)?<script>([\s\S]*?)<\/script>/.exec(play);

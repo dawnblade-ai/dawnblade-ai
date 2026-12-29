@@ -55,28 +55,11 @@ jobs:
           # so a CI log names the broken HERO rather than a drill index.
           npm run scenes
 
-      - name: the page still compiles
+      - name: the light copies are the sources
         run: |
-          # html-balance.test.js proves the brackets balance, and v2.27
-          # shipped a page that was balanced AND broken. Compiling both
-          # text/babel blocks is the stated manual pre-ship step; here it is
-          # automatic. Installed to a scratch dir so the repo stays
-          # dependency-free.
-          npm install --no-save --prefix /tmp/babel @babel/standalone
-          node -e '
-            const fs=require("fs");
-            const B=require("/tmp/babel/node_modules/@babel/standalone");
-            const s=fs.readFileSync("index.html","utf8");
-            const rx=/<script[^>]*type="text\/babel"[^>]*>([\s\S]*?)<\/script>/g;
-            let m,i=0,bad=0;
-            while((m=rx.exec(s))){ i++;
-              try{ B.transform(m[1],{presets:["react"],sourceType:"script"}); }
-              catch(e){ bad++; console.log("block "+i+": "+e.message); } }
-            if(!i) { console.log("no text/babel blocks found — the scan is aimed wrong"); process.exit(1); }
-            console.log(i+" blocks, "+bad+" with errors");
-            process.exit(bad?1:0);'
           # v9.11: the page loads min/, comment-free copies (tools/strip.js). test/strip.test.js holds them current; here Babel, a
           # reader of its own, must print the same program for every source and its copy.
+          npm install --no-save --prefix /tmp/babel @babel/standalone
           node tools/strip.js --prove /tmp/babel
 
   deploy:
@@ -84,7 +67,7 @@ jobs:
     # in denies github.io, so every "shipped" claim has carried an asterisk.
     # This closes the gap between "pushed" and "live" — and it checks the
     # SCRIPTS, not just the page, because Pages will happily serve
-    # index.html and 404 every module, which looks fine until a tap does
+    # play.html and 404 every module, which looks fine until a tap does
     # nothing.
     needs: test
     if: github.ref == 'refs/heads/main'
@@ -109,8 +92,8 @@ jobs:
           # read "all 15 engine files" when the real number was 21.
           bad=0
           # data/ too since v5.74: the pinned pool is a script the page loads.
-          # play.html's own (min/, every script and sheet, v9.64) and the classic board's.
-          for f in $(grep -ohE '(src|href)="(min|engine|data)/[^"]+"' play.html index.html | sed 's/.*="//;s/"//' | sort -u); do
+          # play.html's own: min/, every script and sheet (v9.64).
+          for f in play.html $(grep -ohE '(src|href)="(min|engine|data)/[^"]+"' play.html | sed 's/.*="//;s/"//' | sort -u); do
             c=$(curl -s -o /dev/null -w '%{http_code}' "$URL/$f")
             [ "$c" = "200" ] || { echo "::error::$f is $c"; bad=1; }
           done

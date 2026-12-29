@@ -35,13 +35,13 @@ v7.39 wording). Release summaries: top of `CHANGELOG.md`.
 - **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict. `ui/tally.js` counts a record by listening (`effects.EAR`; a new place where life OR POWER moves must `hear(…)` who did it: `test/tally.test.js`, `test/gifts.test.js`); `ui/sums.js` `ui/replay.js` `ui/moments.js` `ui/shelf.js` `ui/send.js` (a game as a link, `#g=`, read as a stranger's text). A friend's game is only counted (`session.story`), never kept, sent or replayed: `docs/AFTER-THE-GAME.md`.
 - **THE FRONT DOOR:** both pages carry the same link card (`tools/icon.js`; new picture = new `?v=`); `[UNCLEAR` in the inbox is a stranger's note.
 - **TWO PHONES** (`docs/MULTIPLAYER.md` "as built"): a friends' table plays by its host's RULE SHEET (`engine/house.js`, `ui/house.js`; ranked = Standard only), `ui/nettable.js` is one game's surface and `ui/round.js` THE PAIR that outlives it (another round, best of three), `ui/draft.js` the hero draft (v9.56: a phone's own lobby words are said again on every new line, and the other's asked for), `ui/openhand.js` shows open hands (never by a deck seed), `ui/takeback.js` asks for a move back, THE PUB is a list of strangers' words, a password optional and never sent (`engine/pub.js`, `ui/pub.js`), `ui/friend.js` keeps the game, `ui/parley.js` + `engine/parley.js` a RANKED table before its deal (signed words; it counts once both `sit`), `ui/line.js` the line and the way back (a new ending: `docs/MULTIPLAYER.md` "How a table ends"; `ui/app.js` asks `stage` alone), `engine/pipe.js` is the second line, `engine/court.js` + `ui/settle.js` time a silent phone, a RANKED table keeps the clock (`ui/pair.js`). **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
-- **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), THE DEFAULT PAGE since v7.27; a
-  plain `index.html` visit redirects to it (never link play.html to a bare `index.html` — it loops). The classic board
-  answers only a query of its own (`?ui=classic`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
-  `SCREENS-*.md` / `mockups/`. `UI-GUIDE.md` is the CLASSIC board's guide (index.html) — read it only for trainer work.
+- **CRESCENDO = the UI that ships:** `play.html` + `ui/` (Preact + htm, no Babel), the only page since v9.66;
+  `index.html` is a small page that sends every old link to it, query and hash whole (never link play.html back: it loops; never log the hash;
+  `tools/ui-door-drive.js`). Reference: `docs/crescendo/README.md` (file map, drives, UI questions) and its
+  `SCREENS-*.md` / `mockups/`. `UI-GUIDE.md` was the classic board's guide.
 - Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `CR-COVERAGE.md` (`tools/cr-census.js` over `data/cr.js`, `tools/pin-cr.js`) `STACK.md` `SWEEP.md` `WITNESS.md`+`witness.json` (`tools/witness.js`).
   Reference: `ARCHITECTURE.md`, `POLISH.md` (quality bar), `TORCH.md` (rules/lore), `HIDDEN-HANDS.md` (what each seat may
-  see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `docs/RELICS.md` (the classic board's exit). `docs/TABLE-TALK.md` only when asked.
+  see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `docs/RELICS.md` (the classic board's exit).
 
 ## The one hard constraint — no bundler, and one build step
 
@@ -53,14 +53,11 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 - Engine modules are plain UMD scripts (`engine/*.js`) loaded by `<script src>`; `parser.js` first. play.html loads
   `ui/*.js` the same way (`test/ui-sync.test.js` guards its order; split a full file by re-exporting, as `ui/model.js`).
   A new tag is `defer` unless the TITLE reads it (v9.10; `test/ui-early.test.js`, `tools/ui-early-drive.js`).
-- **`data/site.js`** = the one copy of `APP_VER`, `DATA_VER`, the switches, `HEROES`, `DECKS`: both pages, the server bundle and every drill
+- **`data/site.js`** = the one copy of `APP_VER`, `DATA_VER`, the switches, `HEROES`, `DECKS`: the page, the server bundle and every drill
   (`loadData`) read it. After an edit: `node tools/strip.js` (`min/`, and `sw.js`'s stamp).
-- `index.html` (classic): one `<style>` · engine tags + a plain-JS **bridge** (`var` globals) · `script0` + `script1a/1b/1c` (`text/babel`; the mount stays
-  LAST; each block ≤ 450,000 chars, `test/html-balance.test.js`). Babel blocks compile as *scripts*: top-level `const`
-  becomes a global — load-bearing, do not "fix" it.
+- play.html's tag list IS the engine list: `tools/supabase-bundle.js` reads it, and a module must load after what its factory takes (`test/sync.test.js`, `test/supabasebundle.test.js`).
 - **No mirrors:** one copy of every shared function, in `engine/`; never re-declare an engine export in a page
-  (`test/sync.test.js` scans raw source incl. comments — reword prose that reads like a call). Known collisions:
-  `endTurn`, `other`. Headless modules: `test/wire.test.js`'s `HEADLESS`.
+  (`test/ui-sync.test.js`). Headless modules: `test/wire.test.js`'s `HEADLESS`.
 
 ## Card data — the golden rule
 
@@ -71,8 +68,8 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
   what the page loads and every drill reads (`readPool()` for a fresh copy). Re-pin on purpose: `node tools/audit.js
   --refresh`, read `test/drift.test.js` (the only live-wire drill), `node tools/pin-pool.js`; `node tools/pin-crkw.js --check`.
 - Upstream prints contractions both ways: `parser.js`'s `SYNONYMS` levels idioms (never meaning) — anchor on LEVELLED text.
-- **`DATA_VER`** keys the build id: bump on loader schema, card-field or pool-source change. `mapDbCard` is mirrored in
-  `useCardDB` — change both (`test/loader.test.js`).
+- **`DATA_VER`** keys the build id: bump on loader schema, card-field or pool-source change. One reader:
+  `cards.js` `mapDbCard` (`test/loader.test.js`).
 - Types: the structured array (`ty`) beats the type line; never substring-test ("Reaction" contains "action");
   `engine/types.js` answers what a card IS. Keywords: `hasKw` (anywhere) · `hasKwNow` (no if/unless gate) · `printedKw`
   (printed rules text — use for costs like boost); printed and granted stay separate.
@@ -84,7 +81,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 - `APP_VER` +0.01 per release (`data/site.js`, then `node tools/strip.js`), its comment ONE sentence; summary at the top of `CHANGELOG.md`.
 - Validate (below), then **`git push origin <sha>:main` is the deploy** (one worker pushes main at a time). Then
   `node tools/livecheck.js` (exit 1 on any failure), and verify every loaded script + `.nojekyll` is in the commit:
-  `for f in $(git show origin/main:play.html | grep -oE '"min/[^"]+' | tr -d '"') $(git show origin/main:index.html | grep -oE '<script src="(engine|data)/[a-z0-9]*\.js"' | sed 's/.*src="//;s/"//' | sort -u) .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`
+  `for f in $(git show origin/main:play.html | grep -oE '"min/[^"]+' | tr -d '"') data/pool.js data/crkw.js data/boards.js index.html .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`
 - **The server function must match the page** after any `APP_VER`/`DATA_VER`/engine/data change: `node
   tools/supabase-deploy.js --dry-run`, then for real; commit `DEPLOYED.json`; `node tools/supabase-bundle.js --check`.
   The access token is never in the repo or chat (the proxy injects it).
@@ -103,14 +100,12 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   to a file; read only summary lines (`grep`/`tail`), never a whole log into context.
 - Parser/card-text changes: `npm run audit` (read AUDIT.md; `--write-baseline` only after reading the diff), `npm run
   anchors`, `npm run unanchored`.
-- `index.html` edits: compile each `text/babel` block with `@babel/standalone` (`presets:["react"], sourceType:"script"`)
-  from a scratch dir (the repo keeps zero dependencies).
 - Rules/AI changes: `npm run play '' '' 3` — POLICY REFUSALS · INVARIANT VIOLATIONS · stalls must be 0 (`draws` are
   not failures). Win counts are noisy (median ~3, up to ~10): a balance claim needs several seeds on both sides.
-- Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean). Trainer changes: `node tools/trainchaos.js`.
+- Rules/wire/AI changes: `node tools/chaos.js` (exit 0 = clean).
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
   --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-small-drive` (last row, long names), `ui-{link,draft,round,ranked,pub,ends}-drive` (real phones; `--pipe` = no direct line; ranked `--part 1|2|3`), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf,sums,send}-drive` (Look back), `ui-{ward,lastact,middle}-drive` (middle = an attack in an iPhone's short middle), `ui-chaos` (Chromium +
-  WebKit at `/opt/pw-webkit`); `tools/page.js` (classic; `?title=0` skips the title). Deps: see QUEUE.md's handoff.
+  WebKit at `/opt/pw-webkit`); `ui-door-drive` (old links), `tools/page.js` (the offline CDN every drive uses). Deps: see QUEUE.md's handoff.
 
 ## Engine map (`engine/`)
 
@@ -129,24 +124,22 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `parley.js` `court.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / signatures on the game / on a ranked lobby's words / the judge's clock (server only) / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |
 
-**Two boards.** The TABLE (`judge.js`, CR-exact) is what play.html plays; the TRAINER (`Battle` in `index.html`, the `[3,4,5]` dummy) is the
-classic regression harness. Both resolve card text through `effects.js`.
+**One board.** The TABLE (`judge.js`, CR-exact) is what play.html plays; card text resolves through `effects.js`. The trainer left with the classic page (v9.66).
 
 ## Rules of the code (history in LESSONS.md)
 
 **State and seats**
 - `you()`/`opp()` = seat 0/1, the client's PERSPECTIVE (UI only); `act()`/`foe()` = the ACTOR (rules). Write only
   through `youMut`/`oppMut`/`actMut`/`foeMut`. Never a per-side field as a top-level game key. Builds: `bAct(s)`.
-- The Dummy is gone from play.html (T1, user 2026-12-12); only the classic board keeps it: a dummy seat is always the vanilla pile.
+- The Dummy is gone (T1, user 2026-12-12): every foe is a hero.
 - UI words: a question is asked in plain words (`test/plainwords.test.js`), never a rules number. A sheet (`.sheet.mn`) is a dialog: `role`, a name, `ref=${dlg}` (`ui/menu.js`).
 - UI: `.stage` IS the safe area, `#app` the glass; no `env()` outside tokens.css, what bleeds uses `--out` (`docs/crescendo/PHONE.md` 6).
 - A new zone or per-side field: `invariants.js`'s census must see it; a field naming a card needs a `view.js` `CARRIERS` rule.
 
 **Rules engine**
-- A rule on one board does not exist on the other: grep `judge.js` and the trainer both; the fix is a shared body in `effects.js`.
 - Go again is a GAIN (CR 5.3.5). An instant costs no action point (CR 8.1.6). `instead` REPLACES. Pitch only on demand.
 - Prevented damage is not dealt and not a hit (CR 7.5.5). End phase = CR 4.4.3's order (`effects.beginEndPhase`). No
-  deck-out loss; a dead position (20 unchanged turns) is a DRAW on both boards (`judge.stalemateCheck`).
+  deck-out loss; a dead position (20 unchanged turns) is a DRAW (`judge.stalemateCheck`).
 - Live numbers: the link in flight = `judge.linkNow`, a blocker = `judge.defValueNow`, a hand card = `judge.handNow` —
   never `pend.total`, a printed `def` or printed cost.
 - Attack-targets ride the action as a SPEC (`judge.targetSpec`, CR 1.4.5); an attack on an ally cannot be defended.

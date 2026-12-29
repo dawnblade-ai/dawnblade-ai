@@ -6,6 +6,12 @@ const src = f => fs.readFileSync(path.join(__dirname, "..", "ui", f), "utf8");
 const row = o => ({name: "X", sent: 0, through: 0, extra: 0, blocked: 0, prevented: 0, gained: 0, attacks: 0, hits: 0, played: 0, blocks: 0, pitched: 0, pitch: 0, spent: 0, lost: 0, ...o});
 const cell = o => ({sent: 0, through: 0, blocked: 0, prevented: 0, past: 0, ally: 0, ...o});
 
+test("a number never stands alone on a line (J408, J418, J444): the space before it does not break, and the words are the same", () => {
+  const w = t => L.near(t).replace(/\u00a0/g, "~");
+  assert.equal(w("You went from 13 life to 4."), "You went from 13 life to~4."); assert.equal(w("Fault Line for 9"), "Fault Line for~9");
+  assert.equal(w("yours, Mandible Claw (3); Bravo's, Sledge of Anvilheim (6)."), "yours, Mandible Claw~(3); Bravo's, Sledge of Anvilheim~(6)."); assert.equal(w("Nobody sent any damage."), "Nobody sent any damage.");
+  for(const [f, n] of [["look.js", 1], ["moments.js", 2], ["send.js", 2]]) assert.equal((src(f).match(/\bnear\((?:m|mo|r)\./g) || []).length, n, "ui/" + f + " draws them through it");
+});
 test("what became of a card's copies, in one line; a card that only helped is never a 0", () => {
   const w = (o, f) => L.rowWords(row(o), f || "Dash");
   assert.equal(w({attacks: 2, played: 2, sent: 8}), "Attacked twice."); assert.equal(w({attacks: 1, played: 1, sent: 3, blocks: 1, blocked: 1}), "Attacked once, blocked once.");

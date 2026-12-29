@@ -16,8 +16,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const H = require("./helpers/judged.js");
 const PM = require("../engine/prompts.js");
 const J = H.J;
@@ -130,10 +128,3 @@ test("DRIVEN AT THE TABLE, seat 1: opt 3, reorder two, bottom one, confirm", {sk
   assert.deepEqual(g.sides[0].deck.map(c => c.uid), [100, 101, 102, 103], "seat 0's deck untouched");
 });
 
-
-test("the arrows are big enough to tap", () => {
-  const raw = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const m = raw.match(/\.psheet \.parrows button\{min-width:(\d+)px;min-height:(\d+)px/);
-  assert.ok(m, "the arrow rule is there");
-  assert.ok(+m[1] >= 36 && +m[2] >= 28, `arrows are ${m[1]}x${m[2]}`);
-});

@@ -182,14 +182,6 @@ test("the ledger still describes every status the tools grade on", () => {
 
 test("the source scan reads the ENGINE, not the file the semantics left", () => {
   const FS = require("../tools/failstates.js");
-  const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  const inIndex = kw => (idx.match(new RegExp("\\b" + kw.replace(/\s+/g, "\\s*") + "\\b", "gi")) || []).length;
-  /* DRIVEN, AND WITH A CONTROL. `crank` is the worked example — 2 in the
-     trainer, well over the tool's threshold of 3 across the engine — and
-     `boost` proves the scan alive rather than merely large. */
-  assert.ok(FS.sourceMentions("crank") > inIndex("crank"),
-    "the scan is back to index.html alone: crank " + FS.sourceMentions("crank") +
-    " vs " + inIndex("crank"));
   assert.ok(FS.sourceMentions("crank") >= 3,
     "a keyword this project has BUILT must clear the tool's own threshold");
   assert.ok(FS.sourceMentions("phantasm") >= 3 && FS.sourceMentions("watery grave") >= 3,

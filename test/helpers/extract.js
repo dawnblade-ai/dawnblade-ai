@@ -1,16 +1,8 @@
-/* Shared helpers for the drill suite: reading index.html and the deck
-   data out of it.
-
-   `extractDef` / `squash` lived here until v2.20 to compare a function
-   body in index.html against its copy in engine/. There are no copies
-   any more — index.html loads engine/*.js — so they went with the
-   mirrors. sync.test.js now guards the inverse property (no shadowing)
-   and needs no source extraction. */
+/* Shared helpers for the drill suite: the page, the deck data and the card pool. */
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
-const html = () => fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 
 /* THE CARD SEMANTICS MOVED (v2.53, the effects port). Several drills pin
    a line of `runOps`/`execute` by reading the source, because those were
@@ -75,4 +67,4 @@ function readCards(p){
 }
 const readPool = () => readCards(POOL);
 
-module.exports = { ROOT, html, playHtml, siteJs, effects, loadData, cardDbPath, hasLiveDb, liveDbPath, readCards, readPool, poolJson, POOL, LIVE };
+module.exports = { ROOT, playHtml, siteJs, effects, loadData, cardDbPath, hasLiveDb, liveDbPath, readCards, readPool, poolJson, POOL, LIVE };
