@@ -151,8 +151,7 @@ test("buildSide takes no seat argument and branches on no seat", () => {
   /* Strip comments AND regex literals before scanning. A hero's printed
      text legitimately contains the word "opponent" — iceFrostbite matches
      "an ice card during an opponent's turn" — so an English-word scan
-     reports the card database as a seat reference. Same discipline as
-     html-balance.test.js's pre-neutralize list: narrow the scan to what
+     reports the card database as a seat reference. So narrow the scan to what
      actually names a seat rather than loosening it. */
   const code = body.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/(?![*/])(?:\\.|\[[^\]]*\]|[^/\n\\])+\/[gimsuy]*/g, "RE");
   for(const bad of [/\bseat\b/, /\bsides\s*\[\s*[01]\s*\]/, /\b_dummy\b/, /\bopponent\s*[.\[]/]){

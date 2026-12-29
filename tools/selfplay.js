@@ -561,7 +561,7 @@ function play(g, limit, opts){
    file grew a second fault.
 
    One spelling, here, where the counters are. A fault added below and
-   not named here is caught by `test/selfplay.test.js`, which drives a
+   not named here is caught by `test/tourney.test.js`, which drives a
    line of each kind rather than reading this list. */
 const FAULTS = ["MALFORMED", "SECOND-PERSON", "NO-ZONE"];
 

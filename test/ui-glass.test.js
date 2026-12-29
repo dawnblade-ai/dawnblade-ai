@@ -31,3 +31,12 @@ test("from the Home Screen icon the root is as tall as the screen, and only ther
   for(const f of CSS) assert.doesNotMatch(bare(read("ui/" + f)), /html\[data-icon\][^{]*\{[^}]*height/, "one place sets it");
   assert.match(h, /black-translucent/, "the art runs under the clock"); assert.match(h, /viewport-fit=cover/);
 });
+
+test("a phone held sideways is asked to turn: the SCREEN is asked, so no tablet, no computer and no open keyboard sees it (v9.68; tools/ui-sideways-drive.js)", () => {
+  const css = bare(read("ui/shell.css")), m = /@media ([^{]*)\{\s*#app\{visibility:hidden\}/.exec(css); assert.ok(m, "nothing hides the game under the plate");
+  const ways = m[1].split(","); assert.equal(ways.length, 2);   /* iOS never turns the screen's own sizes, Android does: either side may be the short one */
+  for(const w of ways) for(const q of ["(pointer:coarse)", "(orientation:landscape)", "(min-width:500px)"]) assert.ok(w.includes(q), w.trim() + " does not ask " + q);
+  assert.ok(ways.some(w => w.includes("(max-device-width:500px)")) && ways.some(w => w.includes("(max-device-height:500px)")));
+  assert.match(rule(read("ui/shell.css"), ".upright"), /display:none/); assert.ok(css.indexOf(".upright{display:none}") < m.index, "the plate's own rule would lose to the one that hides it");
+  const h = read("play.html"); assert.ok(h.indexOf('class="upright"') > h.indexOf("min/ui/shell.css"), "drawn before its sheet is read, it would flash on every phone");
+});

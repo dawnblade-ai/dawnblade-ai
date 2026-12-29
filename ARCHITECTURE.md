@@ -129,7 +129,7 @@ The table above names the first modules, not all of them: `CLAUDE.md` "Engine ma
 
 `engine/judge.js` runs the turn (phase / step / priority) and `engine/effects.js` resolves the cards. Until v9.66 there
 was a second board, the trainer on the old `index.html`, and most of the comments that speak of "both boards", "the
-trainer" or `mode` / `bphase` are about it (`docs/RELICS.md`, `LESSONS.md`).
+trainer" or `mode` / `bphase` are about it (`docs/archive/RELICS.md`, `LESSONS.md`).
 
 ## Card data pipeline
 

@@ -35,8 +35,7 @@ const SOURCES = {
 /* ---- slice one function body out of engine/effects.js ----------------
    Brace-matching is the obvious approach and the WRONG one here: `execute`
    contains regex literals, and a lexer that is not regex-literal-aware
-   miscounts braces inside them (the same hazard html-balance.test.js
-   documents). So bound each function by the START of the next declaration
+   miscounts braces inside them. So bound each function by the START of the next declaration
    instead — deterministic, needs no lexing, and fails loudly if the file
    is ever reordered. ANCHORS must stay in true file order; the self-check
    drill below enforces exactly that. */
@@ -104,12 +103,12 @@ function bodyOf(name){
 }
 
 /* THE RULES CORE: the shared bodies in engine/effects.js. (The four that were closures of the classic
-   board — tryPlay, takeIt, newTurn, endPhaseCF — left with it at R4a, docs/RELICS.md.) */
+   board — tryPlay, takeIt, newTurn, endPhaseCF — left with it at R4a, docs/archive/RELICS.md.) */
 const RULES_FNS = ["runOps", "execute", "linkPumps", "linkPayload", "resolveStack"];
 
 /* Migrated to act()/foe(). Add a name here ONLY together with its edit. */
 const MIGRATED = ["runOps", "execute", "linkPumps", "linkPayload", "resolveStack"];
-/* Still on perspective helpers: none. The classic board's own bodies left this ledger at R4a (docs/RELICS.md). */
+/* Still on perspective helpers: none. The classic board's own bodies left this ledger at R4a (docs/archive/RELICS.md). */
 const PENDING  = [];
 
 const PERSPECTIVE = /\b(you|opp|youMut|oppMut)\(/g;

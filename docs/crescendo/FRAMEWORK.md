@@ -1,5 +1,8 @@
 # CRESCENDO FOUNDATION — why the phone fights back, and what to build on
 
+**History.** The foundation below was built (v7.x to v9.x); what stands today is in `README.md` here. `index.html` in this report is the classic
+board, gone since v9.66; `test/ui-phone.test.js` became the `test/ui-*.test.js` family, and its other test and tool names are the plan's.
+
 Scout report, 2026-11-27. Everything below is measured or grepped in this repo today; commands and numbers
 are given so a later session can rerun them. Numbers from the sandbox are **relative** (4x CPU throttle is the
 project's phone proxy, `POLISH.md`), never claimed as an iPhone's wall clock — `probe.html` exists to

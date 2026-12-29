@@ -134,8 +134,7 @@ For the current state, in order of usefulness:
 
 - **`CLAUDE.md`** — the working conventions, the golden rule, the access rules,
   and the honest list of known approximations. Read it first.
-- **`ROADMAP-MULTIPLAYER.md`** — the road to online play, which supersedes the
-  architecture and phase plan that used to live here.
+- **`docs/MULTIPLAYER.md`** — two phones: time, modes and build order.
 - **`CHANGELOG.md`** — what each version actually changed, v2.14 onward.
 - **`QUEUE.md`** on the `findings/queue` branch — where to pick up next (its top section is the handoff).
 

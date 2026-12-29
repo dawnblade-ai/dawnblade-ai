@@ -66,7 +66,7 @@ function block(pool, W){
       "`silver_age_banned_start` off the pinned card database (data/pool.js), for the",
       "cards and heroes the fifteen precons play. This is the upstream DATABASE's",
       "statement as of the last re-pin, NOT a reading of fabtcg.com's announcements",
-      "(still unreachable from the sandbox; see DESKTOP-TASKS.md).",
+      "(still unreachable from the sandbox; see docs/archive/DESKTOP-TASKS.md).",
       "",
       "HEROES: the database marks a hero 'banned' (`kind: hero`) and has no separate",
       "hero-bench field, so a seasonal bench is recorded here as a ban, in the",

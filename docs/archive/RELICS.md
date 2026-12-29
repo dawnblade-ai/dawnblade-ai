@@ -41,7 +41,7 @@ Kept: every file in `engine/` that `play.html` loads (`advisor.js`, `rps.js`, `v
 | R4b | the 11 files marked **R4b** below: write the drill against `ui/`, see it fail, then drop the classic half | opus · high | ✅ 2026-12-29, v9.65: cutting the babel blocks fails only the six files marked R5 (18 tests). Two of the eleven rules were not kept on the live page (`dichotomy`, `zonerule`), and are now |
 | R5a | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the server bundle and CI read `play.html`'s tags | opus · high | ✅ 2026-12-30 NZ, v9.66: `tools/ui-door-drive.js` (every old link, Chromium and WebKit), `tools/ui-link-drive.js` (its friend opens the old address on two sizes) |
 | R5b | the classic-only tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · medium | ✅ 2026-12-30 NZ, v9.67: below |
-| R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | no comment or drill names a missing file |
+| R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | ✅ 2026-12-30, v9.68: below |
 
 **The recovery sheet** (the classic lobby's "Get a recovery code"): `play.html` gets none now. The code brings back a name and a seat at a refereed table, that is ranked, which is not open; a player's ID and
 key are in the backup (`ui/backup.js`). `recoveryMint` and `recoveryRedeem` stay in `engine/servertable.js` for the day ranked opens. CEO default, the user may overrule.
@@ -192,9 +192,10 @@ The six marked R5, at R5a: `html-balance` and `shadow` are deleted; `efxsurface`
 reads what it once wrote, `legacyRead`). `tools/contrast.js` reads `play.html` now: 7 screens, two sizes, all clean. `UI-GUIDE.md`, `docs/TABLE-TALK.md` and
 `engine/README.md` stand in `docs/archive/`.
 
-Left for R6:
+**What R6 did (v9.68).** `ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`, `GRAPHICS-PLAN.md`, `UX-ROADMAP.md`, the old per-version notes (`progress/`), a Table Talk
+mock and this paper stand in `docs/archive/`; its README says what replaced each. `SUPABASE.md`, `SERVER-LEAN.md`, `PHONE.md` and `FRAMEWORK.md` stay, and say
+where they speak of the old page. No comment, drill or live paper names a file that is not there. Comments in `engine/` and `test/` that tell what the old
+`index.html` did are history, and stay. L3 is done.
 
-- Comments in `engine/` and `test/` that tell what the old `index.html` did are history, and stay. Plans and papers that still point at it: `ROADMAP-MULTIPLAYER.md`,
-  `DESKTOP-TASKS.md`, `SUPABASE.md`, `docs/GRAPHICS-PLAN.md`, `docs/ux/UX-ROADMAP.md`, `docs/crescendo/FRAMEWORK.md` and `PHONE.md`.
-- `SWEEP.md` counts a keyword's name in the engine alone now. One row moved: Uphold Tradition's Cloaked. Its rule is carried
-  (`test/cloaked.test.js`); its picture is not (a face-down piece as a card back), as `tools/ledger.js` says.
+`SWEEP.md` counts a keyword's name in the engine alone now. One row moved: Uphold Tradition's Cloaked. Its rule is carried
+(`test/cloaked.test.js`); its picture is not (a face-down piece as a card back), as `tools/ledger.js` says.

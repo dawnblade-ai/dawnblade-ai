@@ -1,6 +1,6 @@
 # Supabase — accounts, saved games, and reporting
 
-Investigated 2026-09-06 at v4.28, against `ROADMAP-MULTIPLAYER.md` Phase C
+Investigated 2026-09-06 at v4.28, against `docs/archive/ROADMAP-MULTIPLAYER.md` Phase C
 step 9, which already names Supabase by name.
 
 **Short answer: yes, and the seams it needs already exist.** Every number
@@ -51,8 +51,8 @@ alone needs.
 
 ### Account login → `store`, which is already one door
 
-`index.html` keeps every piece of per-player state behind a two-method
-object:
+The page keeps every piece of per-player state behind a two-method
+object (as it stood at v4.28, in the old `index.html`; today `ui/identity.js` and `ui/circuit.js`):
 
 ```js
 const store = {

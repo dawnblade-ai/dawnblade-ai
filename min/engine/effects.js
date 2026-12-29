@@ -1742,7 +1742,6 @@ n._costWay=[...(n._costWay||[]),...take];
 
 
 
-
 const _dv=isSecondPerson(act(n).name)?"discard":"discards";
 n=L(n,`${srcName}: ${act(n).name} ${_dv} ${take.map(c=>c.name).join(", ")} — ${act(n).hand.length} left in hand.`);
 
@@ -8801,7 +8800,6 @@ n=L(n,`${c.name} grants go again to ${want} — ${n.pend.card.name} isn't one.`)
 
 
 n=runOps(n,eff.ops||[],c.name);
-
 
 
 

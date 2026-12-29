@@ -95,7 +95,7 @@ was never noticing — it was reconstructing what went wrong afterwards.
 | `docs/archive/` | finished plans and old handoffs, kept because the history cites them |
 | `docs/crescendo/README.md` | the page — its files, its design, the drives |
 | `POLISH.md` | the quality bar the screen is held to |
-| `ROADMAP-MULTIPLAYER.md` | the road to online play, and why in this order |
+| `docs/MULTIPLAYER.md` | two phones: time, modes, what is built and what is next |
 
 ## Status
 

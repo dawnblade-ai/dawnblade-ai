@@ -15899,13 +15899,13 @@ phone's story and must wait as long as an honest sleeper could need.
 - **WebKit does not count `:nth-last-of-type` again for links that were already there** when one is added after them, and a connector that is an `<i>` too is counted as well. What is old is said by the model (`old` on a chain item), never by a selector.
 - **Two threads at one table:** the fix lay finished on another branch while v9.60 was gated, and went out one release late. Read the inbox again just before the push, `seen` ones of the last hour too.
 
-## R4a: sorting the drills that lean on the classic board (2026-12-29, `docs/RELICS.md` "The 116")
+## R4a: sorting the drills that lean on the classic board (2026-12-29, `docs/archive/RELICS.md` "The 116")
 
 - **Cut the thing out before you ask who needs it.** A scratch worktree without the Babel blocks named the 116 files in one run; reading for `index.html` would have named 161, and most of those pass without it.
 - **A drill that says "both boards" has two halves.** The judge's half stays under a new title; deleting the whole would have lost it.
 - **Compare the rule index before and after a purge of drills** (`tools/crindex.js --json`): it showed that no rule lost its drill but one, and that one was guarded without saying its number.
 
-## R4b and v9.65: the last eleven drills move to the live page (2026-12-29, `docs/RELICS.md`)
+## R4b and v9.65: the last eleven drills move to the live page (2026-12-29, `docs/archive/RELICS.md`)
 
 - **A green drill on the old board hid two faults on the new one.** `zonerule` and `dichotomy` pinned sentences in `index.html`; the live sheet had never had them. A rule with two boards needs its drill on the one people play.
 - **A Chi cost (CR 1.14.2) is the one payment that can be covered and still refused** for another reason than paying too much: 39,455 payments opened over the pool, every other refusal was over-pitch. `judge.chiNeed` says how much is still owed in Chi and which cards can pay it; the model dims the rest.
@@ -15915,7 +15915,7 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A chip that never wraps needs a measured width.** The refusal over a hand card was one line centred on its card: fine for "Not now", off both sides for a sentence.
 - **Compare two versions by turns, not one after the other.** `ui-learn-drive` (its deal has no seed) failed 4 of 11 on the new version and 0 of 11 on the old in separate lanes; with the two alternating in every lane it was 0 of 12 and 4 of 12. Over all 23 runs each: 4 and 4. The drive is what is loose.
 
-## v9.67: the sweep (R5b, 2026-12-30 NZ; `docs/RELICS.md`)
+## v9.67: the sweep (R5b, 2026-12-30 NZ; `docs/archive/RELICS.md`)
 
 - **A plate made for "Not now" was asked to carry a sentence.** 1,940 different refusals were taken from 68 games by asking `judge.legal` about every card a seat could tap: the longest is 131 letters. Eighty of them in 11 px spaced
   capitals is three lines at 320 px; the same words as a sentence in the text face are two, at a larger size.
@@ -15937,3 +15937,12 @@ phone's story and must wait as long as an honest sleeper could need.
 - **UI:** drive the real page at phone size (393×852) and assert on element boxes, not screenshots: `tools/ui-drive.js
   --only <section>` (`UI_VP=393x852` = one size, run four in parallel), `tools/ui-{flow,circuit,result}-drive.js` (flow `--only modes --mode "server clock"` = the ranked clock), `ui-mat-drive` (29 phone sizes), `ui-safe-drive` (the icon's insets), `ui-small-drive` (last row, long names), `ui-{link,draft,round,ranked,pub,ends}-drive` (real phones; `--pipe` = no direct line; ranked `--part 1|2|3`), `ui-rope-drive` (the practice clock), `ui-{look,replay,shelf,sums,send}-drive` (Look back), `ui-{ward,lastact,middle}-drive` (middle = an attack in an iPhone's short middle), `ui-chaos` (Chromium +
   WebKit at `/opt/pw-webkit`); `ui-door-drive` (old links), `tools/page.js` (the offline CDN every drive uses). Deps: see QUEUE.md's handoff.
+
+## v9.68: what "a phone held sideways" is, asked of CSS alone (J457 to J459, 2026-12-30 NZ)
+
+- **`(orientation:landscape)` alone is a trap.** It means "wider than tall": an upright phone whose browser shrinks the page for an open keyboard is
+  393x340, and matches. So a width (500 px) stands beside it: no upright phone is that wide.
+- **Height alone is one too.** `(max-height:500px)` also matches a tablet lying down with its keyboard open and a computer's short window. The question is
+  the SCREEN, not the window: `max-device-width` or `max-device-height` under 500 px. Two of them, because iOS reports the screen as if upright whichever
+  way it is held, and Android turns the numbers with the phone.
+- **`visibility:hidden` on `#app`, not `display:none`:** boxes, scroll and state stay as they are, and taps, focus and a screen reader are kept out.

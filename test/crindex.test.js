@@ -227,7 +227,7 @@ test("crindex — the verdict counts are pinned", () => {
      pool card makes, and CR 8.6 itself, are drill-only, named by the `tokens-the-pool-never-makes` probe. */
   /* 903 -> 905, 746 -> 748 guarded AT v9.39 (J284): CR 6.5.1 and 6.5.2, the order of a player's own replacement effects: which ward goes is
      asked (`parser.wardAsk`), driven in test/wardchoice.test.js. */
-  /* 905 -> 903, 748 -> 746 guarded, 154 -> 155 drill-only, 3 -> 1 UNGUARDED and 0 -> 1 prose AT R4a (docs/RELICS.md): the classic
+  /* 905 -> 903, 748 -> 746 guarded, 154 -> 155 drill-only, 3 -> 1 UNGUARDED and 0 -> 1 prose AT R4a (docs/archive/RELICS.md): the classic
      page left the corpus. No rule lost its drill: what moved are four SECTION numbers its comments cited, and every rule under
      them that the judge runs is still guarded. */
   /* AT v9.67 the concession rule lost its drill with the old record and has one where the judge ends the game (test/judge.test.js). */

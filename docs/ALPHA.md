@@ -1,6 +1,6 @@
 # ALPHA — the cycle spec (user, 2026-12-03)
 
-**Status: PLAN. Nothing here is built.** The user's notes for the Alpha cycle (written offline on a flight), turned into
+**Status: the spec as written; the releases that built it are in `CHANGELOG.md`.** The user's notes for the Alpha cycle (written offline on a flight), turned into
 a buildable spec. The work ORDER is in `QUEUE.md` (branch `findings/queue`); this file holds the WHAT and the rulings.
 Server-side rules for ranked are in `SERVER-LEAN.md`.
 

@@ -1,3 +1,9 @@
+## v9.68 — Turn your phone
+
+- **A phone held sideways says so.** The game is drawn for a phone held upright; on its side the title ran off the bottom and END TURN lay across your hand. One picture and three words stand over it now (J457, J458, J459, found by Gemini).
+- **Nothing is lost under it.** Your game waits where it was, at the same decision, and is there when the phone is upright. A clock does not wait: turning the phone is not a time-out.
+- Tablets, computers and an open keyboard never see it.
+
 ## v9.67 — First things first
 
 - **A table that waits for you comes first.** If you left a friend's game, "Back to your table" is the big button on the title, not the second one (J448).

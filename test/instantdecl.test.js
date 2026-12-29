@@ -5,7 +5,7 @@
    A card a GRANT frees to instant speed (Iyslander's blue non-attack actions
    from the arsenal) reaches `effects.playAtSpeed` with its answers riding on
    the state; these drive that body. The classic board's own doors were drilled
-   here until R4a (docs/RELICS.md); at the table the question is judge.maybeFuse's.
+   here until R4a (docs/archive/RELICS.md); at the table the question is judge.maybeFuse's.
    ====================================================================== */
 const test = require("node:test");
 const assert = require("node:assert/strict");

@@ -1,7 +1,7 @@
 # Server lean — the browser plays, the server keeps score
 
-**Status: PLAN (user, 2026-12-03). Nothing here is built.** This is the reference for every server-side decision
-from now on. Read it with `SUPABASE.md` (what Supabase is for) and `ROADMAP-MULTIPLAYER.md` (the phases).
+**Status: the plan as ruled (user, 2026-12-03). What is built of it, and what is open: `docs/MULTIPLAYER.md`.** This is the reference for every server-side decision
+from now on. Read it with `SUPABASE.md` (what Supabase is for) and `docs/archive/ROADMAP-MULTIPLAYER.md` (the first plan's phases).
 
 ## The ruling
 
@@ -35,7 +35,7 @@ becomes the DISPUTE REPLAYER (the same bundle, `tools/supabase-bundle.js`, run o
 
 ## How hands stay hidden without a server referee
 
-`ROADMAP-MULTIPLAYER.md` fact 4 said ranked needs the server to hold the authoritative state. This plan replaces
+`docs/archive/ROADMAP-MULTIPLAYER.md` fact 4 said ranked needs the server to hold the authoritative state. This plan replaces
 that with **commit, play, reveal, audit** — and should update that fact when built:
 
 1. **Commit.** Each seat makes a private seed, shuffles ITS OWN deck with it, and sends only a hash of the seed
@@ -63,7 +63,7 @@ another tab as a helper; we do not engineer around it.
 Draft: G ban, P ban, G ban, P ban, G pick, P pick, G pick, P pick, G pick, P pick. Each player may make ONE mirror
 pick (picking a hero the foe already holds). 10 s secret choice of 1 of your 3 (timeout = your most-played of the
 three) → reveal → turn order → 1 min sideboard (presets + recommendations). **Rock-paper-scissors is RETIRED for
-now (user, 2026-12-03)**: the flip decides; `ROADMAP-MULTIPLAYER.md`'s 2026-11-07 RPS plan is superseded.
+now (user, 2026-12-03)**: the flip decides; `docs/archive/ROADMAP-MULTIPLAYER.md`'s 2026-11-07 RPS plan is superseded.
 
 **Tournament (ranked).** 4 or 8 players, single elimination, 2 or 3 Bo1 rounds, one champion. The whole group
 drafts together: NO mirror limit (8 players x 3 picks would exceed the hero pool anyway), each player has 1 ban

@@ -15,8 +15,8 @@
      the TABLE     judge.reduce: play The Suspense is Killing Me (an aura),
                    Carapace's sheet opens, confirm it with no resource floating;
      the TRAINER   its own commit funnel (`setG`) and its own `promptConfirm`
-                   handler, cut verbatim out of index.html
-                   (test/helpers/trainerfunnel.js), around the shared body.
+                   handler, cut verbatim out of the old index.html,
+                   around the shared body (gone with that page, v9.66).
    Sabotage: the check reads QA's reported order as wrong, and a body that logs
    the payment early (the v5.96 order) fails both drills. */
 const test = require("node:test");

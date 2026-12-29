@@ -1741,8 +1741,7 @@ function makeEffects(ctx){
              second-person ledger in `judge.test.js` scans string and
              template literals, so a `/^you$/` inside the backticks counts
              as a second-person feed line. Reword rather than weaken the
-             scan; same discipline as `html-balance.test.js`'s
-             pre-neutralize list. */
+             scan. */
           const _dv = isSecondPerson(act(n).name) ? "discard" : "discards";
           n = L(n, `${srcName}: ${act(n).name} ${_dv} ${take.map(c=>c.name).join(", ")} — ${act(n).hand.length} left in hand.`);
           /* AND THE SHARED DISCARD EVENT, which v3.61 left behind (v3.70).
@@ -8815,8 +8814,7 @@ function makeEffects(ctx){
        (The field names are deliberately not written out here: the guard
        in `reactions.test.js` scans this body's RAW SOURCE, comments
        included, so prose naming them reads as a lookup. Reword the prose
-       rather than weakening the scan — the same discipline
-       `html-balance.test.js`'s pre-neutralize list follows.)
+       rather than weakening the scan.)
 
        THE GATE IS ABOUT THE ATTACK, not the defender — `pend.card` must
        be the kind of swing the line names, read through the one matcher.

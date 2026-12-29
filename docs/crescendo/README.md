@@ -141,6 +141,7 @@ All applied in v7.25.
 | `ui-flow-drive.js` | every screen before and after a game (`--only boxes\|modes\|…`; `--only modes --mode "server clock"` = the ranked clock, `--mode rejoin` = Back to your table) |
 | `ui-circuit-drive` `ui-result-drive` | The Circuit · the KO and the result sheet |
 | `ui-mat-drive` `ui-safe-drive` `ui-desktop-drive` | 29 phone sizes · the icon's insets · a wide window |
+| `ui-sideways-drive` | a phone held sideways is asked to turn, and nothing else is; the game is as it was after |
 | `ui-small-drive` | the last row, the long names, the portrait's ring, the red reason, at 320 px and up |
 | `ui-link-drive` `ui-draft-drive` `ui-round-drive` `ui-ranked-drive` `ui-pub-drive` `ui-ends-drive` | two real phones (`--pipe` = no direct line; ranked `--part 1\|2\|3`) |
 | `ui-rope-drive` `ui-learn-drive` `ui-front-drive` `ui-hero-drive` | the practice clock · the tutorial · the opening and the title · the hero sheet |

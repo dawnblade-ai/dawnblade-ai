@@ -144,3 +144,20 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .btn.fit15 .chlab{white-space:normal;text-wrap:balance;text-align:center}
 .btn.sec.cancel{width:auto;padding:0 16px;gap:6px}
 
+/* =============================== HELD SIDEWAYS =============================== */
+/* The game is drawn for a phone held upright (PHONE rule 20). Lying down, the title ran off the glass and END TURN lay on the hand (J457 to J459), so
+   one picture and one line cover everything. The game stays where it is underneath, at the same decision, with every clock running; `visibility` keeps
+   its taps, its focus and a screen reader away until the phone is upright again.
+   WHAT A PHONE IS: a finger, and a SCREEN whose short side is under 500 px. Apple gives the screen's sizes as if upright always, others turn them with
+   the phone, so either may be the short one. A window is never asked: a tablet or a computer has a tall screen however short its window.
+   WHAT LYING DOWN IS: wider than tall AND 500 px wide: an open keyboard can leave an upright phone wider than tall, never that wide. */
+.upright{display:none}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:500px) and (max-device-width:500px),
+       (pointer:coarse) and (orientation:landscape) and (min-width:500px) and (max-device-height:500px){
+  #app{visibility:hidden}
+  .upright{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;margin:0;
+    background:var(--mat-bg);color:var(--ink-0);font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;touch-action:none}
+  .upright svg{width:96px;height:96px;color:var(--you)}
+}
+@media (prefers-reduced-motion:no-preference){.upright svg{animation:upright 1.1s .5s cubic-bezier(.3,.9,.3,1) both}}
+@keyframes upright{from{transform:rotate(-90deg)}to{transform:none}}

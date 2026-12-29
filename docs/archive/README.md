@@ -32,3 +32,9 @@ replaced it.
 | `UI-GUIDE.md` | the classic board's screen guide (moved at v9.67) | `docs/crescendo/README.md` |
 | `TABLE-TALK.md` | the design mission before CRESCENDO; the announcer began here (moved at v9.67) | `docs/crescendo/BRIEF.md` |
 | `ENGINE-README.md` | `engine/README.md`, written at v2.20 (moved at v9.67) | `CLAUDE.md` "Engine map", `ARCHITECTURE.md` |
+| `ROADMAP-MULTIPLAYER.md` | the 2026-07-26 plan for online play; engine comments cite its phases (moved at v9.68) | `docs/MULTIPLAYER.md`, `SERVER-LEAN.md` |
+| `DESKTOP-TASKS.md` | what the sandbox could not reach; left over: reading fabtcg.com's own ban announcements (moved at v9.68) | `docs/TESTER-JOB-AID.md`; `tools/silver-age.js` |
+| `GRAPHICS-PLAN.md` `UX-ROADMAP.md` | two plans for the classic board's look (moved at v9.68) | `docs/crescendo/README.md` |
+| `TABLE-TALK-FLOW.html` | Table Talk's mock of the screens before a game (moved at v9.68) | `docs/crescendo/SCREENS-FLOW.md` |
+| `progress/` | notes per version, v6.01 to v6.35 (moved at v9.68) | `CHANGELOG.md` |
+| `RELICS.md` | how the classic board left, step by step, and where each of its drills went (moved at v9.68) | done |

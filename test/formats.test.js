@@ -49,8 +49,8 @@ test("the Silver Age block is either pending or a sourced list of real pool card
   const names = poolNames();
   assert.ok(names.size > 300, "the pool scan found almost nothing, so it cannot vouch for a name");
   if(sa.banned === null){
-    assert.match(sa.pending, /DESKTOP-TASKS\.md/, "a pending block must name where the work lives");
-    assert.ok(fs.existsSync(path.join(__dirname, "..", "DESKTOP-TASKS.md")));
+    assert.match(sa.pending, /docs\/archive\/DESKTOP-TASKS\.md/, "a pending block must name where the work lives");
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "docs", "archive", "DESKTOP-TASKS.md")));
   } else {
     assert.ok(Array.isArray(sa.banned) && sa.banned.length > 0,
       "an empty list claims nothing is banned — leave it null until it is recorded");

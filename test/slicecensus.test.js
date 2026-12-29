@@ -69,8 +69,7 @@ const unq = s => s.replace(/\\"/g, '"').replace(/\\\\/g, "\\").replace(/\\n/g, "
    own: REWORD THE PROSE, never weaken the scan. Stripping comments instead
    was tried and cost a legitimate row: `phasebar.test.js` anchors on a
    literal that IS a block-comment divider, so a crude stripper eats the
-   ANCHOR — which is exactly what `html-balance.test.js`'s pre-neutralize
-   list exists for. Writing that divider out here closed THIS comment early
+   ANCHOR. Writing that divider out here closed THIS comment early
    and the file stopped parsing, which is the orphaned-terminator bug that
    shipped in v2.27 and broke the page, inside a note about stripping
    comments. A future drill that documents this shape will be reported as

@@ -143,3 +143,21 @@ font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:v
 .btn.fit15{font-size:16px;line-height:17px;letter-spacing:.05em}
 .btn.fit15 .chlab{white-space:normal;text-wrap:balance;text-align:center}
 .btn.sec.cancel{width:auto;padding:0 16px;gap:6px}
+
+
+
+
+
+
+
+
+.upright{display:none}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:500px) and (max-device-width:500px),
+(pointer:coarse) and (orientation:landscape) and (min-width:500px) and (max-device-height:500px){
+#app{visibility:hidden}
+.upright{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;margin:0;
+background:var(--mat-bg);color:var(--ink-0);font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;touch-action:none}
+.upright svg{width:96px;height:96px;color:var(--you)}
+}
+@media (prefers-reduced-motion:no-preference){.upright svg{animation:upright 1.1s .5s cubic-bezier(.3,.9,.3,1) both}}
+@keyframes upright{from{transform:rotate(-90deg)}to{transform:none}}

@@ -163,7 +163,7 @@ for (const g of GROUPS) {
 }
 
 /* ── the verdict ──────────────────────────────────────────────────────────
-   CODE is engine/ alone (the classic page left the corpus at R4a, docs/RELICS.md): a citation there is a rule the game RUNS ON.
+   CODE is engine/ alone (the classic page left the corpus at R4a, docs/archive/RELICS.md): a citation there is a rule the game RUNS ON.
    A citation in docs alone is a rule we have written about; it costs nothing
    to restate and nothing turns red either way, so it is neither guarded nor
    at risk — it is filed apart rather than counted as a gap. */

@@ -2,9 +2,9 @@
 
 Every CRESCENDO screen obeys these rules. Each has a **why** (what broke or would break on an iPhone in Safari)
 and a **check** (how a drill proves it). "Static" checks run in `npm test` with no browser
-(`test/ui-phone.test.js`); "drive" checks run in `tools/ui-drive.js` on Chromium **and** WebKit across the matrix in
+(`test/ui-glass.test.js`, `test/ui-sync.test.js`); "drive" checks run in `tools/ui-drive.js` on Chromium **and** WebKit across the matrix in
 `FRAMEWORK.md` §5 (375×548 · 393×660 · 430×932 · standalone 393×852 with safe areas). Evidence for the rules
-that fix a *current* defect is cited as `index.html:line`.
+that fixed a defect is cited as `index.html:line`: the classic board at v7.x, gone since v9.66 (git keeps it).
 
 The platform: iPhone Safari, WebKit, toolbars showing (visible ≈ 393×660, SE ≈ 375×548), sometimes standalone.
 Calibrate to the user's device with `docs/crescendo/probe.html`.
@@ -164,12 +164,12 @@ Calibrate to the user's device with `docs/crescendo/probe.html`.
     renders and plays.
 
 20. **Orientation:** portrait is the design; landscape shows a single "turn your phone" state (no half-broken
-    layout) and never loses game state. *Check:* drive — 660×393 shows the rotate state, no interactive
-    elements outside it; rotating back restores the same DOM.
+    layout) and never loses game state. **Built at v9.68** (`ui/shell.css` "HELD SIDEWAYS", CSS alone): a finger, a screen whose
+    short side is under 500 px, wider than tall. Clocks run on under it. *Check:* `tools/ui-sideways-drive.js`.
 
 ## Hygiene that keeps the rules true
 
-21. **Every rule above has its drill in `test/ui-phone.test.js` (static) or `tools/ui-drive.js` (drive) before a
+21. **Every rule above has its drill in a `test/ui-*.test.js` (static) or `tools/ui-drive.js` (drive) before a
     screen ships;** a drill that cannot run on WebKit says so loudly (exit code, message) and is never counted as a
     pass. Sabotage each new drill once (as `CLAUDE.md` requires) and confirm it fails.
 

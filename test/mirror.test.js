@@ -231,7 +231,7 @@ test("engine/effects.js states no PHASE — that is the whole of the split", () 
   const raw = fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8");
   /* Comments are stripped first: this module's prose is ABOUT the phases it
      used to write, so a scan that reads them reports the bug it documents.
-     Same discipline as sync.test.js's and html-balance.test.js's. */
+     Same discipline as sync.test.js's. */
   const code = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
   const writes = code.match(/mode\s*:\s*"|\.mode\s*=\s*"/g) || [];
   assert.deepEqual(writes, [],

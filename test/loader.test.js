@@ -57,8 +57,7 @@ const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /* The object literal containing `anchor`, as {key: expression}. Comments
    are stripped FIRST — one of these blocks contains a `{` inside its
-   prose, and a brace counter that cannot see that is the same hazard
-   `html-balance.test.js` documents. */
+   prose, and a brace counter cannot see that. */
 function fieldMap(src, anchor){
   const clean = stripComments(src);
   const i = clean.indexOf(anchor);

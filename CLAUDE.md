@@ -40,7 +40,7 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
   play.html back: it loops; never log the hash; `tools/ui-door-drive.js`). Reference: `docs/crescendo/README.md` (file map, THE DRIVES, UI questions).
 - Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `CR-COVERAGE.md` (`tools/cr-census.js` over `data/cr.js`, `tools/pin-cr.js`) `STACK.md` `SWEEP.md` `WITNESS.md`+`witness.json` (`tools/witness.js`).
   Reference: `ARCHITECTURE.md`, `POLISH.md` (quality bar), `TORCH.md` (rules/lore), `HIDDEN-HANDS.md` (what each seat may
-  see), `DESKTOP-TASKS.md`. Plans: `ROADMAP-*.md`, `SUPABASE.md`, `docs/RELICS.md` (how the old board left).
+  see). Plans: `ROADMAP-NEWDECKS.md`, `SUPABASE.md`. Finished ones: `docs/archive/` (its README says what replaced each).
 
 ## The one hard constraint — no bundler, and one build step
 

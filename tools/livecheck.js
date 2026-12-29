@@ -7,7 +7,7 @@
    Nothing is served locally: the LIVE page, its scripts and its CDNs, the live function, the real Realtime socket.
    (a) fetches the live page: its APP_VER and DATA_VER; index.html must send you on, and every <script src> play.html names must answer 200;
    (b) GETs the server table function's health and compares its build with the page's  v<APP_VER> · <DATA_VER>;
-   (c) TWO PAIRS of phones (393x852, four Chromium contexts) on the live play.html, side by side, by the page's own buttons (R2 of docs/RELICS.md):
+   (c) TWO PAIRS of phones (393x852, four Chromium contexts) on the live play.html, side by side, by the page's own buttons (R2 of docs/archive/RELICS.md):
        THE LINK   "Send a friend the link" on one, that very link opened on the other, the rules, the heroes, the throw, the shuffle, then at least
                   --actions moves from EACH seat (default 20). It says which way they met (direct = WebRTC, pipe = the sealed second line;
                   a machine that cannot reach unpkg.com or a UDP road always gets the pipe); at the end both copies must be one game.

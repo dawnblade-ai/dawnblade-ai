@@ -78,7 +78,7 @@ Dawnblade has no 60fps physics loop, so the analogue is **determinism**:
 
 ### 4. IT SOUNDS AND LOOKS LIKE ONE THING
 
-BUILT at v6.50 (sound): `Sfx` in `index.html` synthesizes a hit (low falling
+BUILT at v6.50 (sound): the old board's `Sfx`, today `ui/audio.js`, synthesizes a hit (low falling
 thud), a block (short bright clank) and a prevention (falling hiss) with Web
 Audio, keyed to the engine's link outcome; a ♪ toggle mutes it. It was
 deliberately last — it is the half that ages worst if the foundation moves
