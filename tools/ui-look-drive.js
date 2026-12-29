@@ -40,6 +40,7 @@ async function drive(b, vp){
   const need = (x, ms) => p.waitForSelector(q(x), { timeout: ms || 9000 }), has = x => p.evaluate(x => !!document.querySelector(x), q(x));
   const text = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, sel), all = sel => p.evaluate(s => [...document.querySelectorAll(s)].map(e => e.textContent.replace(/\s+/g, " ").trim()), sel);
   const shot = async n => { if(SHOTS){ fs.mkdirSync(SHOTS, { recursive: true }); await wait(500); await p.screenshot({ path: path.join(SHOTS, `look-${n}-${ENG}-${vp[0]}x${vp[1]}.png`) }); } };
+  const flat = t => t.replace(/\s+/g, " ").trim();   // a space that may not break is still a space
   const words = () => p.evaluate(() => document.querySelector('[data-b="look"]').textContent);
   /* nothing wider than the page, no control under a thumb's 44 px, no words cut */
   const fit = async what => { const x = await p.evaluate(() => { const root = document.querySelector('[data-b="look"]'), W = root.getBoundingClientRect(), out = []; root.querySelectorAll("*").forEach(e => { const r = e.getBoundingClientRect(), n = e.dataset && e.dataset.b || e.className || e.tagName; if(!r.width) return;
@@ -67,7 +68,7 @@ async function drive(b, vp){
     for(const i of [0, Math.floor(C.turns.length / 2), C.turns.length - 1]){
       const at = await p.evaluate(([i, n, scale]) => { const e = document.querySelector('[data-b="look-chart"]'); const y = e.closest('[data-b="look-body"]'); y.scrollTop += e.getBoundingClientRect().top - y.getBoundingClientRect().top - y.clientHeight / 2; const r = e.getBoundingClientRect(); return [r.left + (i + .5) * r.width * scale / n, r.top + r.height / 2]; }, [i, C.turns.length, L.BOX.plot / L.BOX.w]); await p.mouse.click(at[0], at[1]); await wait(120);
       const t = C.turns[i], g = L.grouped(t.hits); ok(+await p.getAttribute(q("look-turn"), "data-turn") === t.turn, "a tap on the chart is turn " + t.turn);
-      const li = await all(q("look-hit") + " small"); ok(li.length === g.length && g.every((h, k) => li[k].endsWith(L.hitWords(h))), "turn " + t.turn + ": " + (li.join(" | ") || await text(".lk-turn .lk-p")));
+      const li = await all(q("look-hit") + " small:not(.gf)"); ok(li.length === g.length && g.every((h, k) => li[k].endsWith(flat(L.hitWords(h)))), "turn " + t.turn + ": " + (li.join(" | ") || await text(".lk-turn .lk-p")));
       ok((await text(q("look-life"))).includes("you " + t.life[0] + " life, " + foe + " " + t.life[1]), await text(q("look-life"))); await fit("turn " + t.turn); await shot("turn-" + t.turn);
     }
     await tap("turn-back"); ok(+await p.getAttribute(q("look-turn"), "data-turn") === C.turns[C.turns.length - 2].turn, "one turn back"); await tap("turn-on"); ok(await p.evaluate(s => document.querySelector(s).disabled, q("turn-on")), "no turn after the last");
@@ -86,7 +87,7 @@ async function drive(b, vp){
     const said = await words(); await tap("look-tab-stats"); ok(!/coach|review|grade|mistake|should|undefined|null|NaN|uid/i.test(said + await words()), "no verdicts and no loose ends in the words");
     /* 5b: Highlights, each the count's own */
     await tap("look-tab-moments"); await need("look-moments"); const want = M.momentsOf(C, foe), ms = await p.evaluate(() => [...document.querySelectorAll('[data-b="look-moment"]')].map(e => [e.querySelector(".k").textContent, e.querySelector("b").textContent, e.querySelector("p").textContent].join("|")));
-    ok(ms.length && ms.join("\n") === want.map(m => [m.k.join(" · ") + " · Turn " + m.turn, m.title, m.say].join("|")).join("\n"), "Highlights: " + ms.join("  /  ")); await fit("Highlights"); await shot("moments"); await tap("look-tab-stats");
+    ok(ms.length && flat(ms.join("/")) === flat(want.map(m => [m.k.join(" · ") + " · Turn " + m.turn, m.title, m.say].join("|")).join("/")), "Highlights: " + ms.join("  /  ")); await fit("Highlights"); await shot("moments"); await tap("look-tab-stats");
     /* 6 */
     const t = C.turns.filter(t => t.at)[1] || C.turns.find(t => t.at); while(+await p.getAttribute(q("look-turn"), "data-turn") > t.turn) await tap("turn-back"); await tap("look-try");
     await p.waitForFunction(n => window.DawnUIApp.session() && window.DawnUIApp.session().replay().actions.length === n, t.at.i, { timeout: 9000 }); await wait(400); ok(/^last time/i.test(await text(q("coach-call")) || ""), "Play from here: seated at turn " + t.turn + ", choice " + t.at.i + "; " + await text(q("coach-call")));

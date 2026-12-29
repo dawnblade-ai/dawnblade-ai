@@ -145,7 +145,8 @@ test("the last move, then the page died: the slot stands until the SERVER has se
   try {
     await T.play(8); const real = env0.DawnLobby.deckReveal; await T.turnOf(1);
     /* the winner's page dies before its deck is opened */
-    const wire = A.s.session(); assert.equal(B.s.submit({t: "concede"}), null); await until(() => wire.state().over, "over on both"); A.s.dispose();
+    /* closed in the very step that ends the game on it: polled for, a stalled machine let the server settle first, and the slot was gone already */
+    let died = false; A.s.subscribe(g => { if(g.over && !died){ died = true; A.s.dispose(); } }); assert.equal(B.s.submit({t: "concede"}), null); await until(() => died, "over on both");
     assert.ok(real && A.slot(), "a game that is over but not settled is still kept"); A.s.forget(); assert.ok(A.slot(), "leaving the result does not drop it either");
     await A.open(true); const heard = []; A.s.subscribe(g => heard.push(g.over && g.over.how)); const r = await T.settled(); assert.deepEqual([r.winner, r.how], [0, "concession"]); assert.equal(heard[0], "concession");
     await until(() => !A.slot() && !B.slot(), "and then it goes");
