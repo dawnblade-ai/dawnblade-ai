@@ -456,7 +456,7 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 |---|---|---|---|
 | L1 | the opening (a tribute, the history, the mission), a quiet title, short menus, the player's colors | opus · high | ✅ v9.60, v9.61 |
 | L2 | the table, the Circuit, the result and Look back say less; one or two things to find | opus · medium | ✅ v9.62 (words down 19%, not a third) |
-| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · R3 ✅ v9.64 (`data/site.js`) · R4 ✅ v9.65 (the drills play the live page) · R5a ✅ v9.66 (the old board is gone, its links live on) · R5b ✅ v9.67 (the sweep) · R6 (old plans to the archive) is left |
+| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · R3 ✅ v9.64 (`data/site.js`) · R4 ✅ v9.65 (the drills play the live page) · R5a ✅ v9.66 (the old board is gone, its links live on) · R5b ✅ v9.67 (the sweep) · R6 ✅ v9.68 (old plans to the archive; built, see QUEUE.md for whether it is live). **L3 is done, and PART 12 with it** |
 | L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | ✅ v9.63 |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
@@ -554,3 +554,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-29 NZ (CEO, L3 step R3, v9.64): the version and the lists are one file. CEO defaults, the user may overrule: the opening waits while a table or a saved game does; the title's sword keeps a half-length button (J416).
 2026-12-29 NZ (CEO, L3 step R4b, v9.65): the last eleven drills left the classic board. CEO defaults, the user may overrule: a refusal stands in the middle of the screen; no recovery sheet until ranked opens; R5 is two threads.
 2026-12-30 NZ (CEO, L3 step R5a, v9.66): `index.html` is a small redirect. CEO defaults, the user may overrule: every old link opens the new page, a table link included; the weekly tap sweep of the old board is gone; the tester's five small faults go before the sweep.
+2026-12-30 NZ (CEO, v9.68 and L3 step R6): a phone on its side is asked to turn; the old plans are archived. CEO defaults, the user may overrule: the game stays upright-only; a clock runs on under the picture.
