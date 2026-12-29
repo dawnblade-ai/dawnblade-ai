@@ -108,7 +108,7 @@ if(!o||o.kind !==KIND)return{ok:false,why:"That file is not a Dawnblade backup."
 if(o.v !==V)return{ok:false,why:"That backup was made by a newer Dawnblade. Update the page and try again."};
 var rec=I().cleanRec({v:V,secret:o.secret,name:o.name,created:o.created,welcomed:true});
 if(!rec)return{ok:false,why:"That backup is damaged: its player ID cannot be read."};
-return{ok:true,rec:rec,circuit:o.circuit&&typeof o.circuit==="object"?o.circuit:null,kept:cleanKept(o.kept)};
+return{ok:true,rec:rec,circuit:o.circuit&&typeof o.circuit==="object"&&!Array.isArray(o.circuit)?o.circuit:null,kept:cleanKept(o.kept)};
 }
 
 

@@ -563,5 +563,5 @@ html[data-band="compact"] .cbrk{right:auto;left:var(--gut);top:26px}
 @keyframes coachpt{50%{box-shadow:var(--e2),0 0 0 3px var(--brass),0 0 4px 0 var(--brass)}}
 @media (prefers-reduced-motion:reduce){.cd.coachpt{animation:none}}
 /* J384: a phone under 375 px: a nine-letter name made its half wider than its bar, which pushed the medal aside and the hand count off the glass */
-@media (max-width:374px){.nm{letter-spacing:0;padding:0 0 0 calc(var(--bout-overlap) + 3px);margin-right:-7px}.side.opp .nm{padding:0 calc(var(--bout-overlap) + 3px) 0 0;margin:0 0 0 -7px}}
-@media (max-width:339px){.nm{letter-spacing:-.075em}}   /* J395 */
+@media (max-width:374px){.nm{letter-spacing:0;padding-right:0;margin-right:-7px}.side.opp .nm{padding-left:0;margin:0 0 0 -7px}}
+@media (max-width:339px){.nm{letter-spacing:-.1em;padding-left:calc(var(--bout-overlap) + 5px)}.side.opp .nm{padding-right:calc(var(--bout-overlap) + 5px)}}   /* J395; J451: a px and a half past the ring */

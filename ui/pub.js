@@ -168,7 +168,7 @@ function Bell(p){
   var w = r.k === "missed" ? ["You missed somebody", r.search ? "An opponent was found and nobody answered, so the search has ended." : "They knocked and nobody answered, so your table came off the list."]
     : r.k === "gone" ? r.search ? ["The other player is gone", "They left before the first card. Look again from Multiplayer."] : ["Your table has closed", "The connection was lost. Open it again from Multiplayer."]
     : [r.k === "link" ? "Your friend is here" : r.k === "search" ? "An opponent is here" : called(r.name) + " is here", (r.ranked ? "This is a ranked game. " : "") + (p.playing ? "Sit down with them? Your practice game is kept." : "Sit down with them?")];
-  return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-label=${w[0]}>
+  return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-modal="true" aria-label=${w[0]}>
     <span class="grab"></span><h2>${w[0]}</h2><p>${w[1]}</p>
     ${n != null ? html`<div class="btime" role="timer" data-b="bell-time"><i style=${"width:" + (r.ms ? Math.max(0, Math.min(100, (r.till - Date.now()) / r.ms * 100)) : 0).toFixed(1) + "%"}></i><b>${n}</b></div>` : null}
     <div class="brow">${note ? html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>All right</button>${r.k === "missed" && !r.search ? html`<button class="btn" disabled=${!up[0]} data-tap data-b="bell-again" onClick=${p.onAgain}>Open it again</button>` : null}`

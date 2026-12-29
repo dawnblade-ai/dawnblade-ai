@@ -244,6 +244,9 @@ var last=readLast(),key=last&&catalog.byKey(last.hero)?last.hero:(catalog.list()
 
 
 var fresh=!last&&!p.resume&&!p.back;
+
+var cta=function(id,text,on,say,sec){return html`<button class=${"btn" +(sec?" sec back":"")} data-tap data-b=${id} aria-label=${say||null} onClick=${on}><${Sheen}/>${text}</button>`;};
+var single=function(sec){return cta("play","Single player",p.onPlay,null,sec);},first=function(k){return firstName((catalog.byKey(k)||{}).n||"");};
 return html`<div class=${"scr f1" +(fresh?" fresh":"")} data-b="title">
     <div class="bg"><div class="sunglow"></div><div class="sun"></div>
       <svg class="rays" viewBox="-210 -210 420 420" aria-hidden="true"><g stroke="#F2C66E" stroke-width="1.2" stroke-linecap="round" opacity=".55"><path d="M0 -96V-196M0 96V196M68 -68L138 -138M-68 -68L-138 -138M68 68L138 138M-68 68L-138 138"/><path d="M37 -89L75 -181M-37 -89L-75 -181M89 -37L181 -75M-89 -37L-181 -75M89 37L181 75M-89 37L-181 75M37 89L75 181M-37 89L-75 181" opacity=".5"/></g><circle r="88" fill="none" stroke="#D8A23E" stroke-opacity=".35" stroke-width="1.2"/></svg></div>
@@ -261,7 +264,10 @@ return html`<div class=${"scr f1" +(fresh?" fresh":"")} data-b="title">
         ${p.who?html`<button class="whochip" data-tap data-b="who-chip" aria-label="Who's playing: your name, your player ID and your backup" onClick=${p.onWho}><span class="nmx">${p.who.name||"Player"}</span></button>`:null}
         <span class="turn" aria-hidden="true"><${Ico} n="next"/></span>
       </div>
-      <div class="cta">${p.resume?html`<button class="btn" data-tap data-b="resume" aria-label=${"Resume your game: " + firstName((catalog.byKey(p.resume.hero)||{}).n||"")+ " against " + firstName((catalog.byKey(p.resume.foe)||{}).n||"")} onClick=${p.resume.go}><${Sheen}/>Resume</button>${p.mine?html`<button class="btn sec back" data-tap data-b="my-table" onClick=${p.onMine}><${Sheen}/>${p.mine}</button>`:html`<button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>`}`:fresh?html`<button class="btn" data-tap data-b="lead-tut" aria-label="Start here: the Tutorial, a mirror match with the coach at your side" onClick=${p.onTrain}><${Sheen}/>Tutorial</button><button class="btn sec back" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>`:html`<button class="btn" data-tap data-b="play" onClick=${p.onPlay}><${Sheen}/>Single player</button>${p.back?html`<button class="btn sec back" data-tap data-b="back-table" aria-label=${"Back to your table " + p.back.code} onClick=${p.onBack}><${Sheen}/>Back to your table</button>`:p.mine?html`<button class="btn sec back" data-tap data-b="my-table" onClick=${p.onMine}><${Sheen}/>${p.mine}</button>`:html`<button class="btn sec back" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`}`}</div>
+      <div class="cta">${p.back?cta("back-table","Back to your table",p.onBack,"Back to your table " + p.back.code)
+:p.resume?cta("resume","Resume",p.resume.go,"Resume your game: " + first(p.resume.hero)+ " against " + first(p.resume.foe))
+:fresh?cta("lead-tut","Tutorial",p.onTrain,"Start here: the Tutorial, a mirror match with the coach at your side"):single()}
+        ${p.mine&&!p.back&&!fresh?cta("my-table",p.mine,p.onMine,null,true):p.back||p.resume||fresh?single(true):cta("multi","Multiplayer",p.onMulti,null,true)}</div>
       <div class="row3">${fresh?null:html`<button class="link" data-tap data-b="circuit" onClick=${p.onCircuit}><${Sheen}/>The Circuit</button>`}
         ${fresh||(p.resume&&!p.mine)?html`<button class="link" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`:null}<button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Sheen}/>Learn</button></div>
       <div class="foot" data-b="notice">Fan-made. Not affiliated with Legend Story Studios</div>

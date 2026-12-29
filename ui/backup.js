@@ -108,7 +108,7 @@ function importText(text){
   if(o.v !== V) return {ok: false, why: "That backup was made by a newer Dawnblade. Update the page and try again."};
   var rec = I().cleanRec({v: V, secret: o.secret, name: o.name, created: o.created, welcomed: true});
   if(!rec) return {ok: false, why: "That backup is damaged: its player ID cannot be read."};
-  return {ok: true, rec: rec, circuit: o.circuit && typeof o.circuit === "object" ? o.circuit : null, kept: cleanKept(o.kept)};
+  return {ok: true, rec: rec, circuit: o.circuit && typeof o.circuit === "object" && !Array.isArray(o.circuit) ? o.circuit : null, kept: cleanKept(o.kept)};
 }
 /* apply a read backup: the identity is replaced; the campaign record is MERGED (`merge`: a game in both is kept once; an empty
    record takes the backup whole, marks and folded cells included); the rest as the header says. Circuit = ui/circuit.js's API (DawnCircuit). */

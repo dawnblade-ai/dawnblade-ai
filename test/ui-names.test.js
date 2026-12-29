@@ -7,7 +7,7 @@ function tagAt(s, i){ let d = 0; for(let k = i; k < s.length; k++){ if(s[k] === 
 
 test("everything that opens over the page as a dialog says it is one that must be answered", () => {
   let n = 0; const bad = [];
-  for(const [f, s] of files) for(const m of s.matchAll(/<(div|aside|section)\b(?=[^<]*role="dialog")/g)){ const t = tagAt(s, m.index); if(!/role="dialog"/.test(t)) continue; n++; if(!/aria-modal=/.test(t) || !/aria-label/.test(t)) bad.push(f + ": " + t.slice(0, 120)); }
+  for(const [f, s] of files) for(const m of s.matchAll(/<(div|aside|section)\b(?=[^<]*role="(?:alert)?dialog")/g)){ const t = tagAt(s, m.index); if(!/role="(?:alert)?dialog"/.test(t)) continue; n++; if(!/aria-modal=/.test(t) || !/aria-label/.test(t)) bad.push(f + ": " + t.slice(0, 120)); }
   assert.ok(n >= 12, "fixture: the page's dialogs: " + n); assert.deepEqual(bad, []);
 });
 test("every box a player writes in has a name, not only a hint that goes when they write", () => {

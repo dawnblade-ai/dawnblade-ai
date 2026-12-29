@@ -6,6 +6,7 @@
      SELECT   every hero as the foe: its name is whole in the slot and in the record's line
      HAND     its right edge fades while cards wait past it, and only then (J417)
      HEADER   the longest names at the table: the turn medal stands in the middle, the hand count and both portraits are on the glass
+     REASON   why a card cannot be played: two lines at most (J450)
    RUN      node tools/ui-small-drive.js [--engine chromium|webkit] [--vp 320x568]      DEPS as tools/ui-drive.js
    ============================================================ */
 "use strict";
@@ -24,11 +25,15 @@ const NAMES = () => [...document.querySelectorAll('[data-b="sel-rec"] .lab,[data
 const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at(document.querySelector('[data-b="medal"]')), mid = (m.left + m.right) / 2;
   if(Math.abs(mid - innerWidth / 2) > 1.5) bad.push(`the turn medal stands at ${mid}, the middle is ${innerWidth / 2}`);
   for(const e of document.querySelectorAll('[data-b="bout"] .por,[data-b="opp-hn"],[data-b="bout"] .nm')){ const r = at(e); if(r.left < 0 || r.right > innerWidth) bad.push(`${e.dataset.b || e.className} is ${r.left} to ${r.right}`); }
-  /* J395: the numeral and the name beside it, by their ink and not their boxes */
+  /* J395: the numeral and the name beside it, by their ink and not their boxes; J451: the portrait with its ring */
   const ink = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
   for(const side of document.querySelectorAll('[data-b="bout"] .side')){ const n = side.querySelector(".nm"), l = side.querySelector(".life"), p = side.querySelector(".por"); if(!n || !l || !p) { bad.push("a side without its name, life or portrait"); continue; }
     const a = ink(n), b = ink(l), c = at(p), gap = Math.max(b.left - a.right, a.left - b.right), gp = Math.max(c.left - a.right, a.left - c.right);
-    if(gap < 3) bad.push(`"${n.innerText}" stands ${gap.toFixed(1)} px from the life`); if(gp < 1) bad.push(`"${n.innerText}" stands ${gp.toFixed(1)} px from the portrait`); }
+    if(gap < 3) bad.push(`"${n.innerText}" stands ${gap.toFixed(1)} px from the life`); if(gp < 4.5) bad.push(`"${n.innerText}" stands ${gp.toFixed(1)} px from the portrait, whose ring is 3.5 of them`); }
+  /* J450: a refusal of eighty letters is two lines, on the plate the table draws */
+  const peek = document.createElement("div"); peek.className = "peek rs up"; peek.innerHTML = '<span class="reason">Predatory Plating can\'t be activated \u2014 you control nothing with 6 or more power</span>'; document.querySelector(".stage").appendChild(peek);
+  const why = document.createRange(); why.selectNodeContents(peek.firstChild); const lines = new Set([...why.getClientRects()].map(r => Math.round(r.top))).size, pr = at(peek.firstChild); peek.remove();
+  if(lines > 2 || pr.left < 0 || pr.right > innerWidth) bad.push(`the red reason takes ${lines} lines, ${pr.left} to ${pr.right}`);
   /* J417: the row says it goes on exactly while it does */
   const row = document.querySelector('[data-b="handrow"]'), more = () => row.parentNode.classList.contains("more"), past = () => row.scrollWidth - row.clientWidth - row.scrollLeft > 12;
   if(more() !== past()) bad.push(`the hand ${past() ? "goes on" : "ends"}, and the edge ${more() ? "fades" : "does not"}`);

@@ -85,7 +85,7 @@ function Ask(p){
   P.useEffect(function(){ up[1](false); if(!key) return; var x = setTimeout(function(){ up[1](true); }, AWAKE); return function(){ clearTimeout(x); }; }, [key]);
   if(!key) return null;
   var q = st.asked;
-  return html`<div class="scr bellwrap" data-b="takeback"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-label=${q ? p.name + " asks for a move back" : "Asking " + p.name}>
+  return html`<div class="scr bellwrap" data-b="takeback"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-modal="true" aria-label=${q ? p.name + " asks for a move back" : "Asking " + p.name}>
     <span class="grab"></span><h2>${q ? p.name + " asks for a move back" : "Asking " + p.name}</h2><p data-b="takeback-line">${q ? "They " + (q.line || "made a choice") + ". The game would go back to before that." : "Your move comes back if they say yes." + (p.clock ? " The clock stands still." : "")}</p>
     <div class="brow">${q ? html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="takeback-no" onClick=${function(){ p.t.answer(false); }}>No, play on</button><button class="btn" disabled=${!up[0]} data-tap data-b="takeback-yes" onClick=${function(){ p.t.answer(true); }}>Let them</button>`
       : html`<button class="btn sec" data-tap data-b="takeback-off" onClick=${p.t.off}>Never mind</button>`}</div>

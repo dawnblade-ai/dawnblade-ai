@@ -123,7 +123,8 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
    sentence ran off both sides (A Drop in the Ocean, 393x852); the card says which it is with its red ring (tools/ui-drive.js --only states) */
 .peek.rs{left:12px;right:12px;bottom:calc(var(--h-hub) + 12px);display:flex;justify-content:center}
 .peek.rs.up{bottom:calc(var(--h-hub) + var(--ch-hand) + 26px)}
-.reason{text-align:center;text-wrap:balance;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;background:var(--refused);color:var(--ink-inv);padding:5px 8px;border-radius:6px;box-shadow:var(--e2)}
+.reason{text-align:center;text-wrap:balance;font:600 13px/16px var(--f-text);background:var(--refused);color:var(--ink-inv);padding:5px 8px;border-radius:6px;box-shadow:var(--e2)}
+@media (max-width:374px){.reason{font-size:12px;line-height:15px}}   /* J450: a sentence, in the text face: at most two lines for nearly every reason, three for the longest */
 
 /* =============================== BUTTONS =============================== */
 .btn{font:var(--t-btn);letter-spacing:var(--track-btn);text-transform:uppercase;border:0;color:var(--ink-inv);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn-h);min-width:var(--btn-min-w);padding:0 24px;border-radius:var(--r-btn);background:linear-gradient(to bottom,#FBF7EC,#E8E0CC);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 #8f8671,0 8px 16px rgba(0,0,0,.5);position:relative;top:0;flex:none;-webkit-appearance:none;transition:none;touch-action:manipulation;white-space:nowrap}

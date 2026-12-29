@@ -104,6 +104,7 @@ test("whole save: a server seat, a sign-in, the ladder's cache and the full-scre
   for(const k of Object.keys(secret).concat("dawnui.speed", "dawnblade.guide.kayo.dash", "dawnblade.loadout.kayo")) assert.strictEqual(t.getItem(k), null, k + " was written");
   assert.strictEqual(back.secret, o.secret, "the id comes from the file's own field");
   assert.ok(B.importText(J({...o, kept: "junk"})).ok, "a kept that is no map is an empty one");
+  assert.strictEqual(B.importText(J({...o, circuit: []})).circuit, null, "a record that is a list is no record (J449)");
   const old = JSON.parse(text); delete old.kept;
   assert.deepStrictEqual(B.importText(J(old)).kept, {}, "a file from before v9.16 still restores");
 });

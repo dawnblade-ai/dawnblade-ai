@@ -1104,8 +1104,8 @@ async function rejoinJourney(pw, browser, engine, vp, o){
       small: await page.evaluate(() => !!document.querySelector(".f1 .cta small")), prim: await page.evaluate(() => [...document.querySelectorAll(".f1 .btn")].filter(b => !b.classList.contains("sec")).map(b => b.dataset.b)),
       fs: await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-b="back-table"]')).fontSize)), scroll: await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1) };
     want(tb.label === "Back to your table" && tb.aria.includes(code), "the button says " + JSON.stringify(tb.label) + " and names the table to a screen reader");
-    want(tb.btn[3] >= 43.5 && tb.btn[2] >= 200 && inside(tb.btn) && tb.btn[1] >= tb.play[1] + tb.play[3] - 0.5 && tb.btn[1] + tb.btn[3] <= tb.link[1] + 0.5, "it sits between PLAY and the links, a 44+ tap " + JSON.stringify(tb.btn.map(Math.round)));
-    want(!tb.small && tb.prim.join() === "play" && tb.fs >= 11 && !tb.scroll, "PLAY stays the one primary, the sub-line gives way, the page does not scroll");
+    want(tb.btn[3] >= 43.5 && tb.btn[2] >= 200 && inside(tb.btn) && tb.play[1] >= tb.btn[1] + tb.btn[3] - 0.5 && tb.play[1] + tb.play[3] <= tb.link[1] + 0.5, "it stands first, over Single player and the links, a 44+ tap (J448) " + JSON.stringify(tb.btn.map(Math.round)));
+    want(!tb.small && tb.prim.join() === "back-table" && tb.fs >= 11 && !tb.scroll, "it is the one primary, the page does not scroll");
     /* the server is silent when the player taps: an honest answer, a way to try again, the seat kept */
     wd.fault.dead(true);
     await tapB(page, "back-table"); await need('[data-b="waiting-rejoin"]', "tapping it opens the rejoin screen");
@@ -1168,8 +1168,8 @@ async function rejoinTitleFit(pw, browser, engine, vp){
   if(!r.back){ bad.push("no Back to your table on the title"); }
   else {
     if(r.back[3] < 43.5 || r.back[2] < 43.5) bad.push("the button is under 44 " + r.back.map(Math.round));
-    if(r.back[1] < r.play[1] + r.play[3] - 0.5) bad.push("the button overlaps PLAY");
-    if(r.links.some(l => r.back[1] + r.back[3] > l[1] + 0.5)) bad.push("the button overlaps the links");
+    if(r.play[1] < r.back[1] + r.back[3] - 0.5) bad.push("the button is not first, clear of Single player");
+    if(r.links.some(l => r.play[1] + r.play[3] > l[1] + 0.5)) bad.push("Single player overlaps the links");
     if(r.links.some(l => l[3] < 43.5 || l[1] + l[3] > vp[1] + 0.5)) bad.push("a link is under 44 or off screen " + JSON.stringify(r.links.map(l => l.map(Math.round))));
     if(r.band[3] < 90) bad.push("the hero band shrank to " + Math.round(r.band[3]));
     if(r.foot[1] + r.foot[3] > vp[1] + 0.5) bad.push("the footer is off screen");
