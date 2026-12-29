@@ -456,7 +456,7 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 |---|---|---|---|
 | L1 | the opening (a tribute, the history, the mission), a quiet title, short menus, the player's colors | opus · high | ✅ v9.60, v9.61 |
 | L2 | the table, the Circuit, the result and Look back say less; one or two things to find | opus · medium | ✅ v9.62 (words down 19%, not a third) |
-| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · R3 ✅ v9.64 (`data/site.js`) · R4 ✅ v9.65 (the drills play the live page) · R5a ✅ v9.66 (the old board is gone, its links live on) · NOW R5b, then R6 |
+| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · R3 ✅ v9.64 (`data/site.js`) · R4 ✅ v9.65 (the drills play the live page) · R5a ✅ v9.66 (the old board is gone, its links live on) · R5b ✅ v9.67 (the sweep) · R6 (old plans to the archive) is left |
 | L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | ✅ v9.63 |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
