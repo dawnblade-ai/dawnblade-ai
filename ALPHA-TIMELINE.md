@@ -456,7 +456,7 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 |---|---|---|---|
 | L1 | the opening (a tribute, the history, the mission), a quiet title, short menus, the player's colors | opus · high | ✅ v9.60, v9.61 |
 | L2 | the table, the Circuit, the result and Look back say less; one or two things to find | opus · medium | ✅ v9.62 (words down 19%, not a third) |
-| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · NOW R3 |
+| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · R3 ✅ v9.64 (`data/site.js`) · NOW R4a |
 | L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | ✅ v9.63 |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
@@ -551,3 +551,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-29 NZ (CEO, L3 step R1, no release): `docs/RELICS.md`. CEO defaults, the user may overrule: Table Talk goes with the classic board; L4 goes before R2 to R6. (user, the same day: they do not remember what "Make sure the" was; closed.)
 2026-12-29 NZ (CEO, L4, v9.63): a stranger's first ten minutes. CEO defaults, the user may overrule: the first tutorial shows the goal, not the plan; counts and records wait for a first game.
 2026-12-29 NZ (CEO, L3 step R2, no release): the live check left the classic board. Open for R5: play.html has no recovery sheet, the classic page has.
+2026-12-29 NZ (CEO, L3 step R3, v9.64): the version and the lists are one file. CEO defaults, the user may overrule: the opening waits while a table or a saved game does; the title's sword keeps a half-length button (J416).
