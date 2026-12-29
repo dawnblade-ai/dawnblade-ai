@@ -85,6 +85,12 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - The chain's numbered dots carry no word, and screens carry no line saying what to tap when the buttons are named. File it only if you could not tell what a thing does after touching it.
 - An unplayed hero in The Circuit shows no record, and a card in Look back shows its sentence only after its row is tapped.
 
+**v9.65**
+- The hand's right edge is dimmed while more cards wait past it; at the row's end it is clear. A card that cannot be played stays where it is in the hand: the order is the player's (J434).
+- A selected card's name stands over its neighbour's (J430): it is the only name that matters at that moment.
+- A red reason stands in the middle of the screen, not over its card; the card it is about has a red ring.
+- "VISERAI Between Worlds" takes three lines in the hero grid at 320 px: whole and readable is the aim there (J421). On a computer the title's sun behind the N, the arrow under the hero's name (J437, J438) and a card face that ends in "…" (J440, one tap opens it whole) are as drawn.
+
 **The two doors and the bell (v9.46)**
 - The list of open tables is open to everybody since v9.53. A real player may be standing on it: a test table is named so that they can tell ("Test table"), and taken down after.
 - **A table with a password (v9.53):** large and small letters and extra spaces are the same on purpose. After six wrong words in a minute, from everybody together, the table answers "Too many wrong passwords" even to the right one, for up to a minute. A new table starts without a password; the host's word is shown on the standing table because it is there to be told.

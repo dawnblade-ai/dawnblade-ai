@@ -491,37 +491,21 @@ test("every pending kind judge can open has a branch at the table", () => {
   /* +boardcost AT v6.66: an activation's destroy cost with two DIFFERENT cards that
      could pay (Runebleed Robe: a Runechant token or a Runechant of Lust, CR 1.8.8). */
   assert.deepEqual([...kinds].sort(), ["abtarget", "addPay", "bancost", "boardcost", "boost", "charge", "discost", "fuse", "pay", "soulcost", "split", "usurp", "xval"]);
-  const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, "");
-  const htm = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-  const i = htm.indexOf("const kindIs = k =>");
-  assert.ok(i > 0, "the table's pending demux moved — re-anchor this drill");
-  /* 400 -> 460 AT v5.59: the demux gained a ninth `kindIs` line (`soulcost`),
-     and the window is the span those lines occupy, not a claim about them. */
-  /* 460 -> 520 AT v5.72: a tenth `kindIs` line (`abtarget`). */
-  /* 520 -> 560 AT v6.42: an eleventh (`usurp`). */
-  /* 560 -> 600 AT v6.43: a twelfth (`bancost`). */
-  const demux = htm.slice(i, i + 600);
-  for(const k of kinds)
-    assert.ok(demux.indexOf('kindIs("' + k + '")') > 0,
-      'the table must demux "' + k + '" explicitly — a kind with no branch is a screen with no exit');
-  /* AND IT MUST NOT BE A BLACKLIST. */
-  assert.ok(!/kind\s*!==/.test(demux),
-    "whitelist, never blacklist — that is what made a split declaration open a pitch sheet");
-  /* AND EVERY KIND NEEDS A BRANCH IN THE ACTION BAR. Demuxing it into a
-     variable nothing renders is the same dead end wearing a tidier name. */
-  /* ANCHOR FORWARD FROM THE DEMUX, not from the first `actbar` in the
-     file — that one is the TRAINER's, and slicing it looks exactly like
-     the table missing a branch. Fourth time today a guard has pointed at
-     the wrong scope; the fix is always to anchor on something unique to
-     the thing under test. */
-  const bar = htm.slice(i);
-  const branches = bar.slice(0, bar.indexOf("End turn"));
-  for(const k of kinds){
-    const v = k === "pay" ? "pay" : k;
-    assert.ok(new RegExp("[:?]\\s*" + v + "\\s*\\?").test(branches),
-      "the action bar must have a branch for " + k + " — a kind demuxed and never rendered "
-      + "is the same screen with no exit");
+  /* the live page's sheet for such a question (ui/panels.js `sheetOf`): what it asks in words, and a button for the kind's own answer. The payment is not a
+     sheet (test/ui-table.test.js "a payment"), and that every move the judge lists has a button is test/ui-reach.test.js's.
+     SABOTAGE: a kind taken out of `candidates` or of `ASKS` -> red. */
+  const PN = require("../ui/panels.js"), card = {name: "Asker", uid: "ASK", pitch: 1, cost: 1, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""};
+  const side = () => ({hand: [card], deck: [], arsenal: [], pitch: [], grave: [], banish: [], soul: [], board: [], gear: [], hp: 20});
+  for(const kind of kinds){
+    if(kind === "pay") continue;
+    const v = {sides: [side(), side()], pending: {seat: 0, kind, card}}, sh = PN.sheetOf(v, {seat: 0, legal: () => null, moves: [], coach: false});
+    assert.ok(sh && /^[A-Z].*\.$/.test(sh.hint), kind + " is asked in a sentence: " + JSON.stringify(sh && sh.hint));
+    const own = sh.items.filter(x => x.act.t === kind);
+    assert.ok(own.length > 0, kind + " has no button: a screen with no exit");
+    for(const x of own) assert.ok(x.label && !/undefined|null/.test(x.label), kind + ": a button without words: " + JSON.stringify(x));
+    assert.equal(PN.sheetOf(v, {seat: 1, legal: () => null, moves: [], coach: false}), null, kind + " is not asked of the other seat");
   }
+  assert.equal(PN.sheetOf({sides: [side(), side()], pending: {seat: 0, kind: "pay", card}}, {seat: 0, legal: () => null, moves: []}), null, "a payment is not a sheet");
 });
 
 test("every pending kind judge can open is one it also names in ACTIONS", () => {
@@ -534,22 +518,19 @@ test("every pending kind judge can open is one it also names in ACTIONS", () => 
 
 /* ---- 9. THE FACE IS TURNED TO BE READ ------------------------------- */
 
-test("a split card is rendered rotated, and only a split card", () => {
-  /* The database ships the art PORTRAIT with its content sideways, so it
-     is turned to be read. -90deg (counter-clockwise) is upright; +90deg
-     comes out upside down, which was checked by rendering both rather
-     than reasoned about. */
-  const htm = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.match(htm, /const hz = DawnParser\.isSplit\(card\);/,
-    "CardFrame must ask the ONE reader — nothing here may test for `//`");
-  assert.match(htm, /\.cfw\.hz>img[^}]*rotate\(-90deg\)/,
-    "counter-clockwise: +90deg renders the card upside down");
-  /* THE ASPECT AND THE TWO CALCS MUST AGREE, or the face is cropped: the
-     image box is the frame's own dimensions swapped. */
-  const m = htm.match(/\.cfw\.hz\{--hzr:([\d.]+);aspect-ratio:var\(--hzr\)/);
-  assert.ok(m, "the rotated frame must set --hzr and use it as the aspect");
-  assert.ok(Math.abs(+m[1] - 763 / 546) < 0.005,
-    "--hzr is the card's real aspect the other way up (546x763)");
-  assert.match(htm, /width:calc\(100% \/ var\(--hzr\)\);height:calc\(100% \* var\(--hzr\)\)/,
-    "and both derive from it, or the two drift and the art crops");
+test("a split card is drawn turned, and only a split card", () => {
+  /* The database ships the art PORTRAIT with its content sideways, so the big card is turned to be read. -90deg (counter-clockwise)
+     is upright; +90deg comes out upside down, which was checked by rendering both rather than reasoned about. */
+  const pool = require("./helpers/extract").readPool().map(require("../engine/cards.js").mapDbCard);
+  const wrong = pool.filter(c => !!c.hz !== !!P.isSplit({name: c.n, tt: c.tt, ty: c.ty, hz: c.hz, tx: c.tx}));
+  assert.deepEqual(wrong.map(c => c.n), [], "the turned face and the engine's split card are the same cards");
+  assert.equal(new Set(pool.filter(c => c.hz).map(c => c.n)).size, SPLITS.length);
+  const ui = f => fs.readFileSync(path.join(__dirname, "..", "ui", f), "utf8");
+  assert.match(ui("panels.js"), /c\.hz \? "cd hz"/, "the big card asks the card, never its name");
+  const css = ui("table.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.cd\.hz[^{}]*\{[^}]*rotate\(-90deg\)/, "counter-clockwise: +90deg renders the card upside down");
+  /* THE ASPECT AND WHAT IS DRAWN FROM IT MUST AGREE, or the face is cropped: the image box is the frame's own dimensions swapped. */
+  const m = css.match(/--hzr:([\d.]+)/);
+  assert.ok(m && Math.abs(+m[1] - 763 / 546) < 0.005, "--hzr is the card's real aspect the other way up (546x763)");
+  assert.ok((css.match(/var\(--hzr\)/g) || []).length >= 2, "and both sides derive from it, or the two drift and the art crops");
 });

@@ -125,6 +125,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **Why a card can't be played (v9.65, 2026-12-29)** — the red line now stands in the middle of the screen instead of over the card, so a long reason is never cut off. The card keeps its red ring. CEO default, you may overrule.
 - **Say less (v9.62, 2026-12-28)** — sentences that repeated what a screen already shows are gone, and there is one unwritten thing on the table (a tap on bare felt leaves a ring). CEO default, you may overrule any line of it.
 - **Less is more (v9.60, 2026-12-28)** — the opening plays **once per device**, not at every start, so it never stands between you and a game. The sword on the title plays it again. Six colors for your side, five for the table; the other player always stays purple. One color must be found: it opens with your first win as Dorinthea, who carries the Dawnblade.
   Gone: "What is Dawnblade?", the "How do you want to play?" page, the ID on the title. Moved into Fine-tune: Quick pay, the practice clock, the tips.

@@ -90,9 +90,12 @@ var sel=p.sel||[];
 
 if(p.tag==="pick"){
 var max=p.max,min=p.min;
+
+var ranked=max > 1&& /^deck/.test(p.to||"");
 m.items=(p.cards||[]).map(function(c,i){
 var on=sel.indexOf(i)>=0,full=sel.length >=max;
 var it=cardItem(c,i);it.selected=on;
+if(ranked&&on)it.num=sel.indexOf(i)+ 1;
 
 var acts=on?[ACT.sel(i)]:(full&&max===1&&sel.length===1)?[ACT.sel(sel[0]),ACT.sel(i)]:[ACT.sel(i)];
 it.enabled=on||!full||max===1;
@@ -275,7 +278,7 @@ return html`<button type="button" class=${cls} data-b=${"tile-" + it.i} aria-pre
     ${it.fresh?html`<span class="sh-fresh" data-b=${"fresh-" + it.i}>DRAWN</span>`:null}
     <span class="sh-nm">${it.name}</span>
     ${it.sub?html`<span class=${"sh-sub" +(it.chain||it.price?" chain":"")}>${it.sub}</span>`:null}
-    ${it.selected?html`<span class="sh-tick" aria-hidden="true">✓</span>`:null}
+    ${it.selected&&!it.num?html`<span class="sh-tick" aria-hidden="true">✓</span>`:null}
   </button>`;
 }
 
@@ -352,7 +355,7 @@ var abTx=abCard&&abCard.tx?String(abCard.tx).split("\n").filter(Boolean):[];
 var cn=m.layout==="waiting"?"sh-sheet waiting":"sh-sheet " + m.layout;
 return html`<div class="sh-wrap" data-b="prompt" ref=${wrap}>
     <div class="sh-scrim" ref=${scrimEl}></div>
-    <div class=${cn} data-b="sheet" role="dialog" aria-label=${m.title} ref=${sheetEl}>
+    <div class=${cn} data-b="sheet" role="dialog" aria-modal=${m.waiting?"false":"true"} aria-label=${m.title} ref=${sheetEl}>
       <div class="sh-ask">
         ${srcCard||m.source.name?html`<div class="sh-src" data-b="source"><${Thumb} card=${srcCard} name=${m.source.name}/></div>`:null}
         <div class="sh-asktx">
@@ -377,5 +380,5 @@ return html`<div class="sh-wrap" data-b="prompt" ref=${wrap}>
   </div>`;
 }
 
-return{model:model,answersOf:answersOf,Sheet:Sheet,TAGS:TAGS,ACT:ACT};
+return{Glyphs:Glyphs,model:model,answersOf:answersOf,Sheet:Sheet,TAGS:TAGS,ACT:ACT};
 });

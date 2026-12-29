@@ -181,21 +181,8 @@ test("the draw is said plainly, in words with no identifiers, and every reader h
   assert.deepEqual(SD.toSides(SD.fromSides(end)).still, end.still, "and survives the flat round trip");
 });
 
-test("the table board reads the draw through drawText, not through a winner (source pin, said as such)", () => {
-  /* index.html's babel blocks cannot run in node, so this is a claim about the
-     SOURCE and is pinned precisely enough that neutering it fails: every place
-     the table board used to index `g.sides[over.winner]` is behind `drawText`. */
-  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.ok(/const drawText = DawnJudge\.drawText\(over, g\.sides\)/.test(html), "the board asks the engine for the draw text");
-  const at = html.indexOf("const drawText = DawnJudge.drawText");
-  const board = html.slice(at, html.indexOf("note && <div className=\"tblerr\">", at));
-  const uses = board.match(/g\.sides\[(1-)?over\.winner\]/g) || [];
-  assert.ok(uses.length >= 3, "fixture: the winner is still indexed for a decided game (" + uses.length + ")");
-  for(const m of board.matchAll(/g\.sides\[(?:1-)?over\.winner\]/g)){
-    const pre = board.slice(Math.max(0, m.index - 220), m.index);
-    assert.ok(/\bdrawText\s*\?/.test(pre), "a winner-indexed read not behind a `drawText ?` branch: " + pre.slice(-90));
-  }
-});
+/* What the page says of a draw is driven where it is drawn: `resultOf` and the one last beat in test/ui-announce.test.js, "a draw is not a win for the
+   other side" in test/ui-result.test.js. */
 
 /* ============================================================
    A POSITION THAT CYCLES IS DEAD TOO (v5.67).

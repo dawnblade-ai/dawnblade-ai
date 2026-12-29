@@ -332,7 +332,7 @@ function plan(hero){ var p = PLANS[hero]; return p ? {plan: p.plan.slice(), mn: 
 function Primer(p){
   var html = (root.htmPreact || {}).html;
   return html`<div class="tut-veil" data-b="tut-veil"></div>
-    <div class="tut-primer" data-b="primer" role="dialog" aria-label="The plan">
+    <div class="tut-primer" data-b="primer" role="dialog" aria-modal="true" aria-label="The plan">
       <h2>${p.name}</h2>${p.cls ? html`<div class="cls">${p.cls}</div>` : null}
       <p class="mirror" data-b="primer-lead">${p.goal ? GOAL : PRIMER_LEAD}</p>
       ${p.goal ? html`<p class="plan" data-b="primer-mirror">${PRIMER_LEAD}</p>` : p.plan && p.plan.length ? html`<ul class="plan" data-b="primer-plan">${p.plan.map(function(l){ return html`<li>${l}</li>`; })}</ul>`

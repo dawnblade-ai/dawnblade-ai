@@ -15904,3 +15904,13 @@ phone's story and must wait as long as an honest sleeper could need.
 - **Cut the thing out before you ask who needs it.** A scratch worktree without the Babel blocks named the 116 files in one run; reading for `index.html` would have named 161, and most of those pass without it.
 - **A drill that says "both boards" has two halves.** The judge's half stays under a new title; deleting the whole would have lost it.
 - **Compare the rule index before and after a purge of drills** (`tools/crindex.js --json`): it showed that no rule lost its drill but one, and that one was guarded without saying its number.
+
+## R4b and v9.65: the last eleven drills move to the live page (2026-12-29, `docs/RELICS.md`)
+
+- **A green drill on the old board hid two faults on the new one.** `zonerule` and `dichotomy` pinned sentences in `index.html`; the live sheet had never had them. A rule with two boards needs its drill on the one people play.
+- **A Chi cost (CR 1.14.2) is the one payment that can be covered and still refused** for another reason than paying too much: 39,455 payments opened over the pool, every other refusal was over-pitch. `judge.chiNeed` says how much is still owed in Chi and which cards can pay it; the model dims the rest.
+- **A secret is looked for by its value, not by its name.** The report's old check scanned source for the word "key". `test/ui-report.test.js` reads the deck seed, the signing key and the seat keys out of the live tables and searches the finished report for them.
+- **`cpio` is not on this machine, and `2>/dev/null` hid that:** a re-measure ran on the old drills. Copy with `cp --parents`, and never silence the tool that sets up a measurement.
+- **`rm report-J*.json` in the repo root also matches eight kept reports.** `tools/reports.js show` writes there unless `--out` names a scratch folder: always give it.
+- **A chip that never wraps needs a measured width.** The refusal over a hand card was one line centred on its card: fine for "Not now", off both sides for a sentence.
+- **Compare two versions by turns, not one after the other.** `ui-learn-drive` (its deal has no seed) failed 4 of 11 on the new version and 0 of 11 on the old in separate lanes; with the two alternating in every lane it was 0 of 12 and 4 of 12. Over all 23 runs each: 4 and 4. The drive is what is loose.

@@ -202,8 +202,7 @@ return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-p
     <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id=> pages[id])}</div></div>
     ${chooser}
     ${selI >=0&&!m.ref?plate(selI,html`${ord(selI,false,m.plateL)}<span class=${"name" +(m.plateL?" l":"")}>${railAll[selI].card.name}</span>`,m.plateL):null}
-    ${m.ref?(at !=null?plate(at,html`${ord(at,true,false)}<span class="reason">${m.ref.text}</span>`)
-:html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`):null}
+    ${m.ref?html`${at !=null?plate(at,ord(at,true,false)):null}<div class=${"peek rs" +(at !=null?" up":"")} data-b="why" role="status"><span class="reason">${m.ref.text}</span></div>`:null}
     ${m.note&&!m.ref?html`<div class="qpnote" data-b="quickpay-note" role="status">${m.note}</div>`:null}
     ${m.pile&&SH.Pile?(m.pile.pitch
 ?html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan?on.pitchMove:null} onDone=${m.pile.step?on.pitchDone:null} onInspect=${on.pileInspect} onClose=${m.pile.step?null:on.closePile}/>`
@@ -219,6 +218,8 @@ return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-p
 }
 
 
+
+function handMore(){const r=root.document&&root.document.querySelector('[data-b="handrow"]');if(r)r.parentNode.classList.toggle("more",r.scrollWidth - r.clientWidth - r.scrollLeft > 12);}
 function Live(p){
 const s=p.session,J=root.DawnJudge,me=s.seat,W=p.watch;
 const st=useState(s.state()),state=st[0],setState=st[1];
@@ -281,6 +282,8 @@ useEffect(()=>{RT.restMedal();const b=RT.buffer.splice(0);b.forEach(RT.hear);ret
 const handSig=state.sides[me].hand.map(c=> c.uid).join(",");
 useEffect(()=>{const st0=root.document.querySelector(".stage");if(st0&&root.DawnUILayout)root.DawnUILayout.remember(st0,RT.rects);},[handSig]);
 
+useEffect(handMore);useEffect(()=>{root.addEventListener("resize",handMore);return()=> root.removeEventListener("resize",handMore);},[]);
+
 
 const pointKey=p.point !=null?String(p.point)+ "|" + handSig:"";
 useEffect(()=>{if(!pointKey)return;const t=setTimeout(()=>{const el=root.document.querySelector(".cd.coachpt");if(el&&el.scrollIntoView)el.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});},120);return()=> clearTimeout(t);},[pointKey]);
@@ -329,7 +332,7 @@ seat:me,holder:J.waitingOn(state),legal:L,ui,tip:RT.tipOn&&!W,fit:RT.fit,
 
 quickPay:!W&&(()=>{const F=root.DawnUIFlow;try{return !(F&&F.store(F.K_PAY)==="0");}catch(e){return true;}})(),
 defending:root.DawnPriority.canDeclareDefenders(state,me),
-excess:uid=> MD.excessNow(state,me,uid),
+excess:uid=> MD.excessNow(state,me,uid),chi:()=> J.chiNeed(state,me),
 game:{slotOf:game.slotOf,gearDef:game.gearDef},paySum:J.paySum,art:[0,1].map(i=>{const c=MD.formOf(state,i)&&heroNow(i);return(c&&c.img)||s.heroArt(i);}),
 
 
@@ -414,7 +417,7 @@ return T?{...a,target:T[0].spec}:a;
 
 const on={
 
-scroll:e=>{const x=e.currentTarget.scrollLeft;if(Math.abs(RT.sl - x)< 1)return;RT.sl=x;if(m.selUid !=null||ui.ref)bump();},
+scroll:e=>{const x=e.currentTarget.scrollLeft;handMore();if(Math.abs(RT.sl - x)< 1)return;RT.sl=x;if(m.selUid !=null||ui.ref)bump();},
 hand:(card,i)=> deskHand(()=>{
 if(m.pay)return submit({t:"paySel",uid:card.uid},{k:"hand",i});
 if(m.arsStep){const a={t:"arsenal",uid:card.uid};const why=L(a);

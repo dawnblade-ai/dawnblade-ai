@@ -124,7 +124,7 @@ const cv=m.cov,pc=n=>(cv.total?n / cv.total * 100:0)+ "%";
 const back=()=> read?setRead(null):p.onClose();
 return html`<div class="herosheet" data-b="hs">
     <div class="hs-veil" data-b="hs-veil" data-tap onClick=${back}></div>
-    <section class="hs-sheet" data-b="hs-sheet" role="dialog" aria-label=${"Hero sheet, " + m.name}>
+    <section class="hs-sheet" data-b="hs-sheet" role="dialog" aria-modal="true" aria-label=${"Hero sheet, " + m.name}>
       <header class="hs-head" data-b="hs-head">
         <div class="hs-ht"><h2 data-b="hs-title">${m.first}</h2><div class="hs-sub">${[m.cls,m.blk||(m.ch !=null?"Chapter " + m.ch:"")].filter(Boolean).join(" · ")}</div></div>
         <button class="hs-close" data-tap data-b="hs-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>

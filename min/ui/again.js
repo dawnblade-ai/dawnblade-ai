@@ -201,7 +201,7 @@ function colourWord(c){return COLOURS[c.pitch|0]?", " + COLOURS[c.pitch|0]:"";}
 
 function RvRead(p){
 var html=root.htmPreact.html,c=p.c;
-return c?html`<div class="rvs-read" data-tap data-b="look-read" role="dialog" aria-label=${c.name} onClick=${p.onClose}><span class=${"cd" +(c.img?"":" word")}>${c.img?html`<img alt=${c.name} src=${c.img}/>`:c.name}</span><span class="lab">Tap to close</span></div>`:null;
+return c?html`<div class="rvs-read" data-tap data-b="look-read" role="dialog" aria-modal="true" aria-label=${c.name} onClick=${p.onClose}><span class=${"cd" +(c.img?"":" word")}>${c.img?html`<img alt=${c.name} src=${c.img}/>`:c.name}</span><span class="lab">Tap to close</span></div>`:null;
 }
 function Num(p){return html`<b class=${p.a==null||p.a===p.b?"":(p.b > p.a)===p.good?"up":"down"}>${p.b}</b>`;}
 
@@ -215,7 +215,7 @@ root.addEventListener("keydown",k,true);return function(){root.removeEventListen
 var ico=function(act,line){return /block/i.test(line)?"shield":act&&act.t==="pass"?"next":"dots";},row=function(label,i,good){
 return html`<div class="ag-row" data-b=${"both-life-" + i}><b>${a&&!a.over?a.life[i]:"–"}</b><span>${label}</span><${Num} a=${a&&!a.over?a.life[i]:null} b=${b.life[i]} good=${good}/></div>`;};
 return html`<div class="scr f8 rise" data-b="both"><div class="frame"><div class="scrim"></div>
-    <div class="sheet mn rvs ag" data-b="both-sheet" role="dialog" aria-label="Both tries"><div class="mh"><h2>Turn ${d.turn}, both ways</h2><span class="chip br">Second try</span></div>
+    <div class="sheet mn rvs ag" data-b="both-sheet" role="dialog" aria-modal="true" aria-label="Both tries"><div class="mh"><h2>Turn ${d.turn}, both ways</h2><span class="chip br">Second try</span></div>
       <div class="mb"><div class="rv-two">
           <div class="rv-line you" data-b="both-first"><span class="k">${p.me||"First time"}</span><${Card} c=${d.faces&&d.faces.you} icon=${ico(d.acts.you,d.you)} onRead=${setRead}/><b>${d.you}</b></div>
           <div class="rv-line now" data-b="both-now"><span class="k">${p.me?"You":"This time"}</span><${Card} c=${m.face} icon=${ico(m.act,m.line)} onRead=${setRead}/><b>${m.line}</b></div></div>

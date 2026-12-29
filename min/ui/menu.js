@@ -44,6 +44,22 @@ if(!to)return;e.preventDefault();e.stopPropagation();to.focus();to.click();
 
 
 
+
+
+function report(o){
+var s=o.session,R=root.DawnReport,w=root;
+if(!R)return null;
+
+
+var vp=w.DawnUIBoot&&w.DawnUIBoot.viewport?w.DawnUIBoot.viewport():null;
+var client=Object.assign({ua:(w.navigator&&w.navigator.userAgent||"").slice(0,200),dpr:w.devicePixelRatio||1},vp);
+var ctx={note:o.note,kind:o.kind,page:"play",source:"crescendo",mySeat:s?s.seat:null,appVer:root.APP_VER,dataVer:root.DATA_VER,hero:s&&s.heroKeys&&s.heroKeys[0],
+client:client,screen:{name:s?"table":(o.screen||"title"),w:vp&&vp.w,h:vp&&vp.h,band:vp&&vp.band,dpr:client.dpr,sw:w.screen&&w.screen.width,sh:w.screen&&w.screen.height},
+replay:s&&typeof s.replay==="function"?s.replay():null,hash:s&&root.DawnWire&&root.DawnWire.hash?root.DawnWire.hash(s.state()):null,
+events:s&&typeof s.events==="function"?s.events().map(function(e){return{t:e.t,reason:e.reason};}):[]};
+var st=s?s.state():null;
+return{R:R,rep:R.build(st,ctx),state:st,hero:ctx.hero};
+}
 function Menu(p){
 var st=useState(p.view||"menu"),view=st[0],setView=st[1],ask=view==="ask",home=p.view==="ask";
 var came=P.useRef(view);if(came.current !==view)came.current=null;
@@ -72,20 +88,7 @@ var KIND_LABEL={rules:"Rules",ai:"The AI",screen:"Screen",other:"Other"};
 
 var ab=useState(null),topic=ab[0],setTopic=ab[1];
 var asked=function(){return ask?"[UNCLEAR" +(topic?" \u00b7 " + topic:"")+ "] " + text:text;},blank=ask&&!topic&&!text.trim();
-var reportOf=function(){
-var s=p.session,R=root.DawnReport,w=root;
-if(!R||(table&&!s))return null;
-
-
-var vp=w.DawnUIBoot&&w.DawnUIBoot.viewport?w.DawnUIBoot.viewport():null;
-var client=Object.assign({ua:(w.navigator&&w.navigator.userAgent||"").slice(0,200),dpr:w.devicePixelRatio||1},vp);
-var ctx={note:asked(),kind:ask?"other":kind,page:"play",source:"crescendo",mySeat:s?s.seat:null,appVer:root.APP_VER,dataVer:root.DATA_VER,hero:s&&s.heroKeys&&s.heroKeys[0],
-client:client,screen:{name:s?"table":(p.screen||"title"),w:vp&&vp.w,h:vp&&vp.h,band:vp&&vp.band,dpr:client.dpr,sw:w.screen&&w.screen.width,sh:w.screen&&w.screen.height},
-replay:s&&typeof s.replay==="function"?s.replay():null,hash:s&&root.DawnWire&&root.DawnWire.hash?root.DawnWire.hash(s.state()):null,
-events:s&&typeof s.events==="function"?s.events().map(function(e){return{t:e.t,reason:e.reason};}):[]};
-var st=s?s.state():null;
-return{R:R,rep:R.build(st,ctx),state:st,hero:ctx.hero};
-};
+var reportOf=function(){return table&&!p.session?null:report({session:p.session,note:asked(),kind:ask?"other":kind,screen:p.screen});};
 var saveFile=function(){
 var b=reportOf();
 if(!b){setMsg("The judge could not be reached.");return;}
@@ -165,7 +168,7 @@ return html`<div class=${"scr f8" +(came.current?" rise":"")} data-b="menu"><div
       <div class="mh"><h2>${ask?"What was unclear?":"Report a problem"}</h2>${ask?null:html`<span class="chip br">JUDGE!!</span>`}</div>
       <div class="rp"><p>${ask?(sending==="sent"?"Thank you. Every one of these is read.":table?"Tell us in your own words, or just tap one. The game you played goes with it, so we can see what you saw. No name is attached.":"Tell us in your own words, or just tap one. No name is attached."):sending==="sent"?"The judge has your report. If you write to us about it, give this reference.":(table?"Tell the judge what looked wrong. The whole board and the game so far go with your note.":"Tell the judge what looked wrong. This screen and its size go with your note.")}</p>
         ${ask?html`<div class="seg kd tp" role="radiogroup" aria-label="What was unclear">${["What to do","A card","A word","A button"].map(function(k){return html`<button class=${topic===k?"on":""} role="radio" aria-checked=${topic===k?"true":"false"} disabled=${sending==="sent"||sending==="sending"} data-tap data-b=${"topic-" + k.split(" ").pop()} onClick=${function(){setTopic(topic===k?null:k);}}>${k}</button>`;})}</div>`:html`<div class="seg kd" role="radiogroup" aria-label="What kind of problem">${["rules","ai","screen","other"].map(function(k){return html`<button class=${kind===k?"on":""} role="radio" aria-checked=${kind===k?"true":"false"} disabled=${sending==="sent"||sending==="sending"} data-tap data-b=${"kind-" + k} onClick=${function(){setKind(kind===k?null:k);}}>${KIND_LABEL[k]}</button>`;})}</div>`}
-        <textarea class="ta" data-b="note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending==="sent"||sending==="sending"} placeholder=${ask?"I did not understand\u2026":"What looked wrong?"} value=${text} onInput=${function(e){setText(e.target.value);}} onFocus=${function(e){var t=e.target;root.setTimeout(function(){t.scrollIntoView({block:"nearest"});},350);}}></textarea>
+        <textarea class="ta" data-b="note" aria-label="Your note" style="font-size:16px;width:100%;color:inherit" maxlength="2000" readonly=${sending==="sent"||sending==="sending"} placeholder=${ask?"I did not understand\u2026":"What looked wrong?"} value=${text} onInput=${function(e){setText(e.target.value);}} onFocus=${function(e){var t=e.target;root.setTimeout(function(){t.scrollIntoView({block:"nearest"});},350);}}></textarea>
         <div class="meta"><span class=${"lab" +(sending==="sent"?" ok":sending==="failed"?" bad":"")} data-b="report-msg" role="status">${msg||(ask?"":table?"The board is attached":"The screen is attached")}</span></div></div>
       ${sending==="sent"?html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-another" onClick=${another}>Another</button><button class="btn" style="flex:1" data-tap data-b="report-done" onClick=${p.onClose}>${table&&!ask?"Back to the game":"Done"}</button></div>`
 :sending==="failed"?html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px;align-items:center"><button class="ib dk" aria-label="Back" data-tap data-b="menu-back" onClick=${function(){if(home)p.onClose();else setView("menu");}}><${Ico} n="back"/></button><button class="btn sec" data-tap data-b="report-retry" onClick=${send}>Try again</button><button class="btn" style="flex:1" data-tap data-b="report-save" onClick=${saveFile}>Save the file</button></div>`
@@ -207,11 +210,11 @@ return html`<div class="scr f8" data-b="name-ask"><div class="frame">
     <div class="sheet mn" data-b="name-sheet" role="dialog" aria-modal="true" aria-label="Your player name" ref=${dlg}>
       <div class="mh"><h2>Player name</h2><span class="chip br">Ranked</span></div>
       <div class="rp"><p>A ranked table needs a name for both players. It stands on the ladder, and everyone starts at 1200. The ladder still takes 3 to 16 letters and numbers (your name elsewhere can be anything up to 24).</p>
-        <input class="ta" data-b="name-input" style="height:52px;font-size:16px" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Choose a player name" value=${draft} onInput=${function(e){setDraft(e.target.value);}}/>
-        <div class="meta"><span class="lab" data-b="name-msg" style=${err?"color:var(--refused)":""}>${err||"3 to 16 letters and numbers"}</span></div></div>
+        <input class="ta" data-b="name-input" aria-label="Player name" style="height:52px;font-size:16px" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Choose a player name" value=${draft} onInput=${function(e){setDraft(e.target.value);}}/>
+        <div class="meta"><span class="lab" data-b="name-msg" role="status" style=${err?"color:var(--refused)":""}>${err||"3 to 16 letters and numbers"}</span></div></div>
       <div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="name-cancel" onClick=${p.onCancel}>Not now</button><button class=${"btn" +(busy?" dis":"")} style="flex:1" disabled=${busy} data-tap data-b="name-save" onClick=${save}>Save and find a match</button></div>
     </div></div></div>`;
 }
 
-return{HOME:HOME,Menu:Menu,NameAsk:NameAsk,nameWords:nameWords,dlg:dlg,tabKeys:tabKeys};
+return{HOME:HOME,Menu:Menu,report:report,NameAsk:NameAsk,nameWords:nameWords,dlg:dlg,tabKeys:tabKeys};
 });

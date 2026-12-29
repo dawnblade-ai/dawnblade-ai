@@ -36,7 +36,7 @@ function Story(p){
   P.useEffect(function(){
     var k = function(e){
       if(e.repeat || !/^(Enter| |ArrowRight|Escape|Tab)$/.test(e.key)) return;
-      if(e.key === "Tab"){ e.preventDefault(); var all = box.current.querySelectorAll("button"), i = [].indexOf.call(all, root.document.activeElement); all[(i + 1) % all.length].focus(); return; }
+      if(e.key === "Tab"){ e.preventDefault(); var all = box.current.querySelectorAll("button"), i = [].indexOf.call(all, root.document.activeElement); all[e.shiftKey ? (i > 0 ? i : all.length) - 1 : (i + 1) % all.length].focus(); return; }
       e.preventDefault(); e.stopImmediatePropagation(); var f = root.document.activeElement;
       if(e.key === "Escape" || (e.key !== "ArrowRight" && f && f.dataset && f.dataset.b === "story-skip")) act.current.close(); else act.current.on(); };
     root.addEventListener("keydown", k, true); if(box.current) box.current.focus({preventScroll: true});

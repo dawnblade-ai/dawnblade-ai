@@ -151,7 +151,7 @@ classic regression harness. Both resolve card text through `effects.js`.
   never `pend.total`, a printed `def` or printed cost.
 - Attack-targets ride the action as a SPEC (`judge.targetSpec`, CR 1.4.5); an attack on an ally cannot be defended.
 - Choices are `prompts.js` specs on `promptQ` (fields `buildPrompt` names — `test/speccensus.test.js`; every accepted
-  answer has a control — `test/promptctl.test.js`; every `judge.moves` entry is reachable — `test/ui-reach.test.js`).
+  answer has a control — `test/ui-prompts.test.js`; every `judge.moves` entry is reachable — `test/ui-reach.test.js`).
   A COST is a `pending` settled before resolution, never a queued prompt. Damage waits for a choice of ward (`strike`'s `wardHold`, op "warded", v9.39). The victim picks what a foe's effect makes them lose ("at random" stays random).
 - Tokens are real cards; token uids namespaced; a token leaving the arena ceases to exist. Graveyard entries are turn-stamped (`_gy`).
 - Rules questions: `curl` https://rules.fabtcg.com/en/cr/ (strip HTML). A decision needs the VERBATIM quote in the repo

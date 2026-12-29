@@ -189,7 +189,7 @@ test("which SOURCE FILE each slice reads is pinned, or the resolver is unwatched
   for(const r of census()) by[r.f] = (by[r.f] || 0) + 1;
   assert.deepEqual(by, {
     /* 47 -> 1 AT R4a (docs/RELICS.md), READ FIRST: the drills that sliced the classic board's own doors are gone with the
-       claim they made. The one left is sides.test.js's state literal, an R4b row. */
+       claim they made. */
     "index.html": 1,
     "engine/build.js": 1,
     /* +2 AT v4.59, READ FIRST: `dichotomy.test.js` pins that `buildPrompt`
@@ -213,8 +213,8 @@ test("which SOURCE FILE each slice reads is pinned, or the resolver is unwatched
        kind the pool emits has a BRANCH, the direction that census never
        asked, which is how `playedNamed` fell through for as long as the
        parser emitted it. */
-    "engine/effects.js": 3,
-    "DERIVED:lit": 1
+    /* DERIVED:lit 1 -> 0 AT R4b (v9.65), READ FIRST: sides.test.js sliced the trainer's state literal; it asks real games now. */
+    "engine/effects.js": 3
   }, "a slice changed which file it reads, or the holder resolver stopped "
    + "distinguishing them — read the row before repinning");
 });
@@ -262,5 +262,5 @@ test("every holder resolves to a source file, or the census is under-reporting",
      means a drill stopped reading source where it used to. */
   assert.deepEqual(rows.filter(r => r.f.startsWith("DERIVED:"))
                        .map(r => r.tf + " " + r.f).sort(),
-    ["sides.test.js DERIVED:lit"]);
+    []);
 });

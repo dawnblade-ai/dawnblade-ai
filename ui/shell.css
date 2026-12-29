@@ -119,7 +119,11 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .name.l{transform:none;left:calc(var(--ap) + 8px)}   /* J310: past the action point, which lies where the first card's name would */
 .name.l::after{left:max(12px,calc(var(--cw-hand)/2 - var(--ap) - 8px));}
 .name::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:var(--ink-0);transform:translateX(-50%) rotate(45deg)}
-.reason{position:absolute;white-space:nowrap;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;background:var(--refused);color:var(--ink-inv);padding:5px 8px;border-radius:6px;box-shadow:var(--e2)}
+/* why a tap was refused: in the middle of the glass and never wider than it, on two lines when it needs them. It hung over its card on one line, and a long
+   sentence ran off both sides (A Drop in the Ocean, 393x852); the card says which it is with its red ring (tools/ui-drive.js --only states) */
+.peek.rs{left:12px;right:12px;bottom:calc(var(--h-hub) + 12px);display:flex;justify-content:center}
+.peek.rs.up{bottom:calc(var(--h-hub) + var(--ch-hand) + 26px)}
+.reason{text-align:center;text-wrap:balance;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;background:var(--refused);color:var(--ink-inv);padding:5px 8px;border-radius:6px;box-shadow:var(--e2)}
 
 /* =============================== BUTTONS =============================== */
 .btn{font:var(--t-btn);letter-spacing:var(--track-btn);text-transform:uppercase;border:0;color:var(--ink-inv);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn-h);min-width:var(--btn-min-w);padding:0 24px;border-radius:var(--r-btn);background:linear-gradient(to bottom,#FBF7EC,#E8E0CC);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 #8f8671,0 8px 16px rgba(0,0,0,.5);position:relative;top:0;flex:none;-webkit-appearance:none;transition:none;touch-action:manipulation;white-space:nowrap}

@@ -24,8 +24,6 @@
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const P = require("../engine/parser");
 const J = require("../engine/judge");
 const INV = require("../engine/invariants");
@@ -223,12 +221,6 @@ test("the played card is never its own discard, wherever it is played from", () 
   P.fxReset();
 });
 
-/* ---- 3. THE TRAINER ASKS THE SAME READERS ---------------------------- */
-
-const stripSrc = s => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-const HTML = stripSrc(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
-
-
 /* ---- 4. THE HELD PLAY PAYS ITS DISCARD WHEN IT IS PLAYED -------------
    FOUND BY AN ADVERSARIAL REVIEW of this version, after every drill above
    and the ladder were green (two of four reviewers, independently). The
@@ -288,12 +280,32 @@ test("…and the rider still reads the card the HOLD discarded", {skip}, () => {
     "the 6+-power discard paid at the hold did not reach the rider — no card drawn");
 });
 
-test("the table's pay sheet says WHY a covered pitch cannot confirm, the advisor coaches no refused play", () => {
-  /* a covered sheet over a dead button reads as a broken screen (v2.83) */
-  /* the computation AND its use: `:why?` swapped for a dead test put
-     "covered ✓" back over the dead button with the scan still green */
-  assert.match(HTML, /const why=short>0\?null:DawnJudge\.legal\(g,\{t:"payConfirm"\},mySeat\); return short>0\?<span>need <b>\{short\}<\/b> more<\/span>:why\?<span>\{why\}<\/span>:<span>covered ✓<\/span>;/,
-    "the table's pay statusline no longer says why a covered pitch is refused");
+test("a payment that is covered and still cannot be made says WHY: a Chi cost asks for a Chi (CR 1.14.2)", {skip}, () => {
+  /* a covered payment over a dead button reads as a broken screen (v2.83). Of every payment the pool can open, two are refused with the number met: more
+     than the cost needs (test/ui-table.test.js holds "Take one back") and a Chi cost paid with other cards (Enigma's ability). play.html drew the second as
+     "Paid 3/3" over "Pitch 1 more" until v9.65; this drill read the classic board alone and stayed green. SABOTAGE: `chiOnly` in ui/model.js made false -> red. */
+  H.db();
+  const T = require("../ui/table.js"), MD = require("../ui/model.js"), V = require("../engine/view.js"), G = require("../engine/game.js"), E = {DAWN_POOL: require("../data/pool.js"), ...require("./helpers/extract").loadData()};
+  for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnView: "view"})) E[k] = require("../engine/" + f + ".js");
+  const st0 = require("../ui/session.js").deal({hero: "enigma", foe: "bravo", seed: "3", first: 0}, E).state, me = st0.sides[0];
+  const chi = {...H.card("Inner Chi", 3), uid: "CHI"}, blue = me.hand.concat(me.deck).filter(c => c.pitch === 3 && !/Chi/.test(c.name)).slice(0, 2);
+  assert.equal(blue.length, 2, "fixture: two blue cards that are not Chi");
+  const M = g => T.model(V.view(g, 0), {seat: 0, holder: J.waitingOn(g), legal: a => J.legal(g, a, 0), ui: {}, excess: u => MD.excessNow(g, 0, u), chi: () => J.chiNeed(g, 0), defending: false, game: G,
+    paySum: J.paySum, art: [null, null], name: i => i ? "Foe" : "You", hitOf: () => null, wallOf: () => 0, tip: true});
+  const go = (g, a) => { const r = J.reduce(g, a, 0); assert.ok(!r.error, JSON.stringify(a) + ": " + r.error); return r.state; };
+  const see = g => { const m = M(g); return {label: m.primary.label, off: !!m.primary.disabled, paid: m.hit.have, of: m.hit.need, dim: m.hand.filter(h => h.state === "dim").map(h => h.card.uid).sort(), tip: !!m.hit.tip}; };
+  const open = go({...st0, sides: [{...me, hand: [chi, ...blue]}, st0.sides[1]]}, {t: "activate", from: "hero", uid: "hpow"});
+  const others = blue.map(c => c.uid).sort();
+  assert.deepEqual(see(open), {label: "Pitch a Chi", off: true, paid: 0, of: 3, dim: others, tip: false}, "only the Chi is lit");
+  const wrong = go(open, {t: "paySel", uid: blue[0].uid});
+  assert.match(String(J.legal(wrong, {t: "payConfirm"}, 0)), /Chi/, "fixture: the judge refuses a blue card for a Chi cost");
+  assert.deepEqual([see(wrong).label, see(wrong).off, see(wrong).paid], ["Pitch a Chi", true, 0], "a blue card counts for nothing here, and the button says what does");
+  const right = go(open, {t: "paySel", uid: "CHI"});
+  assert.equal(J.legal(right, {t: "payConfirm"}, 0), null); assert.deepEqual([see(right).off, see(right).paid], [false, 3]);
+  /* and an ordinary cost says nothing of Chi */
+  const held = c => ({...st0, sides: [{...me, hand: [c, chi, ...blue.filter(b => b !== c)]}, st0.sides[1]]}), plain = me.hand.concat(me.deck).find(c => c.cost > 0 && !J.legal(held(c), {t: "play", uid: c.uid, from: "hand"}, 0));
+  assert.ok(plain, "fixture: a card with an ordinary cost");
+  const o = see(go(held(plain), {t: "play", uid: plain.uid, from: "hand"})); assert.match(o.label, /^Pitch \d+ more$/); assert.deepEqual(o.dim, []);
 });
 
 test("the advisor coaches NEITHER refused play — driven, not scanned", {skip}, () => {

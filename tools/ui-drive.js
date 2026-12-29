@@ -552,6 +552,10 @@ async function runStates(pw, browser, engine, vp, opts){
         if(tapErr) res.notes.push("refusal tap: " + tapErr);
         const why = await P.locator(".peek .reason").innerText().catch(() => "");
         ask(why.trim().length > 3, "refusal: tapping a card on their turn showed no reason");
+        /* v9.65: the longest reason the engine gives a card is whole, on the glass, at any width */
+        const box = await P.evaluate(() => { const e = document.querySelector(".peek .reason"); if(!e) return null; const was = e.textContent; e.textContent = "A Drop in the Ocean: no attack is on the chain for it to target";
+          const r = e.getBoundingClientRect(), o = [Math.round(r.left), Math.round(r.right), innerWidth, e.scrollWidth - e.clientWidth]; e.textContent = was; return o; });
+        ask(!!box && box[0] >= 0 && box[1] <= box[2] && box[3] <= 1, "refusal: a long reason runs off the glass " + JSON.stringify(box));
         ask(await P.locator(".handrow .cd.refused").count() === 1, "refusal: the card has no refused ring");
         res.notes.push("refusal \"" + why.trim().slice(0, 40) + "\"");
         /* J36 (tester 2026-12-05: "cards should be able to be reordered on the opponent's turn"): a refused tap selects nothing, so the

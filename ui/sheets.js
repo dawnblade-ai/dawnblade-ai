@@ -90,9 +90,12 @@ function model(p, view, ui){
 
   if(p.tag === "pick"){
     var max = p.max, min = p.min;
+    /* the cards go to the deck in the order they are tapped ("the first you tap is the first you draw", Crown of Dichotomy): each says its place, not only that it is chosen */
+    var ranked = max > 1 && /^deck/.test(p.to || "");
     m.items = (p.cards || []).map(function(c, i){
       var on = sel.indexOf(i) >= 0, full = sel.length >= max;
       var it = cardItem(c, i); it.selected = on;
+      if(ranked && on) it.num = sel.indexOf(i) + 1;
       /* a one-card pick swaps: untick the old, tick the new, so a tap is never a refusal */
       var acts = on ? [ACT.sel(i)] : (full && max === 1 && sel.length === 1) ? [ACT.sel(sel[0]), ACT.sel(i)] : [ACT.sel(i)];
       it.enabled = on || !full || max === 1;
@@ -275,7 +278,7 @@ function CardTile(p){
     ${it.fresh ? html`<span class="sh-fresh" data-b=${"fresh-" + it.i}>DRAWN</span>` : null}
     <span class="sh-nm">${it.name}</span>
     ${it.sub ? html`<span class=${"sh-sub" + (it.chain || it.price ? " chain" : "")}>${it.sub}</span>` : null}
-    ${it.selected ? html`<span class="sh-tick" aria-hidden="true">✓</span>` : null}
+    ${it.selected && !it.num ? html`<span class="sh-tick" aria-hidden="true">✓</span>` : null}
   </button>`;
 }
 
@@ -352,7 +355,7 @@ function Sheet(props){
   var cn = m.layout === "waiting" ? "sh-sheet waiting" : "sh-sheet " + m.layout;
   return html`<div class="sh-wrap" data-b="prompt" ref=${wrap}>
     <div class="sh-scrim" ref=${scrimEl}></div>
-    <div class=${cn} data-b="sheet" role="dialog" aria-label=${m.title} ref=${sheetEl}>
+    <div class=${cn} data-b="sheet" role="dialog" aria-modal=${m.waiting ? "false" : "true"} aria-label=${m.title} ref=${sheetEl}>
       <div class="sh-ask">
         ${srcCard || m.source.name ? html`<div class="sh-src" data-b="source"><${Thumb} card=${srcCard} name=${m.source.name}/></div>` : null}
         <div class="sh-asktx">
@@ -377,5 +380,5 @@ function Sheet(props){
   </div>`;
 }
 
-return {model: model, answersOf: answersOf, Sheet: Sheet, TAGS: TAGS, ACT: ACT};
+return {Glyphs: Glyphs, model: model, answersOf: answersOf, Sheet: Sheet, TAGS: TAGS, ACT: ACT};
 });

@@ -4,6 +4,7 @@
    heights can end under its own bottom bar on a short phone, and a nine-letter name can be cut, or push what stands beside it. At every size:
      CIRCUIT  C6 and C8: every row of the page ends above the bottom bar
      SELECT   every hero as the foe: its name is whole in the slot and in the record's line
+     HAND     its right edge fades while cards wait past it, and only then (J417)
      HEADER   the longest names at the table: the turn medal stands in the middle, the hand count and both portraits are on the glass
    RUN      node tools/ui-small-drive.js [--engine chromium|webkit] [--vp 320x568]      DEPS as tools/ui-drive.js
    ============================================================ */
@@ -28,6 +29,10 @@ const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at
   for(const side of document.querySelectorAll('[data-b="bout"] .side')){ const n = side.querySelector(".nm"), l = side.querySelector(".life"), p = side.querySelector(".por"); if(!n || !l || !p) { bad.push("a side without its name, life or portrait"); continue; }
     const a = ink(n), b = ink(l), c = at(p), gap = Math.max(b.left - a.right, a.left - b.right), gp = Math.max(c.left - a.right, a.left - c.right);
     if(gap < 3) bad.push(`"${n.innerText}" stands ${gap.toFixed(1)} px from the life`); if(gp < 1) bad.push(`"${n.innerText}" stands ${gp.toFixed(1)} px from the portrait`); }
+  /* J417: the row says it goes on exactly while it does */
+  const row = document.querySelector('[data-b="handrow"]'), more = () => row.parentNode.classList.contains("more"), past = () => row.scrollWidth - row.clientWidth - row.scrollLeft > 12;
+  if(more() !== past()) bad.push(`the hand ${past() ? "goes on" : "ends"}, and the edge ${more() ? "fades" : "does not"}`);
+  if(past()){ const at = row.scrollLeft; row.scrollLeft = 1e5; row.dispatchEvent(new Event("scroll")); if(more()) bad.push("the edge still fades at the row's end"); row.scrollLeft = at; row.dispatchEvent(new Event("scroll")); }
   return bad; };
 /* the pre-match record stands only on a phone that has played (v9.63) */
 const PLAYED = () => { if(!localStorage.getItem("dawnblade.circuit")) localStorage.setItem("dawnblade.circuit", JSON.stringify({v: 1, device: "d_drive", created: 1, games: [{id: "s.1", at: 1e12, kind: "ai", me: "iyslander", foe: "viserai", level: "sharp",

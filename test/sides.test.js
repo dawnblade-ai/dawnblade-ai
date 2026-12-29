@@ -1,83 +1,56 @@
-/* The sides[] migration (roadmap item 1). Two things are guarded here:
+/* The sides[] shape (roadmap item 1). Three things are guarded here:
 
-   1. the bridge between the flat trainer state and the two-sided shape is
-      LOSSLESS, so the migration can proceed a function at a time; and
-   2. every top-level key of the trainer's real state literal is CLASSIFIED
-      as player / opponent / shared. A new field added to Battle without a
-      home fails this drill, which is the whole point — the split is only
-      closable if nothing new escapes it. */
+   1. the bridge between a flat state and the two-sided shape is LOSSLESS;
+   2. every top-level key a REAL GAME ever carries is CLASSIFIED: a game key
+      (GAME_KEYS) or `sides`. A new field added to the judge without a home
+      fails this drill, which is the whole point; and
+   3. no per-side field is ever written on the game object, where the side
+      keeps its stale value and the write silently does nothing (five real
+      bugs in v2.18).
+
+   Until v9.65 2 and 3 were scans of the classic board's source. They are now
+   asked of every state of five self-played games on the engine play.html
+   runs. SABOTAGE: a stray key, or `hp`, spread onto the state in
+   judge.reduce -> red. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { html } = require("./helpers/extract");
 const S = require("../engine/sides.js");
+const GM = require("./helpers/uigames.js");
 
-/* Scan the top-level keys of an object literal out of the source. Naive on
-   purpose but quote- and comment-aware; the state literal has no template
-   strings or regexes in it, which is what makes that safe. */
-function objectKeys(src, marker, inside){
-  const at = src.indexOf(marker);
-  if(at < 0) throw new Error("marker not found: " + marker);
-  /* Three ways to name the literal's opening brace:
-     - `inside`: the marker sits WITHIN the object, so scan backwards
-     - marker ends in "{": the marker names the brace itself, which is how
-       a nested literal is reached (the next "{" forward would be wrong)
-     - otherwise: the next "{" after the marker */
-  const from = inside ? src.lastIndexOf("{", at)
-    : marker.trim().endsWith("{") ? src.indexOf("{", at + marker.length - 1)
-    : src.indexOf("{", at);
-  const keys = [];
-  let depth = 0, expectKey = false, q = null, line = false, block = false;
-  for(let i = from; i < src.length; i++){
-    const c = src[i], n = src[i+1];
-    if(line){ if(c === "\n") line = false; continue; }
-    if(block){ if(c === "*" && n === "/"){ block = false; i++; } continue; }
-    if(q){ if(c === "\\"){ i++; } else if(c === q){ q = null; } continue; }
-    if(c === "/" && n === "/"){ line = true; i++; continue; }
-    if(c === "/" && n === "*"){ block = true; i++; continue; }
-    if(c === '"' || c === "'" || c === "`"){ q = c; continue; }
-    if(c === "{" || c === "[" || c === "("){ depth++; if(depth === 1) expectKey = true; continue; }
-    if(c === "}" || c === "]" || c === ")"){ depth--; if(depth === 0) break; continue; }
-    if(c === "," && depth === 1){ expectKey = true; continue; }
-    if(expectKey && /[A-Za-z_$]/.test(c)){
-      let j = i; while(j < src.length && /[\w$]/.test(src[j])) j++;
-      let k = j; while(k < src.length && /\s/.test(src[k])) k++;
-      if(src[k] === ":") keys.push(src.slice(i, j));
-      expectKey = false; i = j - 1;
-    }
-  }
-  return keys;
-}
+const skip = GM.skip;
+/* every state those games pass through, the deal first */
+let _states = null;
+const states = () => _states || (_states = GM.games().flatMap(g => [g.g0, ...g.steps.map(e => e.next)]));
 
-const stateKeys = objectKeys(html(), "const initial = {");
-
-test("the state literal is found and is the real one", () => {
-  assert.ok(stateKeys.length > 20, `only found ${stateKeys.length} keys`);
-  for(const k of ["sides","turn","mode","over"])
-    assert.ok(stateKeys.includes(k), `expected ${k} among the scanned keys`);
-  /* Everything a hero carries left the top level over v2.15–v2.18. If any of
-     these reappear as top-level state, a per-side field has been un-migrated. */
-  for(const k of ["deck","hand","grave","gear","board","myHP","dHP","dHand",
-                  "res","ap","hist","counters","rune","ward","blockH","paySel"])
-    assert.ok(!stateKeys.includes(k), `${k} should live on a side, not on the game`);
+test("the games are real ones, and what a hero carries stands on a side", {skip}, () => {
+  const all = states(); assert.ok(all.length > 500, "fixture: " + all.length + " states");
+  assert.ok(GM.games().every(g => g.end.over), "fixture: each was played to its end");
+  const keys = Object.keys(all[0]); assert.ok(keys.length > 20, `only ${keys.length} keys`);
+  for(const k of ["sides", "turn", "over", "phase", "chain"]) assert.ok(k in all[0], `expected ${k} on a dealt game`);
 });
 
-/* THE HEADLINE: both seats are built by the same factory. That single call
-   is what makes the dummy a side rather than a stub, so assert the trainer
-   really uses it for BOTH — not a hand-rolled literal for one of them. */
-test("the trainer builds both seats with makeSide", () => {
-  const lit = html().slice(html().indexOf("const initial = {"));
-  const sidesDecl = lit.slice(lit.indexOf("sides:["), lit.indexOf("prompt:null"));
-  const calls = (sidesDecl.match(/makeSide\(/g) || []).length;
-  assert.equal(calls, 2, "both seats should come from makeSide");
-  assert.match(sidesDecl, /id:0/);
-  assert.match(sidesDecl, /id:1/);
+/* the judge's own, beside sides.js's list. A new one here is a new thing on the wire (WIRE_V) and something each seat may or may not see (view.js) */
+const JUDGE_KEYS = ["phase", "step", "priority", "passed", "turnPlayer", "firstPlayer", "round", "tokSeq", "chainCards", "arsenalFor", "pitchFor", "endHold", "askPitch"];
+test("every top-level key of a real game is classified, at every step", {skip}, () => {
+  const loose = new Set(), known = new Set(["sides", ...S.GAME_KEYS, ...JUDGE_KEYS]);
+  /* `_name` is a resolution's own scratch, gone when it ends */
+  for(const st of states()) for(const k of Object.keys(st)) if(!known.has(k) && !/^_/.test(k)) loose.add(k);
+  assert.deepEqual([...loose], [], "unclassified state fields — give each a home on a side, in GAME_KEYS, or here on purpose");
+  const last = GM.games().map(g => g.end); for(const g of last) assert.deepEqual(Object.keys(g).filter(k => /^_/.test(k) && Array.isArray(g[k]) === false && g[k] && g[k].uid), [], "a scratch card is left on a finished game");
 });
 
-test("every field of Battle's state is classified player / opponent / shared", () => {
-  const orphans = stateKeys.filter(k => k !== "sides" &&
-    S.P_MAP[k] === undefined && S.O_MAP[k] === undefined && S.GAME_KEYS.indexOf(k) < 0);
-  assert.deepEqual(orphans, [],
-    "unclassified state fields — give each a home in engine/sides.js P_MAP / O_MAP / GAME_KEYS");
+test("no per-side field is ever written onto the game object", {skip}, () => {
+  const meta = new Set(S.META), fields = S.SIDE_FIELDS.filter(f => !meta.has(f)), hits = new Set();
+  /* the flat names of the shape before v2.18, too */
+  const flat = ["myHP", "myInt", "dHP", "dDeck", "dHand", "dGrave", "dGear", "dBoard", "dFrost", "dMarked", "dFatigue", "dBlockedHand", "dIntimidated"];
+  for(const st of states()) for(const f of fields.concat(flat)) if(f in st) hits.add(f);
+  assert.deepEqual([...hits], [], "these write a side field onto the game object — use a side's own patch (withSide, actMut, foeMut)");
+});
+
+/* THE HEADLINE: both seats are built by the same factory, so neither is a stub: a seat never holds a field the other has no place for */
+test("both seats of a real game are makeSide's, whole, from the deal to the end", {skip}, () => {
+  const made = Object.keys(S.makeSide({id: 0}));
+  for(const st of states()) for(const i of [0, 1]){ const sd = st.sides[i]; assert.equal(sd.id, i); for(const f of made) assert.ok(f in sd, `seat ${i} lost ${f} on turn ${st.turn}`); }
 });
 
 /* ---- the migrated half ----------------------------------------------
@@ -105,59 +78,6 @@ test("a field is either migrated or flat, never both", () => {
     assert.ok(!nat0.has(f), `${f} is claimed as both native and flat for the player`);
   for(const f of Object.values(S.O_MAP))
     assert.ok(!nat1.has(f), `${f} is claimed as both native and flat for the opponent`);
-});
-
-/* The point of the whole exercise: no flat zone or life field may survive
-   in the trainer, on either side. This is what catches a missed call site —
-   the bracket checker cannot, and neither can the parser drills. */
-test("no flat d* opponent reference survives in index.html", () => {
-  /* `chainBlocked` is deliberately NOT in this list even though it was a flat
-     legacy field: it is also a real SIDE field name, so `oSide.chainBlocked`
-     is correct code. The holder whitelist below is what distinguishes the two
-     — a game-state holder reading it would be the bug, and that is covered by
-     the per-side guard that follows. */
-  const dead = "(dHP|dDeck|dHand|dGrave|dGear|dBoard|dFrost|dMarked|dFatigue"
-            + "|dBlockedHand|dIntimidated)";
-  /* a real property read needs an identifier receiver before the dot, which
-     also rules out the spread in `...dDeck`; `built.dDeck` and `built.dGear`
-     are the deck BUILDER's own locals and stay */
-  const access = new RegExp("(?:^|[^.\\w$])([A-Za-z_$][\\w$]*)\\s*\\.\\s*" + dead + "\\b");
-  const asKey  = new RegExp("(?:^|[{,\\s])" + dead + "\\s*:");
-  const offenders = [];
-  html().split("\n").forEach((line, i) => {
-    const a = line.match(access);
-    if((a && a[1] !== "built") || asKey.test(line))
-      offenders.push(`${i+1}: ${line.trim().slice(0,90)}`);
-  });
-  assert.deepEqual(offenders, [], "these still read the opponent's flat state");
-});
-
-/* The player's half. Holders are WHITELISTED rather than blacklisted,
-   because `card.pitch` / `c.pitch` is a card's pitch VALUE and the PARSED
-   `d.deck` / `d.gear` are deck definitions — neither is state, and a
-   blacklist would rewrite both. */
-test("no flat per-side reference survives in Battle", () => {
-  const src = html();
-  /* Scoped to the Battle component. The mirrored engine/prompts.js code
-     higher up in the file legitimately writes `s.deck` where `s` is a SIDE
-     object rather than game state; the sync guard covers that half. */
-  const from = src.indexOf("function Battle(");
-  assert.ok(from > 0, "Battle component not found");
-  const lineOffset = src.slice(0, from).split("\n").length;
-  const dead = "(deck|hand|arsenal|pitch|grave|banish|soul|gear|board|myHP|myInt|_intWas"
-            + "|res|ap|wasted|buffNext|buffQ|gaNext|runeHitNext|amp|ward|awd|rune|rot|fra"
-            + "|hist|counters|weaponUsed|lifeLock|arcShield|namedBuff|dracNext"
-            + "|blockH|blockG|blockRx|paySel|chainBlocked|blockedHand"
-            + "|frost|marked|fatigue|intimidated)";
-  const holders = ["s","n","g","clashState","st","fresh"];
-  const access = new RegExp("(?:^|[^.\\w$])([A-Za-z_$][\\w$]*)\\s*\\.\\s*" + dead + "\\b");
-  const offenders = [];
-  src.slice(from).split("\n").forEach((line, i) => {
-    const a = line.match(access);
-    if(a && holders.indexOf(a[1]) >= 0)
-      offenders.push(`${i+lineOffset}: [${a[1]}.${a[2]}] ${line.trim().slice(0,80)}`);
-  });
-  assert.deepEqual(offenders, [], "these still read the player's flat state");
 });
 
 test("no field is claimed by two owners at once", () => {
@@ -225,13 +145,6 @@ test("bridge: an unclassified key is reported, never silently dropped", () => {
   assert.deepEqual(g._unmapped, ["somethingBrandNew"]);
 });
 
-test("bridge: the real state literal leaves nothing unmapped", () => {
-  const flat = {};
-  for(const k of stateKeys) flat[k] = k;
-  flat.sides = [{}, {}];
-  assert.deepEqual(S.toSides(flat)._unmapped, []);
-});
-
 test("withSide patches one seat and leaves the other alone", () => {
   const g = S.makeGame({});
   const n = S.withSide(g, 1, {hp: 42});
@@ -244,46 +157,6 @@ test("withSide patches one seat and leaves the other alone", () => {
 test("withSide accepts a function patch", () => {
   const n = S.withSide(S.makeGame({}), 0, s => ({...s, hp: s.hp - 3}));
   assert.equal(n.sides[0].hp, 17);
-});
-
-/* A per-side field set as a TOP-LEVEL KEY on a state spread is the other
-   half of the migration bug, and the read-guards above cannot see it:
-   `{...s, ward, blockH:[]}` writes to the game object, so the side keeps
-   its stale value and the write silently does nothing. That shipped in
-   v2.18 for ward/hist/blockH/blockG/blockRx and paySel — five real bugs —
-   because the guards only checked `X.field` reads. This scan is brace-aware
-   so it sees keys past a nested literal like `pending:{card,from,idx}`. */
-test("no per-side field is written as a top-level key on a state spread", () => {
-  const src = html();
-  const from = src.indexOf("function Battle(");
-  const body = src.slice(from);
-  const lineOffset = src.slice(0, from).split("\n").length;
-  const skip = new Set(S.META);
-  const fields = new Set(S.SIDE_FIELDS.filter(f => !skip.has(f)));
-  const hits = [];
-  const spread = /\{\s*\.\.\.\s*(?:s|n|g|clashState|st|fresh)\b/g;
-  let m;
-  while((m = spread.exec(body))){
-    let i = body.lastIndexOf("{", m.index + 2), d = 0, q = null, expect = false;
-    for(; i < body.length; i++){
-      const c = body[i];
-      if(q){ if(c === "\\"){ i++; } else if(c === q){ q = null; } continue; }
-      if(c === '"' || c === "'" || c === "`"){ q = c; continue; }
-      if(c === "{" || c === "[" || c === "("){ d++; if(d === 1) expect = true; continue; }
-      if(c === "}" || c === "]" || c === ")"){ d--; if(d === 0) break; continue; }
-      if(c === "," && d === 1){ expect = true; continue; }
-      if(expect && /[A-Za-z_$]/.test(c)){
-        let j = i; while(j < body.length && /[\w$]/.test(body[j])) j++;
-        let k = j; while(k < body.length && /\s/.test(body[k])) k++;
-        const word = body.slice(i, j);
-        if(body[k] === ":" && fields.has(word))
-          hits.push(`${body.slice(0,i).split("\n").length + lineOffset - 1}: ${word}`);
-        expect = false; i = j - 1;
-      }
-    }
-  }
-  assert.deepEqual([...new Set(hits)], [],
-    "these write a side field onto the game object — use youMut()/oppMut()");
 });
 
 /* THE PROGRESS METER. Pinned deliberately: moving these numbers should be
@@ -476,11 +349,5 @@ test("a retired field stays retired, and the rule it named stays gone", () => {
   assert.ok(!("fatigue" in side), "…and makeSide must not declare it either");
   const wire = require("fs").readFileSync(__dirname + "/../engine/wire.js", "utf8");
   assert.doesNotMatch(wire, /"fatigue"/, "…and it must not ship down the wire");
-  /* THE SECOND HALF: the rule. `test/approx.test.js` drives judge's side
-     of CR 4.5.3 and pins the trainer's as source; this asserts the field
-     and the rule were retired TOGETHER, which is what stops one coming
-     back wearing the other's clothes. */
-  const html = require("fs").readFileSync(__dirname + "/../index.html", "utf8");
-  assert.doesNotMatch(html, /wins by attrition/,
-    "the invented deck-out loss is back on the board a player uses");
+  /* THE SECOND HALF, the rule: an empty deck loses nobody the game. `test/approx.test.js` and `test/stalemate.test.js` drive it. */
 });

@@ -46,7 +46,7 @@ return out;
 
 
 
-const KINDS=[["isDR","Defense React"],["isAR","Attack React"],["isBlock","Block"],["isInstant","Instant"],["isAttack","Attack"],["isAction","Action"]];
+const KINDS=[["isDR","Defense React"],["isAR","Attack React"],["isBlock","Block"],["isInstant","Instant"],["isAttack","Attack"],["isAllyCard","Ally"],["isAction","Action"]];
 function kindWord(c){if(!TY||!c||c.hidden)return "";const k=KINDS.find(x=> TY[x[0]](c));return k?k[1]:"";}
 function handWords(c,tag){
 if(!c||c.hidden)return null;

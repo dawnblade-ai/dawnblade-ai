@@ -76,7 +76,7 @@
 .stage.fl .cx .hub{position:absolute;left:var(--gut);right:var(--gut);bottom:14px;display:flex;gap:10px;z-index:var(--z-hub)}
 .stage.fl .cx .hub.two{bottom:72px}
 .stage.fl .cx .hub .btn{flex:1;min-width:0;padding:0 14px}
-.stage.fl .empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 14px 8px}
+.stage.fl .empty{text-wrap:balance;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 14px 8px}
 .stage.fl .empty .sunm{width:140px;height:64px;position:relative;margin-bottom:6px}
 .stage.fl .empty .sunm i{position:absolute;left:30px;top:6px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#FFE7A8,#F2C66E 45%,#D8A23E 80%);box-shadow:0 0 36px rgba(242,198,110,.4);-webkit-mask-image:linear-gradient(to bottom,#000 0 58px,transparent 58px);mask-image:linear-gradient(to bottom,#000 0 58px,transparent 58px)}
 .stage.fl .empty .sunm b{position:absolute;left:0;right:0;top:58px;height:3px;border-radius:2px;background:linear-gradient(to right,transparent,var(--brass-hi) 30%,var(--brass-hi) 70%,transparent)}

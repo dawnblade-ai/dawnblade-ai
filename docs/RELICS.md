@@ -14,7 +14,7 @@ It is still **the source of truth for the release** and **part of the ship gate*
 | c | ~~`tools/livecheck.js`~~ | done at R2. Its classic half (the lobby walk, the recorder) now stands in `tools/liveranked.js`, which still plays the classic board and goes with it |
 | d | `.github/workflows/ci.yml` | the Babel compile, and its own tags beside `play.html`'s on the live site |
 | e | ~~`.github/workflows/playtest.yml`~~ | done at R3: it runs when `data/site.js` changes |
-| f | drills | with the babel blocks cut out: 255 tests failed in 116 files; after R4a **35 in 15 files** ("The 116", below) |
+| f | drills | with the babel blocks cut out: 255 tests failed in 116 files; after R4a 35 in 15 files; after R4b only the six R5 files ("The 116", below) |
 | g | tools | `trainchaos`, `promptsweep --trainer`, `serverpage`, `twophone`, `tapsweep` and other drives that open it |
 
 Re-measure (f): cut every `<script type="text/babel">…</script>` out of `index.html` in a scratch worktree, `npm test`.
@@ -38,7 +38,7 @@ Kept: every file in `engine/` that `play.html` loads (`advisor.js`, `rps.js`, `v
 | R2 | `livecheck` plays its two-phone check on `play.html` | opus · medium | ✅ 2026-12-29: a friend's link and the page's own finder, side by side; with the sockets cut it fails |
 | R3 | `ui/flow.js` `seatingNet`: "ready" waits for `s.state()` too (below); then the data script becomes its own file, `data/site.js`, loaded by both pages; `ui/data.js` and its generator go (the `sw.js` stamp stays) | opus · medium | ✅ 2026-12-29, v9.64 |
 | R4a | sort the 116 files: (1) guards only the classic board → delete, with the reason; (2) guards a rule the live page follows, read through classic source → R4b; (3) a census that also scans `index.html` → drop that file from its list | opus · medium | ✅ 2026-12-29: the table below; 95 + 4 files of (1), 4 of (3) |
-| R4b | the 11 files marked **R4b** below: write the drill against `ui/`, see it fail, then drop the classic half | opus · high | cutting the babel blocks fails only the six files marked R5 |
+| R4b | the 11 files marked **R4b** below: write the drill against `ui/`, see it fail, then drop the classic half | opus · high | ✅ 2026-12-29, v9.65: cutting the babel blocks fails only the six files marked R5 (18 tests). Two of the eleven rules were not kept on the live page (`dichotomy`, `zonerule`), and are now |
 | R5 | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the classic tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · high | every old query lands on `play.html`; `?join=` still opens a table |
 | R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | no comment or drill names a missing file |
 
@@ -55,7 +55,7 @@ and no public door leads to a refereed table today. `tools/serverpage.js` stops 
 
 What failed with the Babel blocks cut out, and what became of it. "Failed" = tests that failed before R4a.
 Sort: **1** guarded the classic board only (deleted, or trimmed to the half that asks the judge) · **2** a live rule read through classic
-source (still standing, R4b moves it) · **3** a census (the file is off its list) · **R5** keeps the page itself whole while it ships, and goes with it.
+source (moved to `ui/` at R4b: **✅**) · **3** a census (the file is off its list) · **R5** keeps the page itself whole while it ships, and goes with it.
 "Its own judge drills" = the same file still drives that rule through `judge` / `effects`; only the trainer's copy left.
 
 | file | failed | sort | what the classic half guarded | what guards the rule now |
@@ -74,7 +74,7 @@ source (still standing, R4b moves it) · **3** a census (the file is off its lis
 | basepow | 1 | 1 | the trainer's reaction doors refused on the shared limit | its own judge drills |
 | boardcost | 1 | 1 | the classic sheet for a board cost | its own judge drills |
 | bravo | 1 | 1 | the trainer's wall fired the defends trigger | trimmed to the judge's wall |
-| buildid | 2 | 2 | the hello carries the build, and a mismatch is said | **R4b:** `ui/nettable.js` |
+| buildid | 2 | 2 | the hello carries the build, and a mismatch is said | ✅ two phones on `ui/nettable.js`, one of them a version apart, in the file |
 | charge | 2 | 1 | the trainer offered charge | trimmed to the judge's offer |
 | chi | 1 | 1 | the trainer asked the same pair | its own judge drills |
 | choosediscard | 1 | 1 | the dummy answered its own discard | `applyAnswer`: its own judge drills |
@@ -82,12 +82,12 @@ source (still standing, R4b moves it) · **3** a census (the file is off its lis
 | cloaked | 1 | 1 | the trainer named the refusal | trimmed: the judge names it, `execute` enforces it |
 | coachcloak | 1 | 1 | the trainer handed the Coach a reader | the advisor's own drills in the file |
 | coachparity | 1 | 1 | the trainer handed the Coach the judge's readers | the advisor's own drills in the file |
-| conditionals | 1 | 1 | the trainer's question and the classic buttons | its own judge drills; buttons: `test/promptctl.test.js` |
+| conditionals | 1 | 1 | the trainer's question and the classic buttons | its own judge drills; buttons: `test/ui-prompts.test.js` |
 | costcensus | 1 | 1 | the trainer asked the two cost readers | its own judge drills |
 | costtax | 1 | 1 | the trainer kept no second clear | its own judge drills |
 | costtaxes | 1 | 1 | the trainer priced by one reader | its own judge drills |
 | crindex | 4 | 3 | — | the "trainer" group is gone. One rule left the guarded set, 4.3.1, and `test/runechants.test.js` cites it now |
-| crkw | 1 | 2 | the pinned keyword text is loaded and shown | **R4b:** `play.html`, `ui/learn.js`, `ui/hero.js` |
+| crkw | 1 | 2 | the pinned keyword text is loaded and shown | ✅ `play.html` loads it, in the file; what is drawn: `test/ui-hero.test.js`, `test/ui-learn.test.js` |
 | ctrreset | 1 | 1 | the trainer committed through `stalemateCheck` | trimmed to the judge's own body |
 | declsheet | 2 | 1 | the trainer froze while a sheet was live | `judge.legal` freezes both seats: its own judge drills |
 | defcap | 2 | 1 | the trainer's cap on its heuristic and hand door | `defCapWhy`: its own judge drills |
@@ -95,7 +95,7 @@ source (still standing, R4b moves it) · **3** a census (the file is off its lis
 | defmod | 1 | 1 | the trainer kept no second map | trimmed to the judge |
 | defwall | 5 | 1 | the trainer's wall: one body, held, resumed, final | trimmed to the judge's wall |
 | destroygone | 1 | 1 | the trainer's drain printed the line | its own judge drills |
-| dichotomy | 2 | 1, 2 | the trainer's legality | trimmed to the judge's readers. **R4b:** a choice names the card's place → `ui/sheets.js` |
+| dichotomy | 2 | 1, 2 | the trainer's legality | trimmed to the judge's readers. ✅ **a find:** the sheet ticked both cards and never said the order; `ui/sheets.js` numbers them now |
 | discost | 2 | 1 | the trainer's discard question and its way back | its own judge drills |
 | dorinthea | 2 | 1 | the trainer's reaction door | trimmed to the one body |
 | drx | 2 | 1 | the trainer's two reaction doors | its own judge drills |
@@ -112,7 +112,7 @@ source (still standing, R4b moves it) · **3** a census (the file is off its lis
 | fxcensus | 1 | 3 | — | reads `ui/hero.js` in place of `index.html` |
 | gearfiled | 2 | 1 | the trainer filed gear after the wall | trimmed: the calls are counted without the trainer's |
 | glide (file deleted) | 5 | 1 | the classic board's card flight | `ui/` has its own flights: `tools/ui-drive.js` |
-| glisten | 2 | 1 | the classic sheet for a number, and the classic wire | `test/promptctl.test.js`, `test/ui-reach.test.js` |
+| glisten | 2 | 1 | the classic sheet for a number, and the classic wire | `test/ui-prompts.test.js`, `test/ui-reach.test.js` |
 | gravy | 1 | 1 | the trainer asked the reader | trimmed to the judge |
 | gunroute | 2 | 1 | the classic gear tile's fallback | trimmed to the judge; `test/ui-reach.test.js` |
 | handability | 1 | 1 | the trainer kept no copy | its own judge drills |
@@ -136,28 +136,28 @@ source (still standing, R4b moves it) · **3** a census (the file is off its lis
 | payorder | 1 | 1 | the trainer's funnel kept the order | its own judge drills |
 | paytoll | 2 | 1 | the trainer sent seat 1's pay to the policy | its own judge drills |
 | phasebar | 1 | 1 | the classic page's phase words | **rewritten**: no table screen reads the frozen `mode` or `bphase`; seen failing |
-| pipwords | 1 | 2 | a pip says what it counts | **R4b:** how `ui/` draws pips |
+| pipwords | 1 | 2 | a pip says what it counts | ✅ every line the pool prints, drawn by both `Glyphs` (`ui/sheets.js`, `ui/panels.js`), in the file |
 | playatspeed | 1 | 1 | the trainer's instant doors used one body | its own judge drills |
 | playif | 1 | 1 | the trainer asked the shared evaluator | trimmed to both contexts |
-| poolreach | 3 | 2 | the page's own loader reaches every pool card | **R4b:** `ui/session.js` `buildMaps` |
+| poolreach | 3 | 2 | the page's own loader reaches every pool card | ✅ the page's own `openDb` (`ui/session.js`), heard at a deal, in the file |
 | priority | 11 | 1 | the trainer's phases and windows, 10 rows | `priority.js` drills left in the file; the turn: `test/judge.test.js` |
-| promptctl | 1 | 2 | every accepted answer has a control | **R4b:** `ui/sheets.js`; compare `test/ui-prompts.test.js` first |
+| promptctl | 1 | 2 | every accepted answer has a control | ✅ the pairing: `test/ui-prompts.test.js` drives it. Here: the module and the real card |
 | pvprecord | 1 | 1 | the classic page counted a person's game once | the record's own drills in the file; the live page keeps a friend's game with `ui/friend.js` |
 | routeap | 1 | 1 | the trainer's action-point gate | its own judge drills |
 | runechants | 1 | 1 | the trainer carried the answer | trimmed to the judge |
 | rxability | 2 | 1 | the trainer's window for an ability | trimmed to the judge's window |
 | rxdefcount | 1 | 1 | the trainer's reaction doors counted blockers | its own judge drills |
 | rxtarget | 3 | 1 | the trainer asked it before anything moved | its own judge drills |
-| servertable | 5 | 1, 2 | the classic lobby's server switch and door | trimmed to `data/site.js` and the server. **R4b:** the key never leaves in a report; `setDb`; the poll's cost → `ui/menu.js`, `ui/session.js`, `ui/app.js` |
+| servertable | 5 | 1, 2 | the classic lobby's server switch and door | trimmed to `data/site.js` and the server. ✅ the report is built at two real tables and searched for their secrets: `test/ui-report.test.js`; `setDb`: `test/poolreach.test.js`; the poll: in the file |
 | sfx (file deleted) | 3 | 1 | the classic board mounted three sounds | the three outcomes: `test/linkout.test.js` |
 | shadow | 1 | R5 | no re-declared engine export in the page | goes with the page |
 | sheetdoors (file deleted) | 6 | 1 | a live sheet stopped every trainer door | `judge.legal` freezes both seats: `test/declsheet.test.js` |
 | shred | 1 | 1 | the trainer handed in the wall | trimmed to the judge |
-| sides | 1 | 2 | every per-side field starts in the opening state | **R4b:** `judge.newMatch` |
+| sides | 1 | 2 | every per-side field starts in the opening state | ✅ every state of five real games, in the file |
 | slicecensus | 2 | 3 | — | `index.html` off its list; the floor moved with it |
 | soulcost | 6 | 1 | the trainer's doors asked the one reader | its own judge drills |
-| split | 3 | 1, 2 | the trainer asked what a half is | trimmed to the judge. **R4b:** the pending kinds have a sheet; a split card lies down → `ui/model.js`, `ui/panels.js`, `ui/table.css` |
-| stalemate | 1 | 2 | a draw is said in words | **R4b:** find it in `ui/` |
+| split | 3 | 1, 2 | the trainer asked what a half is | trimmed to the judge. ✅ `ui/panels.js` `sheetOf` for every pending kind, and the turned card, in the file |
+| stalemate | 1 | 2 | a draw is said in words | ✅ `test/ui-announce.test.js`, `test/ui-result.test.js` |
 | standing | 1 | 1 | the trainer called the one schedule | trimmed to the judge |
 | startitem | 1 | 1 | the trainer placed its items | its own judge drills |
 | staunch | 2 | 1 | the trainer read the one reader | trimmed to the judge |
@@ -175,7 +175,7 @@ source (still standing, R4b moves it) · **3** a census (the file is off its lis
 | ward | 2 | 1 | the trainer's three ward pips | trimmed to the shared ward body |
 | waydealt | 1 | 1 | the trainer's drain asked `promptLapse` | trimmed to the judge's drain |
 | wproute | 1 | 1 | the trainer's weapon route | trimmed to the judge |
-| zonerule | 3 | 1, 2 | the trainer's door refused on the zone | its own judge drills. **R4b:** a refused payment says why → `ui/sheets.js` / `judge.legal`'s words |
+| zonerule | 3 | 1, 2 | the trainer's door refused on the zone | its own judge drills. ✅ **a find:** Enigma's Chi cost read "Paid 3/3" over a dead button; `ui/model.js` asks for a Chi now |
 
 Found on the way, for R5 and R6:
 

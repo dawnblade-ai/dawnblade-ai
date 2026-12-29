@@ -27,18 +27,12 @@
    `judge.autoAnswer` answers a modal with `choice: 0`, so the ladder never
    declines one and 630 games a version report nothing.
 
-   WHAT THIS FILE PINS IS THE PAIRING, AND IT IS THE HALF NO EXISTING
-   CENSUS ASKS FOR. `test/speccensus.test.js` asks whether `buildPrompt`
-   NAMES every field a spec carries — `optional` is in that set and always
-   was. `test/judge.test.js` asks whether the table can SEND every action
-   `PROMPT_ACTIONS` accepts. Neither asks whether the SHEET has a control
-   for every answer the module accepts, which is where this lived.
-
-   THE DRIVEN HALF IS THE MODULE AND THE SCANNED HALF IS THE SHEET,
-   because a React component inside a `text/babel` block cannot be loaded
-   in Node — so the acceptance is DRIVEN (never a table of tags) and only
-   the presence of a control is read out of the source. The scan's reach is
-   STATED below rather than assumed (v4.44, v4.50, v4.57).
+   THE PAIRING ITSELF, a control on the sheet for every answer the module
+   accepts and none for one it refuses, is driven on the live sheet by
+   `test/ui-prompts.test.js` (this file read the classic board's source for
+   it until v9.65). What stands here is the half that is the module's: who
+   prints an optional modal, which shapes accept a decline, an undo or a
+   move, that every answer is validated, and the real card, driven.
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -52,84 +46,6 @@ const J  = require("../engine/judge.js");
 const H  = require("./helpers/judged.js");
 
 const read = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-/* COMMENTS ARE STRIPPED BEFORE THE BRACE WALK, and this file's own prose is
-   why: an apostrophe in a comment ("Gravy Bones' list") reads as a string
-   opener to a quote-aware counter, which swallows every brace until the next
-   one and ends the walk hundreds of characters early. That is
-   `html-balance.test.js`'s pre-neutralize list at one remove, and the
-   project's standing answer applies — strip the prose, never weaken the
-   scan. Nothing this census anchors on is a comment, which is the condition
-   that makes stripping safe here (v4.57 found the opposite case one drill
-   over). The stripper's CONTROL is routed THROUGH the scan (v4.32): the
-   phrase below is built by concatenation, because written as a literal it
-   would appear in THIS file rather than in the one being read. */
-const codeOf = s => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^\s*\/\/.*$/gm, " ");
-const HTML = codeOf(read("index.html"));
-
-/* ---- THE SHARED SHEET, SLICED ---------------------------------------
-   NO BRACE COUNTING, AND THAT IS THE SECOND THING THIS FILE LEARNED. A
-   quote-aware walk was the obvious bound and it ended hundreds of
-   characters early, twice: once on an apostrophe in a COMMENT ("Gravy
-   Bones' list") and again, after the comments were stripped, on one in
-   JSX TEXT ("opponent's call"), because to a counter tracking quotes both
-   open a string that swallows every brace until the next apostrophe. That
-   is `html-balance.test.js`'s pre-neutralize list arriving one drill over,
-   and a bound that ends early reads exactly like a clean scan (v3.81,
-   v4.07) — it only failed loudly here because the assertions ask for
-   something PRESENT.
-
-   SO THE BOUNDS ARE STRUCTURAL. The component ends at the first column-0
-   closing brace, and each tag's region runs from its own guard to the next
-   guard or to the shared action row. Both are v4.57's safer form: nothing
-   can read past the next sibling, and the widths are pinned as data below
-   because a bound too wide reads exactly like a drill that passes (v4.05). */
-const SHEET_AT = HTML.indexOf("function PromptSheet({p, me,");
-const SHEET = (() => {
-  assert.ok(SHEET_AT > 0, "the shared sheet is still declared where the census looks");
-  const rest = HTML.slice(SHEET_AT);
-  const end = rest.search(/\n\}\n/);
-  assert.ok(end > 0, "the component closes at column 0");
-  return rest.slice(0, end);
-})();
-
-/* every region the sheet guards on a tag, in source order */
-const GUARD = /\{p\.tag===\"([a-z]+)\"/g;
-const PACT_AT = SHEET.indexOf('<div className="pact">');
-const REGIONS = (() => {
-  assert.ok(PACT_AT > 0, "the shared action row is still there");
-  const marks = [];
-  let m; GUARD.lastIndex = 0;
-  while((m = GUARD.exec(SHEET))) marks.push({tag: m[1], at: m.index});
-  const out = [];
-  for(let i = 0; i < marks.length; i++){
-    /* THE NEXT SIBLING GUARD, or the action row — whichever comes first. A
-       region therefore cannot reach into its neighbour, which is what stops
-       the `pay` sheet's own Decline being counted as the modal's. */
-    const nxt = i + 1 < marks.length ? marks[i+1].at : SHEET.length;
-    const stop = marks[i].at < PACT_AT ? Math.min(nxt, PACT_AT) : nxt;
-    out.push({tag: marks[i].tag, body: SHEET.slice(marks[i].at, stop)});
-  }
-  return out;
-})();
-const PACT = SHEET.slice(PACT_AT);
-
-/* the modal row is reached through its ENCLOSING guard rather than a guard
-   of its own, so a control inside it belongs to that region */
-function tagBlock(tag){
-  return REGIONS.filter(r => r.tag === tag).map(r => r.body).join("\n");
-}
-
-/* every control that can send a DECLINE for this tag — EITHER verb, because
-   the `pay` sheet reaches `promptChoose(p,"decline")` directly while `pick`,
-   `alloc` and now `modal` go through `promptDecline`, and both end in the
-   same place. A census that knew only one route would report the `pay`
-   sheet as having no way out. */
-function declineControls(tag){
-  const hay = tagBlock(tag);
-  return (hay.match(/onClick=\{go\(onDecline\)/g) || []).length
-       + (hay.match(/onClick=\{go\(\(\)=>onPick\("decline"\)\)/g) || []).length;
-}
-
 /* ============================================================
    1. THE PREMISE — WHO PRINTS AN OPTIONAL MODAL
    ============================================================ */
@@ -255,41 +171,6 @@ test("`promptDecline` changes exactly four shapes, and the sheet must match", ()
   });
 });
 
-test("a decline control exists for exactly the shapes that accept one", () => {
-  /* THE PAIRING, which is the whole claim of this file. A tag the module
-     lets you decline and the sheet does not is v4.61's defect; a tag the
-     sheet offers and the module ignores is a DEAD CONTROL, which reads as
-     a broken screen rather than as a rule (v2.83). */
-  assert.equal(declineControls("modal"), 1, "the optional modal has its Decline (v4.61)");
-  assert.equal(declineControls("pick"),  1, "`pick`'s Choose none");
-  assert.equal(declineControls("pay"),   1, "the pay sheet's own Decline");
-  assert.equal(declineControls("alloc"), 1, "`alloc`'s Clear");
-  for(const t of ["opt", "reveal", "target", "soak"])
-    assert.equal(declineControls(t), 0, t + " accepts no decline, so it must offer none");
-});
-
-test("the modal's control is gated on `optional` and goes through `promptDecline`", () => {
-  const blk = tagBlock("modal");
-  assert.ok(blk.length > 0 && blk.length < 2200,
-    "the modal block is bounded: " + blk.length + " chars");
-  /* THE WHOLE CONDITIONAL, opening brace included — a scan for the bare
-     call passes `if(… && false)` perfectly (v4.00, v4.55). */
-  assert.match(blk, /\{p\.optional &&\s*\n\s*<button className=\{"popt"\+\(p\.choice==="decline"\?" on":""\)\} onClick=\{go\(onDecline\)\}>/,
-    "guarded on p.optional, wired to onDecline");
-  /* NEVER `onPick("decline")`: `promptDecline` is the only route that
-     carries the `optional` gate, so a mandatory modal stays mandatory even
-     if this guard is ever widened. */
-  assert.doesNotMatch(blk, /onPick\("decline"\)/,
-    "the modal's decline does not bypass promptDecline's gate");
-  /* AND IT IS THE SHEET BOTH BOARDS RENDER — one body, or this fix lands
-     on one board (v4.44). */
-  assert.equal((HTML.match(/function PromptSheet\(/g) || []).length, 1);
-  assert.equal((HTML.match(/<PromptSheet\b/g) || []).length, 2,
-    "the trainer and the table both render it");
-  /* both pass onDecline, or the control is inert on one of them */
-  assert.equal((HTML.match(/onDecline=\{/g) || []).length, 2);
-});
-
 test("`promptTakeBack` is the other optional control, and it has one too", () => {
   /* FIX THE FAMILY, NOT THE MEMBER YOU FOUND (v4.21). A decline is one of
      two optional answers the module carries; the undo is the other, and it
@@ -304,18 +185,6 @@ test("`promptTakeBack` is the other optional control, and it has one too", () =>
   }
   assert.deepEqual(changed, {opt: false, pick: false, pickM: false, modal: false,
     modalM: false, pay: false, reveal: false, target: false, alloc: true, soak: false});
-  const hasTakeBack = t =>
-    (tagBlock(t).match(/onClick=\{go\(onTakeBack\)/g) || []).length;
-  assert.equal(hasTakeBack("alloc"), 1, "`alloc` has its Take back");
-  for(const t of ["opt", "pick", "modal", "pay", "reveal", "target", "soak"])
-    assert.equal(hasTakeBack(t), 0, t + " has nothing to undo, so it offers nothing");
-  /* AND THE REACH OF THIS CENSUS IS STATED: it covers the two OPTIONAL
-     answers — the decline and the undo — because those are the ones a sheet
-     can silently fail to offer while every other layer works. `promptSel`
-     and `promptConfirm` are the sheet's whole reason to exist and a missing
-     control for either is a blank screen rather than a quiet defect. */
-  assert.ok((PACT.match(/onClick=\{go\(onConfirm\)/g) || []).length >= 1,
-    "Confirm is there, which is the control nothing could hide");
 });
 
 test("`promptMove` is the order control, and only the opt sheet has it (v5.45)", () => {
@@ -329,58 +198,7 @@ test("`promptMove` is the order control, and only the opt sheet has it (v5.45)",
     changed[k] = JSON.stringify(PM.promptMove(v[k], 1, -1)) !== JSON.stringify(v[k]);
   assert.deepEqual(Object.keys(changed).filter(k => changed[k]), ["opt"],
     "only the opt sheet carries an order");
-  const hasMove = t => (tagBlock(t).match(/onClick=\{go\(\(\)=>onMove\(i,-?1\)\)\}/g) || []).length;
-  assert.equal(hasMove("opt"), 2, "the opt sheet has its two arrows");
-  for(const t of ["pick", "modal", "pay", "reveal", "target", "alloc", "soak"])
-    assert.equal(hasMove(t), 0, t + " has no order to change, so it offers no arrow");
   assert.ok(J.PROMPT_ACTIONS.includes("promptMove"), "and the table can send it");
-});
-
-test("the comment stripper this census depends on really strips", () => {
-  /* THE CONTROL GOES THROUGH THE SCAN, NOT BESIDE IT (v4.32). Written as a
-     literal the fixture would be a comment in THIS file, so it is built by
-     concatenation — and it carries the apostrophe that broke two earlier
-     bounds, because a control without one cannot express the fault it
-     exists for (v3.62). */
-  const open = "/" + "*", close = "*" + "/";
-  const junk = open + " Gravy Bones' list { and a stray brace " + close;
-  assert.equal(codeOf("a" + junk + "b"), "a b", "a block comment is replaced by a space");
-  assert.ok(codeOf("x" + junk).indexOf("Bones'") < 0, "its apostrophe is gone with it");
-  assert.ok(codeOf("  /" + "/ a line comment with an apostrophe's brace {").indexOf("{") < 0,
-    "and a line comment goes too");
-  /* AND THE SCAN IS PROVED ALIVE, or "it found nothing" cannot be told from
-     "there is nothing to find" (v3.81, v4.00). */
-  assert.ok(SHEET.indexOf('className="pmodal"') > 0, "the scan can see the sheet it reads");
-  assert.ok(codeOf(read("index.html")).length < read("index.html").length,
-    "stripping index.html really removes something");
-});
-
-test("the sheet slice this census reads is bounded and carries no regex literal", () => {
-  /* WIDTH IS THE ONLY THING A SCAN CAN CHECK WITHOUT KNOWING INTENT
-     (v4.57), so it is pinned as data: a slice that grows has started
-     reading its neighbours. */
-  assert.ok(SHEET.length > 3600 && SHEET.length < 6400,   /* v6.49: +target cards, +soak stat */
-    "PromptSheet slice is " + SHEET.length + " chars");
-  assert.ok(PACT.length > 300 && PACT.length < 1400,
-    "the action row is " + PACT.length + " chars");
-  /* AND EVERY TAG'S REGION IS BOUNDED BY ITS SIBLING. The widths are data
-     so one growing — or one starting to read its neighbour's controls —
-     is a deliberate edit (v4.57). */
-  const widths = {};
-  for(const t of ["opt", "pick", "modal", "pay", "reveal", "target", "alloc", "soak"])
-    widths[t] = tagBlock(t).length;
-  for(const t of Object.keys(widths))
-    assert.ok(widths[t] < 1900, t + "'s region is " + widths[t] + " chars");
-  /* THE BRACE WALK IS QUOTE-AWARE AND NOT REGEX-AWARE, and that is a
-     stated limit rather than a hidden one — `html-balance.test.js` keeps
-     the same ledger for the same reason. */
-  /* THE SCAN'S REACH IS STATED (v4.44, v4.50, v4.57). It reads the PRESENCE
-     of a control and its guard, and it cannot tell a live render from a
-     dead one — `if(false && <button …>)` keeps the text intact (v4.00). So
-     the acceptance half of every claim above is DRIVEN through the module,
-     and the source is read only for the thing no Node process can load. */
-  assert.ok(SHEET.indexOf("if(false") < 0 && SHEET.indexOf("&& false") < 0,
-    "the one shape this scan is blind to is refused by name");
 });
 
 /* ============================================================
@@ -490,16 +308,10 @@ test("Jittery Bones' printed 'you may' can be refused, and then costs nothing",
   assert.ok(!(n.pend && n.pend.ga), "so the watery-grave rider does not resolve");
 });
 
-test("a target sheet draws the cards it offers, and a tap chooses one (v6.49)", () => {
-  /* `buildPrompt` deals `cards` for a target and `promptChoose` takes an
-     index into them; until v6.49 the sheet drew neither, so Confirm stayed
-     dark forever — `promptReady` waits on a choice nothing could make. */
-  const blk = tagBlock("target");
-  assert.match(blk, /p\.cards\.map\(/, "the target block renders its cards");
-  assert.match(blk, /onClick=\{go\(\(\)=>onPick\(i\)\)\}/, "a tap sends the index through onPick");
-  /* AND NO PIP TOKEN IS PRINTED RAW: a "{r}" inside a template literal only
-     becomes a pip through PipLine (the soak tally printed "1{r}" to v6.48). */
-  const soak = tagBlock("soak");
-  assert.doesNotMatch(soak, /<div className="phint">[^<]*\{r\}/, "the soak tally goes through PipLine");
-  assert.match(soak, /<PStat /, "the soak sheet's stat is the running total");
+test("a target sheet offers every card it was dealt, and a tap on one is an answer (v6.49)", () => {
+  /* `buildPrompt` deals `cards` for a target and `promptChoose` takes an index into them; until v6.49 the sheet drew neither, so Confirm stayed dark
+     forever: `promptReady` waits on a choice nothing could make. */
+  const S = require("../ui/sheets.js"), p = variants().target, items = S.model(p, {seat: 0}).items;
+  assert.deepEqual(items.map(x => x.card && x.card.name), p.cards.map(c => c.name), "the target sheet draws its cards");
+  for(const it of items) assert.equal(PM.promptReady(it.actions.reduce((q, a) => a.t === "promptChoose" ? PM.promptChoose(q, a.choice) : q, p)), true, "a tap chooses it");
 });

@@ -30,7 +30,9 @@ test("every card a deck puts in a hand has a word, and it is the engine's own an
   deck.forEach(c => { const w = K.kindWord(c);
     assert.equal(w === "Attack React", T.isAR(c), c.name + ": " + w); assert.equal(w === "Defense React", T.isDR(c), c.name + ": " + w);
     if(w === "Attack") assert.ok(T.isAttack(c) && T.isAction(c), c.name + " is called an attack");
+    assert.equal(w === "Ally", T.isAllyCard(c), c.name + ": " + w);   /* J436: an ally read "Action", and nothing said it stays */
     if(w === "Action") assert.ok(T.isAction(c) && !T.isAttack(c), c.name + " is called an action"); });
+  assert.ok([...deck.values()].some(c => T.isAllyCard(c)), "fixture: a deck with an ally");
 });
 test("a card on the rail that is not in the hand says its zone in the type's place", () => {
   const w = K.handWords(named("Infect"), "Arsenal");

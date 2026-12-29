@@ -11,7 +11,7 @@
         one count per card — each with its refusal;
      4. the lookup: an exact name beats a tail, a tail is a whole word, an
         alternative name is a name, and an unknown word answers null;
-     5. the page loads the file and reaches both readers only through the bridge.
+     5. the page loads the file. (What it draws with it is driven: the hero sheet in test/ui-hero.test.js, How to play in test/ui-learn.test.js.)
    UNGATED: the pool and the pin are in the repo. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -19,7 +19,7 @@ const C = require("../engine/cards");
 const G = require("../engine/game");
 const K = require("../data/crkw.js");
 const H = require("./helpers/judged.js");
-const { html, loadData } = require("./helpers/extract");
+const { loadData } = require("./helpers/extract");
 
 const W = loadData();
 
@@ -85,11 +85,7 @@ test("crKeyword: exact beats tail, a tail is a whole word, alternatives are name
   assert.equal(C.crKeyword("", rows), null);
 });
 
-test("the page loads data/crkw.js and reaches both readers through the bridge only", () => {
-  const src = html();
-  assert.ok(src.indexOf('<script src="data/crkw.js"></script>') > 0, "index.html does not load data/crkw.js");
-  assert.match(src, /deckKeywords = DawnCards\.deckKeywords/);
-  assert.match(src, /crKeyword = DawnCards\.crKeyword/);
-  assert.ok(!/(const|function|let)\s+(deckKeywords|crKeyword)\b/.test(src), "index.html re-declares an engine reader");
-  assert.match(src, /window\.DAWN_CRKW/, "the page no longer reads the pinned rows");
+test("the page loads the pinned rules words", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "play.html"), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  assert.match(src, /<script src="data\/crkw\.js"( defer)?><\/script>/, "play.html does not load data/crkw.js");
 });

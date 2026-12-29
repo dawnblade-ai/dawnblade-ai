@@ -107,7 +107,7 @@ function importText(text){
   if(!o || o.kind !== KIND) return {ok: false, why: "That file is not a Dawnblade backup."};
   if(o.v !== V) return {ok: false, why: "That backup was made by a newer Dawnblade. Update the page and try again."};
   var rec = I().cleanRec({v: V, secret: o.secret, name: o.name, created: o.created, welcomed: true});
-  if(!rec) return {ok: false, why: "That backup is damaged: its player id cannot be read."};
+  if(!rec) return {ok: false, why: "That backup is damaged: its player ID cannot be read."};
   return {ok: true, rec: rec, circuit: o.circuit && typeof o.circuit === "object" ? o.circuit : null, kept: cleanKept(o.kept)};
 }
 /* apply a read backup: the identity is replaced; the campaign record is MERGED (`merge`: a game in both is kept once; an empty
@@ -118,7 +118,7 @@ function restoreFrom(storage, parsed, Circuit){
   var C = Circuit || root.DawnCircuit;
   if(parsed.circuit && C){
     var here = C.load(storage), back = C.cleanStore(parsed.circuit);
-    if(back) C.save(here.games.length ? merge(C, here, back) : back, storage);
+    if(back) C.save(kin(C, here) ? merge(C, here, back) : back, storage);
   }
   putKept(storage, parsed.kept || {}, C ? C.load(storage) : null);
   return I().load(storage);
@@ -130,6 +130,8 @@ function restoreFrom(storage, parsed, Circuit){
    those may already be inside its folded counts, and a game is never counted twice. */
 function copy(x){ return JSON.parse(JSON.stringify(x)); }
 function weight(s){ var n = s.games.length; Object.keys(s.folded).forEach(function(k){ Object.keys(s.folded[k]).forEach(function(h){ var c = s.folded[k][h]; n += c.w + c.l + c.d; }); }); return n; }
+/* a record that says anything at all: a game, a folded count, or a mark that outlived its game (J428) */
+function kin(C, s){ return weight(s) > 0 || JSON.stringify(s.marks) !== JSON.stringify(C.empty("d").marks); }
 function merge(C, a, b, heroes){
   var bBase = weight(b) > weight(a), base = bBase ? b : a, other = bBase ? a : b, out = copy(base), from = -Infinity;
   if(weight(base) > base.games.length) from = base.games.reduce(function(m, g){ return Math.min(m, g.at); }, Infinity);

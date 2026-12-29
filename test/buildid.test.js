@@ -18,14 +18,13 @@
      - `buildId` moves with EITHER half and is stable for both
      - the lobby faults on a release skew with the card data identical
      - net.js refuses the same pair at its own handshake
-     - the trainer hands BOTH sites one value, built from both halves —
-       a belt that checks something different from its braces is how the
-       claim and the comparison came apart in the first place
+     - two real phones on the live page's own surface (ui/session.js, no
+       `build` handed in): a page one release or one card-data version
+       apart is told so in the lobby, and the same page is seated.
+       SABOTAGE: ui/nettable.js's `buildId` handed DATA_VER twice -> red
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("fs");
-const path = require("path");
 const L = require("../engine/lobby.js");
 const N = require("../engine/net.js");
 const A = require("../engine/actions.js");
@@ -73,33 +72,30 @@ test("net.js refuses the same pair at its own handshake", () => {
     "the same build was refused — a handshake that refuses everything is not a check");
 });
 
-/* ---- THE TRAINER HANDS BOTH SITES ONE VALUE ----------------------------- */
+/* ---- THE LIVE PAGE SAYS WHICH PAGE IT IS --------------------------------- */
 
-const strip = src => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-const HTML = strip(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"));
+const TP = require("./helpers/twophones.js");
 
-test("TABLE_BUILD is built from BOTH halves, once", () => {
-  const defs = HTML.match(/const TABLE_BUILD\s*=\s*[^;]+;/g) || [];
-  assert.equal(defs.length, 1, "TABLE_BUILD must be defined exactly once");
-  assert.match(defs[0], /DawnLobby\.buildId\(\s*window\.APP_VER\s*,\s*window\.DATA_VER\s*\)/,
-    "the identity is not the lobby's own spelling of the release AND the card data");
-});
-
-test("the lobby HELLO and the net session are both handed TABLE_BUILD", () => {
-  const hellos = HTML.match(/DawnLobby\.hello\([^)]*\)/g) || [];
-  assert.ok(hellos.length >= 1, "fixture: no lobby hello found");
-  for(const h of hellos) assert.match(h, /TABLE_BUILD/, "a hello handed something else: " + h);
-  const builds = HTML.match(/\bbuild:\s*[A-Za-z_.]+/g) || [];
-  assert.ok(builds.length >= 1, "fixture: no session build found");
-  for(const b of builds) assert.match(b, /TABLE_BUILD/,
-    "a session build handed something else — the belt checks a different thing from the braces: " + b);
-});
-
-test("the scan is alive: a site handed DATA_VER alone is reported", () => {
-  const planted = "say(DawnLobby.hello(mySeat, DATA_VER));";
-  const hits = (planted.match(/DawnLobby\.hello\([^)]*\)/g) || []);
-  assert.equal(hits.length, 1);
-  assert.doesNotMatch(hits[0], /TABLE_BUILD/);
-  const b = ("build:  " + "DATA_VER,").match(/\bbuild:\s*[A-Za-z_.]+/g);
-  assert.ok(b && !/TABLE_BUILD/.test(b[0]));
+test("two phones: a page one release or one card-data version apart is not seated, and the same page is", async () => {
+  /* `build` undefined: the surface must work it out for itself, as it does on the page */
+  const meet = async (code, theirs) => {
+    const Peer = TP.fakePeerLib(), A = TP.phone(Peer, "room-host", code, {hero: "kayo", rules: TP.mk({}), build: undefined}),
+      B = TP.phone(Peer, "room-guest", code, {hero: "azalea", build: undefined});
+    Object.assign(B.env, theirs);
+    await Promise.all([A.open(), B.open()]);
+    const done = X => X.s.phase() === "playing" || X.s.phase() === "fault" || !!X.s.fault();
+    await TP.until(() => done(A) && done(B), () => TP.say(A, B));
+    const out = {phases: [A.s.phase(), B.s.phase()], faults: [A, B].map(X => String(X.s.fault() || "")), builds: A.s.lobby() && A.s.lobby().builds};
+    A.s.dispose(); B.s.dispose(); return out;
+  };
+  const {APP_VER, DATA_VER} = TP.env, id = L.buildId(APP_VER, DATA_VER);
+  assert.ok(APP_VER && DATA_VER, "fixture: the page's own two versions");
+  const same = await meet("BDAA", {});
+  assert.deepEqual(same.phases, ["playing", "playing"], JSON.stringify(same));
+  assert.deepEqual(same.builds, [id, id], "both halves are in what each phone says");
+  for(const [code, theirs] of [["BDBB", {APP_VER: "0.01"}], ["BDCC", {DATA_VER: "sage-v0"}]]){
+    const r = await meet(code, theirs), other = L.buildId(theirs.APP_VER || APP_VER, theirs.DATA_VER || DATA_VER);
+    assert.ok(r.phases.every(x => x !== "playing"), "seated together: " + JSON.stringify(r));
+    assert.ok(r.faults.some(f => f.includes(id) && f.includes(other)), "the two pages are not named: " + JSON.stringify(r));
+  }
 });

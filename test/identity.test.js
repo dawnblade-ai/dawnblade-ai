@@ -159,6 +159,22 @@ test("whole save: a heavy player's folded games survive a phone that already has
   assert.strictEqual(tot(B.merge(C, big, early)), C.FOLD + 6);
 });
 
+/* J428 (v9.65): a phone whose games had all been folded into counts, or that held only a day's mark, was called empty, and a restored backup wrote over it.
+   SABOTAGE: `kin` in ui/backup.js asking only for games -> red. */
+test("a restored backup joins a record that has no whole game left, and only an empty phone takes it as it is", () => {
+  const B = require("../ui/backup.js"), C = require("../ui/circuit.js"), I = require("../ui/identity.js");
+  const won = C.record(C.empty("d_old"), {id: "s9.k", at: 5e12, kind: "ai", me: "prism", foe: "kayo", level: "sharp", result: "w", how: "life", turns: 5, life: [3, 0], first: 1, seed: "s9", dv: ""}, HEROES).store;
+  const back = B.importText(B.exportText(I.ensure(mem()), won, {})); assert.ok(back.ok);
+  const onto = here => { const ls = mem(); C.save(here, ls); B.restore(ls, back, C); return C.load(ls); };
+  const folded = C.empty("d_new"); folded.folded = {ai: {kayo: {w: 3, l: 1, d: 0}}}; const f = onto(folded);
+  assert.deepStrictEqual([f.folded.ai.kayo.w, f.device], [3, "d_new"], "four games that were only counts were thrown away");
+  /* the backup's own game may already be inside those counts, so it is not added (merge's rule); what it proved, the win, is a mark and is kept */
+  assert.deepStrictEqual([f.games.length, f.marks.beat.prism], [0, ["kayo"]]);
+  const marked = C.empty("d_new"); marked.marks.beat = {fai: ["dash"]}; const m = onto(marked);
+  assert.deepStrictEqual(m.marks.beat.fai, ["dash"]); assert.strictEqual(m.games.length, 1);
+  const e = onto(C.empty("d_new")); assert.strictEqual(e.device, "d_old", "an empty phone takes the backup whole"); assert.strictEqual(e.games.length, 1);
+});
+
 /* J250 (v9.27): ui/app.js restores with `null` for "this phone". ui/circuit.js reads null as no storage at all, so the campaign was dropped while
    the rest came back. SABOTAGE: `storage = st(storage)` taken out of restoreFrom -> this drill fails on the record. */
 test("whole save: restored the way the page asks for it (null = this phone), the campaign record comes back too", () => {

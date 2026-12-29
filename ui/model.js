@@ -121,6 +121,9 @@ function model(v, ctx){
   const defending = !!ctx.defending && !asked && !pay;
   const blockH = new Set(you.blockH || []), blockG = new Set(you.blockG || []);
   const paySel = new Set(you.paySel || []);
+  /* A CHI COST ({c}, Enigma's ability): once only Chi is still owed, any other card is dim, counts for nothing, and the button names what is missing
+     (`judge.chiNeed`). It read "Paid 3/3" over a dead "Pitch 1 more" (test/zonerule.test.js) */
+  const chi = pay && ctx.chi ? ctx.chi() : null, paid = pay ? (you.res || 0) + ctx.paySum(you) : 0, chiOnly = !!(chi && chi.short > 0 && pay.need - paid <= chi.short);
   const foe = heroName(opp.name);
 
   const own = (z, uid) => (z || []).find(c => c && c.uid === uid);
@@ -228,7 +231,7 @@ function model(v, ctx){
 
   const handState = c => {
     /* CR 1.14.2d: cards are pitched one at a time "until they have enough": one more than the cost needs is dim (the tap still answers, so a swap works) */
-    if(pay) return paySel.has(c.uid) ? "pitched" : L({t: "paySel", uid: c.uid}) == null && !(ctx.excess && ctx.excess(c.uid)) ? "ready" : "dim";
+    if(pay) return paySel.has(c.uid) ? "pitched" : chiOnly && chi.uids.indexOf(c.uid) < 0 ? "dim" : L({t: "paySel", uid: c.uid}) == null && !(ctx.excess && ctx.excess(c.uid)) ? "ready" : "dim";
     if(asked || pitchStep || !mine && !defending) return "idle";
     if(arsStep) return selArs && selArs.uid === c.uid ? "sel" : L({t: "arsenal", uid: c.uid}) == null ? "ready" : "dim";
     if(defending) return blockH.has(c.uid) ? "blk" : L({t: "defend", uid: c.uid}) == null ? "ready" : "dim";
@@ -242,10 +245,10 @@ function model(v, ctx){
   const feat = v.pend ? (v.pend.card ? v.pend : v.featured && v.featured.card ? v.featured : null) : null;
   const stackE = (v.stack || []).length ? (v.stack[v.stack.length - 1] || {}) : null, stackTop = stackE && stackE.card;
   let staged = null, chain = null, hit = null, wall = [], rail = null, links = [];
-  const have = pay ? (you.res || 0) + ctx.paySum(you) : 0;
+  const have = chi && chi.short ? Math.min(paid, Math.max(0, pay.need - chi.short)) : paid;
   if(pay){
     staged = {card: pay.card, need: pay.need};
-    hit = {kind: "cost", need: pay.need, have, ...(ctx.tip && have < pay.need ? {tip: true} : {})};
+    hit = {kind: "cost", need: pay.need, have, ...(ctx.tip && have < pay.need && !chiOnly ? {tip: true} : {})};
   } else if(feat){
     const atkSeat = v.attacker != null ? v.attacker : v.turnPlayer, defSd = v.sides[1 - atkSeat];
     chain = {card: feat.card, mine: atkSeat === me};
@@ -346,7 +349,7 @@ function model(v, ctx){
   else if(pay){
     primary = L({t: "payConfirm"}) == null ? {label: (pay.from === "prompt" ? "Pay for " : ABIL.test(pay.card.name) ? "Use " : "Play ") + pay.card.name.replace(ABIL, ""), act: {t: "payConfirm"}}
       : ctx.excess && ctx.excess(null) ? {label: "Take one back", sub: "More than it costs", disabled: true}
-      : {label: "Pitch " + Math.max(1, pay.need - have) + " more", disabled: true};
+      : {label: chiOnly ? "Pitch a Chi" : "Pitch " + Math.max(1, pay.need - have) + " more", disabled: true};
   } else if(pitchStep) primary = {label: "Done", pitchDone: true};   /* the order is the sheet's (local until sent) */
   else if(arsStep) primary = selArs ? {label: "Set in arsenal", act: {t: "arsenal", uid: selArs.uid}} : {label: "No arsenal", act: {t: "arsenal", uid: null}};
   else if(defending){

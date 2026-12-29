@@ -369,12 +369,7 @@ test("(g) THE KEY NEVER LEAVES THE CHANNEL — not in a frame, a status, an even
   for(const k of keys) assert.equal(hay.indexOf(k), -1, "a seat key reached a report, log, frame or error");
   /* …and the key is on the wire only where it must be */
   const sc = scanner(world, [A, B], A.code); sc.wire(); assert.deepEqual(sc.leaks, []);
-  /* the JUDGE!! report is handed the table CODE only */
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const at = html.indexOf("report={note2 => [g, {", html.indexOf("function TableBoard"));
-  assert.ok(at > 0, "the table board's report call was not found");
-  const block = html.slice(at, html.indexOf("}]}/>", at));
-  assert.ok(/table: code/.test(block) && !/\bkey\b/i.test(block) && !/judged/.test(block), "the report call must not touch the seat key");
+  /* what the page's own JUDGE!! report carries is built and searched at real tables: test/ui-report.test.js */
 });
 test("SABOTAGE (g): a channel that hands the key up in the seat offer is noticed", async () => {
   const bad = stCopy([["const {key: _k, ...rest} = f0;                    /* THE KEY STOPS HERE */", "const rest = f0;"]]);
@@ -523,11 +518,6 @@ test("THE DOOR: the shipped switch is open; ?server=0 hides the server table on 
   assert.equal(ST.doorChoice(broken, "?server=0"), false, "blocked storage: this load still honours the kill switch");
   assert.equal(ST.doorChoice(broken, "?server=1"), true, "blocked storage: this load is still opted in");
 });
-test("the page registers its card database with the judge engine (a replay of a server game needs the tokens the server made)", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.match(html, /function useCardDB\(\)\{[\s\S]*?const db = loadPool\(\);[\s\S]*?DawnJudge\.setDb\(db\);\s*return db;/, "useCardDB registers what loadPool read; tools/serverpage.js plays the page's own judge with and without it");
-  assert.equal(html.split("DawnJudge.setDb(").length - 1, 1, "registered in one place");
-});
 test("the server switch: off, the page's transport makes no request and loads no library", async () => {
   const w = {};
   const t = ST.defaultTransport({on: false, url: "https://example.invalid", key: "k"}, w);
@@ -542,10 +532,11 @@ test("the server switch: off, the page's transport makes no request and loads no
 /* ============================================================ the module itself */
 test("the channel's shape is room.js's, and the page loads it without a fake in it", () => {
   const ch = ["send", "listen", "first", "close", "status"];
-  const src = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const src = ["play.html", "ui/lazy.js"].map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
   for(const k of ch) assert.ok(new RegExp("\\b" + k + "\\(").test(SRC), "channel has " + k);
-  assert.ok(src.includes('<script src="engine/servertable.js"></script>'), "index.html loads engine/servertable.js");
-  for(const tag of src.match(/<script src="[^"]+"><\/script>/g) || []) assert.ok(!/servertransport|serverfakes|serverphone/.test(tag), "a test fake is a script tag: " + tag);
+  assert.match(src, /<script src="min\/engine\/servertable\.js"( defer)?><\/script>/, "play.html loads engine/servertable.js");
+  const tags = src.match(/<script src="[^"]+"[^>]*><\/script>/g) || []; assert.ok(tags.length > 40, "fixture: the page's tags");
+  for(const tag of tags) assert.ok(!/servertransport|serverfakes|serverphone/.test(tag), "a test fake is a script tag: " + tag);
   assert.ok(!/memStore|memBus|referee\.js/.test(SRC.replace(/\/\*[\s\S]*?\*\//g, "")), "the module names no fake");
 });
 test("loading the module costs no request; the real transport answers unavailable when its function is missing", async () => {
@@ -618,8 +609,10 @@ test("PERF: with no push the other seat is still heard within one fallback tick,
 });
 
 test("PERF: the page turns the fallback poll on, and it is stopped when the table closes", () => {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  assert.ok(/tune: \{pollMs: 20000, fallbackMs: 2000\}/.test(html));
+  /* ui/app.js is the page's root and cannot be loaded here: a claim about its source, every place it opens a table at the server */
+  const opens = fs.readFileSync(path.join(ROOT, "ui/app.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").split("S.openNetworked({").slice(1).map(x => x.split("\n")[0]).filter(x => /how: ("server-|lean \?)/.test(x));
+  assert.ok(opens.length >= 2, "fixture: the finder and the way back: " + opens.length);
+  for(const o of opens) assert.match(o, /tune: \{pollMs: 20000, fallbackMs: 2000\}/, "a table at the server without the fallback poll: " + o.slice(0, 90));
   assert.ok(/if\(fb\) try \{ timers\.clearInterval\(fb\)/.test(SRC));
 });
 
@@ -635,7 +628,7 @@ test("a friends' second pipe: its own socket on the public broadcast channel, si
 });
 
 test("PERF: the page-shaped config, through supabaseTransport with NO `lib:` shortcut, asks for the script at the CDN constant, never the project address", async () => {
-  /* exactly what index.html builds: {...window.SERVER_TABLE, on: true}, read from data/site.js */
+  /* exactly what the page builds: {...window.SERVER_TABLE, on: true}, read from data/site.js */
   const line = siteJs().match(/window\.SERVER_TABLE = (\{[^\n]*\});/);
   assert.ok(line, "the page's SERVER_TABLE line");
   const cfg = {...new Function("return " + line[1])(), on: true};

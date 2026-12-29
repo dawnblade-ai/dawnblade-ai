@@ -20,6 +20,8 @@
 /* the pulse on a card that has just become playable: brass once, over the steady green frame */
 .spark{position:absolute;inset:-2px;z-index:2;border-radius:inherit;opacity:0;pointer-events:none;box-shadow:0 0 0 2px var(--brass-hi),0 0 16px 5px color-mix(in srgb,var(--brass) 80%,transparent)}
 .lnum{display:inline-block}
+/* the hand goes on past the glass: its last few points fade while there is more to see (J417). It takes no tap, and stands under the hand's own words */
+.tray.more::after{content:"";position:absolute;right:0;top:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--tray))}
 
 @keyframes feel-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes feel-draw{from{transform:scaleX(0)}to{transform:none}}

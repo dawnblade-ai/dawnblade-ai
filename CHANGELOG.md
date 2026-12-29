@@ -1,3 +1,13 @@
+## v9.65 — Say it whole
+
+- **When a card can't be played, you can read why.** A long reason ran off both sides of a phone. It now stands in the middle, on two lines when it needs them.
+- **A Chi cost asks for a Chi.** Enigma's ability counted an ordinary blue card as payment and then would not take it. Now only the Chi is lit, and the button says "Pitch a Chi".
+- **Two cards put back on your deck show their order.** Crown of Dichotomy says the first card you tap is the first you draw; the cards are numbered now, not only ticked.
+- **Your hand fades at the edge** while more cards wait past it (J417), and the arrows that move a card no longer cover your action point (J429).
+- An ally in your hand says **Ally** (J436). Names stand clear of the portraits on narrow phones (J422), and Between Worlds fits its tile (J420).
+- A restored backup joins a record that is only counts and marks, where it used to replace it (J428). Boxes, dialogs and the title have names for a screen reader (J427, J431, J432, J433). Most of these were found by Gemini.
+- Under the hood: the last eleven checks that read the old board now play the live one. That is how the Chi and the order were found.
+
 ## v9.64 — One list, one place
 
 - **Shuffle up** waits until the cards are on your phone. At a table the server deals, it could light a moment early.

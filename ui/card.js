@@ -46,7 +46,7 @@ function stamps(c, place, def, pow, live){
    line are 3 px tall on an 80 px card, so a hand card says both again in real type: its NAME above it, its TYPE along its bottom edge
    (when it can be played is a question of type). A card on the rail that is not in the hand wears its ZONE there instead (`tag`).
    The type is `types.js`'s answer, shortened to fit the card; a card it cannot place says nothing. */
-const KINDS = [["isDR", "Defense React"], ["isAR", "Attack React"], ["isBlock", "Block"], ["isInstant", "Instant"], ["isAttack", "Attack"], ["isAction", "Action"]];
+const KINDS = [["isDR", "Defense React"], ["isAR", "Attack React"], ["isBlock", "Block"], ["isInstant", "Instant"], ["isAttack", "Attack"], ["isAllyCard", "Ally"], ["isAction", "Action"]];
 function kindWord(c){ if(!TY || !c || c.hidden) return ""; const k = KINDS.find(x => TY[x[0]](c)); return k ? k[1] : ""; }
 function handWords(c, tag){
   if(!c || c.hidden) return null;

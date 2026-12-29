@@ -202,8 +202,7 @@ function Table(p){
     <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id => pages[id])}</div></div>
     ${chooser}
     ${selI >= 0 && !m.ref ? plate(selI, html`${ord(selI, false, m.plateL)}<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
-    ${m.ref ? (at != null ? plate(at, html`${ord(at, true, false)}<span class="reason">${m.ref.text}</span>`)
-      : html`<div class="peek" data-b="peek" style="left:50%;bottom:calc(var(--h-hub) + 12px)"><span class="reason">${m.ref.text}</span></div>`) : null}
+    ${m.ref ? html`${at != null ? plate(at, ord(at, true, false)) : null}<div class=${"peek rs" + (at != null ? " up" : "")} data-b="why" role="status"><span class="reason">${m.ref.text}</span></div>` : null}
     ${m.note && !m.ref ? html`<div class="qpnote" data-b="quickpay-note" role="status">${m.note}</div>` : null}
     ${m.pile && SH.Pile ? (m.pile.pitch
       ? html`<${SH.Pile} pitch=${true} title=${m.pile.title} cards=${m.pitchZone} order=${m.pitchCan ? on.pitchMove : null} onDone=${m.pile.step ? on.pitchDone : null} onInspect=${on.pileInspect} onClose=${m.pile.step ? null : on.closePile}/>`
@@ -219,6 +218,8 @@ function Table(p){
 }
 
 /* the live table: the session's state in, one render per board push; the view is rebuilt from it each time */
+/* is there more of the hand past the right edge? (J417) */
+function handMore(){ const r = root.document && root.document.querySelector('[data-b="handrow"]'); if(r) r.parentNode.classList.toggle("more", r.scrollWidth - r.clientWidth - r.scrollLeft > 12); }
 function Live(p){
   const s = p.session, J = root.DawnJudge, me = s.seat, W = p.watch;   /* W: a replay (ui/replay.js): its bar in the hub, its eyes, taps that only read; nothing is asked and nothing is sent */
   const st = useState(s.state()), state = st[0], setState = st[1];
@@ -280,6 +281,8 @@ function Live(p){
      changed (not on every render), once, after it was laid out */
   const handSig = state.sides[me].hand.map(c => c.uid).join(",");
   useEffect(() => { const st0 = root.document.querySelector(".stage"); if(st0 && root.DawnUILayout) root.DawnUILayout.remember(st0, RT.rects); }, [handSig]);
+  /* THE HAND GOES ON (J417): while cards wait past the right edge the row fades there (ui/feel.css); at its end, or when all of it fits, nothing is drawn */
+  useEffect(handMore); useEffect(() => { root.addEventListener("resize", handMore); return () => root.removeEventListener("resize", handMore); }, []);
   /* THE COACH'S RING MUST BE SEEN (J126): a ringed card that sits past the tray's edge (Death Dealer, 393x852) scrolls into view,
      sideways only, once per call (the key is the point and the hand) so a player who scrolls away is not dragged back. */
   const pointKey = p.point != null ? String(p.point) + "|" + handSig : "";
@@ -329,7 +332,7 @@ function Live(p){
     /* QUICK PAY (J131): the Menu's switch; stored "0" keeps the payment's confirm button instead of playing the card on its own */
     quickPay: !W && (() => { const F = root.DawnUIFlow; try { return !(F && F.store(F.K_PAY) === "0"); } catch(e){ return true; } })(),
     defending: root.DawnPriority.canDeclareDefenders(state, me),
-    excess: uid => MD.excessNow(state, me, uid),
+    excess: uid => MD.excessNow(state, me, uid), chi: () => J.chiNeed(state, me),
     game: {slotOf: game.slotOf, gearDef: game.gearDef}, paySum: J.paySum, art: [0, 1].map(i => { const c = MD.formOf(state, i) && heroNow(i); return (c && c.img) || s.heroArt(i); }),
     /* HIT FOR is the DAMAGE STEP's own figure for the link in flight (v7.38, J30 + J24): `judge.linkNow` runs `linkPumps`
        (reaction pumps, standing grants like V of the Vanguard's, stealth at a marked hero, piercing, the late conditions)
@@ -414,7 +417,7 @@ function Live(p){
 
   const on = {
     /* the scroll offset only places the name-plate: it is kept in a ref, and re-renders only while a plate or a refusal chip needs it */
-    scroll: e => { const x = e.currentTarget.scrollLeft; if(Math.abs(RT.sl - x) < 1) return; RT.sl = x; if(m.selUid != null || ui.ref) bump(); },
+    scroll: e => { const x = e.currentTarget.scrollLeft; handMore(); if(Math.abs(RT.sl - x) < 1) return; RT.sl = x; if(m.selUid != null || ui.ref) bump(); },
     hand: (card, i) => deskHand(() => {
       if(m.pay) return submit({t: "paySel", uid: card.uid}, {k: "hand", i});
       if(m.arsStep){ const a = {t: "arsenal", uid: card.uid}; const why = L(a);

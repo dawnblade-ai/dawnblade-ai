@@ -4,13 +4,13 @@
    feed verbatim (v4.98). The screen drew them raw — "Bare Fangs:
    discarded Bare Fangs (7{p}) at random.", "Kayo's hero ability: the first
    card with 6 or more {p} …" — found reading Kayo's trainer feed at 393x852.
-   `game.pipParts` is the one body; `PipLine` draws it on both boards' feed,
-   the ticker, the advisor and the prompt sheet. */
+   `game.pipParts` is the feed's body. On play.html the words are `DawnAnnounce.symWords`' (every announcer line passes through it,
+   test/ui-announce.test.js) and what is read in a sheet is drawn by one of two small components, `Glyphs` in ui/sheets.js and ui/panels.js:
+   resource and defense as icons, every other pip as a word. The last drill draws every line the pool prints through both. */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const G = require("../engine/game");
-const { html } = require("./helpers/extract");
 
 test("stat pips read as nouns, counted pips as counts", () => {
   const cases = [
@@ -38,13 +38,26 @@ test("each word names its icon, and plain text is merged", () => {
   assert.deepEqual(G.pipParts(null), []);
 });
 
-test("both boards' feed, the ticker, the advisor and the prompt sheet draw through PipLine", () => {
-  const src = html();
-  assert.ok(/pipParts = DawnGame\.pipParts/.test(src), "the bridge lifts pipParts");
-  const logs = src.match(/className="gamelog"[^\n]*/g) || [];
-  assert.equal(logs.length, 2, "two feeds, one per board");
-  for(const l of logs) assert.ok(/<PipLine s=\{l\}\/>/.test(l), "feed line drawn raw: " + l.slice(0, 120));
-  assert.ok(/className="cap" key=\{idx\}><PipLine s=\{shown\}\/>/.test(src), "the ticker draws raw");
-  assert.ok(/<PipLine s=\{rec\.line\}\/>/.test(src) && /<PipLine s=\{rec\.why\}\/>/.test(src), "the advisor draws raw");
-  assert.ok(/className="phint"><PipLine s=\{p\.hint\}\/>/.test(src), "the prompt hint draws raw");
+/* a tag that only remembers: a text is a text, an element is its class and what it says to a reader */
+function toyHtml(st){ let s = st[0]; for(let i = 1; i < arguments.length; i++) s += "\u0001" + arguments[i] + st[i]; return {el: s}; }
+
+test("no line any card prints is drawn with a raw pip, on a sheet or on the big card", () => {
+  const src = f => require("fs").readFileSync(require("path").join(__dirname, "..", "ui", f), "utf8");
+  const A = require("../engine/announce.js"), pool = require("./helpers/extract").readPool();
+  const lines = [...new Set(pool.flatMap(r => String(r.functional_text || r.text || "").split("\n")).filter(l => /\{[a-z]\}/i.test(l)))];
+  assert.ok(lines.length > 200, "fixture: the pool's lines with a pip: " + lines.length);
+  const load = f => { const m = {exports: {}}, root = {DawnAnnounce: A, htmPreact: {html: toyHtml}};
+    /* the file's own factory, on a page that has the announcer and a toy renderer */
+    new Function("module", "self", "globalThis", "require", src(f))(undefined, root, root, require); return root; };
+  for(const [f, name] of [["sheets.js", "DawnUISheets"], ["panels.js", "DawnUIPanels"]]){
+    const G = load(f)[name].Glyphs; assert.equal(typeof G, "function", f + " hands out no Glyphs");
+    let icons = 0;
+    for(const l of lines){
+      const out = [].concat(G({s: l})), said = out.filter(x => typeof x === "string").join("");
+      assert.ok(!/\{[a-z]\}/i.test(said), f + " draws a raw pip: " + said.slice(0, 120));
+      for(const x of out) if(x && x.el){ icons++; assert.match(x.el, /aria-label="(resource|defense)"/, f + ": an icon nobody is told"); }
+      if(/\{p\}/.test(l)) assert.match(said, /power/, f + ": {p} is power, in words: " + said.slice(0, 120));
+    }
+    assert.ok(icons > 100, f + ": the icons are drawn (" + icons + ")");
+  }
 });
