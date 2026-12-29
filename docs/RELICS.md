@@ -39,8 +39,12 @@ Kept: every file in `engine/` that `play.html` loads (`advisor.js`, `rps.js`, `v
 | R3 | `ui/flow.js` `seatingNet`: "ready" waits for `s.state()` too (below); then the data script becomes its own file, `data/site.js`, loaded by both pages; `ui/data.js` and its generator go (the `sw.js` stamp stays) | opus · medium | ✅ 2026-12-29, v9.64 |
 | R4a | sort the 116 files: (1) guards only the classic board → delete, with the reason; (2) guards a rule the live page follows, read through classic source → R4b; (3) a census that also scans `index.html` → drop that file from its list | opus · medium | ✅ 2026-12-29: the table below; 95 + 4 files of (1), 4 of (3) |
 | R4b | the 11 files marked **R4b** below: write the drill against `ui/`, see it fail, then drop the classic half | opus · high | ✅ 2026-12-29, v9.65: cutting the babel blocks fails only the six files marked R5 (18 tests). Two of the eleven rules were not kept on the live page (`dichotomy`, `zonerule`), and are now |
-| R5 | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the classic tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · high | every old query lands on `play.html`; `?join=` still opens a table |
+| R5a | `index.html` becomes the small redirect (`tools/site.js` `INDEX`, plus the link card and icons: `test/ui-front.test.js`); the server bundle and CI read `play.html`'s tags | opus · high | every old query and link lands on `play.html`; `?join=` still opens a table; the bundle holds the same files |
+| R5b | the classic-only tools, `UI-GUIDE.md` and Babel/React go; `CLAUDE.md` is rewritten under 16 KB | opus · medium | no live use is left behind |
 | R6 | superseded docs (`ROADMAP-MULTIPLAYER.md`, `DESKTOP-TASKS.md`) to `docs/archive/`, pointers fixed | sonnet · medium | no comment or drill names a missing file |
+
+**The recovery sheet** (the classic lobby's "Get a recovery code"): `play.html` gets none now. The code brings back a name and a seat at a refereed table, that is ranked, which is not open; a player's ID and
+key are in the backup (`ui/backup.js`). `recoveryMint` and `recoveryRedeem` stay in `engine/servertable.js` for the day ranked opens. CEO default, the user may overrule.
 
 **Left in `data/site.js` for the classic board alone** (R5 takes them out): `THROW_MODE`, `DUMMY_GEAR`, `DUMMY_DECK`, `DUMMY_INT`, `JUDGE_QS`, `TROPHIES`.
 
