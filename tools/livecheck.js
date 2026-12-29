@@ -5,7 +5,7 @@
      node tools/livecheck.js [--url <page>] [--actions 20] [--throttle 1] [--json] [--load-only]
 
    Nothing is served locally: the LIVE page, its scripts and its CDNs, the live function, the real Realtime socket.
-   (a) fetches the live page: its APP_VER and DATA_VER, and every <script src> it names must answer 200;
+   (a) fetches the live page: its APP_VER and DATA_VER; index.html must send you on, and every <script src> play.html names must answer 200;
    (b) GETs the server table function's health and compares its build with the page's  v<APP_VER> · <DATA_VER>;
    (c) TWO PAIRS of phones (393x852, four Chromium contexts) on the live play.html, side by side, by the page's own buttons (R2 of docs/RELICS.md):
        THE LINK   "Send a friend the link" on one, that very link opened on the other, the rules, the heroes, the throw, the shuffle, then at least
@@ -53,13 +53,15 @@ async function pageAndScripts(){
   let cfg = null; try { cfg = cfgSrc && new Function("return " + cfgSrc)(); } catch(_){}
   out.page = { app, data, build: "v" + app + " · " + data, serverTableOn: cfg && cfg.on };
   row(!!app && !!data && !!cfg, "live page reports its version", "APP_VER " + app + ", DATA_VER " + data + ", server table switch " + (cfg && cfg.on ? "OPEN" : "closed"));
-  const srcs = [...new Set([...html.matchAll(/<script\b[^>]*?\ssrc=["']([^"']+)["']/g)].map(m => new URL(m[1], PAGE_URL).href))];
+  /* v9.66: the bare address is a small page that sends every link on; the game and its scripts are play.html's */
+  const playUrl = new URL("play.html", PAGE_URL).href, ph = playUrl === PAGE_URL ? html : await fetchT(playUrl + "?livecheck=" + Date.now()).then(r => r.text()).catch(() => "");
+  if(playUrl !== PAGE_URL) row(/location\.replace\("play\.html"\s*\+\s*location\.search\s*\+\s*location\.hash\)/.test(html), "the bare address sends you to play.html, link and all", "");
+  const srcs = [...new Set([...ph.matchAll(/<script\b[^>]*?\ssrc=["']([^"']+)["']/g)].map(m => new URL(m[1], playUrl).href))];
   const bad = []; let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while(i < srcs.length){ const u = srcs[i++]; try { const r = await fetchT(u); await r.arrayBuffer(); if(r.status !== 200) bad.push(u + " -> " + r.status); } catch(e){ bad.push(u + " -> " + (e.cause && e.cause.code || e.message)); } } }));
   row(srcs.length > 0 && !bad.length, "every <script src> answers 200", srcs.length + " scripts" + (bad.length ? "; BAD: " + bad.join(", ") : ""));
   out.scripts = srcs.length;
   /* v9.11: the page a player gets, and every file it names (min/, the light copies) */
-  const playUrl = new URL("play.html", PAGE_URL).href, ph = playUrl === PAGE_URL ? html : await fetchT(playUrl + "?livecheck=" + Date.now()).then(r => r.text()).catch(() => "");
   const named = require("./strip.js").list(ph).map(f => "min/" + f), gone = [];
   await Promise.all(named.map(async f => { try { const r = await fetchT(new URL(f, playUrl).href + "?livecheck=" + Date.now()), t = await r.text(); if(r.status !== 200) gone.push(f + " -> " + r.status); else if(f === "min/data/site.js" && !t.includes('APP_VER="' + app + '"')) gone.push(f + " is not v" + app); } catch(e){ gone.push(f + " -> " + e.message); } }));
   row(named.length > 60 && !gone.length, "every light copy play.html names answers 200, and carries this version", named.length + " files" + (gone.length ? "; BAD: " + gone.join(", ") : ""));

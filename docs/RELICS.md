@@ -191,6 +191,7 @@ Found on the way, for R5b and R6:
 - Tools that open the classic board and cannot run any more: `liveranked`, `serverpage`, `twophone`, `trainchaos`, `promptsweep`, `tapsweep`, `judge-drive`, `talk`, `perf-page`,
   `perf-practice`, `page-audit`, `contrast` (its page half), `phone/`, and `page.js`'s own smoke check and `open()`. `page.js`'s `makeAnswer`, `depsDir` and font list serve every ui drive: they stay.
 
+- `tools/livecheck.js` read its script list off `index.html`: it reads `play.html` since v9.66, and asks that the bare address sends a visitor on.
 - `DawnLocal.recordResult` / `recordPvp` have only the classic page as a caller now.
 - Some drills still open `index.html` and pass without its blocks: `grep -ln "index.html" test/*.test.js` lists them.
 - `SWEEP.md` counts a keyword's name in the engine alone now. One row moved: Uphold Tradition's Cloaked. Its rule is carried

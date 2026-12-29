@@ -79,6 +79,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+- **`index.html` is a small page that sends you to `play.html`** (v9.66). The old board is gone: read and test `play.html` and `ui/` only, and never cite a line of an older `index.html`.
+- **A backup record with counts and no games** cannot come from a phone: games are folded into counts only while the newest ones are kept (`ui/circuit.js`, `FOLD`). J428 and J447 are true of a hand-made file alone.
 **Less is more (v9.60 to v9.63): words were cut on purpose**
 - (v9.63) On a phone with no finished game the hero select shows no matchup count and no First / Second record; the very first tutorial shows how you win and no strategy; "Who's playing?" on the way to a table asks only the name (the ID and the backup open from the name on the title). "Random" picks a matchup you have not won.
 - The `?` among Settings' colors is one you find by playing. It says no more on purpose.
