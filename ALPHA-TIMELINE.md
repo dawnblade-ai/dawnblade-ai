@@ -456,8 +456,8 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 |---|---|---|---|
 | L1 | the opening (a tribute, the history, the mission), a quiet title, short menus, the player's colors | opus · high | ✅ v9.60, v9.61 |
 | L2 | the table, the Circuit, the result and Look back say less; one or two things to find | opus · medium | ✅ v9.62 (words down 19%, not a third) |
-| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`); R2 to R6 follow L4 |
-| L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | |
+| L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · NOW R3 |
+| L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | ✅ v9.63 |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
@@ -550,3 +550,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-28 (CEO, L2, v9.62, run on Sonnet 5.6): the pages say less and one thing is unwritten. CEO defaults, the user may overrule: L2 is closed at a fifth fewer words, not a third; the Field keeps its 1st and 2nd labels; the NEWBIE round's asks for more words were declined.
 2026-12-29 NZ (CEO, L3 step R1, no release): `docs/RELICS.md`. CEO defaults, the user may overrule: Table Talk goes with the classic board; L4 goes before R2 to R6. (user, the same day: they do not remember what "Make sure the" was; closed.)
 2026-12-29 NZ (CEO, L4, v9.63): a stranger's first ten minutes. CEO defaults, the user may overrule: the first tutorial shows the goal, not the plan; counts and records wait for a first game.
+2026-12-29 NZ (CEO, L3 step R2, no release): the live check left the classic board. Open for R5: play.html has no recovery sheet, the classic page has.

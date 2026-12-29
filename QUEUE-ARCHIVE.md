@@ -1,3 +1,25 @@
+## HANDOFF 232 (moved whole at HANDOFF 233; HANDOFF 232 — less is more, 2026-12-29 NZ, v9.63)
+
+**MODEL: opus · EFFORT: medium · NOW: R2 of `docs/RELICS.md`, livecheck on play.html (brief 2).**
+- **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff. We need to begin clean up the experience. Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus, hack and slash and make things simple - remove extra text and give the players the ability to discover things. I think it would also be cool if the player could make a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery". ALPHA-TIMELINE PART 12. B8 to B10 WAIT (QUEUE-ARCHIVE.md, HANDOFF 228).
+- **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
+- **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
+- **The "Make sure the" question is CLOSED** (user, 2026-12-29 NZ: they do not remember what it was). Do not ask again.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+
+**1. L4, a stranger's first ten minutes: v9.63 is LIVE** (main 38fb7f28, server version 664, livecheck all pass, J414 marked fixed).
+- **One loose end:** the `DEPLOYED.json` stamp (66b6836d) is on branch `claude/sleepy-bohr-t6yu2w`, not on `main`, because the user allowed only the one push. Start your branch from it, so it lands with your release.
+- **The permission check can block a push to `main`.** The user then allows that exact command: make it a call of its own, last in the turn.
+- Read the `playtest` and `drills` runs on 38fb7f28 first.
+- **What the walk found** (real art, empty storage, 393x852 and 375x548): nothing stops a stranger from the opening to the Circuit. Changed: the first tutorial opens on how you win and holds the strategy back (`ui/tips.js` `firstEver`) · no matchup count or 0-0 records until a first game (`ui/select.js` `begun`) · "Who's playing?" on the way to a table asks only the name (`p.brief`) · "Not rated yet" for a grey 1200 · "Random" for "Random unbeaten" (J414).
+- **Gate:** 6128 tests, 6123 pass, 0 fail, 5 skipped · scenes 179 · fairness exit 0 · play 816 games, 0 refusals, violations, stalls. Drives green: front (both engines), small, learn, circuit, autosave, flow select, press, thumb, first5, boxes, journey, tutorial (Chromium). Not run: the two-phone drives.
+- **CEO defaults, the user may overrule:** the hero a player first learns with never shows its plan (the primer stands once a hero).
+- **Seen, not done:** the Coach's first call for Kayo can be "Activate Knucklehead", a hard first move for a stranger (the AI is closed) · `ui-desktop-drive`'s timeout was not looked at: the sit-down runs at 60 frames a second at rest and on entry, so suspect the drive's wait.
+
+**2. THEN, R2 (opus · medium, its own thread):** `tools/livecheck.js:281` `twoPhones` (the classic query is at `:284`); `tools/ui-ranked-drive.js` and `tools/ui-link-drive.js` already walk two phones through `play.html`.
+
+
 ## HANDOFF 230 (moved whole at HANDOFF 231; HANDOFF 230 — less is more, 2026-12-29 NZ, at v9.62)
 
 **MODEL: opus · EFFORT: high · NOW: L3, THE RELICS, PAPER FIRST (brief 2). THEN L4, a stranger's first ten minutes (opus · medium), in its own thread.**
