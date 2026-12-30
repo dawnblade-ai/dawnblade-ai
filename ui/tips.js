@@ -45,7 +45,7 @@ var TIPS = [
     short: "Save one card face down. You can play it later.",
     line: "Put one card face down in your arsenal. You can play it later, even on their turn."},
   {key: "intellect", title: "Drawing back up", cr: ["4.4.3f"],
-    short: "Your turn ends: you draw back up to your hero's intellect, usually 4.",
+    short: "You draw back up to your hero's intellect, usually 4.",
     line: "At the end of your turn you draw until you hold as many cards as your hero's intellect: 4 for most heroes."},
   /* §3's hero row: its rule is the hero card's own printed text (the pool, as the board shows it), so `cr` is empty and `hero` says so */
   {key: "hero", title: "Your hero's ability", cr: [], hero: true,
