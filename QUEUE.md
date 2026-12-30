@@ -1,37 +1,26 @@
-## HANDOFF — START HERE (HANDOFF 240 — less is more, 2026-12-30 NZ, v9.69)
+## HANDOFF — START HERE (HANDOFF 241 — less is more, 2026-12-30 NZ, v9.70)
 
-**MODEL: sonnet · EFFORT: medium · NOW: v9.70 = Gemini CRITIC's phone list, all in `ui/` (brief 1): J460, J467 to J472. The computer's three (J461 to J463, brief 2) are the thread after.**
+**MODEL: sonnet · EFFORT: medium · NOW: ship v9.70 if it is not on `main` yet, then v9.71 = the computer's three (J461 to J463).**
 - **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff. We need to begin clean up the experience. Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus, hack and slash and make things simple - remove extra text and give the players the ability to discover things. I think it would also be cool if the player could make a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery". ALPHA-TIMELINE PART 12. B8 to B10 WAIT (QUEUE-ARCHIVE.md, HANDOFF 228).
 - **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
 - **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
 - **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
 - **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
 
-**0. v9.69 is LIVE** (`main` 97d7a64; server function deployed, version 676; livecheck all pass; `drills` and `playtest` green, 8 of 8; J424 J425 marked fixed).
-- **The server stamp is one commit AHEAD of `main`:** 9ac5ee0 ("Server deployed: v9.69", `DEPLOYED.json` alone) stands on `claude/dreamy-shannon-940w7a`. Start from it, and it goes out with the next push to `main`. A push to `main` may ask the user for an OK: end the turn on that call, alone and as plain as `git push origin <sha>:main`, never go round it.
-- **What it is:** Sharp and Steady use the last armour when a hit kills (`sparring.lastIron`: a piece worn to 0 may still stop 1 or 2 by its own text); Sharp looks for a way to live before a turn kills it (`laSave`), and counts the hit in flight when it looks for a win (`laNow`, `inFlight`).
-- **The question, answered (LESSONS "v9.69"):** of the six positions in J424 to J426 one was a win passed up (J425, Puncture), one a pass with armour on in a turn that was lost anyway, four no fault. A count over 100 lost games found the real one: 12 deaths with a legal move that lived.
-- **Measured:** every pair at 3 seeds, Sharp in both seats, one seat changed: 265 of 1,734 seat-games played differently, 26 up, 1 down; 0 refusals, violations, stalls. Thinking time the same (p95 105 ms at 4x).
-- Switches for an A/B: `SPXSAVE=none`, `SPXLA_SAVE=0`, `SPXLA_NOWLINK=0`. The drill is `test/savenow.test.js` (six sabotages seen failing).
-- **Gate:** 5871 tests, 5866 pass, 0 fail, 5 skipped; scenes, fairness, chaos exit 0; `npm run play '' '' 3` clean over 816 games; `ui-early` and `ui-chaos` (two heroes, Chromium and WebKit) clean.
-- **Left on purpose:** the block search still reads worn armour as 0 when the hit does not kill (`laBlockSets`, `avail`). J426, J465, J466 are closed as known non-bugs.
+**0. v9.70 passed the whole gate at e85c77f** (branch `claude/peaceful-thompson-gl7wfi`). The push to `main` was stopped for the user's OK.
+- **First:** `git fetch origin main claude/peaceful-thompson-gl7wfi`; `git merge-base --is-ancestor e85c77f origin/main`. If it is NOT there: check it out and `git push origin <sha>:main`, alone and plain (if refused, end the turn on it, never go round it). Then the server function, `DEPLOYED.json`, `node tools/livecheck.js`, the `drills` and `playtest` runs, and `mark` J460 J467 J468 J469 `fixed` v9.70.
+- **What it is:** J467 (no ranked warning on a computer game's concede), J468 (the paying card's power number hangs off its corner), J469 (the sideboard's check sits under the gear's name), J460 (one "Both" badge in a friends' draft). J470 J471 J472 are known non-bugs (`docs/PLAYTEST.md`).
+- **Gate:** 5871 tests, 5866 pass, 0 fail, 5 skipped; scenes and fairness exit 0; flow `sideboard` and `journey`, draft, small, contrast, `ui-drive` (t1,hand,hit,hitgame,change), `ui-chaos` bravo and kayo (both engines) clean.
+- **No drive holds J460:** the draft drive's picks are not sure to mirror. Look at a mirror pick if one is at hand.
 
-**1. NOW (sonnet · medium), v9.70: a phone's list from Gemini CRITIC, all in `ui/`** (`mkdir <scratch>/r; node tools/reports.js show <id> --out <scratch>/r`). Only J467 is checked against the code. Reproduce each before you change it; a claim that is not true becomes a known non-bug in `docs/PLAYTEST.md`. Less is more: cut or move, add no words.
-- **J460, a phone:** in a friends' draft, when both pick one hero, "YOURS" and "TOO" lie on each other (15 px at 320, 2 px at 393). `.dt em.y` / `em.o`, `ui/draft.css:47-49`. One badge for both, or one over the other.
-- **J467, true:** "Concede and leave" in a game against the computer says "At a ranked table this counts as a loss." `ui/menu.js:178`; `ranked` is already read at `:74`. Say it at a ranked table only.
-- **J468:** the big preview while PLAY is held: the white power square and the cost circle lie on the card's own text. `play.html?hero=bravo&foe=iyslander&seed=42&first=0`, 393x852, Crush the Weak.
-- **J469:** the sideboard's check mark covers the end of "Blade Beckoner Gauntlets" (Kayo v Lyath, DECK, 393x852).
-- **J470:** END TURN is purple beside a purple opponent. Check what the color means today before you change it (`ui/paint.js`, `--you`, the channel buttons): it may be as drawn.
-- **J471, looks false:** Escape in the opening is handled (`ui/story.js:38-41`). Try it with a real key.
-- **J472:** the JUDGE!! sheet opens with no kind chosen while SEND is lit. See what is filed then before you change it.
-- Then the drives those files touch ("The drives" in `docs/crescendo/README.md`), the gate, the release.
+**1. NOW after that (sonnet · medium), v9.71: the computer's three, none checked yet.**
+- **J461:** Today's challenge draws two small pictures between black bars: `bandOf` (`ui/boot.js`) calls every wide window "compact", so the 112 px rule applies (`ui/circuit.css:200`, `:220`). Look at what else the band shrinks in a wide window before you change `bandOf`; a `ui/wide.css` rule may be the small fix.
+- **J462:** the hover card's name lies on the ACTION PHASE label (1280x800, the leftmost hand card). J430 is a different one.
+- **J463:** Escape with "Heroes not allowed" open leaves the whole rules sheet; it should close the list first.
 
-**2. THE THREAD AFTER (sonnet · medium): the computer's three, none checked yet.**
-- **J461, a computer:** Today's challenge draws two small pictures between black bars: `bandOf` (`ui/boot.js`) calls every wide window "compact", so the 112 px rule applies (`ui/circuit.css:200`, `:220`). Look at what else the band shrinks in a wide window before you change `bandOf` itself; a `ui/wide.css` rule may be the small fix.
-- **J462, a computer:** the hover card's name lies on the ACTION PHASE label (1280x800, the leftmost hand card). J430 is a different one.
-- **J463, a computer:** Escape with "Heroes not allowed" open leaves the whole rules sheet; it should close the list first.
+**2. AFTER THAT: J473 (opus · high), or the next chapter:** Dash starts with the first item of her list; the card says "may" and leaves the choice to the player (`engine/build.js:1006`, `engine/judge.js` `newMatch`; CR 4.1 in `data/cr.js:491`). It moves the lobby's sealed step (`engine/lobby.js`), so it is a design first. Otherwise propose ONE of ALPHA-TIMELINE PART 11 (B8 to B10) or a polish batch (J398 to J401). The user's newest word wins: they have not said "less is more" is over.
 
-**3. AFTER THAT: the next chapter, or J473 (opus · high):** Dash starts with the first item of her list; the card says "may" and leaves the choice to the player (`engine/build.js:1006`, `engine/judge.js` `newMatch`; CR 4.1 is in `data/cr.js:491`). It moves the lobby's sealed step (`engine/lobby.js`), so it is a design first. PART 12 is finished. Read the inbox and ALPHA-TIMELINE PART 11 (B8 to B10: the draft board, seasons, tournaments) and propose ONE of them, or a polish batch (J398 to J401), as the next handoff's NOW. "Less is more" stays the way of working whichever it is. The user's newest word wins: they have not said the chapter is over.
+**IDEAS (from Gemini, J475, marked seen; not scheduled; CEO default, user may overrule):** Boost as choose-then-hold with a banish animation · a richer press on the main button · a Settings slider for how long a hold takes (`primary.hold`, `ui/model.js:376`; `DAWN_CHANNEL`, `ui/channel.js`). The slider is the one worth doing, and in Fine-tune, not the menu.
 
 **Carried, not done:** J398 (`ui/draft.js` `tell`: one sentence for every refusal) · J399 (`engine/wire.js` `decode` throws a TypeError on a broken payload) · J400 (`ui/backup.js` `sound`: a saved game reading `true` blocks a restore) · J401 (`engine/pub.js` `spent` grows without a cap) · J403 and J413 (Sharp and Steady spend gear for nothing; J413 is Fai's Pouncing Paws and Tearing Shuko at no action points, `engine/sparring.js:1490`; the AI is closed). J398 to J401 are a polish batch for a thread that may touch `engine/`.
 **Still true:** a new ending = a row under "How a table ends" and a scenario in `ui-ends-drive` · a default is part of every kept game (`wear: 2`) · never edit sources or `min/` while a drive runs from the same folder · in this container livecheck's link pair always meets over the pipe (`unpkg.com` is refused); never run two livechecks at once.
