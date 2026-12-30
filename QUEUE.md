@@ -1,15 +1,15 @@
-## HANDOFF — START HERE (HANDOFF 245 — less is more, 2026-12-31 NZ, v9.74 built, NOT published)
+## HANDOFF — START HERE (HANDOFF 245 — less is more, 2026-12-31 NZ, v9.74)
 
-**MODEL: sonnet · EFFORT: medium · NOW: publish v9.74 if `main` does not have it, then the phone batch (brief 1).**
+**MODEL: sonnet · EFFORT: medium · NOW: the phone batch (brief 1).**
 - **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle": cut before you add (QUEUE-ARCHIVE.md, HANDOFF 242; ALPHA-TIMELINE PART 12). B8 to B10 WAIT.
 - **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
 - **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission" (a release that passed the full gate). RANKED is not open to the public.
 - **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
 - **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
 
-**0. v9.74 IS NOT LIVE (check first).** It stands on `claude/kind-clarke-dvtwh7` (049e2ee), on top of f50c88f (v9.73's server stamp, also not on `main`). The thread's `git push origin HEAD:main` was refused by the permission check: it may need the user's OK; end the turn on that call, never go round it.
+**0. v9.74 is LIVE** (`main` 049e2ee; server function version 686; livecheck all pass; drills and playtest green; J493 to J499, J501 and J516 marked fixed). The user OKed the push when the permission check asked.
+- **The server stamp is one commit AHEAD of `main`:** 89d7134 (`DEPLOYED.json` alone) stands on `claude/kind-clarke-dvtwh7`. Start from it; it goes out with the next push to `main`. If that push is refused, end the turn on the call so the user is asked; never go round it.
 - **Its gate:** suite 5,873 pass, 0 fail, 5 skipped · scenes, fairness clean (run before the last move of code between two ui files) · tools/ui-desktop-drive all pass · contrast and ui-chaos kayo pass. No engine file changed.
-- **After the push:** `node tools/supabase-deploy.js --dry-run`, for real, commit `DEPLOYED.json`, `supabase-bundle.js --check`, `livecheck.js`; then `mark` J493 J494 J495 J496 J497 J498 J499 J501 `fixed` v9.74, and read `drills` and `playtest`.
 
 **What v9.74 is** (LESSONS "v9.74"): one Escape = one layer (J496 J497 J494) · the desktop hover card is measured against the board and steps aside, or draws at 190 px (`ui/card.js` `zoomOn`, `zoomPlace`, `KEEP`; J495 J499 J501) · the challenge portraits are cut inside the card's black border (J498 J493).
 
@@ -21,7 +21,7 @@
 **Still true:** a new ending = a row under "How a table ends" and a scenario in `ui-ends-drive` · a default is part of every kept game (`wear: 2`) · never edit sources or `min/` while a drive runs from the same folder · livecheck's link pair meets over the pipe here; never two at once · the file-count budget (`test/weight.test.js`) is full: a new ui file does not fit.
 **Room left** of 61,440 bytes a file: `ui/table.css` 0.2 KB, `ui/table.js` 2.1 KB; `ui/flow.css` is 67 KB already.
 **Known flakes:** `ui-desktop-drive` `tools/ui-desktop-drive.js:81` (the slab's 8 s wait) fails about half the runs, on v9.73 too: rerun · the rest in QUEUE-ARCHIVE.md, HANDOFF 244.
-**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. Its v9.74 round goes out only once v9.74 is live.
+**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A REGRESSION round for v9.74 went with this handoff.
 **ONLY THE USER'S IPHONE CAN SAY:** the job aid's rows.
 **State:** live = `git show origin/main:data/site.js | grep -m1 'APP_VER ='`. Server: `server/supabase/DEPLOYED.json`. USER RULINGS: `docs/ALPHA.md` §1.
 **TOOLBOX:** unchanged: QUEUE-ARCHIVE.md, HANDOFF 244, its last paragraph (ship, page deps, WebKit, gates, replays).
