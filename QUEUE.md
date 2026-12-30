@@ -1,16 +1,15 @@
 ## HANDOFF — START HERE (HANDOFF 243 — less is more, 2026-12-30 NZ, v9.72)
 
-**MODEL: sonnet · EFFORT: medium · NOW: put v9.72 live if it is not yet (brief 0), then the hold slider a player asked for from an iPhone (J500, brief 1).**
+**MODEL: sonnet · EFFORT: medium · NOW: the hold slider a player asked for from an iPhone (J500, brief 1).**
 - **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle": cut before you add (the whole ruling: QUEUE-ARCHIVE.md, HANDOFF 242; ALPHA-TIMELINE PART 12). B8 to B10 WAIT.
 - **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
 - **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
 - **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
 - **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
 
-**0. IS v9.72 LIVE?** `git show origin/main:data/site.js | grep -m1 'APP_VER ='`. When this was written it was NOT: 242's thread was refused the push to `main` (Claude Code's own permission check), and ended its turn on that call so the user could allow it.
-- **If main says 9.71:** v9.72 is one commit, fed77fe, on `claude/jolly-bohr-sbtz8v`, on top of main. Start from it and ship it by the TOOLBOX: push to `main`, server function (dry run, then real), `DEPLOYED.json`, `--check`, livecheck. If the push asks the user for an OK, end the turn on that call; never go round it.
-- **If main says 9.72:** check the server (`node tools/supabase-bundle.js --check`) and run livecheck if no later commit says it was done.
-- **Then mark fixed:** J476 J479 J480 J481 J490. Read the `drills` and `playtest` workflows on that commit.
+**0. v9.72 is LIVE** (`main` fed77fe; server function deployed, version 682; livecheck all pass; J476 J479 J480 J481 J490 marked fixed).
+- **The server stamp is one commit AHEAD of `main`:** 7dcc712 ("Server deployed: v9.72", `DEPLOYED.json` alone) stands on `claude/jolly-bohr-sbtz8v`. Start from it; it goes out with the next push to `main`. A push to `main` may ask the user for an OK: end the turn on that call, never go round it.
+- `drills` and `playtest` on fed77fe were not finished when this was written: read both, and mark the playtester's report.
 - **Its gate:** suite 5,868 pass, 5 skipped, and 2 failures in `test/winnow.test.js` (its fixed road moved with Sharp; the road is now pinned "as before v9.72"); after that fix that file, savenow and strip were rerun and pass, not the whole suite again · scenes 179 · fairness clean · ladder 272 games Steady and 272 Sharp: 0 refusals, violations, stalls · chaos 272 games clean · ui-chaos Lyath and Iyslander in both browsers · ui-ward-drive. The two ladders ran before the last edit, which touched comments only.
 
 **What v9.72 is** (LESSONS "v9.72"): a card already blocking pays for nothing (J490: also a free +2{d} for a computer seat, 7 of 123 paid offers) · **Sharp's search had lost the foe's declared blockers in 9 of 10 reaction steps** (`engine/view.js` `determinize`; J479) · a save is looked for past the first deal (J480, J481) · one worn piece, not three (J476). J477, J478, J482: not faults, the reasons are on the reports.
@@ -31,8 +30,8 @@
 **Sharp A/B:** change ONE decision at a time wherever it differs and ask "does it win this turn" (LESSONS "v9.72"); a play-on from the first fork only measures early coin flips. `explain` remembers by state object: ask it about `{...g}`.
 **Known flakes:** `ui-link-drive` at 390x664 timed out once (a 30 s wait) while four other jobs ran, then passed 4 of 4 · `ui-ends-drive --vp 393x852` "`.cols` over `.sum`" on the friend's result, also on v9.63: the paper is tilted, so its boxes measure taller than they are; the screenshot is clean (its default size, 390x664, is the one it was written for) · `ui-middle-drive --engine webkit` "whose move it is touches the edge" · all of `ui-drive.js` takes over half an hour: split by `--only` · flow `rejoin` in Chromium (LESSONS "v9.60") · `ui-learn-drive` at 375x548 and 320x568, about 1 run in 6 on v9.64 and v9.65 alike (its deal has no seed): "the arsenal tip came twice", the tip gone before it is measured, a defend tip never reached · `ui-result-drive` in WebKit at 430x932 and 1024x768 when other drives share the machine (alone it passes) · `ui-small-drive` timed out once (8 s) beside a full suite, then passed alone · `ui-chaos.js` over all heroes takes up to 15 minutes: never under a short `timeout`, a killed run prints a FIND per hero ("browser has been closed"); one hero at a time with `--hero` · **four cores: a full suite took about 9 minutes here, so run it in the background and wait with one loop.**
 **Room left** of 61,440 bytes a file: `ui/table.css` 0.2 KB, `ui/table.js` 1.2 KB; `ui/flow.css` is 67 KB already.
-**INBOX:** open `seen`: J476 J479 J480 J481 J490 (brief 0) · J500 (brief 1) · J493 to J499, J501 (brief 2) · J484 to J489, J492 (brief 3) · J473 (brief 4) · J413 J385 J289 J290 J342 (Sharp) · J447 (no phone reaches it) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
-**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A PRO round for v9.72 went with this handoff, to be pasted once the title shows v9.72. Its round on J476 to J490: 5 of 8 true, and J479 and J490 each led to something bigger than the report.
+**INBOX:** open `seen`: J500 (brief 1) · J493 to J499, J501 (brief 2) · J484 to J489, J492 (brief 3) · J473 (brief 4) · J413 J385 J289 J290 J342 (Sharp) · J447 (no phone reaches it) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
+**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A PRO round for v9.72 went with this handoff. Its round on J476 to J490: 5 of 8 true, and J479 and J490 each led to something bigger than the report.
 **ONLY THE USER'S IPHONE CAN SAY:** the job aid's rows.
 **State:** live = `git show origin/main:data/site.js | grep -m1 'APP_VER ='`. Server: `server/supabase/DEPLOYED.json`. USER RULINGS: `docs/ALPHA.md` §1.
 
