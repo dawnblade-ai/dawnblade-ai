@@ -87,6 +87,14 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - The chain's numbered dots carry no word, and screens carry no line saying what to tap when the buttons are named. File it only if you could not tell what a thing does after touching it.
 - An unplayed hero in The Circuit shows no record, and a card in Look back shows its sentence only after its row is tapped.
 
+**The computer's passes (v9.69; J424 to J426)**
+- **One pass is not a decision to take the hit.** With a card or a reaction still waiting to resolve, a pass only lets it resolve, and the seat is asked again; and a pass while blocks are declared may keep a defense reaction for the next step.
+  Before you file "Sharp passed and died", play the game on to the end of that turn, and say what the foe still held: three of the six passes in J424 to J426 were followed by the very card they asked for, and in a fourth the foe held a second Toe the Line.
+- A block that stops this hit but leaves the seat dead to the next one, already on the table, is not always made.
+
+**v9.68**
+- On a phone lying on its side a real keyboard's Escape still closes the sheet under "Turn your phone", and the focus starts again at the top once it is upright (J465, J466). Touch cannot do either.
+
 **v9.67**
 - With a table waiting, the title offers "Back to your table", then "Single player", and no Multiplayer row until that table is over or let go: one table at a time.
 - A few very long reasons (an arrow asked for from the hand, Savage Feast) take three lines on a narrow phone.

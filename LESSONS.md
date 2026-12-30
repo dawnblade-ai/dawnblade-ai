@@ -15946,3 +15946,14 @@ phone's story and must wait as long as an honest sleeper could need.
   the SCREEN, not the window: `max-device-width` or `max-device-height` under 500 px. Two of them, because iOS reports the screen as if upright whichever
   way it is held, and Android turns the numbers with the phone.
 - **`visibility:hidden` on `#app`, not `display:none`:** boxes, scroll and state stay as they are, and taps, focus and a screen reader are kept out.
+
+## v9.69: six passes, and what was behind them (J424 to J426, 2026-12-30 NZ)
+
+- **Replay the claim, then count the class.** Of six reported positions one was a win passed up (Puncture, J425), one a death with armour on that would have cost nothing to use, but was lost anyway, and four were no fault at all. The count over 100
+  lost games found the real one the reports only pointed at: 12 deaths with a legal move that lived on every deal asked.
+- **A piece worn to 0 is not a piece that stops 0.** `gearDef` is the wear; `judge.defValueNow` is what it does on this link (Blade Beckoner +1 against a weapon, Unity +1 beside a hand card, Olde Leather Boots +2). `nextBlocker` and the block search both filter on the wear.
+  `sparring.lastIron` declares each piece and reads the wall again. The block search still filters on the wear, on purpose: only a hit that kills is asked.
+- **The foe's life is what is left after the hit in flight.** `laNow` read 6 where the truth was 2.
+- **A second copy of the engine in one process needs its own card database** (`judged.js` `.db()` of THAT copy). Without it the copy makes no tokens in its search, and an A/B showed a fork in nearly every game. Run the null case first, the same code in both seats: it must fork in none.
+- **"Every legal move" includes the ones that undo.** In the defend step a tap on a declared blocker takes it back, so `laSave` found a "save" in lifting a card and the wall search put it up again, for ever: 3 games of 340. A first run of 77 games had shown
+  none; the full ladder is what a stall count needs.

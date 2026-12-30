@@ -267,7 +267,7 @@ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate(
       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS), keepApOn = seatGate("SPXKEEPAP", KEEPAP_SEATS), keepResOn = seatGate("SPXKEEPRES", KEEPRES_SEATS), keepSwingOn = seatGate("SPXKEEPSWING", KEEPSWING_SEATS), keepPlayOn = seatGate("SPXKEEPPLAY", KEEPPLAY_SEATS);
+      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), saveOn = subGate("SPXSAVE"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS), keepApOn = seatGate("SPXKEEPAP", KEEPAP_SEATS), keepResOn = seatGate("SPXKEEPRES", KEEPRES_SEATS), keepSwingOn = seatGate("SPXKEEPSWING", KEEPSWING_SEATS), keepPlayOn = seatGate("SPXKEEPPLAY", KEEPPLAY_SEATS);
 /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
@@ -643,6 +643,13 @@ function foeReach(g, seat){
 /* WHAT A DEFENCE REACTION STOPS IF CAST NOW, for the policy (`judge.drCoverNow`'s entry): the printed defence, or its
    planned defence once its own text resolves (SPXDRLIVE), plus the power it takes off the attack (SPXDRCUT). */
 const drCover = (g, seat, x) => (drLiveOn(g, seat) ? Math.max(x.def, x.defPlan || 0) : x.def) + (drCutOn(g, seat) ? (x.cut || 0) : 0);
+/* the piece not yet declared that adds the most to THIS wall, asked of the engine: declare it, and read the wall again (what it prints says nothing here) */
+function lastIron(g, seat){
+  const all = n => ((n.sides[seat].blockG || []).concat(n.sides[seat].blockH || [])).reduce((t, u) => t + (J.defValueNow(n, seat, u) || 0), 0), was = all(g);
+  return (g.sides[seat].gear || []).filter(x => x && (g.sides[seat].blockG || []).indexOf(x.uid) < 0 && legal(g, {t: "defend", uid: x.uid}, seat))
+    .map(x => { const o = J.reduce(g, {t: "defend", uid: x.uid}, seat); return {x, add: o.error ? 0 : all(o.state) - was}; })
+    .filter(e => e.add > 0).sort((a, b) => b.add - a.add || byUid(a.x, b.x)).map(e => e.x.uid)[0];
+}
 function nextBlocker(g, seat, o){
   const sd = g.sides[seat];
   const on = lethalOn(g, seat);
@@ -768,6 +775,11 @@ function nextBlocker(g, seat, o){
     }
   }
   if(card && !lethal && leak <= o.takeUpTo && num(card, "def") < leak) return null;   /* the best spare card leaves a leak */
+  /* THE ARMOUR STILL ON (SPXSAVE, J424, Gemini, v9.69). The armour rule above asks for a hit of `ironAt` and for a piece whose own defence is not worn to 0. But a
+     worn Blade Beckoner Boots still stops 1 of a weapon's hit, Unity armour 1 beside a hand card, and at 2 life a hit of 3 kills: 12 of 100 deaths on the foe's turn were
+     deaths a legal block or card would have stopped. So when the hit kills as it stands and no hand card is left to give, the piece that stops the most goes too.
+     Not in the searches' own rollouts, `laSave`'s apart, so that no ordinary block is weighed differently. */
+  if(!card && land(leak) >= sd.hp && (!IN_SEARCH || SAVING) && saveOn(g, seat)){ const piece = lastIron(g, seat); if(piece) return tag("blockGear", {t: "defend", uid: piece}); }
   return card ? tag(lethal ? (land(leak) >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : leak <= DEFAULTS.takeUpTo ? "blockTight" : "blockHand", {t: "defend", uid: card.uid}) : null;
 }
 
@@ -1974,6 +1986,8 @@ const LA = {
   win: envOf("SPXLA_WIN") !== "" ? +envOf("SPXLA_WIN") : 3,  /* SPXWIN: extra deals a winning line is asked on (0: the first deal decides, as before v9.54) */
   nowHp: envOf("SPXLA_NOW") !== "" ? +envOf("SPXLA_NOW") : 4,   /* SPXNOW: the foe's life at which a reaction step is asked for a win (0: never, as before v9.57) */
   winN: 4,            /* winning lines asked, the rules' own first, then the shortest */
+  nowLink: envOf("SPXLA_NOWLINK") !== "" ? +envOf("SPXLA_NOWLINK") : 1,   /* ... read after the damage already in flight (0: as before v9.69) */
+  save: envOf("SPXLA_SAVE") !== "" ? +envOf("SPXLA_SAVE") : 1,   /* a line that dies on the foe's turn is asked for one that lives (0: as before v9.69) */
   budgetOwn: envOf("SPXLA_BO") !== "" ? +envOf("SPXLA_BO") : 600,
   /* deals a post-game price is averaged over (`costOf`, T5b). Measured on 12 Steady-vs-Sharp games (explain + price per
      differing choice, Node): 1 deal p95 37 ms, 2 deals 48 ms (worst 55), 4 deals 81 ms (worst 93; x4 for a phone is 372 of
@@ -2133,11 +2147,14 @@ function laSurest(g, seat, cands, wins, spent){
   let b = 0; for(let i = 1; i < ask.length; i++) if(got[i] > got[b]) b = i;
   return {i: ask[b].i, spent};
 }
+/* what the link in flight is about to deal the hero of the OTHER seat (0: it is that seat's own link, or it is aimed at an ally) */
+const inFlight = (g, seat) => g.pend && g.turnPlayer === seat && GM.targetCanBeDefended(g.pend.target) ? Math.max(0, J.linkNow(g).n || 0) : 0;
 /* A WIN IN HAND IS PLAYED (SPXNOW, J377, Gemini, v9.55). The search asks only where an action may start, so in a reaction step the rules spoke alone: Briar, her wall
    already standing, held a Sigil of Suffering whose 1 arcane was the foe's last life. With the foe at `nowHp` or less every card or ability that may go now is played out
-   to the end of the turn on the same deals as the rules' own move, and goes if it wins on more of them. */
+   to the end of the turn on the same deals as the rules' own move, and goes if it wins on more of them. The foe's life is read AFTER the link in flight (J425, v9.69):
+   Dorinthea's Dawnblade was landing 4 of Iyslander's 6, and the Puncture that made it 7 stayed in her hand. */
 function laNow(g, seat, a0){
-  const foe = g.sides[1 - seat]; if(!(LA.nowHp > 0) || !foe || foe.hp > LA.nowHp || g.prompt || J.pendingOf(g) || !P.hasPriority(g, seat)) return null;
+  const foe = g.sides[1 - seat]; if(!(LA.nowHp > 0) || !foe || foe.hp - (LA.nowLink ? inFlight(g, seat) : 0) > LA.nowHp || g.prompt || J.pendingOf(g) || !P.hasPriority(g, seat)) return null;
   const keep = NOTE; NOTE = null; IN_SEARCH = true; let spent = 0;
   try {
     const cands = [a0].concat(laCands(g, seat, null).filter(a => a.t !== "endTurn" && a.t !== "pass" && !(a.t === a0.t && a.uid === a0.uid)));
@@ -2158,6 +2175,34 @@ function laNow(g, seat, a0){
     let b = 0; for(let i = 1; i < cands.length; i++) if(got[i] > got[b]) b = i;
     return b ? cands[b] : null;
   } finally { IN_SEARCH = false; NOTE = keep; LA.stats.steps += spent; LA.stats.now = (LA.stats.now || 0) + 1; }
+}
+/* A SAVE IN HAND IS PLAYED (SPXLA_SAVE, J424, Gemini, v9.69), `laNow`'s other half. On the foe's turn, when the hit in flight kills or the seat stands at `nowHp` or less,
+   Sharp's own move is played out to the end of the turn on one deal. If it lives, nothing more is asked. If it dies, every legal move is asked the same, those that live
+   are asked on `win` more deals, and the one that lives on the most goes (among equals the best score).
+   MEASURED (v9.69, with `lastIron` and `nowLink`, Sharp in both seats, one seat changed, every pair at 3 seeds, 1,734 seat-games): 265 played differently, 26 losses became
+   wins and 1 win a loss; 0 refusals, violations, stalls. */
+let SAVING = false;
+function laSave(g, seat, a0){
+  const sd = g.sides[seat]; if(!LA.save || g.turnPlayer === seat || g.prompt || J.pendingOf(g) || (sd.hp > LA.nowHp && inFlight(g, 1 - seat) < sd.hp)) return null;
+  const up = (sd.blockG || []).concat(sd.blockH || []);   /* a declared blocker's own tap takes it back: never a save (the wall search put it up again, for ever) */
+  const cands = J.moves(g, seat).filter(a => a.t !== "pass" && !(a.t === "defend" && up.indexOf(a.uid) >= 0) && !(a.t === a0.t && a.uid === a0.uid)); if(!cands.length) return null;
+  const keep = NOTE; NOTE = null; IN_SEARCH = SAVING = true; let spent = 0;
+  const line = (root, a) => { const out = J.reduce(root, a, seat); if(out.error) return {lives: false, v: -1000};
+    const r = laRollout(out.state, seat, root, spent, x => x.turn > root.turn, null, LA.budgetOwn); spent += r.steps + 1;
+    return r.done ? {lives: !(r.n.over && r.n.over.winner !== seat), v: laEval(r.n, seat, root).v} : null; };
+  try {
+    let root = laMask(g, seat, 0, "save"), own = line(root, a0); if(!own || own.lives) return null;
+    let live = []; for(const a of cands){ const r = line(root, a); if(!r) break; if(r.lives) live.push({a, got: 1, v: r.v}); }
+    if(!live.length) return null;
+    own = 0;
+    for(let k = 1; k <= LA.win; k++){
+      root = laMask(g, seat, k, "save"); const round = [{a: a0}].concat(live).map(x => line(root, x.a)); if(round.some(r => !r)) break;
+      if(round[0].lives) own++;
+      live.forEach((x, i) => { if(round[i + 1].lives){ x.got++; x.v += round[i + 1].v; } });
+    }
+    live.sort((x, y) => y.got - x.got || y.v - x.v);
+    return live[0].got > own ? live[0].a : null;
+  } finally { IN_SEARCH = SAVING = false; NOTE = keep; LA.stats.steps += spent; LA.stats.save = (LA.stats.save || 0) + 1; }
 }
 function laSearch(g, seat, a0){
   LA.stats.decisions++;
@@ -2478,7 +2523,14 @@ function pitchedOnLine(g, seat, piece){
   } catch(e){ return 99; }
   finally { CLOAK_ROLL = false; NOTE = keep; }
 }
-function act(g, seat, o){ return cloakFirst(g, seat, actSharp(g, seat, o)); }
+function act(g, seat, o){
+  const a = cloakFirst(g, seat, actSharp(g, seat, o));
+  if(!a || IN_SEARCH || CLOAK_ROLL || !g || g.over || !laGated(g, seat, o)) return a;
+  const s = laSave(g, seat, a);
+  if(!s || !legal(g, s, seat)) return a;
+  if(NOTE){ NOTE.stop = null; NOTE.la = null; }
+  return tag("saveNow", s);
+}
 function actSharp(g, seat, o){
   const outer = NOTE, probe = !IN_SEARCH && g && !g.over && keepApOn(g, seat);
   if(probe) NOTE = {tags: []};
@@ -2550,6 +2602,7 @@ function run(g, o){
    card text, so this file still reads none. */
 const CALL_WHY = {
   winNow: "Play it now. It can end the game this turn.",
+  saveNow: "Do this now. Without it you may not live through this turn.",
   pitch: "Pitch your highest-pitch card, to cover the cost in as few cards as possible.",
   pitchChi: "Pitch the Chi card. Only Chi pays this part of the cost.",
   payCancel: "Cancel. Your hand cannot cover this cost.",

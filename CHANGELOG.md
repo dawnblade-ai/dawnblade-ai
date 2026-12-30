@@ -1,3 +1,9 @@
+## v9.69 — Not without a fight
+
+- **The computer uses its last piece of armour.** When a hit would kill it, it gave up every card in hand and then died with armour on that would still have stopped the rest: a worn Blade Beckoner piece against a weapon, Unity armour beside a hand card, the Olde Leather Boots on a second attack.
+- **On Sharp it looks for a way to live** before it lets a turn kill it: a block, a reaction, a Life gain, its hero's ability.
+- **And it finishes what is almost finished.** A pump that ends the game goes now when the hit already on its way brings you within reach (J424, J425, found by Gemini).
+
 ## v9.68 — Turn your phone
 
 - **A phone held sideways says so.** The game is drawn for a phone held upright; on its side the title ran off the bottom and END TURN lay across your hand. One picture and three words stand over it now (J457, J458, J459, found by Gemini).
