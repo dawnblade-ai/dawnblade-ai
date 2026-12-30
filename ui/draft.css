@@ -47,6 +47,7 @@
 .stage.fl .dt em{position:absolute;top:4px;padding:2px 5px;border-radius:7px;font:800 12px/13px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-inv);z-index:1}
 .stage.fl .dt em.y{left:4px;background:var(--you)}
 .stage.fl .dt em.o{right:4px;background:var(--opp)}
+.stage.fl .dt em.yo{background:linear-gradient(90deg,var(--you) 50%,var(--opp) 50%)}
 .stage.fl .dt.foe{box-shadow:0 0 0 2.5px var(--opp)}
 .stage.fl .dt.me{box-shadow:0 0 0 2.5px var(--you)}
 .stage.fl .dt.shut{filter:brightness(.55)}

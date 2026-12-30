@@ -969,6 +969,8 @@ async function journey(pw, browser, engine, vp, o){
     await tapB(page, "hub-right"); await need('[data-b="pad"]', "the pad button opens the pad"); await tapB(page, "pad-close");
     await tapB(page, "hub-left"); await need('[data-b="menu-sheet"]', "the hub dots open the menu");
     await page.evaluate(() => document.querySelector('[data-b="row-concede"]').click()); await need('[data-b="concede-sheet"]', "Concede asks");
+    /* J467: a game against the computer says nothing of ranked tables */
+    if(/ranked|a loss/i.test(await page.evaluate(() => document.querySelector('[data-b="concede-sheet"] p').textContent))) bad.push("a practice table's concede speaks of ranked tables (J467)");
     await tapB(page, "concede"); await need('[data-b="word"]', "conceding shows the result frame (DAWN / BREAK)"); await settle(page, 900); await sh("4-result");
     await tapB(page, "continue"); await need('[data-b="result-pad"]', "a tap continues to the result pad"); await sh("5-pad");
     /* REVIEW-2 #5/#25: both columns show a final total inside the paper, the sheet says it is saved, REMATCH is the one cream primary */

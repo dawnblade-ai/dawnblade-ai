@@ -175,7 +175,7 @@ return html`<div class=${"scr f8" +(came.current?" rise":"")} data-b="menu"><div
 :html`<div class="foot" style="display:flex;gap:10px;padding:14px 10px 14px"><button class="btn sec" data-tap data-b="report-cancel" onClick=${function(){if(home)p.onClose();else setView("menu");}}>Cancel</button><button class=${"btn" +(sending==="sending"||blank?" dis":"")} style="flex:1" disabled=${sending==="sending"||blank} data-tap data-b="report-send" onClick=${send}>${sending==="sending"?"Sending\u2026":ask?"Send":"Send to the judge"}</button></div>`}</div>`:null}
     ${view==="concede"?html`<div class="sheet mn" data-b="concede-sheet" role="dialog" aria-modal="true" aria-label="Concede" ref=${dlg}>
       <div class="mh"><h2>Concede this game?</h2></div>
-      <div class="cf"><p>${p.daily?html`Your opponent wins. <b>This counts as today\u2019s official try.</b>`:"Your opponent wins and you leave the table. At a ranked table this counts as a loss."}</p></div>
+      <div class="cf"><p>${p.daily?html`Your opponent wins. <b>This counts as today\u2019s official try.</b>`:"Your opponent wins and you leave the table." +(ranked?" This counts as a loss.":"")}</p></div>
       <div class="foot" style="display:flex;flex-direction:column;gap:12px;padding:18px 10px 14px"><button class="btn" data-tap data-b="keep" onClick=${function(){setView("menu");}}>Keep playing</button>
         <${root.DawnUIChannel.ChannelButton} cls="btn sec dng w100" b="concede" label="Concede" fixed=${true} ms=${1000} armKey="c" onFire=${p.onConcede}/></div></div>`:null}
     ${view==="log"?html`<div class="sheet mn" data-b="log-sheet" role="dialog" aria-modal="true" aria-label="The game log" ref=${dlg}>

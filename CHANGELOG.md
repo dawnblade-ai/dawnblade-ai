@@ -1,3 +1,10 @@
+## v9.70 — Clear of the words
+
+- **Conceding a game against the computer** no longer warns about ranked tables (J467).
+- **The big card you are paying for** keeps its power number off its own text (J468).
+- **In the sideboard**, the check mark no longer covers a piece of gear's name (J469).
+- **In a friends' draft**, a hero both of you picked wears one "Both" badge instead of two on top of each other (J460). All four found by Gemini.
+
 ## v9.69 — Not without a fight
 
 - **The computer uses its last piece of armour.** When a hit would kill it, it gave up every card in hand and then died with armour on that would still have stopped the rest: a worn Blade Beckoner piece against a weapon, Unity armour beside a hand card, the Olde Leather Boots on a second attack.

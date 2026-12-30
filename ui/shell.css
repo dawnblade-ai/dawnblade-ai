@@ -80,7 +80,7 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .mat .st,.block .st{--stamp:var(--lane-stamp);font-size:12px;line-height:13px}
 .mat .st.cost,.mat .st.pitch,.block .st.cost,.block .st.pitch{display:none}
 .mat .st.pow{left:1px;bottom:1px;border-radius:4px} .mat .st.def{right:1px;bottom:1px}
-.chain .st.pow{--stamp:30px;font-size:22px;line-height:24px;left:4px;bottom:4px;border-radius:7px}
+.chain .st.pow{--stamp:30px;font-size:22px;line-height:24px;left:-7px;bottom:-7px;border-radius:7px}
 .block .st.def{--stamp:20px;font-size:14px}
 /* states */
 .cd.ready{transform:translateY(-4px)}

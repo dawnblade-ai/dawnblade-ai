@@ -92,6 +92,11 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
   Before you file "Sharp passed and died", play the game on to the end of that turn, and say what the foe still held: three of the six passes in J424 to J426 were followed by the very card they asked for, and in a fourth the foe held a second Toe the Line.
 - A block that stops this hit but leaves the seat dead to the next one, already on the table, is not always made.
 
+**v9.70 (J470, J471, J472)**
+- END TURN and PASS are purple while you still have a play, and green when you have none, whatever color you picked for your side. It is asked for.
+- Escape, Enter and Space do close the opening story (checked with a real key). If a key does nothing, click the page once and say which browser.
+- JUDGE!! opens with no kind chosen and SEND is lit: the kind is optional, and so is the note.
+
 **v9.68**
 - On a phone lying on its side a real keyboard's Escape still closes the sheet under "Turn your phone", and the focus starts again at the top once it is upright (J465, J466). Touch cannot do either.
 
