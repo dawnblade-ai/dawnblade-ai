@@ -1,3 +1,36 @@
+## HANDOFF 239 (moved whole at HANDOFF 240; HANDOFF 239 — less is more, 2026-12-30 NZ, v9.68)
+
+**MODEL: opus · EFFORT: high · NOW: a question about Sharp (brief 1): does it really pass up a sure save or a sure win (J424 to J426)? Replay first; a fix and a release only if it is true.**
+- **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle. Remove unnecessary fluff. We need to begin clean up the experience. Start the app with a tribute to LSS and the history of fab. Lay out our mission simplify the menus, hack and slash and make things simple - remove extra text and give the players the ability to discover things. I think it would also be cool if the player could make a few color choices here and there. Remove old relics of the past. Begin to give the app an air of mystery". ALPHA-TIMELINE PART 12. B8 to B10 WAIT (QUEUE-ARCHIVE.md, HANDOFF 228).
+- **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
+- **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+
+**0. v9.68 is LIVE** (`main` 480bdb4; server function deployed, version 674; livecheck all pass; J457 J458 J459 marked fixed).
+- **The server stamp is one commit AHEAD of `main`:** ddf3ea0 ("Server deployed: v9.68", `DEPLOYED.json` alone) stands on `claude/nifty-johnson-pmb8ev`. Start from it, and it goes out with the next push to `main`. A push to `main` may ask the user for an OK: end the turn on that call, never go round it.
+- CI on 480bdb4: `drills` and `playtest` were still running when this was written: read both (`gh api "repos/dawnblade-ai/dawnblade-ai/actions/runs?per_page=5"`) and mark the playtester's report.
+- **J457 J458 J459, a phone held sideways:** one picture and "Turn your phone" over everything. CSS alone: `ui/shell.css` "HELD SIDEWAYS", one `<p class="upright">` in `play.html`. It asks the SCREEN (short side under 500 px) and a 500 px width, never the window: no tablet, computer or open keyboard sees it (LESSONS "v9.68"). The game waits under it, a clock does not.
+- `tools/ui-sideways-drive.js` holds it (16 cases, about 25 s an engine; both green). Three sabotages were seen failing. **A sabotage goes into `ui/`, never `min/`:** every drive rebuilds `min/` before it starts, so an edit there is undone and the drive passes for nothing.
+- **R6 is done, and L3 with it: PART 12 has no step left.** Seven papers went to `docs/archive/` (its README says what replaced each), `docs/RELICS.md` among them. No comment, drill or live paper names a file that is gone.
+- **Gate:** 5865 tests, 5860 pass, 0 fail, 5 skipped · scenes and fairness exit 0 · ui drives green: sideways, early, door, front, contrast, small, safe (two sizes), desktop · `ui-chaos` clean on 5 games, one of them WebKit.
+
+**1. NOW (opus · high): J424 to J426, Gemini PRO. A question first, a fix only if it is true.** The reports are read (each names its seeds: `mkdir <scratch>/r; node tools/reports.js show J426 --out <scratch>/r`, an existing FOLDER); none has been replayed.
+- They say Sharp (`SPXLA=all`) passes while a block or a 0-cost defense reaction still saves it, and passes a reaction that wins now. The AI is closed unless a player reports something; a certain win or save passed up is a fault any player sees, so a fix is right under the ruling's spirit.
+- **Replay the smallest three first**, headless: `match(k0, k1, seed, first)` and `play` from `tools/selfplay.js`, Sharp on both seats. J426: dorinthea v arakni `v964-t4-023` first 0, turn 14 step 388. J425 (1): iyslander v dorinthea `v964-t4-035` first 1, turn 11 step 261; (2) boltyn v arakni `v964-t4-130` first 1, turn 17 step 477. The seeds were played on v9.64: check that the state is the one described before you judge.
+- **Ask of each:** does `judge.reduce` with the reported move really keep the life (or win), through the rest of the chain and the foe's own reactions? What did the search see (`laMask`'s view)? A foe that holds more may kill anyway, and then the pass cost nothing.
+- **If true:** the narrowest rule that never touches another decision (a certain save or win, asked of `judge.reduce`, no card text), behind a gate, measured by the usual ladder: `SPX` A/B per seat at 3 seeds, 6 to 12 if unresolved, 0 refusals / violations / stalls, the phone bound p95 < 150 ms at 4x. Then a release. `J413` and `J403` (gear spent for nothing) are the same family: look, do not start them.
+- **If not:** a known non-bug in `docs/PLAYTEST.md`, with why, and the three marked. No release.
+
+**2. THE THREAD AFTER (sonnet · medium), v9.69 or the next free number: Gemini CRITIC's four, all in `ui/`, none checked against the code yet** (`node tools/reports.js show <id> --out <folder>`):
+- **J460, a phone:** in a friends' draft, when both pick one hero, "YOURS" and "TOO" lie on each other (15 px at 320, 2 px at 393). `.dt em.y` / `em.o`, `ui/draft.css:47-49`. One badge for both, or one over the other.
+- **J461, a computer:** Today's challenge draws two small pictures between black bars: `bandOf` (`ui/boot.js`) calls every wide window "compact", so the 112 px rule applies (`ui/circuit.css:200`, `:220`). Look at what else the band shrinks in a wide window before you change `bandOf` itself; a `ui/wide.css` rule may be the small fix.
+- **J462, a computer:** the hover card's name lies on the ACTION PHASE label (1280x800, the leftmost hand card). J430 is a different one.
+- **J463, a computer:** Escape with "Heroes not allowed" open leaves the whole rules sheet; it should close the list first.
+
+**3. AFTER THAT: the next chapter.** PART 12 is finished. Read the inbox and ALPHA-TIMELINE PART 11 (B8 to B10: the draft board, seasons, tournaments) and propose ONE of them, or a polish batch (J398 to J401), as the next handoff's NOW. "Less is more" stays the way of working whichever it is. The user's newest word wins: they have not said the chapter is over.
+
+
 ## HANDOFF 238 (moved whole at HANDOFF 239; HANDOFF 238 — less is more, 2026-12-30 NZ, v9.67)
 
 **MODEL: sonnet · EFFORT: medium · NOW: v9.68 = a phone held sideways says "turn your phone" (brief 1), then R6 of `docs/RELICS.md`, documents only (brief 2). The Sharp question (brief 3) is the thread after: opus · high.**
