@@ -1,15 +1,15 @@
 ## HANDOFF — START HERE (HANDOFF 244 — less is more, 2026-12-30 NZ, v9.73)
 
-**MODEL: sonnet · EFFORT: medium · NOW: see that v9.73 is live (brief 0), then the desktop batch (brief 1).**
+**MODEL: sonnet · EFFORT: medium · NOW: the desktop batch (brief 1).**
 - **THE CHAPTER (user, 2026-12-28):** "Transition into a less is more efficiency cycle": cut before you add (the whole ruling: QUEUE-ARCHIVE.md, HANDOFF 242; ALPHA-TIMELINE PART 12). B8 to B10 WAIT.
 - **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
 - **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission". It covers a release that passed the full gate. RANKED is not open to the public.
 - **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
 - **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
 
-**0. v9.73 is BUILT and GATED; it was NOT LIVE when this was written.** The push to `main` waited for the user's OK in this thread. Look first: `git show origin/main:data/site.js | grep -m1 'APP_VER ='`.
-- **If it says 9.73**, check that the server follows: `node tools/supabase-bundle.js --check`, `node tools/livecheck.js`, and the inbox marks below. **If it says 9.72**, the release is the tip of `claude/great-cray-yt3ufe` (it holds 7dcc712, v9.72's server stamp, too): fetch it by name, start your branch from it, then push it to `main`, deploy the server function, commit `DEPLOYED.json`, livecheck, mark. A refused push: end the turn on that call, never go round it.
-- **To mark once live:** J500, J506, J508 `fixed` "v9.73: ...". Already marked: J503 to J505 (Gemini's v9.71 reports of J490's family: v9.72 had fixed them at the root) `fixed`, J509 `wontfix`. `drills` and `playtest` were green on v9.72; read both for v9.73.
+**0. v9.73 is LIVE** (`main` 8fe167c; server function deployed, version 684; livecheck all pass; J500 J506 J508 marked fixed; J503 to J505 were v9.72's fix already; J509 wontfix).
+- **The server stamp is one commit AHEAD of `main`:** f50c88f ("Server deployed: v9.73", `DEPLOYED.json` alone) stands on `claude/great-cray-yt3ufe`. Start from it; it goes out with the next push to `main`. A push to `main` may ask the user for an OK: end the turn on that call, never go round it.
+- `drills` and `playtest` on 8fe167c were not finished when this was written: read both, and mark the playtester's report.
 - **Its gate:** suite 5,869 pass, 5 skipped, 1 failure (a tip six letters too long for a short phone); fixed, then that file, strip, identity and every ui drill rerun (487 pass), not the whole suite again · scenes and fairness clean · drives: tune, channel, desktop, contrast, rope, round (Chromium at five sizes, WebKit at 390x664), chaos Lyath, all pass. No engine file changed, so no ladder.
 
 **What v9.73 is** (LESSONS "v9.73"): three sliders in Fine-tune, one hold for each color of button (J500: 0 = a tap, to 2 s, in tenths; the old single setting speaks for a color not set yet) · asking a second time for a move back clears the first answer on the other phone (J506) · How to play says what intellect is (J508).
@@ -25,8 +25,8 @@
 **Sharp A/B:** change ONE decision at a time wherever it differs and ask "does it win this turn" (LESSONS "v9.72"); a play-on from the first fork only measures early coin flips. `explain` remembers by state object: ask it about `{...g}`.
 **Known flakes:** `ui-link-drive` at 390x664 timed out once (a 30 s wait) while four other jobs ran, then passed 4 of 4 · `ui-ends-drive --vp 393x852` "`.cols` over `.sum`" on the friend's result, also on v9.63: the paper is tilted, so its boxes measure taller than they are; the screenshot is clean (its default size, 390x664, is the one it was written for) · `ui-middle-drive --engine webkit` "whose move it is touches the edge" · all of `ui-drive.js` takes over half an hour: split by `--only` · flow `rejoin` in Chromium (LESSONS "v9.60") · `ui-learn-drive` at 375x548 and 320x568, about 1 run in 6 on v9.64 and v9.65 alike (its deal has no seed): "the arsenal tip came twice", the tip gone before it is measured, a defend tip never reached · `ui-result-drive` in WebKit at 430x932 and 1024x768 when other drives share the machine (alone it passes) · `ui-small-drive` timed out once (8 s) beside a full suite, then passed alone · `ui-chaos.js` over all heroes takes up to 15 minutes: never under a short `timeout`, a killed run prints a FIND per hero ("browser has been closed"); one hero at a time with `--hero` · **four cores: a full suite took about 9 minutes here, so run it in the background and wait with one loop.**
 **Room left** of 61,440 bytes a file: `ui/table.css` 0.2 KB, `ui/table.js` 0.9 KB; `ui/flow.css` is 67 KB already.
-**INBOX:** open `seen`: J500 J506 J508 (fixed in v9.73, brief 0) · J493 to J499, J501 (brief 1) · J484 to J489, J492, J507 (brief 2) · J473 (brief 3) · J413 J385 J289 J290 J342 (Sharp) · J447 (no phone reaches it) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
-**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A REGRESSION round for v9.73 went with this handoff: it can start only once the title shows v9.73.
+**INBOX:** `new`, unread: J510 to J512 (320x568 layout: put them in brief 2) · J513 J514 (Gemini on Sharp with askPitch: opus · high, check before believing; after J473). Open `seen`: J493 to J499, J501 (brief 1) · J484 to J489, J492, J507 (brief 2) · J473 (brief 3) · J413 J385 J289 J290 J342 (Sharp) · J447 (no phone reaches it) · J270 J271 J272 J275 J182 J106 J29 J17: see HANDOFF 228.
+**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. A REGRESSION round for v9.73 went with this handoff.
 **ONLY THE USER'S IPHONE CAN SAY:** the job aid's rows.
 **State:** live = `git show origin/main:data/site.js | grep -m1 'APP_VER ='`. Server: `server/supabase/DEPLOYED.json`. USER RULINGS: `docs/ALPHA.md` §1.
 
