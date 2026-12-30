@@ -15958,6 +15958,14 @@ phone's story and must wait as long as an honest sleeper could need.
 - **"Every legal move" includes the ones that undo.** In the defend step a tap on a declared blocker takes it back, so `laSave` found a "save" in lifting a card and the wall search put it up again, for ever: 3 games of 340. A first run of 77 games had shown
   none; the full ladder is what a stall count needs.
 
+## v9.73: a hold for each color (J500, 2026-12-30 NZ)
+
+- **The color is the setting's name.** `primary.tone` (ui/model.js: "go", "careful", "" = white) goes to the channel button, and `DawnUITune.actMs(ms, tone)` weighs it. A sheet's
+  answer, the pitch order and the draft carry no tone: white. A hold that changes color under the finger is dropped (`armKey` holds the tone), so a short green time never fires a purple button.
+- **Splitting one setting into three:** each new key falls back to the old one (`old: OLD_ACT`), which nobody writes again. Had white kept the old key, moving white would have moved
+  the two colors not yet set. A new key also goes into ui/backup.js KEEPS (`test/identity.test.js` asks).
+- `.stage.fl .btn` beats `.btn.primary.go` by file order, so a table color shown on a menu page needs its own rule (ui/feel.css `.holdr`).
+
 ## v9.72: the wall that was not in the deal (J476 to J482, J490, 2026-12-30 NZ)
 
 - **A search is only as good as the state it starts from: compare that state with the table.** `determinize` redealt the foe's whole hand, and `judge` keeps a declared blocker in the hand until the hit is dealt. So Sharp's root had lost the wall in 9 of

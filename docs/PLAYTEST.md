@@ -274,6 +274,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - The small card with a number at the foot of the opponent's portrait (v9.09) is how many cards they hold. A card they have declared as a blocker or are paying with is already out of that count.
 - "ANY BLOCKS?" stays up beside THEIR PRIORITY on purpose: each blocker you declare hands them priority, and until they pass you may still add one or take one back.
 - An armour word ("2 → 1 defense") stays a moment after its picture has gone (v9.09), over the next thing if one follows at once.
+- Heroes do not all start at 20 life, and the hero's own page prints it (J509). No sentence at the table says so, on purpose.
+- Each color of button has its own hold time (v9.73): Menu, Fine-tune, Hold to act. "Tap" at the slider's left end means no hold at all, on purpose. Conceding is always 1 s.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
 - **The hero draft (v9.56) is a plain board on purpose:** big pictures, a draft against the computer and a best of three with a draft are not built yet. A tap marks a hero, holding the button says it. "Banned nobody" with no hero marked, a clock that stands still while the
