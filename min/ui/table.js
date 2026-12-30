@@ -87,7 +87,7 @@ c.className=c.className.replace(/\b(ready|refused|pressed|holding|sel|blk)\b/g,"
 doc.body.appendChild(c);
 const w=c.offsetWidth,h=c.offsetHeight,vw=doc.documentElement.clientWidth;
 c.style.left=Math.max(8,Math.min(vw - w - 8,r.left + r.width / 2 - w / 2))+ "px";
-c.style.top=Math.max(8,r.top - h - 14)+ "px";
+c.style.top=Math.max(8,r.top - h - 46)+ "px";
 zoom={el:c,t:setInterval(()=>{if(!src.isConnected)zoomOff();},250)};
 }
 function deskHand(tap,hold){

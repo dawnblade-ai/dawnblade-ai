@@ -107,6 +107,12 @@ async function wide(b, vp){
     const z = (await rects(page, ".hzoom"))[0];
     ok(!!z && z.w > c1.w * 1.6, "desktop: hovering floats a copy at " + (z ? Math.round(z.w) : "none") + " px (card " + Math.round(c1.w) + ")");
     ok(!!z && z.y + z.h <= c1.y && z.y >= 0 && z.x >= 0 && z.x + z.w <= 1280, "desktop: the zoom sits above the card, inside the window");
+    /* J462: a name and a type pill hang outside both cards: the copy's lie on none of the card's, and its name not on the phase's */
+    const tags = await page.evaluate(c => { const bx = e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, r: r.right, b: r.bottom}; }, meet = (p, q) => Math.min(p.r, q.r) - Math.max(p.x, q.x) > .5 && Math.min(p.b, q.b) - Math.max(p.y, q.y) > .5;
+      const hand = document.querySelectorAll(".handrow .cd")[1], mine = [".hname", ".htype"].map(k => document.querySelector(".hzoom " + k)), under = [".hname", ".htype"].map(k => hand.querySelector(k)).concat([document.querySelector(".centre .pill")]);
+      if(mine.concat(under).some(e => !e)) return "a label is missing";
+      return mine.filter(e => under.some(u => meet(bx(e), bx(u)))).map(e => e.className).join(" "); }, c1);
+    ok(tags === "", "desktop: the zoom's name and type lie on no other label (" + tags + ")");
     ok(await page.evaluate(() => !document.querySelector(".hzoom[data-uid], .hzoom [data-uid], .hzoom[data-b]")), "desktop: the zoom copy carries no data-uid / data-b");
     const tb = await tipBox(page);
     ok(tb.w <= 440 && Math.abs(tb.x + tb.w / 2 - tb.vw / 2) <= 2, "desktop: the first-time tip is a centred card, not a full-width bar (" + Math.round(tb.w) + " px wide)");
@@ -182,6 +188,23 @@ async function wide(b, vp){
     ok(W[2] === "Tap a permanent", "desktop: the Rules rows stay verbatim");
     ok(W[3] === "Lyath Goldmane taps to pay \u2014 tapped until their own untap step", "desktop: the game's own \"taps\" / \"tapped\" stay (" + W[3] + ")");
     await t.page.context().close();
+  }
+
+  /* ---------------- J461 the challenge's portraits, J463 Escape over the hero list ---------------- */
+  for(const vp of [[1280, 800, "desktop"], [1366, 650, "desktop"]]){
+    const n = vp[0] + "x" + vp[1];
+    const d = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + "?screen=c8&pace=0", []);
+    await d.page.waitForSelector(".c8 .face", {timeout: 20000});
+    const face = (await rects(d.page, ".c8 .face"))[0];
+    ok(face.h >= face.w / 1.66, "wide " + n + ": today's portrait is tall enough for its art (" + Math.round(face.w) + " x " + Math.round(face.h) + ")");
+    await d.page.context().close();
+    const h = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + "?screen=house&pace=0", []);
+    const seen = k => h.page.evaluate(k => !!document.querySelector("[data-b=" + k + "]"), k), esc = async () => { await h.page.keyboard.press("Escape"); await h.page.waitForTimeout(500); };
+    for(const k of ["rules-change", "rule-ban"]){ await h.page.waitForSelector("[data-b=" + k + "]", {timeout: 20000}); await h.page.evaluate(k => document.querySelector("[data-b=" + k + "]").click(), k); }
+    await h.page.waitForSelector("[data-b=bans]", {timeout: 4000});
+    await esc(); const first = await seen("house-rules") && !(await seen("bans")); await esc();
+    ok(first && await seen("house-create") && !(await seen("house-rules")), "wide " + n + ": Escape closes the hero list first (" + first + "), then the rules");
+    await h.page.context().close();
   }
 
   /* ---------------- PHONE ---------------- */

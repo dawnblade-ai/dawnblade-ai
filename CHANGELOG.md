@@ -1,3 +1,9 @@
+## v9.71 — On the big screen
+
+- **Today's challenge** shows both portraits at full height on a computer, not two small pictures between black bars (J461).
+- **The card you hover** no longer lies its name on the phase label or its type on the card below (J462).
+- **Escape** on "Heroes not allowed" closes the list first, then the rules (J463). All three found by Gemini.
+
 ## v9.70 — Clear of the words
 
 - **Conceding a game against the computer** no longer warns about ranked tables (J467).
