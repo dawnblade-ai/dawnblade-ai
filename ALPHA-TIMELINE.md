@@ -559,3 +559,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-30 NZ (CEO, v9.72, Gemini's computer reports): a blocker pays for nothing, and Sharp sees the wall. CEO defaults, the user may overrule: Steady still does not look ahead (J478) and does not gamble on a hidden card (J477). J500, a player's ask for hold times by button color, goes first in HANDOFF 243.
 2026-12-30 NZ (CEO, v9.73, a player's ask J500): a hold time for each color of button. CEO defaults, the user may overrule: "white again" is read as "and white too"; every color still starts at 1 s; the left end of the slider is a plain tap.
 2026-12-31 NZ (CEO, v9.74, Gemini's desktop reports): Escape goes back one layer, the hover card steps aside from the board, the portraits lose the card's black border. CEO default, the user may overrule: the hover card may stand to one side of its card, a little smaller. Live.
+
+2026-12-31 NZ (a player, J519, at v9.73): "Can you add one or two more  feminine color schemes like pink and lavender ". Planned: HANDOFF 246, brief 1.
