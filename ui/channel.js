@@ -48,7 +48,7 @@ if(root.document && root.document.addEventListener){
   ["pointerup", "pointercancel"].forEach(n => root.document.addEventListener(n, lift, true));
 }
 
-/* <ChannelButton ms cls b label sub disabled armKey onFire/> (`sub`: J45's small second line, what comes next): `armKey` names what the button would do; when it changes mid-hold
+/* <ChannelButton ms tone cls b label say sub disabled armKey onFire/> (`tone`: the color it wears, "go" or "careful", each with its own time (ui/tune.js `actMs`); `say`: its spoken name, else "Hold to <label>"; `sub`: J45's small second line, what comes next): `armKey` names what the button would do; when it changes mid-hold
    (the state moved under the finger) the charge is dropped, never fired at the new action */
 function ChannelButton(p){
   const r = useRef({t: 0, id: null, el: null, fired: 0});
@@ -61,8 +61,8 @@ function ChannelButton(p){
   const stop = () => { if(R.p){ R.p = null; RP().press(0); } if(R.t){ root.clearTimeout(R.t); R.t = 0; } R.id = null; if(R.el){ R.el.classList.remove("charging"); R.el.style.removeProperty("--ch-ms"); } };
   useEffect(() => stop, [p.armKey]);
   useEffect(() => stop, []);
-  /* the player's own weight (ui/tune.js `act`; 0 = a tap); `fixed` keeps the printed one: Concede, the shuffle */
-  const T = root.DawnUITune, ms = scaled(T && !p.fixed ? T.actMs(p.ms || 0) : p.ms || 0);
+  /* the player's own weight for this color (0 = a tap); `fixed` keeps the printed one: Concede, the shuffle */
+  const T = root.DawnUITune, ms = scaled(T && !p.fixed ? T.actMs(p.ms || 0, p.tone) : p.ms || 0);
   const down = e => {
     if(p.disabled || !ms || (e.button != null && e.button > 0)) return;
     stop();
@@ -84,7 +84,7 @@ function ChannelButton(p){
     if(e.detail > 0 && Date.now() - R.fired > 800){ setHint(true); if(R.ht) root.clearTimeout(R.ht); R.ht = root.setTimeout(() => { R.ht = 0; setHint(false); }, 1100); }
   };
   const word = typeof p.label === "string" ? p.label : "";
-  const say = ms && word ? "Hold to " + word : undefined;
+  const say = p.say ? p.say : ms && word ? "Hold to " + word : undefined;
   return html`<button class=${p.cls + (ms ? " chan" : "")} data-tap data-b=${p.b} data-hold=${ms || undefined} title=${say} aria-label=${say} disabled=${p.disabled} aria-disabled=${p.ariaDisabled}
     onPointerDown=${down} onPointerUp=${up} onPointerCancel=${up} onPointerLeave=${up} onClick=${click} onContextMenu=${e => e.preventDefault()}>
     <i class="chfill" aria-hidden="true"></i><span class=${"chlab" + (p.sub && !hint ? " two" : "")}>${hint ? "Hold" : p.label}${p.sub && !hint ? html`<small class="chsub">${p.sub}</small>` : null}</span></button>`;

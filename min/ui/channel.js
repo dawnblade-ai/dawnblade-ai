@@ -62,7 +62,7 @@ const stop=()=>{if(R.p){R.p=null;RP().press(0);}if(R.t){root.clearTimeout(R.t);R
 useEffect(()=> stop,[p.armKey]);
 useEffect(()=> stop,[]);
 
-const T=root.DawnUITune,ms=scaled(T&&!p.fixed?T.actMs(p.ms||0):p.ms||0);
+const T=root.DawnUITune,ms=scaled(T&&!p.fixed?T.actMs(p.ms||0,p.tone):p.ms||0);
 const down=e=>{
 if(p.disabled||!ms||(e.button !=null&&e.button > 0))return;
 stop();
@@ -84,7 +84,7 @@ if(e.detail===0&&Date.now()- R.fired > 400)return p.onFire();
 if(e.detail > 0&&Date.now()- R.fired > 800){setHint(true);if(R.ht)root.clearTimeout(R.ht);R.ht=root.setTimeout(()=>{R.ht=0;setHint(false);},1100);}
 };
 const word=typeof p.label==="string"?p.label:"";
-const say=ms&&word?"Hold to " + word:undefined;
+const say=p.say?p.say:ms&&word?"Hold to " + word:undefined;
 return html`<button class=${p.cls +(ms?" chan":"")} data-tap data-b=${p.b} data-hold=${ms||undefined} title=${say} aria-label=${say} disabled=${p.disabled} aria-disabled=${p.ariaDisabled}
     onPointerDown=${down} onPointerUp=${up} onPointerCancel=${up} onPointerLeave=${up} onClick=${click} onContextMenu=${e=> e.preventDefault()}>
     <i class="chfill" aria-hidden="true"></i><span class=${"chlab" +(p.sub&&!hint?" two":"")}>${hint?"Hold":p.label}${p.sub&&!hint?html`<small class="chsub">${p.sub}</small>`:null}</span></button>`;

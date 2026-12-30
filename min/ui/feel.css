@@ -69,3 +69,15 @@ background:linear-gradient(to right,transparent,var(--brass) 20%,var(--brass-hi)
 .touchring{display:none}
 @media (prefers-reduced-motion:no-preference){.touchring{display:block;position:fixed;z-index:60;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 0 2px var(--you),0 0 14px var(--you);animation:touchring 560ms ease-out both}}
 @keyframes touchring{from{transform:scale(.25);opacity:.9}to{transform:scale(1.4);opacity:0}}
+
+.stage.fl .holdr{display:flex;align-items:center;gap:14px}
+.stage.fl .holdr .btn{flex:none;width:92px;min-width:0;height:48px;padding:0;font-size:18px}
+.stage.fl .holdr .btn.go{background:var(--you);color:var(--you-ink);box-shadow:0 4px 0 var(--you-lo)}
+.stage.fl .holdr .btn.careful{background:var(--opp);color:var(--opp-ink);box-shadow:0 4px 0 var(--opp-lo)}
+.stage.fl .holdr label{flex:1;min-width:0;font:var(--t-small);color:var(--ink-1)}
+.stage.fl .holdr input{display:block;width:100%;height:44px;margin:-6px 0 -8px;background:none;-webkit-appearance:none;appearance:none;touch-action:pan-y;cursor:pointer}
+.stage.fl .holdr input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--brass) calc(14px + (100% - 28px)*var(--at)),var(--rail) 0)}
+.stage.fl .holdr input::-moz-range-track{height:6px;border-radius:3px;background:var(--rail)}
+.stage.fl .holdr input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--ink-0);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.stage.fl .holdr input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--ink-0)}
+.stage.fl .holdr input:focus-visible{outline:3px solid var(--focus);outline-offset:-4px;border-radius:22px}

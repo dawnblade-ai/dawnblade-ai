@@ -10,7 +10,9 @@
      notice     how long a notice stays (ui/notices.js); unset, it follows Speed (4 / 3 / 2 s)
      pile       how many notices show at once; 1 is the old one-at-a-time slab
      big        how long the big card holds (ui/director.js `linger`); unset, it follows Speed
-     act        the hold on Play, Pass, Block and a sheet's answer (ui/channel.js); 0 = a tap. Concede and the shuffle keep theirs
+     holdGo · holdCareful · holdPlay   the hold on a button, one for each color it wears (J500, a player, 2026-12-30): green, nothing left
+                to do; purple, a play is left; white, a play, a block, an answer (ui/channel.js `tone`); 0 = a tap. The one hold of
+                before v9.73 (OLD_ACT) speaks for a color the player has not set. Concede and the shuffle keep theirs
      read       the hold that opens a card (ui/table.js press)
      clock      the practice clock (ui/rope.js; `forget` puts it back with the rest)
      autoPitch  a payment picks its own cards; nothing is spent until you say Play (or Quick pay does)
@@ -25,12 +27,15 @@
 var SPEED_KEY = "dawnui.speed";
 var BY_SPEED = {notice: {standard: 4000, quick: 3000, instant: 2000}};
 var sec = function(ms){ return (ms / 1000) + " s"; };
-/* name -> {key, opts (null = a switch), def (null = follows Speed)} */
+var OLD_ACT = "dawnui.holdact";
+/* name -> {key, opts (null = a switch) or range [least, most, step], def (null = follows Speed)} */
 var DEFS = {
   notice: {key: "dawnui.notice", opts: [2000, 3000, 4000, 6000, 10000], def: null},
   pile: {key: "dawnui.pile", opts: [1, 2, 3, 4, 5], def: 4},
   big: {key: "dawnui.bigcard", opts: [500, 1000, 1500, 2000, 3000], def: null},
-  act: {key: "dawnui.holdact", opts: [0, 300, 500, 1000, 1500], def: 1000},
+  holdGo: {key: "dawnui.holdgo", range: [0, 2000, 100], old: OLD_ACT, def: 1000},
+  holdCareful: {key: "dawnui.holdcareful", range: [0, 2000, 100], old: OLD_ACT, def: 1000},
+  holdPlay: {key: "dawnui.holdplay", range: [0, 2000, 100], old: OLD_ACT, def: 1000},
   read: {key: "dawnui.holdread", opts: [200, 400, 600, 1000], def: 1000},
   autoPitch: {key: "dawnui.autopitch", opts: null, def: false},
   autoPass: {key: "dawnui.autopass", opts: null, def: false},
@@ -42,7 +47,9 @@ function stow(k, v){ try { if(v == null) root.localStorage.removeItem(k); else r
 /* the player's own choice, or null when none was made */
 function chosen(name){
   var d = DEFS[name], v = raw(d.key);
+  if((v == null || v === "") && d.old) v = raw(d.old);
   if(v == null || v === "") return null;
+  if(d.range) return +v >= d.range[0] && +v <= d.range[1] && +v % d.range[2] === 0 ? +v : null;
   if(!d.opts) return v === "1";
   return d.opts.indexOf(+v) >= 0 ? +v : null;
 }
@@ -52,16 +59,18 @@ function get(name){
   if(BY_SPEED[name]) return BY_SPEED[name][raw(SPEED_KEY)] || BY_SPEED[name].standard;
   return DEFS[name].def;
 }
-function set(name, v){ stow(DEFS[name].key, v == null ? null : DEFS[name].opts ? v : v ? "1" : "0"); apply(); }
-function forget(){ Object.keys(DEFS).forEach(function(n){ stow(DEFS[n].key, null); }); apply(); }
+function set(name, v){ stow(DEFS[name].key, v == null ? null : DEFS[name].opts || DEFS[name].range ? v : v ? "1" : "0"); apply(); }
+function forget(){ Object.keys(DEFS).forEach(function(n){ stow(DEFS[n].key, null); }); stow(OLD_ACT, null); apply(); }
 
 /* what the page keeps between reads: the director's hold and the preview ring's length (ui/table.css .cd.holding) */
 function apply(director){
   try { var d = director || (root.DawnUIApp && root.DawnUIApp.director && root.DawnUIApp.director()); if(d && d.linger) d.linger(chosen("big")); } catch(e){}
   try { root.document.documentElement.style.setProperty("--hold-read", get("read") + "ms"); } catch(e){}
 }
-/* a button's weight, in the player's terms: the table writes 1000 for "a deliberate act" (ui/model.js, ui/sheets.js) and this says how long that is */
-function actMs(ms){ return ms > 0 ? Math.round(ms * get("act") / DEFS.act.def) : ms; }
+/* a button's weight, in the player's terms: the table writes 1000 for "a deliberate act" (ui/model.js, ui/sheets.js) and this says how long that is.
+   `tone` = the color it wears: "go", "careful", or none (white) */
+var TONES = {go: "holdGo", careful: "holdCareful"};
+function actMs(ms, tone){ var n = TONES[tone] || "holdPlay"; return ms > 0 ? Math.round(ms * get(n) / DEFS[n].def) : ms; }
 
 /* ---------------- the two helpers that play for you ---------------- */
 var P = root.htmPreact || {};
@@ -118,7 +127,6 @@ var ROWS = [
   {n: "notice", t: "Notices stay", s: "The bar under a notice runs down as its time goes", say: sec},
   {n: "pile", t: "Notices at once", s: "Older ones slide down under the newest", say: String},
   {n: "big", t: "Big card stays", s: "How long a played card is held up", say: sec},
-  {n: "act", t: "Hold to act", s: "Play, pass, block and answers. Conceding is always 1 s", say: function(v){ return v ? sec(v) : "Off"; }},
   {n: "read", t: "Hold to read a card", s: "Press a card this long to open it", say: sec}
 ];
 /* Speed's own numbers, so an unset row still shows where it stands (the choice nearest to it) */
@@ -129,9 +137,22 @@ function shown(name, director){
     return near(DEFS.big.opts, s === "quick" ? 700 : s === "instant" ? 400 : T ? T.holdAnnounce : 1900); }
   return null;
 }
+/* THE THREE HOLDS (J500): each is the button itself, in its color, with its time on it: move the slider, hold the button */
+var HOLDS = [
+  {n: "holdGo", tone: "go", t: "Nothing left to do"},
+  {n: "holdCareful", tone: "careful", t: "A play is left"},
+  {n: "holdPlay", tone: "", t: "Play, block, answer"}
+];
+function Holds(){
+  var b = useState(0), CH = root.DawnUIChannel; if(!CH) return null;
+  return html`<div class="mrow sp" data-b="tune-holds"><span class="t">Hold to act<small>Conceding is always 1 s</small></span>${HOLDS.map(function(h){
+    var v = get(h.n), r = DEFS[h.n].range, said = v ? sec(v) : "Tap", put = function(e){ set(h.n, +e.currentTarget.value); b[1](function(x){ return x + 1; }); };
+    return html`<div class="holdr" key=${h.n}><${CH.ChannelButton} cls=${"btn " + h.tone} b=${"try-" + h.n} label=${said} say=${"Try it: " + h.t + ", " + said} tone=${h.tone} ms=${1000} armKey=${"try" + v} onFire=${function(){}}/>
+      <label>${h.t}<input type="range" min=${r[0]} max=${r[1]} step=${r[2]} value=${v} style=${"--at:" + v / r[1]} aria-valuetext=${said} data-b=${"tune-" + h.n} onInput=${put}/></label></div>`; })}</div>`;
+}
 function Page(p){
-  var F = root.DawnUIFlow || {}, Ico = F.Ico, Switch = F.Switch, CH = root.DawnUIChannel, N = root.DawnUINotices;
-  var bump = useState(0), n = bump[0], redraw = function(){ bump[1](n + 1); }, tr = useState(0), tried = tr[0], setTried = tr[1], tick = useState(0);
+  var F = root.DawnUIFlow || {}, Ico = F.Ico, Switch = F.Switch, N = root.DawnUINotices;
+  var bump = useState(0), n = bump[0], redraw = function(){ bump[1](n + 1); }, tick = useState(0);
   useEffect(function(){ var A = root.DawnUIArt, t = 0; if(!A) return; var off = A.onChange(function(){ if(!t && get("allArt")) t = root.setTimeout(function(){ t = 0; tick[1](function(x){ return x + 1; }); }, 200); }); return function(){ off(); root.clearTimeout(t); }; }, []);
   var pick = function(name, v){ set(name, v); if(name === "allArt") stockArt(); if(p.director) apply(p.director); redraw(); };
   var sw = function(name, icon, t, s){ var on = get(name); return html`<button class="mrow" data-tap data-b=${"tune-" + name} aria-pressed=${on ? "true" : "false"} onClick=${function(){ pick(name, !on); }}><${Ico} n=${icon}/><span class="t">${t}<small>${s}</small></span><${Switch} on=${on}/></button>`; };
@@ -146,12 +167,12 @@ function Page(p){
     <div class="mh"><button class="ib dk" aria-label="Back" data-tap data-b="tune-back" onClick=${p.onBack}><${Ico} n="back"/></button><h2>Fine-tune</h2><button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
     <div class="mb">
       ${mine}
+      <${Holds}/>
       ${N ? html`<${N.Sample} key=${"s" + n} ms=${get("notice")}/>` : null}
       ${ROWS.map(function(r){ var cur = shown(r.n, p.director), d = DEFS[r.n];
         return html`<div class="mrow sp" data-b=${"tune-" + r.n}><span class="t">${r.t}<small>${r.s}</small></span>
           <div class="seg" style=${"grid-template-columns:repeat(" + d.opts.length + ",1fr)"} role="radiogroup" aria-label=${r.t}>${d.opts.map(function(v){
-            return html`<button class=${"tn" + (cur === v ? " on" : "")} role="radio" aria-checked=${cur === v ? "true" : "false"} data-tap data-b=${"tune-" + r.n + "-" + v} onClick=${function(){ pick(r.n, v); }}>${r.say(v)}</button>`; })}</div>
-          ${r.n === "act" && CH ? html`<${CH.ChannelButton} cls="btn sec w100" b="tune-try" label=${tried ? "That\u2019s it \u00b7 " + tried : "Try it"} ms=${1000} armKey=${"try" + get("act")} onFire=${function(){ setTried(tried + 1); }}/>` : null}</div>`; })}
+            return html`<button class=${"tn" + (cur === v ? " on" : "")} role="radio" aria-checked=${cur === v ? "true" : "false"} data-tap data-b=${"tune-" + r.n + "-" + v} onClick=${function(){ pick(r.n, v); }}>${r.say(v)}</button>`; })}</div></div>`; })}
       ${sw("autoPitch", "check", "Auto pitch", "Picks the cards that pay. You can still swap them")}
       ${sw("autoPass", "next", "Auto pass", "Passes when you have no play. Never ends your turn, and only against the AI")}
       ${sw("allArt", "deck", "All card art", artLine())}

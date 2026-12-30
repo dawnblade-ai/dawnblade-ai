@@ -380,7 +380,8 @@ function model(v, ctx){
   if(passLike && !arsStep && (primary.act.t === "pass" || primary.act.t === "endTurn")) { primary.next = nextOf(v, me, foe, defending);
     primary.sub = "Next: " + (primary.next.length > 32 ? primary.next.replace(/ resolves$/, "") : primary.next); }   /* a long name gives up its verb, not its end */
   if(primary.sub === "Next: ") delete primary.sub;
-  primary.cls = lenClass(primary.label) + (primary.go ? " go" : primary.careful ? " careful" : "");
+  primary.tone = primary.go ? "go" : primary.careful ? "careful" : "";   /* each color has its own hold (ui/tune.js, J500) */
+  primary.cls = lenClass(primary.label) + (primary.tone && " " + primary.tone);
   /* J34: the primary breathes while the move is yours (your priority, an enabled primary) — the table's `.prio` */
   primary.prio = mine && !primary.disabled && !v.over;
 

@@ -118,6 +118,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 109 | (v9.62) In any game, **tap the bare table** in the middle, where nothing lies. Then swipe to a board page and back. | A ring in your color spreads where your finger was; a swipe or a tap on a card never draws one. | v9.62 |
 | 110 | (v9.62) Walk **The Circuit** and **Look back**. On Look back → Cards, tap a card's row. | You can still tell what every screen is for without its sentences, and the row opens to say what the card did. | v9.62 |
 | 111 | (v9.68) In the middle of a game, turn your iPhone **on its side**, then upright again. Do it once in Safari and once from the Home Screen icon (rotation lock off). | On its side you see only a small phone and "Turn your phone". Upright, your game is exactly where it was. Typing a note with the keyboard open never shows it. | v9.68 |
+| 112 | (v9.73, your J500) At a table open the **Menu**, then **Fine-tune**, and drag the three sliders under **Hold to act** with your thumb. Hold the colored button beside each one, then go back and play a turn. | The sliders follow your thumb without the page scrolling, and the green, purple and white buttons each take the time you gave them. | v9.73 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -178,7 +179,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 - **Full screen on an iPhone means the Home Screen icon** — Apple gives web pages no full-screen switch on an iPhone, and the iPad's own one closes when you swipe down, which is
   how you play cards. So both get the three steps. Android and computers get a real one-tap switch. CEO default, you may overrule (the other choice: hide the button on Apple phones).
 
-- **The new timings (v8.99)** — a notice stays 4 seconds, 4 show at once, buttons still need a 1 second hold, and a card still opens after 1 second. Auto pitch, auto pass and "All card art" start OFF. Auto pass never ends your turn and never works against a person (passing instantly would tell them you hold nothing). CEO default, you may overrule; each is one tap in **Fine-tune**.
+- **The new timings (v8.99)** — a notice stays 4 seconds, 4 show at once, buttons still need a 1 second hold (since v9.73 each color has its own slider), and a card still opens after 1 second. Auto pitch, auto pass and "All card art" start OFF. Auto pass never ends your turn and never works against a person (passing instantly would tell them you hold nothing). CEO default, you may overrule; each is one tap in **Fine-tune**.
 
 - **The Coach in practice matches starts OFF (v8.97)** — turn it on once in the Menu and it stays on. CEO default, you may overrule (the other choice: on until you turn it off).
 

@@ -1,3 +1,9 @@
+## v9.73 — In your own time
+
+- **Three sliders for Hold to act.** Green (nothing left to do), purple (a play is left) and white (play, block, answer) each have their own time, from a tap to 2 seconds. The button beside each slider is the real one: hold it to feel it. A time you had set before stays for all three until you move one (J500, asked for by a player).
+- **In a friends' game**, asking for a move back a second time clears the first answer from the other phone (J506, found by Gemini).
+- **How to play** says what intellect is: how many cards you draw up to, 4 for most heroes (J508, found by Gemini).
+
 ## v9.72 — It sees your wall
 
 - **A card that is already blocking cannot pay.** "You may pay {r}" on Brothers in Arms counted your blockers as cards you could still pitch. You were offered a price you had no way to pay, and the computer was sometimes let off it (J490).

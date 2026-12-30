@@ -30,7 +30,7 @@ const step = (st, a) => { const o = J.reduce(st, a, 0); assert.equal(o.error, nu
 
 test("untouched, every setting is the game as it was: 1 s holds, the helpers off, the notice time from Speed", () => {
   box.clear();
-  assert.equal(U.get("act"), 1000); assert.equal(U.actMs(1000), 1000); assert.equal(U.actMs(500), 500); assert.equal(U.actMs(0), 0, "a tap stays a tap");
+  for(const t of [undefined, "", "go", "careful"]) assert.equal(U.actMs(1000, t), 1000); assert.equal(U.actMs(500), 500); assert.equal(U.actMs(0), 0, "a tap stays a tap");
   assert.equal(U.get("read"), 1000); assert.equal(U.get("autoPitch"), false); assert.equal(U.get("autoPass"), false); assert.equal(U.get("allArt"), false); assert.equal(U.get("big"), null);
   assert.equal(U.get("notice"), 4000); box.set("dawnui.speed", "quick"); assert.equal(U.get("notice"), 3000); box.set("dawnui.speed", "instant"); assert.equal(U.get("notice"), 2000);
   box.clear();
@@ -38,10 +38,15 @@ test("untouched, every setting is the game as it was: 1 s holds, the helpers off
 
 test("a choice is kept and read back; a spoiled one counts as none; reset forgets them all and nothing else", () => {
   box.clear(); box.set("dawnui.speed", "quick");
-  for(const n of Object.keys(U.DEFS)){ const o = U.DEFS[n].opts, vals = o || [true, false]; for(const v of vals){ U.set(n, v); assert.equal(U.get(n), v, n + " " + v); assert.equal(U.chosen(n), v); } }
-  U.set("act", 0); assert.equal(U.actMs(1000), 0, "Tap"); U.set("act", 300); assert.equal(U.actMs(1000), 300);
+  for(const n of Object.keys(U.DEFS)){ const o = U.DEFS[n].opts, r = U.DEFS[n].range, vals = o || r || [true, false]; for(const v of vals){ U.set(n, v); assert.equal(U.get(n), v, n + " " + v); assert.equal(U.chosen(n), v); } }
+  /* J500: each color has its own hold, and the one hold of before v9.73 speaks for a color not set yet */
+  U.reset(); box.set("dawnui.holdact", "300"); const all = () => ["go", "careful", ""].map(t => U.actMs(1000, t));
+  assert.deepEqual(all(), [300, 300, 300]); U.set("holdPlay", 0); assert.deepEqual(all(), [300, 300, 0], "a tap; the others stay");
+  U.set("holdGo", 200); U.set("holdCareful", 2000); assert.deepEqual(all(), [200, 2000, 0]); assert.equal(U.actMs(700, "careful"), 1400);
+  for(const v of ["77777", "-100", "250", "abc"]){ box.set("dawnui.holdgo", v); assert.equal(U.actMs(1000, "go"), 1000, v); }
+  U.reset(); assert.deepEqual(all(), [1000, 1000, 1000]);
   U.set("read", 400); assert.equal(css["--hold-read"], "400ms", "the ring on the card fills in the same time (ui/table.css)");
-  box.set("dawnui.holdact", "77777"); assert.equal(U.get("act"), 1000); box.set("dawnui.notice", "abc"); assert.equal(U.get("notice"), 3000);
+  box.set("dawnui.notice", "abc"); assert.equal(U.get("notice"), 3000);
   U.reset(); assert.deepEqual([...box.keys()], ["dawnui.speed"]);
 });
 

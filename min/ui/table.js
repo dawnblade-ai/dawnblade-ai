@@ -192,7 +192,7 @@ const tablePage=html`<main class="world" data-b="world">${duel}
     <footer class="hub" data-b="hub">${on.bar||html`
       ${m.insp||m.menu?html`<span style="width:44px;flex:none"></span>`:html`<button class="btn sec sq" data-tap data-b="hub-left" aria-label=${pay?(m.payCancel||"Cancel the play"):"Menu"} onClick=${pay?on.cancel:on.menu}><svg class="ico"><use href=${pay?"#i-x":"#i-menu"}/></svg></button>`}
       ${CHAN.ChannelButton?html`<${CHAN.ChannelButton} cls=${"btn primary" + primary.cls +(primary.prio?" prio":"")+(primary.disabled?" dis":"")} b="primary" label=${primary.label} sub=${primary.sub} disabled=${primary.disabled}
-          ms=${primary.hold||0} armKey=${primary.label + "|" +(primary.hold||0)} onFire=${on.primary}/>`
+          ms=${primary.hold||0} tone=${primary.tone} armKey=${primary.label + "|" +(primary.hold||0)+ primary.tone} onFire=${on.primary}/>`
 :html`<button class=${"btn primary" + primary.cls +(primary.prio?" prio":"")+(primary.disabled?" dis":"")} data-tap data-b="primary" disabled=${primary.disabled} onClick=${on.primary}>${primary.label}${primary.sub?html`<small class="chsub">${primary.sub}</small>`:null}</button>`}
       ${m.insp||m.menu?html`<span style="width:44px;flex:none"></span>`:html`<button class="btn sec sq" data-tap data-b="hub-right" aria-label="Open the life pad" title="Life pad" onClick=${on.pad}><svg class="ico"><use href="#i-pad"/></svg></button>`}`}
     </footer>`;
@@ -294,7 +294,9 @@ useEffect(()=> s.timer?s.timer.onSay(x=> setUi(u=>({...u,note:x.text,...(x.kind=
 
 useEffect(()=>{const R=s.rules&&s.rules(),O=root.DawnUIOpenHand;if(!R||!R.open||!O||s.resumed)return;const t=setTimeout(()=> setUi(u=> u.pile||u.note?u:{...u,note:O.TELL}),s.timer?6800:900);return()=> clearTimeout(t);},[s]);
 
-useEffect(()=>{const t=s.takeback&&s.takeback();return t?t.on(()=>{const x=t.state();if(!x||!x.said)return;t.heard();setUi(u=>({...u,note:root.DawnUITakeBack.SAID[x.said](heroName(s.names[1 - me])),sel:null,ref:null,...(/done|gave/.test(x.said)?{pile:null,insp:null,tgt:null,order:null,route:null,porder:null}:{})}));}):undefined;},[s]);
+useEffect(()=>{const t=s.takeback&&s.takeback();return t?t.on(()=>{const x=t.state(),say=k=> root.DawnUITakeBack.SAID[k](heroName(s.names[1 - me]));if(!x)return;
+if(!x.said)return setUi(u=> u.note&&(u.note===say("off")||u.note===say("no"))?{...u,note:null}:u);
+t.heard();setUi(u=>({...u,note:say(x.said),sel:null,ref:null,...(/done|gave/.test(x.said)?{pile:null,insp:null,tgt:null,order:null,route:null,porder:null}:{})}));}):undefined;},[s]);
 
 
 const sayQuickPay=()=>{const F=root.DawnUIFlow;if(!F||!F.store||F.store(F.K_PAY_SAID)==="1"||root.document.querySelector('[data-b="tip"]'))return;
