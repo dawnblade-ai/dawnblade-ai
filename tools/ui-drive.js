@@ -1097,7 +1097,7 @@ async function runTune(pw, browser, engine, vp, opts){
     }
     /* 5. J500: a hold for each color, set with a finger on Fine-tune's sliders; the table's purple button then asks for purple's time, not the others' */
     { const P = await open("?hero=bravo&foe=fai&seed=7&first=0&pace=0", { channel: 1 }), hold = () => P.locator('.hub [data-b="primary"]').evaluate(e => [e.classList.contains("careful"), e.dataset.hold].join());
-      ask(await hold() === "true,1000", "HOLDS: the first button is not a purple one of 1 s: " + await hold());
+      ask(/^true/.test(await hold()), "HOLDS: this deal's first button is not a purple one");   /* its time is read after the menu: the scale above is set under a page already drawn */
       await P.locator('[data-b="hub-left"]').click(); await P.locator('[data-b="row-tune"]').click(); await P.locator('[data-b="tune-holds"]').scrollIntoViewIfNeeded(); await P.waitForTimeout(250);
       for(const [n, f] of [["holdGo", .2], ["holdCareful", .75], ["holdPlay", 0]]){ const r = await P.locator(`[data-b="tune-${n}"]`).boundingBox(), y = r.y + r.height / 2; ask(r.height >= 44, "HOLDS: the slider is " + r.height + " px high, under a finger's 44");
         await P.mouse.move(r.x + r.width / 2, y); await P.mouse.down(); await P.mouse.move(r.x + 14 + (r.width - 28) * f, y, { steps: 6 }); await P.mouse.up(); await P.waitForTimeout(60); }
