@@ -91,7 +91,7 @@ font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:v
 .cd.hand.ready::before{inset:0;height:auto;border-radius:inherit;background:none;box-shadow:0 0 0 2px var(--you),0 0 12px 2px color-mix(in srgb,var(--you) 60%,transparent)}
 .cd.mat.ready{transform:none}
 .cd.mat.ready::before{bottom:-5px}
-.half.opp .cd.mat.ready::before{background:var(--opp);box-shadow:0 0 8px rgba(183,148,255,.6)}
+.half.opp .cd.mat.ready::before{background:var(--opp);box-shadow:0 0 8px rgba(var(--opp-rgb),.6)}
 .cd.sel{transform:translateY(-12px) scale(1.04);box-shadow:var(--e3),0 0 0 2px var(--ink-0);z-index:4}
 .cd.dim>img{filter:var(--card-dim)}
 .cd.dim .st{filter:brightness(.75)}

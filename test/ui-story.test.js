@@ -25,7 +25,7 @@ test("a color is one of the set, kept, and drawn by tokens.css; the first of eac
   assert.ok(row("you=jade").includes("--you:" + top("you"))); assert.ok(row("sky=slate").includes("--mat-1:" + top("mat-1")));
   assert.equal(C.set("sky", "wine", e), true); assert.equal(C.get("sky", e), "wine"); assert.equal(C.set("sky", "pink", e), false);
   e.m["dawnui.you"] = "<b>"; assert.equal(C.get("you", e), "jade");
-  const seen = []; for(let i = 0; i < 5; i++) seen.push(C.turn("sky", e)); assert.deepEqual(seen, ["moss", "ash", "slate", "night", "wine"]);
+  const seen = []; for(let i = 0; i < 7; i++) seen.push(C.turn("sky", e)); assert.deepEqual(seen, ["moss", "ash", "rose", "iris", "slate", "night", "wine"]);
 });
 test("dark words stay readable on every seat color, and light ones on every table", () => {
   const lum = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0);

@@ -141,7 +141,7 @@ return null;
 var HOLDS=[
 {n:"holdGo",tone:"go",t:"Nothing left to do"},
 {n:"holdCareful",tone:"careful",t:"A play is left"},
-{n:"holdPlay",tone:"",t:"Play, block, answer"}
+{n:"holdPlay",tone:"",t:"Play or pay"}
 ];
 function Holds(){
 var b=useState(0),CH=root.DawnUIChannel;if(!CH)return null;

@@ -30,6 +30,9 @@ html[data-band=compact] .stage.fl .c6 .k1 .ft{position:static;margin-top:6px}
 html[data-band=compact] .stage.fl .c8 .faces{height:208px}
 html[data-band=compact] .stage.fl .c8 .faces.sh{height:150px}
 
+html[data-band=compact] .stage.fl .c8 .stack.two .faces{display:flex}
+html[data-band=compact] .stage.fl .c8 .stack.two .only-c{display:none!important}
+
 .stage.fl .c8 .face{background-size:124% auto;background-position:50% 22%}
 html[data-band=compact] .stage.fl .c8 .vsm{top:50%;margin-top:-28px}
 }
@@ -79,7 +82,7 @@ html[data-band=compact] .stage.fl .c8 .vsm{top:50%;margin-top:-28px}
 .stage.fl .sel .pt .tn{font-size:18px;line-height:18px;left:8px;bottom:12px}
 .stage.fl .sel .pt:hover{box-shadow:var(--e2),inset 0 0 0 1px rgba(255,255,255,.3)}
 .stage.fl .sel .pt.on.me:hover{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(var(--you-rgb),.5)}
-.stage.fl .sel .pt.on.foe:hover{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(183,148,255,.5)}
+.stage.fl .sel .pt.on.foe:hover{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(var(--opp-rgb),.5)}
 .stage.fl .sel :is(.order,.foot){width:min(100%,640px);margin:0 auto}
 .stage.fl .sel .foot{padding-bottom:18px}
 

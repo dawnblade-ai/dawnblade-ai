@@ -11,7 +11,7 @@
      pile       how many notices show at once; 1 is the old one-at-a-time slab
      big        how long the big card holds (ui/director.js `linger`); unset, it follows Speed
      holdGo · holdCareful · holdPlay   the hold on a button, one for each color it wears (J500, a player, 2026-12-30): green, nothing left
-                to do; purple, a play is left; white, a play, a block, an answer (ui/channel.js `tone`); 0 = a tap. The one hold of
+                to do; purple, a play is left (a pass or a block); white, a play or a payment (ui/channel.js `tone`); 0 = a tap. The one hold of
                 before v9.73 (OLD_ACT) speaks for a color the player has not set. Concede and the shuffle keep theirs
      read       the hold that opens a card (ui/table.js press)
      clock      the practice clock (ui/rope.js; `forget` puts it back with the rest)
@@ -141,7 +141,7 @@ function shown(name, director){
 var HOLDS = [
   {n: "holdGo", tone: "go", t: "Nothing left to do"},
   {n: "holdCareful", tone: "careful", t: "A play is left"},
-  {n: "holdPlay", tone: "", t: "Play, block, answer"}
+  {n: "holdPlay", tone: "", t: "Play or pay"}
 ];
 function Holds(){
   var b = useState(0), CH = root.DawnUIChannel; if(!CH) return null;

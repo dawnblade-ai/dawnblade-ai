@@ -12,8 +12,8 @@ else root.DawnUIPaint=factory(root);
 })(typeof self !=="undefined"?self:this,function(root){
 "use strict";
 var SETS={
-you:{key:"dawnui.you",ids:["jade","tide","lime","ember","bone","dawn"],name:"Your color"},
-sky:{key:"dawnui.sky",ids:["slate","night","wine","moss","ash"],name:"Table"}
+you:{key:"dawnui.you",ids:["jade","tide","lime","ember","bone","pink","lavender","dawn"],name:"Your color"},
+sky:{key:"dawnui.sky",ids:["slate","night","wine","moss","ash","rose","iris"],name:"Table"}
 };
 var FOUND={dawn:"dorinthea"},HINT="She who carries the Dawnblade knows.";
 function env(e){return e||root;}

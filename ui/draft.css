@@ -11,7 +11,7 @@
 .stage.fl .opp .dsl{box-shadow:0 0 0 2px var(--opp)}
 .stage.fl .dsl.e{background:var(--mat-0);box-shadow:inset 0 0 0 1.5px var(--rail)}
 .stage.fl .dsl.e.now{box-shadow:inset 0 0 0 2px var(--you),0 0 12px rgba(var(--you-rgb),.5)}
-.stage.fl .opp .dsl.e.now{box-shadow:inset 0 0 0 2px var(--opp),0 0 12px rgba(183,148,255,.5)}
+.stage.fl .opp .dsl.e.now{box-shadow:inset 0 0 0 2px var(--opp),0 0 12px rgba(var(--opp-rgb),.5)}
 .stage.fl .dmid{flex:none;min-width:64px;text-align:center;font:700 14px/17px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-1)}
 .stage.fl .dmid span{display:block}
 .stage.fl .dmid b{display:block;font:800 19px/21px var(--f-display);color:var(--ink-0)}

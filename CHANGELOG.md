@@ -1,3 +1,8 @@
+## v9.76 — Pink and lavender
+
+- **Two new colors to play in: pink and lavender** (J519, a player), and two new tables, rose and iris, in Settings. With lavender, the other seat wears jade, so the two of you stay easy to tell apart. The pass button stays green when nothing is left and purple when a play is, whatever color you play in.
+- **On a computer, a finished challenge shows both portraits** again (J518), and the white slider under Hold to act is now **Play or pay** (J517): blocking is purple, or green when nothing else is left. Both found by Gemini.
+
 ## v9.75 — Room on a small phone
 
 - **The cost you are paying** stands beside the card, clear of its name (J492, and J512's top half).

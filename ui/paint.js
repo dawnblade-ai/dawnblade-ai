@@ -1,6 +1,6 @@
 /* ============================================================
    ui/paint.js — DawnUIPaint: THE PLAYER'S COLORS (user, 2026-12-28: "a few color choices here and there"). Two of them:
-     you   the color on your side of the table (jade as it came); theirs stays orchid, so the two seats are told apart whatever you pick
+     you   the color on your side of the table (jade as it came); theirs stays orchid (jade when you pick lavender), so the two seats are told apart whatever you pick
      sky   the table and every page behind it (slate as it came); the sun on the title turns to the next one when it is touched
    A color is an attribute on <html>, and ui/tokens.css says what it looks like: nothing here holds a hex, and a swatch wears the same attribute.
    Kept on this phone alone: nothing goes to another player. `dawn` is found, not given: it opens with a first win as Dorinthea, who carries the Dawnblade.
@@ -12,8 +12,8 @@
 })(typeof self !== "undefined" ? self : this, function(root){
 "use strict";
 var SETS = {
-  you: {key: "dawnui.you", ids: ["jade", "tide", "lime", "ember", "bone", "dawn"], name: "Your color"},
-  sky: {key: "dawnui.sky", ids: ["slate", "night", "wine", "moss", "ash"], name: "Table"}
+  you: {key: "dawnui.you", ids: ["jade", "tide", "lime", "ember", "bone", "pink", "lavender", "dawn"], name: "Your color"},
+  sky: {key: "dawnui.sky", ids: ["slate", "night", "wine", "moss", "ash", "rose", "iris"], name: "Table"}
 };
 var FOUND = {dawn: "dorinthea"}, HINT = "She who carries the Dawnblade knows.";
 function env(e){ return e || root; }

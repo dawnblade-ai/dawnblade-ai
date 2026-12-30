@@ -44,7 +44,7 @@ box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.08)}
 .stage.fl .sel .pt .tn{position:absolute;left:4px;right:3px;bottom:10px;font:800 13px/13px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-0);
 text-shadow:0 1px 4px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .stage.fl .sel .pt.on.me{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(var(--you-rgb),.5)}
-.stage.fl .sel .pt.on.foe{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(183,148,255,.5)}
+.stage.fl .sel .pt.on.foe{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(var(--opp-rgb),.5)}
 .stage.fl .sel .pt .bar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
 .stage.fl .sel .pt .bar i{display:block;height:100%;background:var(--won)}
 .stage.fl .sel .pt .bar.full{box-shadow:0 0 6px var(--won)}

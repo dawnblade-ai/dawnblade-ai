@@ -72,8 +72,8 @@
 /* THE THREE HOLDS in Fine-tune (ui/tune.js Holds, J500): the button as the table paints it, and a slider for its time */
 .stage.fl .holdr{display:flex;align-items:center;gap:14px}
 .stage.fl .holdr .btn{flex:none;width:92px;min-width:0;height:48px;padding:0;font-size:18px}
-.stage.fl .holdr .btn.go{background:var(--you);color:var(--you-ink);box-shadow:0 4px 0 var(--you-lo)}
-.stage.fl .holdr .btn.careful{background:var(--opp);color:var(--opp-ink);box-shadow:0 4px 0 var(--opp-lo)}
+.stage.fl .holdr .btn.go{background:var(--go);color:var(--you-ink);box-shadow:0 4px 0 var(--go-lo)}
+.stage.fl .holdr .btn.careful{background:var(--careful);color:var(--you-ink);box-shadow:0 4px 0 var(--careful-lo)}
 .stage.fl .holdr label{flex:1;min-width:0;font:var(--t-small);color:var(--ink-1)}
 .stage.fl .holdr input{display:block;width:100%;height:44px;margin:-6px 0 -8px;background:none;-webkit-appearance:none;appearance:none;touch-action:pan-y;cursor:pointer}
 .stage.fl .holdr input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--brass) calc(14px + (100% - 28px)*var(--at)),var(--rail) 0)}

@@ -119,6 +119,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 110 | (v9.62) Walk **The Circuit** and **Look back**. On Look back → Cards, tap a card's row. | You can still tell what every screen is for without its sentences, and the row opens to say what the card did. | v9.62 |
 | 111 | (v9.68) In the middle of a game, turn your iPhone **on its side**, then upright again. Do it once in Safari and once from the Home Screen icon (rotation lock off). | On its side you see only a small phone and "Turn your phone". Upright, your game is exactly where it was. Typing a note with the keyboard open never shows it. | v9.68 |
 | 112 | (v9.73, your J500) At a table open the **Menu**, then **Fine-tune**, and drag the three sliders under **Hold to act** with your thumb. Hold the colored button beside each one, then go back and play a turn. | The sliders follow your thumb without the page scrolling, and the green, purple and white buttons each take the time you gave them. | v9.73 |
+| 113 | (v9.76, a player's wish) Open the **Menu**. Under **Your color** pick pink, then lavender, and under **Table** try rose and iris. Play a turn in each. | The swatches stand four to a row, and at the table you can always tell your side from theirs (with lavender theirs turns jade). | v9.76 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
