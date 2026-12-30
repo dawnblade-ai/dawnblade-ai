@@ -182,8 +182,10 @@ function show(key, env){
   box = doc.createElement("div"); box.className = "hs-layer"; openKey = key;
   (doc.querySelector(".stage") || doc.body).appendChild(box);
   P.render(html`<${Sheet} m=${m} onClose=${close}/>`, box);
-  /* the pager listens for the arrows on the window; the sheet is modal, so it hears them first */
-  onKey = e => { if(e.key === "Escape" || e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.stopImmediatePropagation(); e.preventDefault(); if(e.key === "Escape") close(); } };
+  /* the pager listens for the arrows on the window; the sheet is modal, so it hears them first. Escape is the veil's tap: a card being read
+     closes first, then the sheet (J497) */
+  const back = () => { const v = box && box.querySelector('[data-b="hs-veil"]'); if(v) v.click(); else close(); };
+  onKey = e => { if(e.key === "Escape" || e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.stopImmediatePropagation(); e.preventDefault(); if(e.key === "Escape" && !e.repeat) back(); } };
   root.addEventListener("keydown", onKey, true);
   return true;
 }

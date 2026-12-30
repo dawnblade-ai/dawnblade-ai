@@ -183,7 +183,9 @@ box=doc.createElement("div");box.className="hs-layer";openKey=key;
 (doc.querySelector(".stage")||doc.body).appendChild(box);
 P.render(html`<${Sheet} m=${m} onClose=${close}/>`,box);
 
-onKey=e=>{if(e.key==="Escape"||e.key==="ArrowLeft"||e.key==="ArrowRight"){e.stopImmediatePropagation();e.preventDefault();if(e.key==="Escape")close();}};
+
+const back=()=>{const v=box&&box.querySelector('[data-b="hs-veil"]');if(v)v.click();else close();};
+onKey=e=>{if(e.key==="Escape"||e.key==="ArrowLeft"||e.key==="ArrowRight"){e.stopImmediatePropagation();e.preventDefault();if(e.key==="Escape"&&!e.repeat)back();}};
 root.addEventListener("keydown",onKey,true);
 return true;
 }

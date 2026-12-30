@@ -165,5 +165,52 @@ function Back(p){
   return html`<div class=${"cd back " + (p.ice ? "iced " : "") + (p.cls || "")} data-b=${p.b} data-tap=${p.tap ? "" : undefined} aria-label=${p.label || "Face down"} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>${p.ice ? ICE : null}${p.children}</div>`;
 }
 
-return {PITCH_CLASS, pitchClass, stamps, kindWord, handWords, nameFit, freshLit, tickOf, useTick, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};
+/* ---------------- THE DESKTOP HOVER CARD (R6, J59) ----------------
+   A larger copy of a hand or rail card stands above the row while a mouse hovers it or a keyboard holds it (ui/table.js deskHand asks). The
+   copy is DOM-only, outside the stage, with no data-uid / data-b (the director resolves [data-uid] by querySelector). WHERE IT STANDS (J499
+   J501 J495): over the board no corner is free by rule, so it is measured: it keeps its place above the card unless that hides something,
+   and then it steps sideways to the nearest spot that hides the least, drawn at its smallest if only that clears. Its name stays on the screen. */
+/* what a board shows that the copy must not hide */
+const KEEP = '.stage [data-uid],.stage [data-b="pill"],.stage .pband,.stage .saybox>*,.stage [data-b="stack"],.stage [data-b="links"],.stage .crail,.stage [data-b="coach-line"]';
+
+/* PURE: the left edge for a box of width `w` spanning `top`..`bottom` (name and type included), nearest `want`, inside 8..`max`, that
+   hides the least of `boxes` ({left, top, right, bottom}): [that left edge, the area it still hides] */
+function zoomPlace(want, max, w, top, bottom, boxes){
+  const clamp = x => Math.max(8, Math.min(max, x));
+  const hid = x => boxes.reduce((n, b) => n + Math.max(0, Math.min(x + w + 5, b.right) - Math.max(x - 5, b.left)) * Math.max(0, Math.min(bottom, b.bottom) - Math.max(top, b.top)), 0);
+  let best = clamp(want), least = hid(best);
+  for(let d = 8; least > 0 && d <= max + Math.abs(want); d += 8){
+    for(const x of [clamp(want - d), clamp(want + d)]){ const n = hid(x); if(n < least){ best = x; least = n; } }
+  }
+  return [best, least];
+}
+
+const SMALL = "190px";   /* the floor of --w in ui/table.css .cd.hzoom */
+let zoom = null;
+function zoomOff(){ if(zoom){ clearInterval(zoom.t); if(zoom.el.parentNode) zoom.el.parentNode.removeChild(zoom.el); zoom = null; } }
+function zoomOn(src){
+  zoomOff();
+  const doc = root.document;
+  if(!src || !doc || !doc.body) return;
+  const c = src.cloneNode(true), r = src.getBoundingClientRect();
+  [c].concat([].slice.call(c.querySelectorAll("[data-uid],[data-b],[data-tap],[tabindex]"))).forEach(e => { ["data-uid", "data-b", "data-tap", "tabindex", "role", "aria-label"].forEach(a => e.removeAttribute(a)); });
+  c.setAttribute("aria-hidden", "true");
+  c.className = c.className.replace(/\b(ready|refused|pressed|holding|sel|blk)\b/g, "").trim() + " hzoom";
+  doc.body.appendChild(c);   /* its size is CSS's (--w on .hzoom: a share of the visible height); the box is read back, never a viewport size */
+  const vw = doc.documentElement.clientWidth;
+  const boxes = [].slice.call(doc.querySelectorAll(KEEP)).filter(e => e !== src && !src.contains(e) && !e.closest(".handrow")).map(e => e.getBoundingClientRect()).filter(b => b.width && b.height);
+  const spot = size => {
+    if(size) c.style.setProperty("--w", size);
+    const w = c.offsetWidth, h = c.offsetHeight, name = c.querySelector(".hname"), nh = name ? name.offsetHeight : 0;
+    const top = Math.max(8 + nh, r.top - h - 46);   /* J462: the pill hangs under this card, the name (two lines at most) over that one */
+    const at = zoomPlace(r.left + r.width / 2 - w / 2, vw - w - 8, w, top - nh, top + h + 18, boxes);
+    return {size: size, left: at[0], hid: at[1], top: top};
+  };
+  let s = spot("");
+  if(s.hid){ const small = spot(SMALL); if(small.hid < s.hid) s = small; else c.style.removeProperty("--w"); }
+  c.style.left = s.left + "px"; c.style.top = s.top + "px";
+  zoom = {el: c, t: setInterval(() => { if(!src.isConnected) zoomOff(); }, 250)};
+}
+
+return {zoomOn, zoomOff, zoomPlace, PITCH_CLASS, pitchClass, stamps, kindWord, handWords, nameFit, freshLit, tickOf, useTick, Face, Back, isAbility, abilityOf, setAbilityArt, abilityDom};
 });

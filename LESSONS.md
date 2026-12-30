@@ -15976,3 +15976,10 @@ phone's story and must wait as long as an honest sleeper could need.
   two minutes.
 - **`explain` remembers its answer by state object.** Two settings asked of the same object give the first one's answer: hand it a copy (`{...g}`).
 - **"It survives if it does X" may be hindsight.** Washed Up Wave's +2 comes off the hidden top card. Playing a piece out on the REAL state to see what it is worth is a look at the deck (J477, caught before it shipped); on `laMask`'s deals it is a guess like any other.
+
+## v9.74: one root, three reports (J495 J499 J501, 2026-12-30 NZ)
+
+- **A floating copy is placed by measuring what it would hide**, not by one more offset (`ui/card.js` `zoomPlace`, `KEEP`). A new thing that stands on the board and says something goes in `KEEP`.
+- **A card scan wears a black border:** a box wider than the art must cut inside it (`background-size` by width), and "tall enough" was never the whole question (J461 reopened as J498).
+- **One press of Escape is one layer**, and a held key is one press (`e.repeat`).
+- `tools/ui-desktop-drive.js`: a viewport without `"desktop"` as its third entry is a TOUCH page, so no hover happens in it.

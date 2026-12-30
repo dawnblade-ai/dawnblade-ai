@@ -129,11 +129,12 @@ function Menu(p){
     return n;
   })();
   var judgeRow = html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){ setView("report"); }}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed ? html`<small data-b="judge-noticed">The judge noticed ${noticed === 1 ? "a problem" : noticed + " problems"} \u2014 send it</small>` : null}</span><${Ico} n="next"/></button>`;
-  /* ESCAPE (J228) steps back the way the page's own Back does: a page inside the menu to the menu, the menu to the game. It hears the key first, so nothing under it moves */
+  /* ESCAPE (J228) steps back the way the page's own Back does: a page inside the menu to the menu, the menu to the game. It hears the key first, so nothing under it moves.
+     One press is one layer: the Full screen steps are a page too (J496), and a held key is one press */
   var esc = P.useRef(null);   /* re-set on every draw: a key right behind a tap must not act on the page before */
-  esc.current = function(){ if(view === "menu" || view === "full" || home || sending === "sent") p.onClose(); else setView("menu"); };
+  esc.current = function(){ if(view === "menu" || home || view === p.view || sending === "sent") p.onClose(); else setView("menu"); };
   P.useEffect(function(){
-    var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); esc.current(); };
+    var k = function(e){ if(e.key !== "Escape") return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) esc.current(); };
     root.addEventListener("keydown", k, true); return function(){ root.removeEventListener("keydown", k, true); };
   }, []);
   var head = function(t, extra){ return html`<div class="mh"><h2>${t}</h2>${extra || null}</div>`; };

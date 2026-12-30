@@ -74,36 +74,20 @@ onContextMenu:e=> e.preventDefault()
 
 
 const fineMouse=()=>{try{return !!(root.matchMedia&&root.matchMedia("(hover: hover) and (pointer: fine)").matches);}catch(e){return false;}};
-let zoom=null;
-function zoomOff(){if(zoom){clearInterval(zoom.t);if(zoom.el.parentNode)zoom.el.parentNode.removeChild(zoom.el);zoom=null;}}
-function zoomOn(src){
-zoomOff();
-const doc=root.document;
-if(!src||!doc||!doc.body)return;
-const c=src.cloneNode(true),r=src.getBoundingClientRect();
-[c].concat([].slice.call(c.querySelectorAll("[data-uid],[data-b],[data-tap],[tabindex]"))).forEach(e=>{["data-uid","data-b","data-tap","tabindex","role","aria-label"].forEach(a=> e.removeAttribute(a));});
-c.setAttribute("aria-hidden","true");
-c.className=c.className.replace(/\b(ready|refused|pressed|holding|sel|blk)\b/g,"").trim()+ " hzoom";
-doc.body.appendChild(c);
-const w=c.offsetWidth,h=c.offsetHeight,vw=doc.documentElement.clientWidth;
-c.style.left=Math.max(8,Math.min(vw - w - 8,r.left + r.width / 2 - w / 2))+ "px";
-c.style.top=Math.max(8,r.top - h - 46)+ "px";
-zoom={el:c,t:setInterval(()=>{if(!src.isConnected)zoomOff();},250)};
-}
 function deskHand(tap,hold){
 const p=press(tap,hold);
 if(!fineMouse())return p;
 const down=p.onPointerDown,leave=p.onPointerLeave;
 return Object.assign(p,{
 tabIndex:0,role:"button",
-onPointerDown:e=>{zoomOff();down(e);},
-onPointerEnter:e=>{if(e.pointerType==="mouse")zoomOn(e.currentTarget);},
-onPointerLeave:e=>{zoomOff();leave(e);},
-onFocus:e=>{if(e.currentTarget.matches&&e.currentTarget.matches(":focus-visible"))zoomOn(e.currentTarget);},
-onBlur:zoomOff,
+onPointerDown:e=>{K.zoomOff();down(e);},
+onPointerEnter:e=>{if(e.pointerType==="mouse")K.zoomOn(e.currentTarget);},
+onPointerLeave:e=>{K.zoomOff();leave(e);},
+onFocus:e=>{if(e.currentTarget.matches&&e.currentTarget.matches(":focus-visible"))K.zoomOn(e.currentTarget);},
+onBlur:()=> K.zoomOff(),
 onKeyDown:e=>{
-if(e.key==="Enter"||e.key===" "){e.preventDefault();zoomOff();if(tap)tap();}
-else if((e.key==="i"||e.key==="I")&&hold){e.preventDefault();zoomOff();hold();}
+if(e.key==="Enter"||e.key===" "){e.preventDefault();K.zoomOff();if(tap)tap();}
+else if((e.key==="i"||e.key==="I")&&hold){e.preventDefault();K.zoomOff();hold();}
 }
 });
 }

@@ -207,6 +207,33 @@ async function wide(b, vp){
     await h.page.context().close();
   }
 
+  /* ---------------- J499 J501: the large card hides no board card and no phase pill ---------------- */
+  for(const vp of [[1366, 650, "desktop"], [1280, 800, "desktop"], [1024, 768, "desktop"]]){
+    const d = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + "?hero=kayo&foe=dash&seed=17&first=0&pace=0", []);
+    await d.page.waitForSelector(".handrow .cd", {timeout: 30000}); await d.page.waitForTimeout(1500);
+    const cards = await rects(d.page, ".handrow .cd"); let hid = [];
+    for(let i = 0; i < cards.length; i++){
+      await d.page.mouse.move(cards[i].x + cards[i].w / 2, cards[i].y + cards[i].h / 2); await d.page.waitForTimeout(200);
+      hid = hid.concat(await d.page.evaluate(i => { const bx = e => e.getBoundingClientRect(), z = document.querySelector(".hzoom"); if(!z) return ["no copy over card " + i];
+        const mine = [z, z.querySelector(".hname")].filter(Boolean).map(bx);
+        return [...document.querySelectorAll('.stage [data-uid],.stage [data-b="pill"],.stage .pband')].filter(e => !e.closest(".handrow")).filter(e => { const u = bx(e); return u.width && mine.some(p => Math.min(p.right, u.right) - Math.max(p.left, u.left) > .5 && Math.min(p.bottom, u.bottom) - Math.max(p.top, u.top) > .5); }).map(e => i + ":" + (e.getAttribute("data-b") || e.className)); }, i));
+    }
+    ok(!hid.length, "wide " + vp[0] + "x" + vp[1] + ": the large card hides nothing on the board (" + hid.join(" ") + ")");
+    await d.page.context().close();
+  }
+
+  /* ---------------- J496 J497: one Escape is one layer ---------------- */
+  {
+    const h = await D.openPage(pw, b, "chromium", [1280, 800, "desktop"], "file://" + D.PLAY + "?hero=kayo&foe=dash&seed=17&first=0&pace=0", []);
+    const seen = q => h.page.evaluate(q => !!document.querySelector(q), q), esc = async () => { await h.page.keyboard.press("Escape"); await h.page.waitForTimeout(400); };
+    await h.page.waitForSelector(".handrow .cd", {timeout: 30000});
+    await h.page.evaluate(() => window.DawnUIHero.show("kayo")); await h.page.waitForTimeout(400);
+    await h.page.click("[data-b=hs-hero]"); await h.page.waitForTimeout(600);
+    const reader = await seen("[data-b=hs-reader]"); await esc(); const kept = !(await seen("[data-b=hs-reader]")) && await seen("[data-b=hs-sheet]"); await esc();
+    ok(reader && kept && !(await seen("[data-b=hs-sheet]")), "Escape closes the hero sheet's reader first (" + reader + ", " + kept + "), then the sheet");
+    await h.page.context().close();
+  }
+
   /* ---------------- PHONE ---------------- */
   {
     const { page, errors } = await game(b, [393, 852]);

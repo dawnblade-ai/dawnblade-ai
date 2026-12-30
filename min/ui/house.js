@@ -105,7 +105,7 @@ return html`<button class=${off?"off":""} aria-pressed=${off?"true":"false"} dis
 function Rules(p){
 var st=useState(p.rules),r=st[0],setR=st[1],op=useState(p.rules.ban.length > 0),bans=op[0],setBans=op[1];
 
-P.useEffect(function(){if(!bans)return;var k=function(e){if(e.key !=="Escape")return;e.preventDefault();setBans(false);};root.addEventListener("keydown",k);return function(){root.removeEventListener("keydown",k);};},[bans]);
+P.useEffect(function(){if(!bans)return;var k=function(e){if(e.key !=="Escape"||e.repeat)return;e.preventDefault();setBans(false);};root.addEventListener("keydown",k);return function(){root.removeEventListener("keydown",k);};},[bans]);
 var n=H.notStandard(r).length,put=function(x){setR(H.makeRules(Object.assign({},r,x)));},is=function(k){return H.notStandard(r).indexOf(k)>=0;};
 var ro=K.ROPES[r.rope],T=F().Thumb,who=p.any?"The other player":"Your friend",dr=r.heroes==="draft";
 return html`<div class="scr hs-page" data-b="house-rules"><div class="frame">

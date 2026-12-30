@@ -1,3 +1,9 @@
+## v9.74 — One step at a time
+
+- **On a computer, Escape goes back one layer.** From the Full screen steps it returns to the menu (J496), on a hero's sheet it closes the card you are reading and then the sheet (J497), and a key held down counts once (J494).
+- **The large card under your mouse** steps aside from the board's cards and labels, and draws a little smaller when only that clears them; its name stays on the screen (J495, J499, J501).
+- **Today's challenge** cuts each portrait inside the card's black border (J498, J493). All found by Gemini.
+
 ## v9.73 — In your own time
 
 - **Three sliders for Hold to act.** Green (nothing left to do), purple (a play is left) and white (play, block, answer) each have their own time, from a tap to 2 seconds. The button beside each slider is the real one: hold it to feel it. A time you had set before stays for all three until you move one (J500, asked for by a player).

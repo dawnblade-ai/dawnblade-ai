@@ -79,6 +79,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+- **The large card under a mouse may stand to one side of the card you hover, or draw a little smaller** (v9.74): it moves so the board stays readable.
 - **`index.html` is a small page that sends you to `play.html`** (v9.66). The old board is gone: read and test `play.html` and `ui/` only, and never cite a line of an older `index.html`.
 - **A backup record with counts and no games** cannot come from a phone: games are folded into counts only while the newest ones are kept (`ui/circuit.js`, `FOLD`). J428 and J447 are true of a hand-made file alone.
 **Less is more (v9.60 to v9.63): words were cut on purpose**

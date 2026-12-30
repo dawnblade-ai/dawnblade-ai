@@ -130,10 +130,11 @@ return n;
 })();
 var judgeRow=html`<button class="mrow jd" data-tap data-b="row-report" onClick=${function(){setView("report");}}><${Ico} n="judge"/><span class="t">JUDGE!! Report a problem${noticed?html`<small data-b="judge-noticed">The judge noticed ${noticed===1?"a problem":noticed + " problems"} \u2014 send it</small>`:null}</span><${Ico} n="next"/></button>`;
 
+
 var esc=P.useRef(null);
-esc.current=function(){if(view==="menu"||view==="full"||home||sending==="sent")p.onClose();else setView("menu");};
+esc.current=function(){if(view==="menu"||home||view===p.view||sending==="sent")p.onClose();else setView("menu");};
 P.useEffect(function(){
-var k=function(e){if(e.key !=="Escape")return;e.preventDefault();e.stopImmediatePropagation();esc.current();};
+var k=function(e){if(e.key !=="Escape")return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)esc.current();};
 root.addEventListener("keydown",k,true);return function(){root.removeEventListener("keydown",k,true);};
 },[]);
 var head=function(t,extra){return html`<div class="mh"><h2>${t}</h2>${extra||null}</div>`;};
