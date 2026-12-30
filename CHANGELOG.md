@@ -1,3 +1,10 @@
+## v9.75 — Room on a small phone
+
+- **The cost you are paying** stands beside the card, clear of its name (J492, and J512's top half).
+- **The On hit tag** stands clear of the power number (J486, J485), and **your priority badge** clear of a card waiting to resolve (J484).
+- **The Now mark** in a pile is whole (J488), and a sideboard tick sits under a long name, not on it (J489, J487). **Pass** keeps its whole line (J511).
+- **In the tutorial,** ending your turn puts the open tip away, so the other hero is not left waiting on it (J507). All found by Gemini.
+
 ## v9.74 — One step at a time
 
 - **On a computer, Escape goes back one layer.** From the Full screen steps it returns to the menu (J496), on a hero's sheet it closes the card you are reading and then the sheet (J497), and a key held down counts once (J494).

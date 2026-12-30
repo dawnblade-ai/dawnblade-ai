@@ -161,3 +161,5 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 }
 @media (prefers-reduced-motion:no-preference){.upright svg{animation:upright 1.1s .5s cubic-bezier(.3,.9,.3,1) both}}
 @keyframes upright{from{transform:rotate(-90deg)}to{transform:none}}
+/* the narrowest phones (J484, J511): a lone card on the stack stands clear of the priority pill; "Next: … resolves" keeps its verb */
+@media (max-width:340px){.stage:has(.atk.lone:not(.anchor)) .pband .ch{display:none} .hub .btn .chsub{font-size:11px;letter-spacing:-.01em}}

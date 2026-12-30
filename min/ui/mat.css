@@ -119,7 +119,7 @@ linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--
 .pilelayer .pile .ph h2{margin:0;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
 .pilelayer .pile .ph .n{font:var(--t-label);letter-spacing:var(--track-caps);color:var(--ink-2);text-transform:uppercase;margin-top:2px}
 .pilelayer .pile .ph .x{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--mat-0);box-shadow:inset 0 0 0 1px var(--rail);flex:none}
-.pilelayer .pile .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+.pilelayer .pile .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;padding:8px 2px 6px;-webkit-overflow-scrolling:touch}
 .pilelayer .pile .grid>div{position:relative;min-width:0;aspect-ratio:1/1.3966}
 .pilelayer .pile .grid>div.mk .cd{box-shadow:0 0 0 2px var(--brass)}
 .pilelayer .pile .mkb{position:absolute;z-index:3;left:50%;top:-6px;transform:translateX(-50%);height:18px;padding:0 6px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;pointer-events:none}

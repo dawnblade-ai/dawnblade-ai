@@ -79,6 +79,8 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ## KNOWN NON-BUGS (do not file)
 
+- **The newest notice may lie over the other hero's face-down cards on a small phone** (J510): it leaves by itself, and the header keeps their hand count.
+- **The power number on the chain, and the cost ring while paying, stand outside the card's frame** (v9.75; J468, J492, J512) so the card's name and art stay readable.
 - **The large card under a mouse may stand to one side of the card you hover, or draw a little smaller** (v9.74): it moves so the board stays readable.
 - **`index.html` is a small page that sends you to `play.html`** (v9.66). The old board is gone: read and test `play.html` and `ui/` only, and never cite a line of an older `index.html`.
 - **A backup record with counts and no games** cannot come from a phone: games are folded into counts only while the newest ones are kept (`ui/circuit.js`, `FOLD`). J428 and J447 are true of a hand-made file alone.

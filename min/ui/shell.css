@@ -161,3 +161,5 @@ background:var(--mat-bg);color:var(--ink-0);font:var(--t-title);letter-spacing:.
 }
 @media (prefers-reduced-motion:no-preference){.upright svg{animation:upright 1.1s .5s cubic-bezier(.3,.9,.3,1) both}}
 @keyframes upright{from{transform:rotate(-90deg)}to{transform:none}}
+
+@media (max-width:340px){.stage:has(.atk.lone:not(.anchor)) .pband .ch{display:none}.hub .btn .chsub{font-size:11px;letter-spacing:-.01em}}
