@@ -328,7 +328,8 @@ function ownerReach(game,side,spec){
 if(spec.avail !=null)return spec.avail;
 if(game&&game.lean)return null;
 const sd=(game.sides||[])[side]||{};
-return(sd.res||0)+(sd.hand||[]).reduce((a,c)=> a +((c&&c.pitch)||0),0);
+
+return(sd.res||0)+ P.payCeiling(sd);
 }
 
 

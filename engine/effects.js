@@ -13156,7 +13156,7 @@ const CARD_SOAK = 2;
    rules, where the sheet carries none (prompts.js `ownerReach`) — the owner's
    own count from the side it holds whole. */
 const reachOf = (live, sd) => live.avail != null ? live.avail
-  : ((sd && sd.res) || 0) + ((sd && sd.hand) || []).reduce((a, c) => a + ((c && c.pitch) || 0), 0);
+  : ((sd && sd.res) || 0) + P.payCeiling(sd);
 function soakPolicy(live, sd, opt){
   if(!live || !live.options) return [];
   const lethal = ((sd && sd.hp) || 0) - (live.amount || 0) <= 0;
@@ -13175,7 +13175,7 @@ function soakPolicy(live, sd, opt){
   const all = reachOf(live, sd);
   if(lethal || !(opt && opt.cardPrice)) return within(all).sel;
   let paid = (sd && sd.res) || 0, best = within(Math.min(all, paid)), at = 0;
-  ((sd && sd.hand) || []).map(c => (c && c.pitch) || 0).filter(p => p > 0).sort((a, b) => b - a).forEach((p, k) => {
+  P.handFree(sd).map(c => (c && c.pitch) || 0).filter(p => p > 0).sort((a, b) => b - a).forEach((p, k) => {
     const more = within(Math.min(all, paid += p));
     if(more.stops - best.stops >= CARD_SOAK * (k + 1 - at)){ best = more; at = k + 1; }
   });
@@ -13231,7 +13231,7 @@ function payPolicy(live, sd){
   if(otherPrice) return false;
   if(cost > reachOf(live, sd)) return false;          /* cannot reach it */
   const res = (sd && sd.res) || 0;
-  const hand = ((sd && sd.hand) || []).length;
+  const hand = P.handFree(sd).length;
   /* Free from the floating pool — always worth it, nothing is given up. */
   if(cost <= res) return true;
   /* Otherwise it costs CARDS, so weigh it against what it saves. Paying

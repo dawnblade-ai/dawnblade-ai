@@ -1,3 +1,10 @@
+## v9.72 — It sees your wall
+
+- **A card that is already blocking cannot pay.** "You may pay {r}" on Brothers in Arms counted your blockers as cards you could still pitch. You were offered a price you had no way to pay, and the computer was sometimes let off it (J490).
+- **On Sharp, the computer plans around the blocks you made.** While it attacked, it guessed again at every card in your hand, your blockers with them, so it thought the wall was gone and kept the card that would have won (J479).
+- **It looks further for a way to live** when the hit on its way would kill it (J480, J481).
+- **It spends one piece of worn armour, not three,** when one is enough (J476). All found by Gemini.
+
 ## v9.71 — On the big screen
 
 - **Today's challenge** shows both portraits at full height on a computer, not two small pictures between black bars (J461).

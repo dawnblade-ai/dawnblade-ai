@@ -644,6 +644,8 @@ function foeReach(g, seat){
    planned defence once its own text resolves (SPXDRLIVE), plus the power it takes off the attack (SPXDRCUT). */
 const drCover = (g, seat, x) => (drLiveOn(g, seat) ? Math.max(x.def, x.defPlan || 0) : x.def) + (drCutOn(g, seat) ? (x.cut || 0) : 0);
 /* the piece not yet declared that adds the most to THIS wall, asked of the engine: declare it, and read the wall again (what it prints says nothing here) */
+/* what stands on the board is read, and nothing is played out: Washed Up Wave's +2 comes off the hidden top of the deck, and on the real state that would be a look at it
+   (J477, Gemini, v9.72). Sharp asks it on its own imagined deals (`laSave`); Steady does not gamble on it. */
 function lastIron(g, seat){
   const all = n => ((n.sides[seat].blockG || []).concat(n.sides[seat].blockH || [])).reduce((t, u) => t + (J.defValueNow(n, seat, u) || 0), 0), was = all(g);
   return (g.sides[seat].gear || []).filter(x => x && (g.sides[seat].blockG || []).indexOf(x.uid) < 0 && legal(g, {t: "defend", uid: x.uid}, seat))
@@ -779,7 +781,8 @@ function nextBlocker(g, seat, o){
      worn Blade Beckoner Boots still stops 1 of a weapon's hit, Unity armour 1 beside a hand card, and at 2 life a hit of 3 kills: 12 of 100 deaths on the foe's turn were
      deaths a legal block or card would have stopped. So when the hit kills as it stands and no hand card is left to give, the piece that stops the most goes too.
      Not in the searches' own rollouts, `laSave`'s apart, so that no ordinary block is weighed differently. */
-  if(!card && land(leak) >= sd.hp && (!IN_SEARCH || SAVING) && saveOn(g, seat)){ const piece = lastIron(g, seat); if(piece) return tag("blockGear", {t: "defend", uid: piece}); }
+  /* ...and it is asked of the LIVE hit (J476, v9.72): the printed wall reads a worn piece as 0, so a hit one piece had already taken below the seat's life drew all three. */
+  if(!card && land(leak) >= sd.hp && land(J.linkNow(g).n || 0) >= sd.hp && (!IN_SEARCH || SAVING) && saveOn(g, seat)){ const piece = lastIron(g, seat); if(piece) return tag("blockGear", {t: "defend", uid: piece}); }
   return card ? tag(lethal ? (land(leak) >= sd.hp ? "blockLethal" : "blockReach") : leak <= o.takeUpTo ? "blockSpare" : leak <= DEFAULTS.takeUpTo ? "blockTight" : "blockHand", {t: "defend", uid: card.uid}) : null;
 }
 
@@ -1988,6 +1991,8 @@ const LA = {
   winN: 4,            /* winning lines asked, the rules' own first, then the shortest */
   nowLink: envOf("SPXLA_NOWLINK") !== "" ? +envOf("SPXLA_NOWLINK") : 1,   /* ... read after the damage already in flight (0: as before v9.69) */
   save: envOf("SPXLA_SAVE") !== "" ? +envOf("SPXLA_SAVE") : 1,   /* a line that dies on the foe's turn is asked for one that lives (0: as before v9.69) */
+  seen: envOf("SPXLA_SEEN") !== "" ? +envOf("SPXLA_SEEN") : 1,   /* the foe's cards this seat has seen stay in the deal (0: redealt, as before v9.72) */
+  saveMore: envOf("SPXLA_SAVEMORE") !== "" ? +envOf("SPXLA_SAVEMORE") : 1,   /* a save is looked for past the first deal (0: as before v9.72) */
   budgetOwn: envOf("SPXLA_BO") !== "" ? +envOf("SPXLA_BO") : 600,
   /* deals a post-game price is averaged over (`costOf`, T5b). Measured on 12 Steady-vs-Sharp games (explain + price per
      differing choice, Node): 1 deal p95 37 ms, 2 deals 48 ms (worst 55), 4 deals 81 ms (worst 93; x4 for a phone is 372 of
@@ -2005,7 +2010,7 @@ const laPoint = (g, seat) => !g.prompt && !J.pendingOf(g) && g.arsenalFor !== se
    seat), k)` (engine/view.js), so the search sees exactly what the seat's view
    holds and nothing the view withholds. */
 function laMask(g, seat, k, salt){
-  return V.determinize(V.view(g, seat), k, salt);
+  return V.determinize(V.view(g, seat), k, salt, !LA.seen);
 }
 
 /* Every distinct thing the seat could start now. Two copies of one card in
@@ -2191,14 +2196,25 @@ function laSave(g, seat, a0){
     const r = laRollout(out.state, seat, root, spent, x => x.turn > root.turn, null, LA.budgetOwn); spent += r.steps + 1;
     return r.done ? {lives: !(r.n.over && r.n.over.winner !== seat), v: laEval(r.n, seat, root).v} : null; };
   try {
-    let root = laMask(g, seat, 0, "save"), own = line(root, a0); if(!own || own.lives) return null;
-    let live = []; for(const a of cands){ const r = line(root, a); if(!r) break; if(r.lives) live.push({a, got: 1, v: r.v}); }
+    /* PAST THE FIRST DEAL (J480 to J482, Gemini, v9.72). One deal decided both ways: when no move lived on it nothing more was asked, though a save lived on the next three;
+       and when Sharp's own pass lived on it that was enough, though the hit in flight killed as it stood and the save leaned on the foe holding no pump. Now the first deal
+       that kills Sharp's own move is the one the saves are looked for on (past the first only when the hit in flight kills, `sure`), and the next when none lives there.
+       MEASURED (v9.72, the same 604 games): 133 decisions differ, 64 die that turn where 77 did, 8 losses became wins and 2 wins losses; 0 refusals, violations, stalls. */
+    const roots = [], mine = [], at = k => roots[k] || (roots[k] = laMask(g, seat, k, "save")), more = LA.saveMore ? LA.win : 0, sure = inFlight(g, 1 - seat) >= sd.hp;
+    const ownAt = k => { if(mine[k] === undefined) mine[k] = line(at(k), a0); return mine[k]; };
+    let live = [], on = -1, own = 0;
+    for(let k = 0; k <= more && !live.length; k++){
+      const r = ownAt(k); if(!r || (r.lives && !k && !(sure && more))) return null;
+      if(r.lives) continue;
+      for(const a of cands){ const x = line(at(k), a); if(!x) break; if(x.lives) live.push({a, got: 1, v: x.v}); }
+      on = k;
+    }
     if(!live.length) return null;
-    own = 0;
-    for(let k = 1; k <= LA.win; k++){
-      root = laMask(g, seat, k, "save"); const round = [{a: a0}].concat(live).map(x => line(root, x.a)); if(round.some(r => !r)) break;
-      if(round[0].lives) own++;
-      live.forEach((x, i) => { if(round[i + 1].lives){ x.got++; x.v += round[i + 1].v; } });
+    for(let k = 0; k <= LA.win; k++){
+      if(k === on) continue;
+      const o = ownAt(k), round = o ? live.map(x => line(at(k), x.a)) : [null]; if(round.some(r => !r)) break;
+      if(o.lives) own++;
+      live.forEach((x, i) => { if(round[i].lives){ x.got++; x.v += round[i].v; } });
     }
     live.sort((x, y) => y.got - x.got || y.v - x.v);
     return live[0].got > own ? live[0].a : null;

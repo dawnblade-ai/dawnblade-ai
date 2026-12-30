@@ -535,3 +535,20 @@ test("a cancelled Pay puts the sheet back; Decline pitches nothing; no askPitch 
   assert.ok(!b.pending && (b.sides[1].res || 0) === 0 && !(b.sides[1].pitch || []).length, "paid from the pool, nothing pitched");
   assert.deepEqual(b.sides[1].hand.map(x => x.uid), ["q1", "pd"], "and the rider drew");
 });
+
+/* ---- A DECLARED DEFENDER PAYS FOR NOTHING (J490, Gemini, v9.72) ---------------
+   "When this defends, you may pay {r}. If you do, it gets +2{d}" (Brothers in Arms): the offer's reach summed the whole hand, the blockers on the chain with it. A person
+   was told they could pay, opened a payment no card could make, and came back to the same question; a computer seat that nobody asks for its pitch got the +2{d} for
+   nothing (7 of 123 paid offers in 272 games), and one that is asked went round for ever. CR 7.3.2d. */
+test("an offer is not paid with cards that are already defending: no free price, no loop (J490)", {skip}, () => {
+  const c = (uid, pitch) => ({uid, name: "Defending Payer " + uid, pitch, cost: 0, tt: "Generic Action", ty: ["Generic", "Action"], tx: ""});
+  for(const askPitch of [false, true]){
+    let g = J.openPrompt(payQ({res: 0, hand: [c("d1", 3), c("d2", 3)], blockH: ["d1", "d2"], askPitch}));
+    assert.equal(g.prompt.avail, 0, "nothing to pay with");
+    assert.match(String(J.legal(g, {t: "promptChoose", choice: "pay"}, 1)), /cannot reach/);
+    const deck0 = g.sides[1].deck.length; let n = 0;
+    while(g.prompt || g.pending){ assert.ok(n++ < 6, "it goes round"); const r = J.reduce(g, require("../engine/sparring.js").act(g, 1), 1); assert.equal(r.error, null); g = r.state; }
+    assert.equal(g.sides[1].deck.length, deck0, "the reward was not given away");
+    assert.equal(J.openPrompt(payQ({res: 0, hand: [c("d1", 3), c("f1", 3)], blockH: ["d1"], askPitch})).prompt.avail, 3, "a free card still pays");
+  }
+});

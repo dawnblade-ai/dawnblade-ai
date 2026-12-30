@@ -644,6 +644,8 @@ return Math.max(flat,o.pumps[Math.floor((o.pumps.length - 1) / 2)]);
 
 const drCover=(g,seat,x)=>(drLiveOn(g,seat)?Math.max(x.def,x.defPlan||0):x.def)+(drCutOn(g,seat)?(x.cut||0):0);
 
+
+
 function lastIron(g,seat){
 const all=n=>((n.sides[seat].blockG||[]).concat(n.sides[seat].blockH||[])).reduce((t,u)=> t +(J.defValueNow(n,seat,u)||0),0),was=all(g);
 return(g.sides[seat].gear||[]).filter(x=> x&&(g.sides[seat].blockG||[]).indexOf(x.uid)< 0&&legal(g,{t:"defend",uid:x.uid},seat))
@@ -779,7 +781,8 @@ if(card&&!lethal&&leak <=o.takeUpTo&&num(card,"def")< leak)return null;
 
 
 
-if(!card&&land(leak)>=sd.hp&&(!IN_SEARCH||SAVING)&&saveOn(g,seat)){const piece=lastIron(g,seat);if(piece)return tag("blockGear",{t:"defend",uid:piece});}
+
+if(!card&&land(leak)>=sd.hp&&land(J.linkNow(g).n||0)>=sd.hp&&(!IN_SEARCH||SAVING)&&saveOn(g,seat)){const piece=lastIron(g,seat);if(piece)return tag("blockGear",{t:"defend",uid:piece});}
 return card?tag(lethal?(land(leak)>=sd.hp?"blockLethal":"blockReach"):leak <=o.takeUpTo?"blockSpare":leak <=DEFAULTS.takeUpTo?"blockTight":"blockHand",{t:"defend",uid:card.uid}):null;
 }
 
@@ -1988,6 +1991,8 @@ nowHp:envOf("SPXLA_NOW")!==""?+envOf("SPXLA_NOW"):4,
 winN:4,
 nowLink:envOf("SPXLA_NOWLINK")!==""?+envOf("SPXLA_NOWLINK"):1,
 save:envOf("SPXLA_SAVE")!==""?+envOf("SPXLA_SAVE"):1,
+seen:envOf("SPXLA_SEEN")!==""?+envOf("SPXLA_SEEN"):1,
+saveMore:envOf("SPXLA_SAVEMORE")!==""?+envOf("SPXLA_SAVEMORE"):1,
 budgetOwn:envOf("SPXLA_BO")!==""?+envOf("SPXLA_BO"):600,
 
 
@@ -2005,7 +2010,7 @@ const laPoint=(g,seat)=> !g.prompt&&!J.pendingOf(g)&&g.arsenalFor !==seat&&!g.pe
 
 
 function laMask(g,seat,k,salt){
-return V.determinize(V.view(g,seat),k,salt);
+return V.determinize(V.view(g,seat),k,salt,!LA.seen);
 }
 
 
@@ -2191,14 +2196,25 @@ const line=(root,a)=>{const out=J.reduce(root,a,seat);if(out.error)return{lives:
 const r=laRollout(out.state,seat,root,spent,x=> x.turn > root.turn,null,LA.budgetOwn);spent +=r.steps + 1;
 return r.done?{lives:!(r.n.over&&r.n.over.winner !==seat),v:laEval(r.n,seat,root).v}:null;};
 try{
-let root=laMask(g,seat,0,"save"),own=line(root,a0);if(!own||own.lives)return null;
-let live=[];for(const a of cands){const r=line(root,a);if(!r)break;if(r.lives)live.push({a,got:1,v:r.v});}
+
+
+
+
+const roots=[],mine=[],at=k=> roots[k]||(roots[k]=laMask(g,seat,k,"save")),more=LA.saveMore?LA.win:0,sure=inFlight(g,1 - seat)>=sd.hp;
+const ownAt=k=>{if(mine[k]===undefined)mine[k]=line(at(k),a0);return mine[k];};
+let live=[],on=-1,own=0;
+for(let k=0;k <=more&&!live.length;k++){
+const r=ownAt(k);if(!r||(r.lives&&!k&&!(sure&&more)))return null;
+if(r.lives)continue;
+for(const a of cands){const x=line(at(k),a);if(!x)break;if(x.lives)live.push({a,got:1,v:x.v});}
+on=k;
+}
 if(!live.length)return null;
-own=0;
-for(let k=1;k <=LA.win;k++){
-root=laMask(g,seat,k,"save");const round=[{a:a0}].concat(live).map(x=> line(root,x.a));if(round.some(r=> !r))break;
-if(round[0].lives)own++;
-live.forEach((x,i)=>{if(round[i + 1].lives){x.got++;x.v +=round[i + 1].v;}});
+for(let k=0;k <=LA.win;k++){
+if(k===on)continue;
+const o=ownAt(k),round=o?live.map(x=> line(at(k),x.a)):[null];if(round.some(r=> !r))break;
+if(o.lives)own++;
+live.forEach((x,i)=>{if(round[i].lives){x.got++;x.v +=round[i].v;}});
 }
 live.sort((x,y)=> y.got - x.got||y.v - x.v);
 return live[0].got > own?live[0].a:null;

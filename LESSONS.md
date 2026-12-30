@@ -15957,3 +15957,14 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A second copy of the engine in one process needs its own card database** (`judged.js` `.db()` of THAT copy). Without it the copy makes no tokens in its search, and an A/B showed a fork in nearly every game. Run the null case first, the same code in both seats: it must fork in none.
 - **"Every legal move" includes the ones that undo.** In the defend step a tap on a declared blocker takes it back, so `laSave` found a "save" in lifting a card and the wall search put it up again, for ever: 3 games of 340. A first run of 77 games had shown
   none; the full ladder is what a stall count needs.
+
+## v9.72: the wall that was not in the deal (J476 to J482, J490, 2026-12-30 NZ)
+
+- **A search is only as good as the state it starts from: compare that state with the table.** `determinize` redealt the foe's whole hand, and `judge` keeps a declared blocker in the hand until the hit is dealt. So Sharp's root had lost the wall in 9 of
+  10 reaction steps since v6.02, with the view right all along. One count (does each blocker stand in the root, does `linkNow` read the same?) found what 1,700 games of A/B had not. A pass that "wins" in the search and does nothing at the table is the sign.
+- **`hand` is not the cards a seat can spend.** `parser.handFree` / `payCeiling` leave out the declared blockers (CR 7.3.2d); three sums over `hand` had been written by hand (`prompts.ownerReach`, `judge.sheetReachWhy`, `effects.soakPolicy`). The pay step clamps an unpaid price
+  to 0, so a wrong reach is a free effect: 7 of 123 paid offers in 272 games.
+- **First forks hide a rare decision.** An A/B that plays on from the first difference was all early coin flips (any change to the deal moves them): 2 up, 5 down, nothing learned. Changing ONE decision at a time, at every place it differs, and asking "does it win this turn" answered in
+  two minutes.
+- **`explain` remembers its answer by state object.** Two settings asked of the same object give the first one's answer: hand it a copy (`{...g}`).
+- **"It survives if it does X" may be hindsight.** Washed Up Wave's +2 comes off the hidden top card. Playing a piece out on the REAL state to see what it is worth is a look at the deck (J477, caught before it shipped); on `laMask`'s deals it is a guess like any other.

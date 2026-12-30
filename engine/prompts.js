@@ -328,7 +328,8 @@ function ownerReach(game, side, spec){
   if(spec.avail != null) return spec.avail;
   if(game && game.lean) return null;
   const sd = (game.sides || [])[side] || {};
-  return (sd.res || 0) + (sd.hand || []).reduce((a, c) => a + ((c && c.pitch) || 0), 0);
+  /* a declared defender is on the chain, not in the hand: it pays for nothing (J490, v9.72; CR 7.3.2d) */
+  return (sd.res || 0) + P.payCeiling(sd);
 }
 
 /* A VEILED SEARCH (M13 S2, handoff 42 item 1): a FILTERED pick out of the owner's own HIDDEN zone (its deck, or a

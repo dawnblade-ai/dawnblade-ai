@@ -6,9 +6,9 @@ const T = require("../tools/selfplay.js"), J = T.J, SP = require("../engine/spar
 const LA = SP.LA, O = {search: true}, was = LA.nowHp;
 
 function reach(steps){
-  let n = T.match("briar", "viserai", "r73x-briar-viserai-2", 0), st = 0; LA.nowHp = 0;   /* the road there is played as before v9.57 */
+  let n = T.match("briar", "viserai", "r73x-briar-viserai-2", 0), st = 0; LA.nowHp = LA.seen = LA.saveMore = 0;   /* the road there is played as before v9.57 (and v9.72) */
   try { while(st < steps && !n.over){ let mv = false; for(const q of [0, 1]){ const x = SP.act(n, q, O); if(!x) continue; const r = J.reduce(n, x, q); if(r.error) continue; n = r.state; st++; mv = true; break; } if(!mv) break; } }
-  finally { LA.nowHp = was; }
+  finally { LA.nowHp = was; LA.seen = LA.saveMore = 1; }
   return n;
 }
 /* the first moment on the reported game's road where the rule speaks */

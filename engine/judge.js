@@ -666,7 +666,7 @@ function sheetReachWhy(g, p){
   if(need <= 0) return null;
   const sd = at(g, p.side || 0), hand = sd.hand || [];
   if(hand.some(c => c && /^\?/.test(String(c.uid)))) return null;
-  const reach = (sd.res || 0) + hand.reduce((a, c) => a + ((c && c.pitch) || 0), 0);
+  const reach = (sd.res || 0) + payCeiling(sd, null);   /* never a declared defender (J490) */
   return reach >= need ? null : sd.name + " cannot reach " + need + " (only " + reach + " from pool and hand)";
 }
 /* THE SEALED ANSWER (M13 S2c part 2). A sheet that picks out of a hidden

@@ -458,7 +458,10 @@ function common(L){
    (intimidated, a hidden soul) is dealt from what is left; face-down gear
    from `unseenGear`.
    With none of those, this is v5.37's `laMask` deal byte for byte. */
-function determinize(v, k, salt){
+/* WHAT BOTH PLAYERS SEE STAYS WHERE IT IS (J479, Gemini, v9.72). `judge.js` keeps a declared defender in the hand (the header above), and the view shows it; the deal
+   then shuffled it back with the hidden cards. So in the reaction step the foe's wall was gone from Sharp's root in 9 of 10 states, and a pass "won". MEASURED (v9.72, Sharp in both seats, 604 games, one decision changed at a time): 31 differ once a wall is up, and it wins that turn on 21 where it won on 10; no game went from won to lost. A real card in the
+   foe's hand is one this seat has seen (a blocker, a card pitched or being played, `_kh`): it keeps its slot, and only the placeholders are dealt. `redeal` = as before. */
+function determinize(v, k, salt, redeal){
   const seat = v.viewSeat, op = 1 - seat, sides = v.sides.slice();
   const me = sides[seat], o = sides[op];
   const pub = [v.turn, seat, k, salt != null ? salt : (v.feed || []).length, (o.hand || []).length, (o.deck || []).length,
@@ -470,12 +473,13 @@ function determinize(v, k, salt){
   const real = c => c && !isPh(c);
   const extra = [];
   for(const z of ["intimidated", "soul"]) (o[z] || []).forEach((c, i) => { if(isPh(c)) extra.push([z, i]); });
-  const pool = (o.hand || []).concat(o.deck || [], hidArs ? [o.arsenal] : []).filter(real)
+  const seen = redeal ? [] : (o.hand || []).filter(real), hide = c => seen.indexOf(c) < 0;
+  const pool = (o.hand || []).filter(hide).concat(o.deck || [], hidArs ? [o.arsenal] : []).filter(real)
     .concat(o.unseen || []).sort(canon);
   let sh = RNG.shuffle(r, pool); r = sh.rng;
-  const nh = (o.hand || []).length, nd = (o.deck || []).length, na = hidArs ? 1 : 0;
+  const nh = (o.hand || []).filter(hide).length, nd = (o.deck || []).length, na = hidArs ? 1 : 0;
   const so = strip(o);
-  so.hand = sh.arr.slice(0, nh);
+  let hi = 0; so.hand = (o.hand || []).map(c => hide(c) ? sh.arr[hi++] : c);
   so.arsenal = hidArs ? (o.arsenal._frozenBy != null ? {...sh.arr[nh], _frozenBy: o.arsenal._frozenBy} : sh.arr[nh]) : o.arsenal;
   so.deck = sh.arr.slice(nh + na, nh + na + nd);
   dealExtra(so, o, extra, sh.arr.slice(nh + na + nd));

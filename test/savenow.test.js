@@ -67,3 +67,35 @@ test("a blocker that stands is never taken back as a save: these games end", () 
     assert.equal(r.verdict, "OVER"); assert.equal(r.errs.length, 0);
   }
 });
+
+/* ---- v9.72 (J476 to J482, Gemini) ---- */
+const V = require("../engine/view.js");
+test("the foe's declared blockers stay up in every deal Sharp imagines, and only the hidden cards move (J479)", () => {
+  const seen = n => n.step === "reaction" && n.turnPlayer === 0 && n.pend && !n.prompt && n.sides[1].blockH.length > 0 && n.sides[1].hand.length > n.sides[1].blockH.length;
+  const g = road(T.match("bravo", "viserai", "wall-1", 0), seen); assert.ok(g, "a wall of hand cards is reached");
+  const at = r => g.sides[1].blockH.map(u => { const i = r.sides[1].hand.findIndex(c => c.uid === u); return i < 0 ? "gone" : i + ":" + r.sides[1].hand[i].name; });
+  let gone = 0; const hidden = new Set();
+  for(let k = 0; k < 6; k++){ const r = SP.laMask(g, 0, k);
+    assert.deepEqual(at(r), at(g), "the wall, slot for slot"); assert.equal(J.linkNow(r).n, J.linkNow(g).n, "and what it stops");
+    assert.equal(r.sides[1].hand.length, g.sides[1].hand.length); assert.equal(new Set(r.sides[1].hand.concat(r.sides[1].deck).map(c => c.uid)).size, g.sides[1].hand.length + g.sides[1].deck.length, "no card twice");
+    hidden.add(r.sides[1].hand.filter(c => !g.sides[1].blockH.includes(c.uid)).map(c => c.uid).join());
+    if(at(V.determinize(V.view(g, 0), k, null, true)).includes("gone")) gone++; }
+  assert.ok(hidden.size > 1, "the hidden cards are still guessed"); assert.ok(gone > 0, "the old deal lost the wall: the drill can fail");
+});
+test("worn armour stops at the piece that keeps the seat alive (J476)", () => {
+  const hit = J.linkNow(swung).power; let n = side(worn(hit), 0, () => ({hand: [], arsenal: null})), up = 0;
+  const helm = n.sides[1].gear.find(x => /^Blade Beckoner/.test(x.name)); assert.ok(helm, "the armour that is worth 1 against a weapon");
+  n = side(n, 1, d => ({gear: d.gear.concat([1, 2].map(i => Object.assign({}, helm, {uid: "spare" + i})))}));   /* two more worn pieces like it */
+  for(let i = 0; i < 5; i++){ const a = SP.actBase(n, 1); if(!a || a.t !== "defend") break; n = J.reduce(n, a, 1).state; up++; }
+  assert.equal(up, 1, "one piece, not every piece"); assert.ok(J.linkNow(n).n < hit);
+});
+test("a save is looked for past the first deal: Arakni's block, Gravy's Wave (J480, J481)", () => {
+  for(const [a, b, seed, from] of [["arakni", "arakni", "v969-b-027-arakni-arakni", 22], ["arakni", "gravy", "v969-b-031-arakni-gravy", 10]]){
+    let old, now; const was = f => { LA.seen = LA.saveMore = 0; try { return f(); } finally { LA.seen = LA.saveMore = 1; } };
+    const n = road(T.match(a, b, seed, 1), g => { if(g.turn < from || g.turnPlayer !== 0 || J.waitingOn(g) !== 1 || !g.pend) return false;
+      old = was(() => SP.act(g, 1, O)); now = SP.explain(g, 1, O); return old && old.t === "pass" && now.key === "saveNow"; }, (g, s) => was(() => SP.act(g, s, O)));
+    assert.ok(n, seed + ": the moment is reached");
+    const end = x => road(J.reduce(n, x, 1).state, g => g.turn !== n.turn, (g, s) => SP.act(g, s, O));
+    assert.ok(!end(old), "the pass dies"); assert.ok(end(now.action), "the save lives");
+  }
+});

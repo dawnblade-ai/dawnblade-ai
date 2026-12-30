@@ -91,6 +91,9 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 - **One pass is not a decision to take the hit.** With a card or a reaction still waiting to resolve, a pass only lets it resolve, and the seat is asked again; and a pass while blocks are declared may keep a defense reaction for the next step.
   Before you file "Sharp passed and died", play the game on to the end of that turn, and say what the foe still held: three of the six passes in J424 to J426 were followed by the very card they asked for, and in a fourth the foe held a second Toe the Line.
 - A block that stops this hit but leaves the seat dead to the next one, already on the table, is not always made.
+- **Judge a choice by what the seat could know (v9.72; J477, J482).** Sharp guesses at the hidden cards and picks what lives on the most guesses. A line that lives only against the real hand, or only with the real top card of the deck (Gravy's
+  Washed Up Wave), is hindsight. To file one, shuffle the hidden cards a few times and show that another move lives more often.
+- **Steady does not look ahead (J478).** It blocks and uses its last armour, and it can die holding an instant or an ability that would have saved it. That gap is what Sharp is for.
 
 **v9.70 (J470, J471, J472)**
 - END TURN and PASS are purple while you still have a play, and green when you have none, whatever color you picked for your side. It is asked for.

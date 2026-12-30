@@ -422,7 +422,7 @@ function peeked(g, seat){
 }
 test("ONE BODY WITH laMask — Sharp's root is determinize(view), and it is v5.37's deal byte for byte wherever that deal saw nothing hidden", () => {
   const apart = {};
-  let matched = 0;
+  let matched = 0, knew = 0;
   every(2, ({g}, hero) => {
     for(const seat of [0, 1]){
       const why = peeked(g, seat);
@@ -431,7 +431,11 @@ test("ONE BODY WITH laMask — Sharp's root is determinize(view), and it is v5.3
          one rides into every later root. The view drops the other seat's
          look and sweeps a stale card; no rollout reads it before a reveal
          op writes it afresh. */
-      const a = SP.laMask(g, seat, 0), b = oldLaMask(g, seat, 0);
+      /* v9.72 (J479): a card of the foe's hand this seat has seen (a blocker, a pitch, a reveal) keeps its slot where the old deal shuffled it back, so there the
+         old deal is asked of `determinize` itself (`redeal`), and the new one must hold every seen card where it stands (test/savenow.test.js counts the wall) */
+      const v = V.view(g, seat), hand = v.sides[1 - seat].hand, seen = hand.some(c => !V.isPh(c));
+      if(seen){ knew++; const h = SP.laMask(g, seat, 0).sides[1 - seat].hand; hand.forEach((c, i) => { if(!V.isPh(c)) assert.equal(h[i].uid, c.uid, "a seen card moved"); }); }
+      const a = seen ? V.determinize(v, 0, null, true) : SP.laMask(g, seat, 0), b = oldLaMask(g, seat, 0);
       if(JSON.stringify(a.revealed) !== JSON.stringify(b.revealed)) apart["(revealed only)"] = (apart["(revealed only)"] || 0) + 1;
       same({...a, revealed: null}, {...b, revealed: null}, hero + " turn " + g.turn + " seat " + seat);
       matched++;
@@ -439,6 +443,7 @@ test("ONE BODY WITH laMask — Sharp's root is determinize(view), and it is v5.3
   });
   const total = matched + Object.keys(apart).filter(k => k[0] !== "(").reduce((a, k) => a + apart[k], 0);
   console.log("# laMask identity: matched " + matched + " of " + total + "; apart " + JSON.stringify(apart));
+  assert.ok(knew > 500, "positions with a seen card in the foe's hand: " + knew);
   assert.ok(matched >= 0.8 * total, "matched " + matched + " of " + total + "; apart " + JSON.stringify(apart));
   /* the search never runs the real state: a scrambled root determinizes the same */
   every(25, ({g}) => { for(const seat of [0, 1]){ const {h} = scramble(g, seat);

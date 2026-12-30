@@ -458,7 +458,10 @@ return v;
 
 
 
-function determinize(v,k,salt){
+
+
+
+function determinize(v,k,salt,redeal){
 const seat=v.viewSeat,op=1 - seat,sides=v.sides.slice();
 const me=sides[seat],o=sides[op];
 const pub=[v.turn,seat,k,salt !=null?salt:(v.feed||[]).length,(o.hand||[]).length,(o.deck||[]).length,
@@ -470,12 +473,13 @@ const hidArs=!!(o.arsenal&&!o.arsenal._faceUp);
 const real=c=> c&&!isPh(c);
 const extra=[];
 for(const z of["intimidated","soul"])(o[z]||[]).forEach((c,i)=>{if(isPh(c))extra.push([z,i]);});
-const pool=(o.hand||[]).concat(o.deck||[],hidArs?[o.arsenal]:[]).filter(real)
+const seen=redeal?[]:(o.hand||[]).filter(real),hide=c=> seen.indexOf(c)< 0;
+const pool=(o.hand||[]).filter(hide).concat(o.deck||[],hidArs?[o.arsenal]:[]).filter(real)
 .concat(o.unseen||[]).sort(canon);
 let sh=RNG.shuffle(r,pool);r=sh.rng;
-const nh=(o.hand||[]).length,nd=(o.deck||[]).length,na=hidArs?1:0;
+const nh=(o.hand||[]).filter(hide).length,nd=(o.deck||[]).length,na=hidArs?1:0;
 const so=strip(o);
-so.hand=sh.arr.slice(0,nh);
+let hi=0;so.hand=(o.hand||[]).map(c=> hide(c)?sh.arr[hi++]:c);
 so.arsenal=hidArs?(o.arsenal._frozenBy !=null?{...sh.arr[nh],_frozenBy:o.arsenal._frozenBy}:sh.arr[nh]):o.arsenal;
 so.deck=sh.arr.slice(nh + na,nh + na + nd);
 dealExtra(so,o,extra,sh.arr.slice(nh + na + nd));
