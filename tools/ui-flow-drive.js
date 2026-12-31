@@ -17,7 +17,7 @@
            LEAVE -> title -> the gear menu -> close: zero page errors, zero policy refusals. The title's three links (v7.47; T1): Circuit, Tutorial, Rules.
    PRESS   (v7.47, J39) every control on every menu screen pressed with a real pointer: held, the point still hits it (393x852, 375x548).
 
-   RUN     node tools/ui-flow-drive.js [--chromium-only] [--verbose] [--only boxes|journey|first5|modes|dead|thumb|select|sideboard|press] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
+   RUN     node tools/ui-flow-drive.js [--chromium-only | --webkit-only] [--verbose] [--only boxes|journey|first5|modes|dead|thumb|select|sideboard|press] [--mode <part of a modes name, e.g. rejoin>] [--shots <dir>] [--art] [--screen <part of an id>] [--vp 393x660]
    DEPS    outside the repo (zero deps in it): PAGE_DEPS names the scratch dir tools/page.js answers the CDN and fonts from:
              npm install --prefix "$PAGE_DEPS" --save-exact htm@3.1.1 @fontsource/big-shoulders-display \
                @fontsource/spline-sans @fontsource/spline-sans-mono @fontsource/caveat @fontsource-variable/noto-serif
@@ -1446,7 +1446,7 @@ async function main(){
   let pw;
   try { pw = require("playwright"); } catch(e){ console.error("tools/ui-flow-drive.js needs `playwright` (set NODE_PATH)"); return process.exit(1); }
   const arg = n => argv.includes(n) ? argv[argv.indexOf(n) + 1] : null;
-  const engines = ["chromium"];
+  const engines = argv.includes("--webkit-only") ? [] : ["chromium"];
   let failed = false;
   if(!argv.includes("--chromium-only")){
     if(webkitBinary()) engines.push("webkit");
