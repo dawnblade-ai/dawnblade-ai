@@ -29,7 +29,8 @@ var cue = function(k, o){ var A = root.DawnUIAudio; if(A && A.cue) A.cue(k, o); 
 /* a hero's name on a small tile: the second of two namesakes is told by its second name */
 var label = function(h){ var n = nameOf(h); return / Between Worlds$/.test(n) ? html`${F().firstName(n)}<small>Between Worlds</small>` : n; };
 var one = function(h){ var x = cat().byKey(h) || {}; return x.short || F().firstName(x.n || h); };
-var CUP = "M7 3h10v2h4v2.6c0 2.4-1.8 4.3-4.3 4.6A5.2 5.2 0 0 1 13.2 15v3.2H16V21H8v-2.8h2.8V15a5.2 5.2 0 0 1-3.5-2.8C4.8 11.9 3 10 3 7.6V5h4zM5 7v.6c0 1.2.8 2.2 2 2.5V7zm14 0h-2v3.1c1.2-.3 2-1.3 2-2.5z", EYE = "M8 4.5v15l12-7.5z";
+var CUP = "M7 3h10v2h4v2.6c0 2.4-1.8 4.3-4.3 4.6A5.2 5.2 0 0 1 13.2 15v3.2H16V21H8v-2.8h2.8V15a5.2 5.2 0 0 1-3.5-2.8C4.8 11.9 3 10 3 7.6V5h4zM5 7v.6c0 1.2.8 2.2 2 2.5V7zm14 0h-2v3.1c1.2-.3 2-1.3 2-2.5z", EYE = "M8 4.5v15l12-7.5z",
+  GAVEL = "M10.4 3.3l4.3 4.3-7.1 7.1-4.3-4.3zM12 10.2l7.9 7.8-1.9 1.9-7.8-7.9zM3 19.4h8.4v2.1H3z";   /* a game whoever leads may settle: the hall's, never the page's alone */
 function Mark(p){ return html`<svg class=${p.cls || ""} viewBox="0 0 24 24" aria-hidden="true"><path d=${p.d} fill="currentColor"/></svg>`; }
 
 /* ---- the start ---- */
@@ -130,7 +131,7 @@ function Game(p){
   var rule = both && g.live && p.onRule && (on ? p.left : d.watches && !d.watches(g.i));
   var act = !both ? null : rule ? function(){ p.onRule(g); } : on && !end ? p.onPlay : d.watches && !d.watches(g.i) ? null : on && !d.record(g.i) ? null : g.how === "walkover" ? null : function(){ p.onWatch(g.i); };
   var cls = "cu-g" + (on && g.live ? " mine" : "") + (g.live ? " live" : "") + (p.busy === g.i ? " busy" : "");
-  return html`<div class="cu-cell" style=${"--r:" + g.round}>${act ? html`<button class=${cls} data-tap data-b=${"game-" + g.i} aria-label=${words + (rule ? ". Settle" : on && !end ? ". Play" : ". Watch")} onClick=${act}>${body}${on && !end || rule ? null : html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>` : html`<div class=${cls} data-b=${"game-" + g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
+  return html`<div class="cu-cell" style=${"--r:" + g.round}>${act ? html`<button class=${cls} data-tap data-b=${"game-" + g.i} aria-label=${words + (rule ? ". Settle" : on && !end ? ". Play" : ". Watch")} onClick=${act}>${body}${rule ? html`<${Mark} cls="cu-eye cu-rule" d=${GAVEL}/>` : on && !end ? null : html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>` : html`<div class=${cls} data-b=${"game-" + g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
 }
 function Tree(p){
   var d = p.desk, s = d.state(), me = d.me, gs = C.bracket(s), R = C.rounds(s.n), champ = C.champion(s), m = d.match(), lost = d.solo ? C.beaten(s, me) : null, due = d.due(), sat = !!(m && m.near && m.near[1]), st = C.stepOf(s), bz = useState(null), ask2 = useState(false), no = useState(""), was = useRef(null);

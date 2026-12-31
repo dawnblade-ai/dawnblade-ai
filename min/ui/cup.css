@@ -55,7 +55,7 @@
 .stage.fl .cu-g:is(button):active{transform:scale(.98)}
 
 .stage.fl .cu-eye{position:absolute;right:5px;top:50%;width:28px;height:28px;margin-top:-14px;padding:6px;border-radius:50%;background:rgba(10,14,16,.82);box-shadow:0 0 0 1.5px var(--rail);color:var(--ink-1);z-index:2}
-.stage.fl .cu-g.live .cu-eye{background:var(--brass);box-shadow:0 0 0 1.5px var(--brass-hi);color:var(--ink-inv)}
+.stage.fl .cu-g.live .cu-eye:not(.cu-rule){background:var(--brass);box-shadow:0 0 0 1.5px var(--brass-hi);color:var(--ink-inv)}
 .stage.fl .cu-champ{position:absolute;left:0;right:0;top:4px;height:calc(50% - 50%/var(--n)*2 - 14px);max-height:220px;display:flex;align-items:center;justify-content:center;border-radius:14px;color:var(--rail)}
 .stage.fl .cu-champ svg{width:44px;height:44px}
 .stage.fl .cu-champ.won{align-items:flex-end;justify-content:flex-end;padding:6px;background:linear-gradient(to top,rgba(10,14,16,.5),transparent 60%),var(--art) 50% 25%/auto 208% no-repeat,#1a2327;box-shadow:0 0 0 3px var(--brass-hi),0 0 34px rgba(var(--dawn),.5);color:var(--brass-hi)}
