@@ -4,6 +4,7 @@
   Two friends who meet both press Play and sit at an ordinary friends' table; a game against a computer is played alone. A bell rings when your game is ready or somebody waits for you (Gem's wish, J556). Put the phone away and come back: the draft, the bracket and the game wait for you.
   Nobody holds the evening up: a word that is not said in time is said for you, three minutes alone at a table let you go through, and the host can say who goes through when somebody is gone for good. (B10, B11: `docs/MULTIPLAYER.md` 4.5 "The phones' half".)
 - **The Multiplayer page looks as it was meant to again.** Since v9.79 its two doors stood in a heap at the top of the page: a style rule had lost its first line and took the next rule with it. `test/sheets.test.js` reads every style sheet for that now.
+- **"Go again" stands clear of the card's name** on the chain (J559, Gem).
 
 ## v9.87 — The tournament
 
