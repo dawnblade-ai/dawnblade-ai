@@ -77,9 +77,11 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
   font-size:var(--hn-size);line-height:calc(var(--hn)/2);text-align:center;text-wrap:balance}
 .hname.f0{padding-left:11px;padding-right:11px}   /* narrow enough that it breaks (ui/card.js nameFit) */
 .hname.f1{letter-spacing:-.04em} .hname.f2{letter-spacing:-.05em} .hname.f3{letter-spacing:-.07em}
+@media (max-width:339px){.hname{letter-spacing:-.04em} .hname.f3{letter-spacing:-.09em}}   /* eight names more than two lines on a 70 px card at 320 (v9.81, found beside J541) */
 .htype{position:absolute;z-index:4;left:50%;bottom:calc(1px - var(--hfoot));transform:translateX(-50%);white-space:nowrap;
   font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:var(--mat-0);box-shadow:0 0 0 1px var(--rail),0 1px 2px rgba(0,0,0,.7)}
 @media (max-width:379px){.htype{letter-spacing:-.02em;padding:0 2px 1px}}   /* "Defense React" on a 70 px card, 8 px from the next */
+@media (max-width:339px){.htype{letter-spacing:-.05em;padding:0 1px 1px}}   /* 2 px from the next there: two of them side by side (J541) */
 .dim .hname,.dim .htype{color:var(--ink-1)}
 .cd.hand.sel .hname{visibility:hidden}
 /* a LIVE number that is not the printed one (Alpha M6, J24 row: judge.handNow): ringed green when it is better for its holder, red when worse */

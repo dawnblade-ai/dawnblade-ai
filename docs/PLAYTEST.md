@@ -290,7 +290,7 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - Each color of button has its own hold time (v9.73): Menu, Fine-tune, Hold to act. "Tap" at the slider's left end means no hold at all, on purpose. Conceding is always 1 s.
 - The red priority band is gone on purpose (v9.00): the coloured plate at the lower right of the centre says whose move it is.
 
-- **The hero draft (v9.56) is a plain board on purpose:** big pictures, a draft against the computer and a best of three with a draft are not built yet. A tap marks a hero, holding the button says it. "Banned nobody" with no hero marked, a clock that stands still while the
+- **The hero draft (v9.56, its board v9.81):** a best of three with a draft is not built yet. A tap marks a hero, holding the button says it. Against the computer (Single player, Draft) there is no clock, nothing of the draft is kept, and the computer likes other heroes every evening, on purpose. "Banned nobody" with no hero marked, a clock that stands still while the
   other phone is away, and a draft kept for an hour are the rules. Each phone keeps its own clock at a friends' table, so the two may differ by a second. Two windows of one browser share their storage: use two contexts, as `tools/ui-draft-drive.js` does.
 
 ## TWO PHONES AT ONE TABLE: what to compare (v9.28; J253, J254)

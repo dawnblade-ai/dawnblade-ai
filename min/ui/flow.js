@@ -160,12 +160,20 @@ if(again&&c.first==null)return{label:"Who starts",text:again,first:null,choices:
 if(again)rule="Game "+pr.info().n;
 if(w==="seat")return{label:(j?j.label:"The throw")+sec,text:"You won the throw",first:null,choices:SEAT_CHOICES,ready:false,coin:true,won:true};
 
+
 var l=s.lobby&&s.lobby(),bc=l&&l.boardCs,sent=!!(bc&&bc[me]!=null),held=sent&&bc[1-me]==null&&s.owed&&s.owed()>1500;
-if(c&&c.first!=null)return{sent:sent,label:j?j.label:held?"Waiting for "+(foeName||"them"):rule||"The throw",text:c.first===me?"You go first":(foeName||"They")+" goes first",first:c.first===me?0:1,choices:null,ready:!!(s.phase&&s.phase()==="playing"&&s.state&&s.state()),coin:true};
+if(c&&c.first!=null)return{sent:sent,label:j?j.label:held?"Waiting for "+(foeName||"them"):rule||"The throw",alive:!!held&&!j&&!!s.link&&s.link()==="connected",text:c.first===me?"You go first":(foeName||"They")+" goes first",first:c.first===me?0:1,choices:null,ready:!!(s.phase&&s.phase()==="playing"&&s.state&&s.state()),coin:true};
 
 if(j)return{label:j.label,text:j.text,first:null,choices:null,ready:false,coin:true};
 if(!tb&&s.owed&&s.owed()>OWED_MS)return{label:(foeName||"The other player")+" is not answering",text:"You may leave",first:null,choices:null,ready:false,coin:true};
 return{label:rule||"The throw",text:rule?"Drawing…":c&&c.winner!=null&&c.winner!==me?"They choose":"Throwing…",first:null,choices:null,ready:false,coin:true};
+}
+
+
+function waitsOn(s,name){
+var w=s&&s.awaiting?s.awaiting():null;if(!w)return null;
+var tb=s.table&&s.table(),l=s.lobby&&s.lobby(),n=tb?tb.left():null;
+return w==="throw"&&n==null&&!(l&&l.seals&&l.seals[1-s.seat]!=null)?null:{who:name||"The other player",n:n};
 }
 
 
@@ -340,7 +348,10 @@ return html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=$
 
 
 
+var met=null;
 function SitDown(p){
+var cl=useState(function(){var n=!!p.clash&&met!==p.clash;if(n)met=p.clash;return n;})[0];
+useEffect(function(){var A=root.DawnUIAudio;if(cl&&A&&A.cue)A.cue("hit7",{gain:.5,delayMs:180});},[]);
 var me=catalog.info(p.hero),them=catalog.info(p.foe),sg=p.seating||{label:"The coin",text:"You go first",first:0,choices:null,ready:true,coin:true};
 var coin=useRef(null),win=useRef(null);
 useEffect(function(){
@@ -351,9 +362,9 @@ d.enqueue({kind:"start",els:{coin:coin.current,win:win.current},pose:{coin:{x:0,
 var B=root.DawnBuild,life=function(i,chair){return i.life!=null&&p.rules&&B&&B.lifeAt?B.lifeAt(p.rules,chair,i.life):i.life;};
 var role=function(i,chair){var l=life(i,chair);return(second(i.hero.n)||String(i.type))+" · life "+(l==null?"":l);},mine=p.chair||0;
 var foeName=firstName(them.hero.n);
-var cx=p.ctx||null,fixFoe=!!p.net||!!(cx&&(cx.kind==="daily"||cx.kind==="road"||cx.kind==="tutorial")),fixHero=!!p.net||!!(cx&&cx.kind==="daily"),label=cx&&CP()?CP().sitLabel(cx,p.foe):null;
+var cx=p.ctx||null,fixFoe=!!p.net||!!(cx&&(cx.kind==="daily"||cx.kind==="road"||cx.kind==="tutorial"||cx.kind==="draft")),fixHero=!!p.net||!!(cx&&(cx.kind==="daily"||cx.kind==="draft")),label=cx&&CP()?CP().sitLabel(cx,p.foe):null;
 var coinArt=sg.first===0?catalog.art(p.hero):(sg.first===1?catalog.art(p.foe):null);
-return html`<div class=${"scr f4"+(sg.choices?" asks":"")} data-b="sitdown">
+return html`<div class=${"scr f4"+(sg.choices?" asks":"")+(cl?" clash":"")} data-b="sitdown">
     <div class="bg"><div class="half o hero" style=${pic(catalog.art(p.foe))+bg(catalog.art(p.foe))}></div><div class="half y hero" style=${pic(catalog.art(p.hero))+bg(catalog.art(p.hero))}></div><div class="tint o"></div><div class="tint y"></div>
       <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="54" x2="100" y2="46" stroke="#F2C66E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
     <div class="frame">
@@ -366,7 +377,7 @@ return html`<div class=${"scr f4"+(sg.choices?" asks":"")} data-b="sitdown">
       ${sg.coin?(sg.die
 ?html`<div class="coin die" ref=${coin} data-b="coin" aria-label="The roll"><${Die} won=${!!sg.won} director=${p.director}/></div>`
 :html`<div class="coin" ref=${coin} data-b="coin"><div class=${"face hero"+(coinArt?"":" toss")} style=${bg(coinArt)}>${coinArt?"":"?"}</div></div>`):null}
-      <div class="slab" ref=${win} data-b="slab"><span class="lab">${sg.label||"Ready"}</span><b>${sg.text}</b></div>
+      <div class="slab" ref=${win} data-b="slab"><span class="lab">${sg.label||"Ready"}${sg.alive?html`<${Dots}/>`:null}</span><b>${sg.text}</b></div>
       ${sg.choices?html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){return html`<button class="btn sec" data-tap data-b=${"pick-"+c.id} onClick=${function(){p.onChoose(c.id);}}>${c.label}</button>`;})}</div>`:null}
       <div class="namey" style="pointer-events:none"><span class="lab">You</span><b>${firstName(me.hero.n)}</b><i class="bar3"></i><span class="lab">${role(me,mine)}</span></div>
       ${fixHero?null:html`<span class="swap low" style="right:var(--gut);bottom:84px">change ›</span>`}
@@ -459,6 +470,6 @@ else if(v==="rejoin")body=html`<div class="wr" style=${p.onAgain?"--btnh:138px":
 return html`<div class="scr f9" data-b="waiting">${v==="quiet"&&!solo?body:solo?html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}`:html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return{share:share,pageOf:pageOf,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Doors:Doors,Heroes:Heroes,SitDown:SitDown,CardUp:CardUp,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,seatingLocal:seatingLocal,seatingNet:seatingNet,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
+return{share:share,pageOf:pageOf,tableLink:tableLink,spendLink:spendLink,Alpha:Alpha,NOTICE:NOTICE,Sprite:Sprite,Thumb:Thumb,Title:Title,Doors:Doors,Heroes:Heroes,SitDown:SitDown,CardUp:CardUp,Menu:Menu,Result:Result,Rules:Rules,Waiting:Waiting,NameAsk:NameAsk,Thinking:Thinking,seatingLocal:seatingLocal,seatingNet:seatingNet,waitsOn:waitsOn,dieRoll:dieRoll,netStage:netStage,rematchKind:rematchKind,findOpponent:findOpponent,
 catalog:catalog,store:store,Ico:Ico,Switch:Switch,readLast:readLast,firstName:firstName,fullName:fullName,K_SPEED:K_SPEED,K_PAY:K_PAY,K_PAY_SAID:K_PAY_SAID};
 });

@@ -1,3 +1,10 @@
+## v9.81 — Draft your hero
+
+- **A draft against the computer.** Single player, then Draft: a flip, two bans and three heroes each, then you both choose in secret who plays. The computer likes other heroes every evening. After the game, New draft starts another.
+- **The draft has a new board,** alone and with a friend. Each side's bans and heroes stand at the top, the next place to be filled glows, and a hero that is taken flies to the player who took it. The choice at the end is a duel: their three over your three.
+- **On the smallest phones** (320 px) two cards that both say "Defense React" no longer touch (J541, found by Gemini), and eight card names that were cut short are whole.
+- **With a friend,** the Sideboard says that they are waiting only when they are (J539), and while you wait for theirs, the dots move for as long as their phone answers (J537). Both found by Gemini.
+
 ## v9.80 — A lighter first visit
 
 - **The first visit downloads less:** 564 KB where it was 612, and 124 KB where it was 141 before the title answers a tap. The game looks and plays the same.

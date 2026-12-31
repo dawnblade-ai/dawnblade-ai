@@ -117,13 +117,14 @@ function Select(p){
     </div>
     <div class="foot"><div class="tb" data-b="thumb"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>
       <button class=${"btn sec" + (camp && camp.open.length ? "" : " dis")} disabled=${!(camp && camp.open.length)} data-tap data-b="sel-random" aria-label="A random matchup you have not won" onClick=${random}>Random</button>
+      <button class="btn sec" data-tap data-b="sel-draft" aria-label="Draft against the computer: four bans, three heroes each, one of them to play" onClick=${p.onDraft}>Draft</button>
       <button class="btn" data-tap data-b="sel-fight" onClick=${function(){ p.onFight({me: s.hero, foe: s.foe, first: s.first}); }}>Fight</button></div></div>
   </div></div>`;
 }
 
-/* F4's seating for a campaign match: the player chose the order, so there is no coin to call */
-function campSeating(first, foeName){
-  return {label: "You chose", text: first ? "You go first" : foeName + " goes first", first: first ? 0 : 1, choices: null, ready: true, coin: true};
+/* F4's seating for a campaign match: the player chose the order, so there is no coin to call. `label`: a draft did (B8) */
+function campSeating(first, foeName, label){
+  return {label: label || "You chose", text: first ? "You go first" : foeName + " goes first", first: first ? 0 : 1, choices: null, ready: true, coin: true};
 }
 /* the backup file, downloaded (iPhone Safari offers it to Files) */
 function download(text, name){

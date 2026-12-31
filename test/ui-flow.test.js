@@ -51,6 +51,18 @@ test("J55b: the die tumbles through changing faces and lands high when you won t
   }
 });
 
+test("J539: the Sideboard says that they wait only when they do: a sealed throw, a call, a board; a judge's seconds always", () => {
+  const w = (awaiting, seals, left) => F.waitsOn({...fake({phase: "lobby", awaiting, lobby: {heroes: ["a", "b"], seals}}), ...(left !== undefined ? {table: () => ({left: () => left})} : {})}, "Lara");
+  assert.equal(w(null, [null, "x"]), null); assert.equal(w("throw", [null, null]), null, "nobody has thrown: nobody waits"); assert.deepEqual(w("throw", [null, "sealed"]), {who: "Lara", n: null});
+  assert.deepEqual(w("seat", [null, null]), {who: "Lara", n: null}); assert.deepEqual(w("board", [null, null]), {who: "Lara", n: null}); assert.deepEqual(w("throw", [null, null], 12), {who: "Lara", n: 12}, "a judged table counts for both"); assert.equal(F.waitsOn(null, "Lara"), null);
+  assert.equal(F.waitsOn(fake({phase: "lobby", awaiting: "seat"}), "").who, "The other player");
+});
+test("J537: while their Sideboard is waited for the dots move for as long as their phone answers", () => {
+  const s = (link, bc, owed) => F.seatingNet(fake({phase: "lobby", coin: {first: 0, winner: 0, throws: ["rock", "paper"]}, lobby: {heroes: ["a", "b"], boardCs: bc}, extra: {owed: () => owed, link: () => link}}), "Lara");
+  assert.deepEqual([s("connected", ["x", null], 9000).label, s("connected", ["x", null], 9000).alive], ["Waiting for Lara", true]); assert.equal(s("closed", ["x", null], 90000).alive, false, "a dead line shows no life");
+  assert.equal(s("connected", ["x", null], 900).alive, false); assert.equal(s("connected", [null, null], 9000).alive, false); assert.equal(s("connected", ["x", "y"], 9000).alive, false);
+});
+
 const fake = o => ({networked: true, server: false, seat: 0, phase: () => o.phase, state: () => o.state === undefined ? null : o.state, lobby: () => o.lobby || null,
   awaiting: () => o.awaiting || null, coin: () => o.coin || null, ...o.extra});
 test("netStage: where a networked table is in its life", () => {

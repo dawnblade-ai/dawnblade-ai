@@ -314,6 +314,20 @@ at once and your table comes off the list.
 - **The ranked draft is built and not offered**: the sheet `DRAFTED` ranks, and the page asks for it only with `?ranked=draft` (the drives). B9 makes it the one ranked table.
 - `RECORD_V` 4, `LOBBY_V` 9, `WIRE_V` 67 stay (v9.77: 5 and 10, a board may say which card its hero starts with). An honest game costs the server two short words more.
 
+**B8 as built (v9.81, 2026-12-31): the board a draft deserves, and a draft against the computer.** `ui/draft.js` + `ui/draft.css` (one board for a friend, a ranked game and the computer), `ui/solo.js` (the computer's chair and the page around it),
+`engine/draft.js` `tasteOf` and `eyes`. Drills: `test/solo.test.js`, `tools/ui-practice-drive.js`, `tools/ui-draft-drive.js`. **CEO** throughout; the user may overrule any of it.
+- **No ten marks.** The paper asked for a rail of ten marks for the order. Each side has its two bans and three heroes at the top instead: they ARE the ten marks, the next one to be filled glows in its owner's color, and what was said is seen where it
+  went (a hero flies there, a banned one is struck out). So no sentence says whose turn comes next, and the "how it works" line went.
+- **The flip's four answers stand in two rows,** the draft and the game, because whoever takes one leaves the other row to the other player. What was called wears its owner's color.
+- **The choice is a duel:** their three over your three. Yours lights up when it is said, theirs when both are open, and the sit-down brings the two together once.
+- **The hero you mark while picking tells its class and life** in the grid's last free cells; nothing else explains a hero there.
+- **The computer has a taste** (`TASTE` 30): a small liking or dislike for every hero, drawn anew each evening, on top of the table's numbers. `node tools/drafts.js --taste` has what it costs (about one game in a hundred) and what it buys: without it the
+  same three heroes are banned 99 evenings in 100, with it each about 30, and every hero gets played.
+- **The computer is a player like another.** Its words go through `reduce`, its secret choice is sealed before yours can be read (and does not hang on yours: a drill), and its eyes go over heroes it really weighed. It breathes 1.5 to 2.9 s a word, at the
+  player's own Computer speed; there is no clock for you.
+- **The game that comes of it** is an ordinary game against the computer (`ctx.kind` "draft"): the record keeps it, Rematch plays the same two again, "New draft" on the result starts over. The draft itself is stored nowhere.
+- **Where it lives:** Single player, a button beside Random. A table with a friend drafts by "Hero draft" on Create, since v9.56. On demand (`ui/lazy.js`, group "draft"): the first visit pays nothing.
+
 **B7 on paper (2026-12-27).** Two halves, one release each: (a) `engine/draft.js`, pure, with its drills and a computer that drafts; (b) the lobby and two phones. The board is B8.
 - **The state** is one list and two small records: `{first, turn, log: [{seat, k: "ban" | "pick", h, auto?}], choice: [seal, seal], open: [hero, hero]}`. Whose step it is and what may be done are READ from the
   list's length, never stored, as `lobby.stepOf` does. The ten steps are one table: ban ban ban ban, pick pick pick pick pick pick, the seats taking turns from `first`.
@@ -395,7 +409,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B7a ✅ v9.55 | **The draft, pure:** the reducer, a computer that drafts, a census | every order lands in one state | opus · high |
 | B7b ✅ v9.56 | **The draft at a friends' table** and in the Pub's Create, on a plain board | twelve words and a secret choice survive a phone call | opus · high |
 | B7c ✅ v9.58 | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
-| B8 | **The draft board** and the practice draft | playable alone, and between friends | opus · medium |
+| B8 | **The draft board** and the practice draft: SHIPPED v9.81 (4.3 "B8 as built") | playable alone, and between friends | opus · medium |
 | B9 | **Seasons** (a migration), and Ranked becomes the draft | the Ranked door is what 4.0 says | opus · high |
 | B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
 | B11 | **Tournaments on the page**, behind both doors, the computer in empty chairs | the shape is whole | opus · medium |

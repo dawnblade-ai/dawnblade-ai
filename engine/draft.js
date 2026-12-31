@@ -31,7 +31,11 @@
      holds(s, seat) · banned(s) · mirrors(s, seat) · result(s) -> {heroes: [a, b], first} | null
 
    THE COMPUTER drafts from one table of win rates (data/matchups.js, made by tools/matchups.js) and never sees more than its seat may:
-     draftAct(s, seat, table, rng) -> {x, rng}   the same state, table and rng always say the same
+     draftAct(s, seat, table, rng, taste) -> {x, rng, eyes}   the same state, table, rng and taste always say the same. `eyes`: up to two other heroes it weighed,
+                                         the likeliest first: where a player across the table would be looking
+     tasteOf(pool, rng) -> {taste, rng}  AN EVENING'S OWN TASTE (B8): what the table says is the same every night, and a foe that always bans the same three is dull.
+                                         A number for each hero, TASTE points either way: it takes what it likes sooner and bans what it dislikes. tools/drafts.js
+                                         measures what that costs (its header). Without one the computer drafts by the table alone
      At the choice both sides pick one of three blind, which is a small game of its own: `mix` solves it, and the computer draws from that answer, so nobody can
      read it and nobody can punish it. A pick is weighed by what that game would be worth with it. A ban goes against the strongest heroes, not always the
      strongest: a practice draft that is the same every evening is no practice.
@@ -136,6 +140,7 @@ function defaultFor(s, seat, most){
 
 /* ---- the computer ----
    table: {heroes: [key], w: [[win rate of the row against the column, 0 to 100]], first: how often whoever starts wins} */
+const TASTE = 30;   /* it costs the computer about one game in a hundred, by its own table, and lets the strong three through often enough (tools/drafts.js --taste) */
 const TURNS = 240, NEAR = 5, TOP = 6;   /* rounds of the small game's solution; how far (in win rate) a second-best ban or pick may lie behind; how many are weighed */
 /* what a game is worth where both sides choose blind, and how the row player should choose: fictitious play, each side answering all the other has done so far.
    A: rows are mine, the numbers my win rates */
@@ -146,23 +151,25 @@ function mix(A){
   return {v: (Math.max(...won) + Math.min(...lost)) / 2 / TURNS, p: row.map(n => n / TURNS)};
 }
 function reader(table){ const at = {}; table.heroes.forEach((h, i) => { at[h] = i; }); return (a, b) => { const x = table.w[at[a]], v = x && at[b] != null ? x[at[b]] : null; return v == null ? 50 : v; }; }
+function tasteOf(pool, rng){ const taste = {}; pool.forEach(h => { const r = RNG.next(rng); rng = r.rng; taste[h] = Math.round((r.v * 2 - 1) * TASTE * 10) / 10; }); return {taste, rng}; }
 /* one of the best few, the better the likelier: [[x, score]] */
 function near(list, rng){
   const a = list.slice().sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)).slice(0, TOP), w = a.map(e => Math.exp((e[1] - a[0][1]) / NEAR)), r = RNG.next(rng); let x = r.v * w.reduce((p, q) => p + q, 0);
-  for(let i = 0; i < a.length; i++){ x -= w[i]; if(x < 0) return {x: a[i][0], rng: r.rng}; }
-  return {x: a[0][0], rng: r.rng};
+  let k = a.findIndex((e, i) => { x -= w[i]; return x < 0; }); if(k < 0) k = 0;
+  return {x: a[k][0], rng: r.rng, eyes: a.filter((e, i) => i !== k).slice(0, 2).map(e => e[0])};
 }
-function draftAct(s, seat, table, rng){
+function draftAct(s, seat, table, rng, taste){
   const can = legal(s, seat), k = stepOf(s).k; if(!can.length) return {x: undefined, rng};
   if(k === "call"){ const f = table.first == null ? 50 : table.first, want = f >= 52 ? ["play-first", "draft-second"] : f <= 48 ? ["play-second", "draft-second"] : ["draft-second", "play-first"]; return {x: want.find(x => can.indexOf(x) >= 0) || can[0], rng}; }
   const W = reader(table), foe = holds(s, 1 - seat), mine = holds(s, seat);
   if(k === "choice" || k === "open"){ const m = mix(mine.map(a => foe.map(b => W(a, b)))), r = RNG.next(rng); let x = r.v; for(let i = 0; i < mine.length; i++){ x -= m.p[i]; if(x < 0) return {x: mine[i], rng: r.rng}; } return {x: mine[mine.length - 1], rng: r.rng}; }
   const out = new Set(banned(s)), left = s.pool.filter(h => !out.has(h)), good = h => left.reduce((n, o) => n + (o === h ? 0 : W(h, o)), 0) / Math.max(1, left.length - 1);
-  if(k === "ban") return near(left.map(h => [h, good(h)]), rng);
+  const likes = h => taste && taste[h] || 0;
+  if(k === "ban") return near(left.map(h => [h, good(h) - likes(h)]), rng);
   /* what they may still take is reckoned as the strongest that are open to them */
   const more = left.filter(h => foe.indexOf(h) < 0).map(h => [h, good(h)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, HOLD - foe.length).map(e => e[0]), all = foe.concat(more);
-  return near(can.map(h => { const m = mine.concat(h); return [h, mix(m.map(a => all.map(b => W(a, b)))).v + good(h) / 5]; }), rng);
+  return near(can.map(h => { const m = mine.concat(h); return [h, mix(m.map(a => all.map(b => W(a, b)))).v + good(h) / 5 + likes(h) / 2]; }), rng);
 }
 
-return {MIN_POOL, HOLD, WORDS, CALLS, newDraft, stepOf, waitingOn, legal, reduce, word, chooseFor, canOpen, defaultFor, holds, banned, mirrors, drafter, starter, result, mix, draftAct};
+return {MIN_POOL, HOLD, WORDS, CALLS, newDraft, stepOf, waitingOn, legal, reduce, word, chooseFor, canOpen, defaultFor, holds, banned, mirrors, drafter, starter, result, mix, tasteOf, draftAct};
 });

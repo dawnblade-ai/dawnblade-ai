@@ -1,13 +1,15 @@
 /* ============================================================
-   ui/draft.js — DawnUIDraft: THE DRAFT ON A FRIENDS' TABLE (B7b, docs/MULTIPLAYER.md 4.3 and "B7b as built"). On demand, with the two-phone modules
-   (ui/lazy.js, group "net"). engine/draft.js says what may be said and what it comes to, ui/nettable.js carries it; this file asks and draws.
+   ui/draft.js — DawnUIDraft: THE DRAFT BOARD (B7b, B8; docs/MULTIPLAYER.md 4.3). On demand (ui/lazy.js, groups "net" and "draft"). engine/draft.js says what may be
+   said and what it comes to; ui/nettable.js carries it between two phones, ui/solo.js plays the other chair; this file asks and draws.
 
-     Board {net, name, onBack}         `net`: a surface whose `draft()` stands; `name`: the other player
+     Board {net, name, label, onBack}  `net`: a surface whose `draft()` stands; `name`: the other player, `label`: the same over their side, where it is shorter
      said(e, me, name) -> words        one word of the log, as a line
-     ask(d, me, name) -> {q, sub, mid} what the top of the board says now
+     ask(d, me, name) -> words         what the board says now
      limit(d, rope) -> ms | null       the time for the word that is owed
      mostOf(storage) -> [hero]         this player's heroes, most played first: what silence takes
 
+   THE TEN MARKS ARE THE TEN PLACES (B8): each side has its two bans and its three heroes, the place that is being filled glows in its owner's color, and what
+   was said is seen where it went: a hero flies to the side that took it, a banned one is struck out. So no line explains the order (user, 2026-12-28).
    TWO TOUCHES: a tap marks, a hold says it. Nothing said can be taken back, so nothing is said by a tap.
    THE CLOCK (B7b) is this page's own and an honest one: it runs only while the board is in front and the other phone is there, and at its end this phone says
    the hero that is marked, or else what silence means (`defaultFor`), as a word said by the clock (`auto`). A phone that was put away costs nobody the draft.
@@ -23,7 +25,8 @@ var F = function(){ return root.DawnUIFlow; }, nameOf = function(k){ return F() 
 var TIMES = {normal: {call: 15, ban: 30, pick: 30, choice: 10}, slow: {call: 25, ban: 45, pick: 45, choice: 20}, fast: {call: 10, ban: 20, pick: 20, choice: 8}};
 var BEAT = 200, SILENT = 45000;
 var CALL = {"draft-first": "Draft first", "draft-second": "Draft second", "play-first": "Play first", "play-second": "Play second"};
-var CALL_SAY = {"draft-first": "You ban first and pick first", "draft-second": "You have the last ban and the last pick", "play-first": "You take the first turn of the game", "play-second": "They take the first turn of the game"};
+/* the flip's four answers are two pairs, and who takes one leaves the other pair: so they stand in two rows */
+var ROWS = [["The draft", [["draft-first", "First", "First ban, first pick"], ["draft-second", "Second", "Last ban, last pick"]]], ["The game", [["play-first", "First", "The first turn"], ["play-second", "Second", "The second turn"]]]];
 /* the friend who gave no name, in the middle of a sentence */
 var inside = function(n){ return n === "Your friend" ? "your friend" : n; };
 function limit(d, rope){ var t = TIMES[rope], k = DR.stepOf(d).k; return t && t[k] ? t[k] * 1000 : null; }
@@ -35,20 +38,32 @@ function said(e, me, name){
   return late + who + " took " + nameOf(x) + ".";
 }
 function ask(d, me, name){
-  var st = DR.stepOf(d), n = d.log.length, mine = DR.waitingOn(d).indexOf(me) >= 0, i;
-  if(st.k === "call") return n === 0 ? {mid: ["The", "flip"], q: mine ? "You won the flip" : name + " won the flip", sub: mine ? "Take one of these four." : "They choose first."}
-    : {mid: ["The", "flip"], q: mine ? "Your call" : name + " chooses", sub: mine ? "Take one of the two that are left." : "They take one of the two that are left."};
-  if(st.k === "ban") return {mid: ["Ban", (n - 1) + " of 4"], q: mine ? "Ban a hero" : name + " bans", sub: mine ? "Neither of you may play it." : "Neither of you may play that hero."};
-  if(st.k === "pick"){ i = DR.holds(d, st.seat).length + 1; return {mid: ["Pick", i + " of 3"], q: mine ? "Take a hero" : name + " picks", sub: mine ? (DR.mirrors(d, me) ? "You have shared one hero. Take one they do not have." : "You may share one hero with them.") : "Three each. You play one of yours."}; }
-  return st.k === "choice" && mine ? {mid: ["The", "choice"], q: "Who do you play?", sub: "They see it when both of you have chosen."} : {mid: ["The", "choice"], q: "You have chosen", sub: name + " is still choosing."};
+  var st = DR.stepOf(d), mine = DR.waitingOn(d).indexOf(me) >= 0;
+  if(st.k === "call") return d.log.length ? (mine ? "Your call" : name + " chooses") : (mine ? "You" : name) + " won the flip";
+  if(st.k === "ban") return mine ? "Ban a hero" : name + " bans";
+  if(st.k === "pick") return mine ? "Take a hero" : name + " picks";
+  return st.k === "choice" ? mine ? "Who do you play?" : "You have chosen" : d.open[me] && d.open[1 - me] ? nameOf(d.open[me]) + " against " + nameOf(d.open[1 - me]) : "Both have chosen";
 }
 
-function Portrait(p){ var h = p.h, cat = F().catalog; return html`<i class=${"dsl" + (h ? "" : " e") + (p.now ? " now" : "")} style=${h ? "background-image:url(" + cat.art(h) + ")" : ""} role="img" aria-label=${h ? nameOf(h) : "Nobody yet"}></i>`; }
-function Side(p){ var h = DR.holds(p.d, p.seat), st = DR.stepOf(p.d);
-  return html`<div class=${"dsd" + (p.opp ? " opp" : "")} data-b=${p.opp ? "draft-theirs" : "draft-yours"}><span class="dnm">${p.name}</span><div class="dpk">${[0, 1, 2].map(function(i){ return html`<${Portrait} h=${h[i]} now=${st.k === "pick" && st.seat === p.seat && i === h.length}/>`; })}</div></div>`; }
+/* one of a side's five places: a hero, nobody yet, or a ban let go. `now`: the word that is being waited for goes here */
+function Place(p){ var h = p.h, cat = F().catalog; return html`<i class=${(p.ban ? "dbn" : "dsl") + (h ? "" : " e") + (p.none ? " none" : "") + (p.now ? " now" : "")} data-at=${p.at} style=${h ? "background-image:url(" + cat.art(h) + ")" : ""} role="img" aria-label=${h ? (p.ban ? "Banned: " : "") + nameOf(h) : p.none ? "Banned nobody" : p.ban ? "A ban to come" : "A hero to come"}></i>`; }
+function Side(p){ var h = DR.holds(p.d, p.seat), b = p.d.log.filter(function(e){ return e.k === "ban" && e.seat === p.seat; }), st = DR.stepOf(p.d), own = st.seat === p.seat;
+  return html`<div class=${"dsd" + (p.opp ? " opp" : "")} data-b=${p.opp ? "draft-theirs" : "draft-yours"}><div class="dhd"><span class="dnm">${p.name}</span><span class="dbs">${[0, 1].map(function(i){ return html`<${Place} ban=${true} at=${"b" + p.seat + i} h=${b[i] && b[i].x} none=${!!b[i] && b[i].x == null} now=${st.k === "ban" && own && i === b.length}/>`; })}</span></div>
+    <div class="dpk">${[0, 1, 2].map(function(i){ return html`<${Place} at=${"p" + p.seat + i} h=${h[i]} now=${st.k === "pick" && own && i === h.length}/>`; })}</div></div>`; }
+/* A HERO FLIES TO THE SIDE THAT TOOK IT: a picture of the tile, over everything, that takes no tap and is gone when it lands. Nothing waits for it */
+function fly(page, from, to){
+  try {
+    if(!page || !from || !to || !from.animate || root.matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    var o = page.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), g = root.document.createElement("i"); if(!a.width || !b.width) return;
+    g.className = "dfly"; g.setAttribute("aria-hidden", "true"); g.style.cssText = "left:" + (a.left - o.left) + "px;top:" + (a.top - o.top) + "px;width:" + a.width + "px;height:" + a.height + "px;background-image:" + root.getComputedStyle(from).backgroundImage;
+    page.appendChild(g); var x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2, k = b.width / a.width;
+    var run = g.animate([{transform: "none", opacity: 1}, {transform: "translate(" + x * .12 + "px," + (y * .12 - 10) + "px) scale(1.12)", opacity: 1, offset: .3}, {transform: "translate(" + x + "px," + y + "px) scale(" + k + ")", opacity: .5}], {duration: 460, easing: "cubic-bezier(.3,.1,.2,1)"});
+    var off = function(){ if(g.parentNode) g.parentNode.removeChild(g); }; run.onfinish = run.oncancel = off; root.setTimeout(off, 900);
+  } catch(e){}
+}
 
 function Board(p){
-  var net = p.net, d = net.draft(), me = net.seat, name = p.name || "Your friend", st = DR.stepOf(d), n = d.log.length, step = st.k + n;
+  var net = p.net, d = net.draft(), me = net.seat, name = p.name || "Your friend", pg = useRef(null), sealed = useRef(null), st = DR.stepOf(d), n = d.log.length, step = st.k + n;
   var tk = useState(0), pk = useState({at: step, x: undefined}), lv = useState(false), wh = useState("");
   var stuck = net.stuck ? net.stuck() : null, lost = stuck === "elsewhere";   /* another window of this phone holds the draft: this one says nothing more, by hand or by its clock (J387) */
   var leaving = lv[0], setLeaving = lv[1], sel = pk[0].at === step ? pk[0].x : undefined, can = st.k === "open" || lost ? [] : DR.legal(d, me), mine = can.length > 0, chosen = sel !== undefined && can.indexOf(sel) >= 0;
@@ -60,9 +75,9 @@ function Board(p){
   var away = net.link() !== "connected", owed = net.owed ? net.owed() : 0, left = most == null ? null : Math.max(0, Math.ceil((most - run.ms) / 1000));
   var live = useRef({}); live.current = {d: d, mine: mine, most: most, sel: chosen ? sel : undefined, away: away, step: step, lost: lost, judged: judged};
   /* all of the board that moves by itself: it is drawn again when one of these does, not at every beat (J389) */
-  var shows = function(){ var now = net.draft(); return [now ? now.log.length + "/" + DR.waitingOn(now).join() : "", live.current.most == null ? "" : Math.ceil((live.current.most - run.ms) / 1000), net.link(), net.stuck ? net.stuck() : "", !rk && net.owed && net.owed() > Math.max(SILENT, (most || 0) + 15000), rk && (root.DawnUIParley.judged(net, name) || {}).say].join("|"); };
+  var shows = function(){ var now = net.draft(); return [now ? now.log.length + "/" + DR.waitingOn(now).join() : "", live.current.most == null ? "" : Math.ceil((live.current.most - run.ms) / 1000), net.link(), net.stuck ? net.stuck() : "", !rk && net.owed && net.owed() > Math.max(SILENT, (most || 0) + 15000), rk && (root.DawnUIParley.judged(net, name) || {}).say, net.eyes ? net.eyes() : ""].join("|"); };
   live.current.shows = shows; live.current.drawn = shows();
-  var tell = function(x, auto){ var why = net.draftSay(x, auto); wh[1](!why ? "" : why === "not now" ? "That choice is not open. Choose again." : "It was not your turn to choose."); };
+  var tell = function(x, auto){ if(st.k === "choice") sealed.current = x; var why = net.draftSay(x, auto); wh[1](!why ? "" : why === "not now" ? "That choice is not open. Choose again." : "It was not your turn to choose."); };
   useEffect(function(){
     var t = root.setInterval(function(){
       var L = live.current, now = Date.now(), gone = now - run.last; run.last = now;
@@ -73,31 +88,41 @@ function Board(p){
     }, BEAT);
     return function(){ root.clearInterval(t); };
   }, []);
-  /* the word came to you: heard as well as seen */
-  useEffect(function(){ if(!mine) return; var A = root.DawnUIAudio; if(A && A.cue) A.cue("turn"); }, [step, mine]);
+  /* what was said is heard and seen where it went, and then that it is your turn */
+  var heard = useRef(n);
+  useEffect(function(){
+    var A = root.DawnUIAudio, cue = function(k, o){ if(A && A.cue) A.cue(k, o); }, e = n === heard.current + 1 ? d.log[n - 1] : null, q = function(s){ return pg.current && pg.current.querySelector(s); }; heard.current = n;
+    if(e && e.k === "pick") fly(pg.current, q('[data-b="draft-' + e.x + '"]'), q('[data-at="p' + e.seat + (DR.holds(d, e.seat).length - 1) + '"]'));
+    if(e && e.k !== "call") cue(e.k === "pick" ? "slap" : e.x == null ? "tap" : "thud", {gain: .6}); if(st.k === "done") cue("hit3", {gain: .6});
+    if(mine) cue("turn", {delayMs: e ? 320 : 0});
+  }, [step, mine]);
   var pick = function(x){ wh[1](""); pk[1]({at: step, x: x}); };
-  var A = ask(d, me, name), last = d.log[n - 1], out = DR.banned(d), my = DR.holds(d, me), their = DR.holds(d, 1 - me), call = st.k === "call", end = st.k === "choice" || st.k === "open";
-  var verb = {ban: "Ban", pick: "Take", choice: "Play"}[st.k], label = lost ? "In another window" : !mine ? (end ? "Waiting for " + inside(name) : name + (call ? " chooses" : "\u2019s turn")) : !chosen ? (call ? "Choose one" : "Choose a hero") : call ? CALL[sel] : sel === null ? "Ban nobody" : verb + " " + nameOf(sel);
+  var last = d.log[n - 1], out = DR.banned(d), my = DR.holds(d, me), their = DR.holds(d, 1 - me), call = st.k === "call", end = st.k !== "call" && st.k !== "ban" && st.k !== "pick", eye = net.eyes ? net.eyes() : null;
+  var verb = {ban: "Ban", pick: "Take", choice: "Play"}[st.k], label = lost ? "In another window" : st.k === "done" ? "Both have chosen" : !mine ? (st.k === "open" ? "Both have chosen" : end ? "Waiting for " + inside(name) : name + (call ? " chooses" : "\u2019s turn")) : !chosen ? (call ? "Choose one" : "Choose a hero") : call ? CALL[sel] : sel === null ? "Ban nobody" : verb + " " + nameOf(sel);
   /* what goes on between the two phones stands where the last word did: it is what matters then */
-  var note = stuck === "elsewhere" ? "This draft is open in another window. Go on there." : told ? told.say : away ? rk ? "No line to " + name + ". Your words go through the judge." : name + "\u2019s phone is away. The draft waits for it." : !rk && !mine && owed > Math.max(SILENT, (most || 0) + 15000) ? name + " is not answering. You may leave." : wh[0] || (last ? said(last, me, name) : "Two calls, four bans, three heroes each.");
+  var note = stuck === "elsewhere" ? "This draft is open in another window. Go on there." : told ? told.say : away ? rk ? "No line to " + name + ". Your words go through the judge." : name + "\u2019s phone is away. The draft waits for it." : !rk && !mine && owed > Math.max(SILENT, (most || 0) + 15000) ? name + " is not answering. You may leave." : wh[0] || (last && !end ? said(last, me, name) : end && !mine && st.k === "choice" ? name + " is still choosing." : "");
+  var label2 = function(h){ return / Between Worlds$/.test(nameOf(h)) ? html`${U.firstName(nameOf(h))}<small>Between Worlds</small>` : nameOf(h); };
   var cols = function(k){ var r = k - d.pool.length % k; return r === k || r < 2 ? k : r; };
+  /* the secret choice: what this phone has said, and once both are open, the two of them */
+  var shown = function(h, seat){ var x = d.open[seat] || (seat === me && end && !mine ? sealed.current : null); return !end || !x ? "" : x === h ? " lit" : " dim"; };
+  var info = chosen && sel && st.k === "pick" ? cat.info(sel) : null;
   var tile = function(h){
-    var no = out.indexOf(h) >= 0, y = my.indexOf(h) >= 0, o = their.indexOf(h) >= 0, ok = mine && can.indexOf(h) >= 0, on = sel === h, two = / Between Worlds$/.test(nameOf(h));
-    return html`<button key=${h} class=${"dt hero" + (no ? " no" : "") + (y ? " me" : "") + (o ? " foe" : "") + (mine && !ok && !no && !y ? " shut" : "") + (on ? " sel" : "")} disabled=${!ok} aria-pressed=${on ? "true" : "false"} data-tap data-b=${"draft-" + h}
-      aria-label=${nameOf(h) + (no ? ", banned" : "") + (y ? ", yours" : "") + (o ? ", theirs" : "") + (mine && !ok && !no && !y ? ", not open: you have shared one hero already" : "")} style=${"background-image:url(" + cat.art(h) + ")"} onClick=${function(){ pick(h); }}>${y ? html`<em class=${o ? "y yo" : "y"}>${o ? "Both" : "Yours"}</em>` : o ? html`<em class="o">Theirs</em>` : null}<span class="dtn">${two ? html`${U.firstName(nameOf(h))}<small>Between Worlds</small>` : nameOf(h)}</span></button>`; };
-  var opt = function(x){ var on = sel === x; return html`<button key=${x} class=${"dopt" + (on ? " sel" : "")} disabled=${!mine} aria-pressed=${on ? "true" : "false"} data-tap data-b=${"draft-" + x} onClick=${function(){ pick(x); }}><b>${CALL[x]}</b><span>${CALL_SAY[x]}</span></button>`; };
-  var opts = mine ? can : n === 0 ? DR.CALLS : DR.legal(d, 1 - me), M = root.DawnUIMenu;
-  return html`<div class="scr dr-page" data-b="draft" data-step=${step} data-mine=${mine ? "1" : "0"}><div class="frame">
-    <div class="dtop"><${Side} d=${d} seat=${me} name="You"/><div class="dmid"><span>${A.mid[0]}</span><b>${A.mid[1]}</b></div><${Side} d=${d} seat=${1 - me} name=${name} opp=${true}/></div>
-    <div class="drail" role="img" aria-label=${n < 2 ? "Four bans and six picks to come" : (n - 2) + " of 10 bans and picks made"}>${DR.WORDS.slice(2).map(function(w, i){
-      var f = DR.drafter(d), s = f == null ? null : w[1] === 0 ? f : 1 - f; return html`<i class=${(w[0] === "ban" ? "b" : "") + (s == null ? " u" : s === me ? "" : " o") + (i + 2 < n ? " d" : i + 2 === n ? " n" : "")}></i>`; })}</div>
-    <div class=${"dask" + (mine ? " on" : "")}><div class="dq"><h1>${A.q}</h1><p>${A.sub}</p></div>${left == null ? null : html`<b class=${"dclock" + (left <= 5 && mine ? " low" : "") + ((away && !rk) || lost ? " still" : "")} role="timer" aria-label=${left + " seconds"} data-b="draft-clock">${left}</b>`}</div>
-    <p class=${"dsaid" + (away || stuck || wh[0] ? " warn" : "")} role="status" data-b="draft-said">${note}</p>
-    <div class="drbody">${call ? html`<div class="dopts" role="group" aria-label="The flip">${opts.map(opt)}</div>`
-      : end ? html`<div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div>`
-      : html`<div class="dgrid" role="group" aria-label="The heroes">${d.pool.map(tile)}<div class="dnote" style=${"--s5:" + cols(5) + ";--s9:" + cols(9)}>${st.k === "ban" ? html`<button class=${"dnone" + (sel === null ? " sel" : "")} disabled=${!mine} aria-pressed=${sel === null ? "true" : "false"} data-tap data-b="draft-none" onClick=${function(){ pick(null); }}>Ban nobody</button>` : html`<span>Banned heroes are crossed out.</span>`}</div></div>`}</div>
+    var no = out.indexOf(h) >= 0, y = my.indexOf(h) >= 0, o = their.indexOf(h) >= 0, ok = mine && can.indexOf(h) >= 0, on = sel === h;
+    return html`<button key=${h} class=${"dt hero" + (no ? " no" : "") + (y ? " me" : "") + (o && !end ? " foe" : "") + (mine && !ok && !no && !y ? " shut" : "") + (on ? " sel" : "") + (eye === h ? " eye" : "") + shown(h, me)} disabled=${!ok} aria-pressed=${on ? "true" : "false"} data-tap data-b=${"draft-" + h}
+      aria-label=${nameOf(h) + (no ? ", banned" : "") + (y ? ", yours" : "") + (o ? ", theirs" : "") + (mine && !ok && !no && !y ? ", not open: you have shared one hero already" : "")} style=${"background-image:url(" + cat.art(h) + ")"} onClick=${function(){ pick(h); }}>${end ? null : y ? html`<em class=${o ? "y yo" : "y"}>${o ? "Both" : "Yours"}</em>` : o ? html`<em class="o">Theirs</em>` : null}<span class="dtn">${label2(h)}</span></button>`; };
+  var opt = function(o){ var x = o[0], on = sel === x, ok = mine && can.indexOf(x) >= 0, took = d.log.filter(function(e){ return e.k === "call" && e.x.split("-")[0] === x.split("-")[0]; })[0], whose = took ? took.x === x ? took.seat : 1 - took.seat : null;
+    return html`<button key=${x} class=${"dopt" + (on ? " sel" : "") + (whose == null ? "" : whose === me ? " me" : " foe")} disabled=${!ok} aria-pressed=${on ? "true" : "false"} aria-label=${CALL[x] + ". " + o[2] + (whose == null ? "" : ". " + (whose === me ? "You" : name))} data-tap data-b=${"draft-" + x} onClick=${function(){ pick(x); }}><b>${o[1]}</b><span>${whose == null ? o[2] : whose === me ? "You" : name}</span></button>`; };
+  var M = root.DawnUIMenu;
+  return html`<div class=${"scr dr-page" + (end ? " end" : "")} ref=${pg} data-b="draft" data-step=${step} data-mine=${mine ? "1" : "0"}><div class="frame">
+    <div class="dtop"><${Side} d=${d} seat=${me} name="You"/>${left == null ? html`<b class="dvs" aria-hidden="true">vs</b>` : html`<b class=${"dclock" + (mine ? " on" : "") + (left <= 5 && mine ? " low" : "") + ((away && !rk) || lost ? " still" : "")} role="timer" aria-label=${left + " seconds"} data-b="draft-clock">${left}</b>`}<${Side} d=${d} seat=${1 - me} name=${p.label || name} opp=${true}/></div>
+    <div class=${"dask" + (mine ? " on" : "")}><h1>${ask(d, me, name)}</h1><p class=${away || stuck || wh[0] ? "warn" : ""} role="status" data-b="draft-said">${note}</p></div>
+    <div class="drbody">${call ? html`<div class="dopts"><i class=${"dcoin " + (d.winner === me ? "you" : "opp")} aria-hidden="true"></i>${ROWS.map(function(r){ return html`<div class="drow" role="group" aria-label=${r[0]}><h2>${r[0]}</h2>${r[1].map(opt)}</div>`; })}</div>`
+      : end ? html`<div class="dduel"><div class="dthree opp" role="group" aria-label=${"The heroes of " + inside(name)}>${their.map(function(h){ return html`<div key=${h} class=${"dt hero foe" + shown(h, 1 - me)} role="img" aria-label=${nameOf(h)} data-b=${"foe-" + h} style=${"background-image:url(" + cat.art(h) + ")"}><span class="dtn">${label2(h)}</span></div>`; })}</div>
+          <div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div></div>`
+      : html`<div class="dgrid" role="group" aria-label="The heroes">${d.pool.map(tile)}<div class="dnote" style=${"--s5:" + cols(5) + ";--s9:" + cols(9)}>${st.k === "ban" ? html`<button class=${"dnone" + (sel === null ? " sel" : "")} disabled=${!mine} aria-pressed=${sel === null ? "true" : "false"} data-tap data-b="draft-none" onClick=${function(){ pick(null); }}>Ban nobody</button>`
+          : info ? html`<p class="dinfo" data-b="draft-info">${info.type}<b>${info.life == null ? "" : info.life + " life"}</b></p>` : null}</div></div>`}</div>
     <div class="drfoot"><${U.Thumb} onBack=${function(){ setLeaving(!leaving); }}><${root.DawnUIChannel.ChannelButton} cls=${"btn" + (chosen ? "" : " dis")} b="draft-say" label=${label} disabled=${!chosen || leaving} ms=${700} armKey=${step + "|" + (chosen ? sel : "")} onFire=${function(){ if(chosen) tell(sel); }}/></${U.Thumb}></div>
-  </div>${leaving ? html`<div class="bellwrap"><div class="scrim full" data-b="scrim" onClick=${function(){ setLeaving(false); }}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label="Leave the draft?" ref=${M && M.dlg}><span class="grab"></span><h2>Leave the draft?</h2><p>${rk ? "You both sat down, so the game counts. If you leave now you lose it, and " + name + " wins." : "The draft ends for both of you, and " + inside(name) + " is told that you left."}</p>
+  </div>${leaving ? html`<div class="bellwrap"><div class="scrim full" data-b="scrim" onClick=${function(){ setLeaving(false); }}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label="Leave the draft?" ref=${M && M.dlg}><span class="grab"></span><h2>Leave the draft?</h2><p>${rk ? "You both sat down, so the game counts. If you leave now you lose it, and " + name + " wins." : net.solo ? "Nothing of it is kept." : "The draft ends for both of you, and " + inside(name) + " is told that you left."}</p>
     <div class="brow"><button class="btn sec" data-tap data-b="draft-leave" onClick=${p.onBack}>Leave</button><button class="btn" data-tap data-b="draft-stay" onClick=${function(){ setLeaving(false); }}>Stay</button></div></div></div>` : null}</div>`;
 }
 function mostOf(env){

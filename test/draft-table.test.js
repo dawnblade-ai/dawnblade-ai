@@ -110,7 +110,8 @@ test("words lost while the decks are being dealt, and one phone already playing:
 
 test("the board's words: plain, whole, and each side reads its own half; the times are the table's", () => {
   let d = DR.newDraft({pool: KEYS, winner: 0}); const seen = [];
-  while(DR.stepOf(d).seat != null){ const st = DR.stepOf(d); for(const me of [0, 1]){ const a = DB.ask(d, me, "Mo"); seen.push(a.q, a.sub); assert.equal(/^Mo/.test(a.q), st.seat !== me); } d = DR.reduce(d, DR.word(d, st.seat, st.k === "ban" && rnd() < .4 ? null : any(DR.legal(d, st.seat)), rnd() < .3)).state; for(const me of [0, 1]) seen.push(DB.said(d.log[d.log.length - 1], me, "Mo")); }
+  while(DR.stepOf(d).seat != null){ const st = DR.stepOf(d); for(const me of [0, 1]){ const a = DB.ask(d, me, "Mo"); seen.push(a); assert.equal(/^Mo/.test(a), st.seat !== me); } d = DR.reduce(d, DR.word(d, st.seat, st.k === "ban" && rnd() < .4 ? null : any(DR.legal(d, st.seat)), rnd() < .3)).state; for(const me of [0, 1]) seen.push(DB.said(d.log[d.log.length - 1], me, "Mo")); }
+  for(const me of [0, 1]) assert.equal(DB.ask(d, me, "Mo"), "Who do you play?");
   for(const w of seen){ assert.ok(!/undefined|null|NaN|seat|auto|\bn\b|pool/.test(w), w); assert.match(w, /^[A-Z]/); }
   assert.equal(DB.said({seat: 1, k: "ban", x: null}, 0, "Mo"), "Mo banned nobody."); assert.equal(DB.said({seat: 0, k: "ban", x: null, auto: 1}, 0, "Mo"), "Your time was up. You banned nobody."); assert.equal(DB.said({seat: 1, k: "call", x: "play-second"}, 0, "Mo"), "Mo plays second."); assert.equal(DB.said({seat: 0, k: "call", x: "draft-first"}, 0, "Mo"), "You draft first.");
   const f = DR.newDraft({pool: KEYS, winner: 0}); assert.equal(DB.limit(f, "normal"), 15000); assert.equal(DB.limit(f, "off"), null); assert.equal(DB.limit(d, "normal"), 10000);

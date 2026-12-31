@@ -16034,3 +16034,19 @@ sheet, so whoever opens the screens has to (`ui/app.js` `arrived`).
 **Two drives that failed "sometimes" (the same day).** `ui-sound-drive` compared the loudest of twenty varied sounds with the loudest of twenty plain ones, and the noise inside a sound is a new random strip on every page: the two differed by a fifth for no reason, and the 15% it allowed hid what
 it was there to catch (sounds varied LOUDER passed). One seeded strip and the middle of the twenty: the same numbers on every run, and the sabotage is red. `ui-desktop-drive` waited for the button to stand still and measured the names beside it. **How to apply:** a measure with chance in it gets a
 seed before it gets a tolerance; a wait names every box that is measured after it. And a drive refreshes `min/` from `ui/`: after a sabotage in `ui/`, run `node tools/strip.js` once more.
+
+## v9.81: a box can be right and naked (2026-12-31)
+
+The "Leave the draft?" sheet of the practice draft lay on the screen without its style, because `ui/pub.css` came only with the two-phone files, and every box check passed: the words fitted the box, the buttons were a thumb high. The picture showed it at once.
+**How to apply:** a screen that comes on demand by a new road (`ui/lazy.js`) is looked at, every sheet of it, and its drive asks for one thing only the style gives (centered, padded), not only for boxes that fit.
+A sheet that is loaded into the head while another stands in the body loses every tie: `.stage.fl .dt.hero`, not `.stage.fl .dt`.
+
+**An answer that can be asked for twice is given twice (the same day).** The computer's chair (`ui/solo.js`) starts on a timer and also answers whoever speaks; a drill on a hand-turned clock spoke before the timer and the computer drafted two words at once. No hand on a phone is that fast. `next()`
+now answers a step once, however often it is asked. **How to apply:** what two roads lead to keeps the step it answered last.
+
+**A size nobody drove (the same day).** The hand drive ran from 375 px up; the two labels Gem saw touch at 320 (J541) led to eight card names cut short there. **How to apply:** a report from a size outside a drive's list adds the size to the list, not only the check.
+
+What a taste costs is a question for the table, not for a feeling: `node tools/drafts.js --taste`. The scale was tried at six sizes; 30 is where the strongest three stop being banned every evening and the cost stays near one game in a hundred.
+
+**A word looked for in chance letters is found in the end (the same day).** `ui-pub-drive` asked that the channel's log never holds "fish", the password it had typed. The log is four fifths keys and signatures, 50,000 chance letters a run, and four given letters in any case stand in them about once in ten runs.
+It failed that way in the gate and looked like a leaked password. Now the long runs are taken out first, and a hit prints what stands around it. **How to apply:** a check that something is NOT there says what it found and where; and count how often chance alone would find it.

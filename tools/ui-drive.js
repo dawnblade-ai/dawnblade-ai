@@ -680,7 +680,8 @@ async function runHand(pw, browser, engine, vp, opts){
           px: n && parseFloat(cs.fontSize), fam: n && cs.fontFamily, vis: n && cs.visibility, shade: n && cs.textShadow.split("rgb").length - 1, type: t && t.textContent, tb: t && box(t.getBoundingClientRect()), tpx: t && parseFloat(getComputedStyle(t).fontSize),
           st: [...c.querySelectorAll(".st")].map(x => box(x.getBoundingClientRect())) }; }) }; });
     const hits = (p, q) => Math.min(p.r, q.r) - Math.max(p.l, q.l) > 0.5 && Math.min(p.b, q.b) - Math.max(p.t, q.t) > 0.5;
-    const judge = (m, when) => { m.cards.forEach((c, i) => { const w = "hand (" + when + "): " + c.is + ": ";
+    const judge = (m, when) => { const step = Math.min(...m.cards.slice(1).map((c, i) => c.card.l - m.cards[i].card.l).filter(x => x > 40)); m.cards.forEach((c, i) => { const w = "hand (" + when + "): " + c.is + ": ";
+        if(c.tb) ask(c.tb.r - c.tb.l <= step - 2, w + "two cards that both say " + c.type + " would touch: " + (c.tb.r - c.tb.l).toFixed(1) + " px on a step of " + step.toFixed(1));   /* J541: whatever this deal holds side by side */
         ask(!!c.name && (c.name === c.is || c.is.startsWith(c.name)), w + "says the name \"" + c.name + "\"");
         ask(c.px >= 11 && /Noto Serif/.test(c.fam) && c.shade >= 9, w + "is not the outlined serif at 11 px or more (" + c.px + " px, " + c.shade + " shadows, " + c.fam + ")");
         ask(!!c.type && c.tpx >= 11, w + "says no type or zone (" + c.type + ")");
@@ -2442,7 +2443,7 @@ async function main(){
         r.notes.unshift("T1");
         report(r, "t1");
       }
-      if(want("hand")) for(const vp of VIEWPORTS) report(await runHand(pw, browser, engine, vp, o), "hand");
+      if(want("hand")) for(const vp of [[320, 568]].concat(VIEWPORTS)) report(await runHand(pw, browser, engine, vp, o), "hand");
       if(want("feel")) for(const vp of VIEWPORTS) report(await runFeel(pw, browser, engine, vp, o), "feel");
       if(want("hit")) for(const vp of HIT_VP) report(await runHit(pw, browser, engine, vp, o), "hit");
       if(want("hitgame")) report(await runHitGame(pw, browser, engine, HIT_VP[HIT_VP.length - 1], o), "hitgame");
