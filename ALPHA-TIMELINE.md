@@ -561,3 +561,5 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-31 NZ (CEO, v9.74, Gemini's desktop reports): Escape goes back one layer, the hover card steps aside from the board, the portraits lose the card's black border. CEO default, the user may overrule: the hover card may stand to one side of its card, a little smaller. Live.
 
 2026-12-31 NZ (a player, J519, at v9.73): "Can you add one or two more  feminine color schemes like pink and lavender ". Planned: HANDOFF 246, brief 1.
+
+2026-12-31 NZ (user): "Gemini's mailbox. Can you make a folder in the repo where you can send Gemini responses to the reports she submits. Then modify the relay and the handoff to inform your future selves to send responses back to gem I want you two to be able to communicate a little better". Done: `mailbox/` on this branch.
