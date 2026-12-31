@@ -108,6 +108,7 @@
 .stage.fl .cu-p b{font-size:21px;line-height:23px}
 .stage.fl .cu-p small{font-size:15px;line-height:17px}
 .stage.fl .cu .drfoot .tb{max-width:560px;margin:0 auto}
+.stage.fl .cu-hall .drfoot>.btn{width:100%;max-width:560px;margin:0 auto}
 }
 @media (prefers-reduced-motion:no-preference){
 .stage.fl .cu-g.mine{animation:cu-call 1.5s ease-in-out infinite alternate}
