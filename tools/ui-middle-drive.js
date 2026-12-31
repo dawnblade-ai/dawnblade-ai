@@ -39,7 +39,8 @@ async function main(){
     const a = await D.openPage(pw, b, ENG, [W, H], "file://" + path.join(__dirname, "..", "play.html"), errors, !!SHOTS, `localStorage.getItem("md") || (localStorage.setItem("md", "1"), localStorage.setItem(${JSON.stringify(S.SAVE_KEY)}, ${JSON.stringify(save)}))`), p = a.page;
     const look = async tag => {
       /* the pill slides in when the move changes hands: measured once it stands */
-      await p.evaluate(async () => { let was = "", t = 0; for(;;){ const e = document.querySelector('[data-b="pband"]'), now = e ? e.getBoundingClientRect().left + "" : ""; if((now === was && ++t > 4)) return; if(now !== was) t = 0; was = now; await new Promise(r => setTimeout(r, 60)); } });
+      await p.evaluate(async () => { let was = "", t = 0; for(;;){ const e = document.querySelector('[data-b="pband"]'), now = e ? e.getBoundingClientRect().left + "" : ""; const goes = e && e.getAnimations && e.getAnimations({subtree: true}).some(x => x.playState === "running" && x.effect.getTiming().iterations !== Infinity);   /* a frame of this WebKit takes up to 600 ms: "the same as before" is not "at rest" */
+        if(goes) t = 0; if((now === was && ++t > 4)) return; if(now !== was) t = 0; was = now; await new Promise(r => setTimeout(r, 60)); } });
       const r = await p.evaluate(() => { const c = document.querySelector('[data-b="stage"]'), C = c.getBoundingClientRect(), g = window.DawnUIApp.session().state(), out = [], boxes = [];
         const shown = e => { for(let x = e; x && x !== c; x = x.parentElement) if(getComputedStyle(x).visibility === "hidden" || getComputedStyle(x).display === "none") return false; return true; };
         const add = (n, e, ink) => { if(!e || !shown(e)) return; let r = e.getBoundingClientRect(); if(ink){ const t = document.createRange(); t.selectNodeContents(e); r = t.getBoundingClientRect(); } if(r.width) boxes.push({n, l: r.left, t: r.top, r: r.right, b: r.bottom}); };
