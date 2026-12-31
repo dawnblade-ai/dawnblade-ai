@@ -24,7 +24,7 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
   `show <id> --out <scratch>` · `replay <id>` · `mark <id> <status> [words]` (its header is the manual). Every release push runs
   `.github/workflows/playtest.yml` (a real phone browser on the live site), which files its verdict as `source playtester`: read it, mark it.
 - **THE OUTSIDE TESTER (Gemini):** standing rules and KNOWN NON-BUGS in `docs/PLAYTEST.md`; each relay sends only its ROUND NOTE (fixed and
-  open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after a layout fix).
+  open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after a layout fix). Each handoff answers her in `mailbox/` on `findings/queue` (its README).
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). The Pub is open; ranked is not launched.
 - **LESS IS MORE (user, 2026-12-28; the chapter now):** cut before you add. A screen explains nothing it can show; a menu row is its name (a sentence stands in Fine-tune, `ui/tune.js`); let players find things. `ui/story.js`: every fact needs its `src`. `ui/paint.js`: `--you`, `--mat-*`, never a hard-coded jade or slate. AI and card work only on a player's report.
