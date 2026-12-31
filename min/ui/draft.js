@@ -15,6 +15,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/draft.js"));
 else root.DawnUIDraft=factory(root,root.DawnDraft);
@@ -129,5 +130,5 @@ return html`<div class=${"scr dr-page"+(end?" end":"")} ref=${pg} data-b="draft"
 function mostOf(storage){
 try{var n={};root.DawnCircuit.load(storage).games.forEach(function(g){if(g&&g.me)n[g.me]=(n[g.me]||0)+1;});return Object.keys(n).sort(function(a,b){return n[b]-n[a]||(a<b?-1:1);});}catch(e){return[];}
 }
-return{Board:Board,said:said,ask:ask,limit:limit,mostOf:mostOf,TIMES:TIMES};
+return{Board:Board,said:said,ask:ask,limit:limit,mostOf:mostOf,fly:fly,TIMES:TIMES};
 });

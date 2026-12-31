@@ -129,6 +129,7 @@ function doors(exit, pace){
   return {
     again: function(home, d){ to(function(){ return {screen: "table", session: seat(home, cut(home.rec, d.i)), ctx: {kind: "again"}, again: {home: home, d: d}}; }); },
     back: function(home, more){ if(home.guest) return exit({screen: "shared", shared: Object.assign({}, home, more)});   /* somebody's game, sent as a link (ui/send.js) */
+      if(home.cup) return exit({screen: "cup"});   /* another table of your tournament (ui/cup.js) */
       if(home.shelf) return exit({screen: "look", look: Object.assign({}, home, more)});   /* a kept game (ui/shelf.js) */
       to(function(){ return {screen: "table", session: seat(home, home.rec, true), ctx: home.ctx, ended: Object.assign({}, home, more)}; }); },
     watch: function(home, turn, span){ exit({screen: "replay", replay: {home: home, turn: turn, span: span}}); }

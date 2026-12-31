@@ -36,7 +36,7 @@ var KEEPS=[
 {what:"sum",re: /^dawnblade\.sum\.[A-Za-z0-9_.:-]{1,120}$/},
 {what:"game",re: /^dawnblade\.crescendo\.save$/},
 {what:"done",re: /^(dawnui\.tut\.[a-z0-9]+|dawnui\.tip\.[A-Za-z0-9]+|dawn\.tip\.pay|dawnui\.quickpay\.said)$/},
-{what:"old",re: /^dawnblade\.(aiRecord|best)$/},
+{what:"old",re: /^dawnblade\.(aiRecord|best|cups)$/},
 {what:"set",re: /^(dawnblade\.crescendo\.(last|ranked)|dawnui\.(table\.rules|speed|coach|story|you|sky|quickpay|tips|notice|pile|bigcard|holdact|holdgo|holdcareful|holdplay|holdread|autopitch|autopass|allart|clock|audio\.(muted|volume)))$/}
 ];
 function whatOf(k){for(var i=0;i<KEEPS.length;i++)if(KEEPS[i].re.test(k))return KEEPS[i].what;return null;}

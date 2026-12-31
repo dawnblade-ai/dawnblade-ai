@@ -36,7 +36,7 @@ var KEEPS = [
   {what: "sum", re: /^dawnblade\.sum\.[A-Za-z0-9_.:-]{1,120}$/},   /* the numbers of one game each, for your numbers over many (ui/sums.js, v9.37) */
   {what: "game", re: /^dawnblade\.crescendo\.save$/},
   {what: "done", re: /^(dawnui\.tut\.[a-z0-9]+|dawnui\.tip\.[A-Za-z0-9]+|dawn\.tip\.pay|dawnui\.quickpay\.said)$/},
-  {what: "old", re: /^dawnblade\.(aiRecord|best)$/},   /* the classic board's own counts, which the record still adds in */
+  {what: "old", re: /^dawnblade\.(aiRecord|best|cups)$/},   /* counts this phone keeps if it has any: the classic board's own, and how many tournaments were won (ui/cup.js) */
   {what: "set", re: /^(dawnblade\.crescendo\.(last|ranked)|dawnui\.(table\.rules|speed|coach|story|you|sky|quickpay|tips|notice|pile|bigcard|holdact|holdgo|holdcareful|holdplay|holdread|autopitch|autopass|allart|clock|audio\.(muted|volume)))$/}
 ];
 function whatOf(k){ for(var i = 0; i < KEEPS.length; i++) if(KEEPS[i].re.test(k)) return KEEPS[i].what; return null; }

@@ -118,10 +118,10 @@ start:function(){},dispose:function(){subs.clear();steps.clear();jumps.clear();}
 return s;
 }
 
-function lastAct(steps,names){
-var AV=root.DawnUIAnnounce,N=root.DawnUINotices,LA=root.DawnUILastAct,who=function(i){return i===SEAT?"YOU":String(names[i]||"They").toUpperCase();};
+function lastAct(steps,names,me){
+var AV=root.DawnUIAnnounce,N=root.DawnUINotices,LA=root.DawnUILastAct,who=function(i){return i===SEAT?String(me||"You").toUpperCase():String(names[i]||"They").toUpperCase();};
 if(!AV||!N||!LA)return{act:null,atk:null};
-return steps.reduce(function(last,step){return AV.beatsFor(step,SEAT,{names:names}).reduce(function(l,d){return LA.fold(l,d,N.noticeOf(d,who),who);},last);},LA.EMPTY);
+return steps.reduce(function(last,step){return AV.beatsFor(step,SEAT,{names:names,me:me}).reduce(function(l,d){return LA.fold(l,d,N.noticeOf(d,who),who);},last);},LA.EMPTY);
 }
 
 
@@ -235,7 +235,7 @@ on.rail=function(x){return read(x.card,x.tag||"Yours");};on.perm=function(who,x)
 };
 var g=s.state(),over=g.over&&s.at()===s.last();
 return html`<div class=${"rpw"+(both?" open":"")} data-b="replay" data-at=${s.at()} data-pos=${s.pos()} data-playing=${playing?"1":"0"} style="display:contents">
-    <${root.DawnUITable.Live} session=${s} director=${d} pager=${pager} paused=${pad} onPad=${function(){halt();setPad(true);}} watch=${{bar:bar,view:made.eyes=made.both===both?made.eyes:(made.both=both,eyes(both)),open:both,hands:hands,last:lastAct}}/>
+    <${root.DawnUITable.Live} session=${s} director=${d} pager=${pager} paused=${pad} onPad=${function(){halt();setPad(true);}} watch=${{bar:bar,view:made.eyes=made.both===both?made.eyes:(made.both=both,eyes(both)),open:both,hands:hands,last:function(x,n){return lastAct(x,n,home.me);},me:home.me}}/>
     ${over?html`<div class="rp-end" data-b="replay-end" role="status">${AG.ending(AG.markOf(g),names[1],home.me).line}</div>`:null}
     ${sent.said?html`<div class="rp-said">${sent.said}</div>`:null}
     ${pad?html`<div class="stage fl ov"><${K.Sprite}/><${root.DawnUIPad.PadSheet} pad=${s.pad()} names=${[home.me||"You",names[1]]} first=${g.firstPlayer===1?1:0} turn=${g.turn|0} onClose=${function(){setPad(false);}}/></div>`:null}</div>`;

@@ -365,7 +365,7 @@ function SitDown(p){
   var B = root.DawnBuild, life = function(i, chair){ return i.life != null && p.rules && B && B.lifeAt ? B.lifeAt(p.rules, chair, i.life) : i.life; };
   var role = function(i, chair){ var l = life(i, chair); return (second(i.hero.n) || String(i.type)) + " · life " + (l == null ? "" : l); }, mine = p.chair || 0;
   var foeName = firstName(them.hero.n);
-  var cx = p.ctx || null, fixFoe = !!p.net || !!(cx && (cx.kind === "daily" || cx.kind === "road" || cx.kind === "tutorial" || cx.kind === "draft")), fixHero = !!p.net || !!(cx && (cx.kind === "daily" || cx.kind === "draft")), label = cx && CP() ? CP().sitLabel(cx, p.foe) : null;
+  var cx = p.ctx || null, fixFoe = !!p.net || !!(cx && (cx.kind === "daily" || cx.kind === "road" || cx.kind === "tutorial" || cx.kind === "draft" || cx.kind === "cup")), fixHero = !!p.net || !!(cx && (cx.kind === "daily" || cx.kind === "draft" || cx.kind === "cup")), label = cx && CP() ? CP().sitLabel(cx, p.foe) : null;
   var coinArt = sg.first === 0 ? catalog.art(p.hero) : (sg.first === 1 ? catalog.art(p.foe) : null);
   return html`<div class=${"scr f4" + (sg.choices ? " asks" : "") + (cl ? " clash" : "")} data-b="sitdown">
     <div class="bg"><div class="half o hero" style=${pic(catalog.art(p.foe)) + bg(catalog.art(p.foe))}></div><div class="half y hero" style=${pic(catalog.art(p.hero)) + bg(catalog.art(p.hero))}></div><div class="tint o"></div><div class="tint y"></div>

@@ -37,7 +37,7 @@ test("the times are the ones asked for", () => {
 });
 /* a backdrop blur is redrawn whenever anything behind it moves: every loop that can stand behind an open menu is held while it is open. A new
    `infinite` anywhere must be sorted here: held by .mopen, or on a screen that has no menu. */
-const NO_MENU = [".f9 .halo", ".f9 .horizon i", ".dots i", ":is(.dsl,.dbn).now"];   /* the waiting screens, the "thinking" dots, the place a draft is filling: none is up with a menu */
+const NO_MENU = [".f9 .halo", ".f9 .horizon i", ".dots i", ":is(.dsl,.dbn).now", ".cu-g.mine", ".cu-g.busy .cu-eye"];   /* the waiting screens, the "thinking" dots, the place a draft is filling, a tournament's next game: none is up with a menu */
 test("nothing loops behind an open menu", () => {
   const held = css.split("}").map(x => x.split("{")).filter(x => /animation-play-state:paused/.test(x[x.length - 1])).map(x => x[x.length - 2]).join(","), found = [];
   for(const f of fs.readdirSync(UI).filter(f => f.endsWith(".css"))) for(const m of read(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)) if(/animation:[^;}]*infinite/.test(m[2])) found.push(m[1].trim());

@@ -69,3 +69,8 @@ gap:8px;color:var(--ink-0);text-transform:none;z-index:3}
 @media (max-width:340px){.stage.fl .sel .ask .lab{letter-spacing:0;font-size:12px}.stage.fl .sel .pt .tn{font-size:12px;letter-spacing:0;left:3px;right:2px}.stage.fl .sel .nm small{white-space:normal;font-size:12px;line-height:11px}}
 @media (max-width:374px){.stage.fl .sel .vs{gap:4px}.stage.fl .sel .vs .side,html[data-band=compact] .stage.fl .sel .vs .side{gap:4px;padding:0 5px}.stage.fl .sel .vs .por{width:39px;height:39px}}
 @media (max-width:340px){.stage.fl .sel .vs .por,html[data-band=compact] .stage.fl .sel .vs .por{width:35px;height:35px}}
+
+.stage.fl .sel .cupdoor{min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1.5px var(--brass);color:var(--brass-hi)}
+.stage.fl .sel .cupdoor b{font:800 clamp(17px,4.9vw,22px)/24px var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.stage.fl .sel .cupdoor span{font:600 14px/16px var(--f-text);color:var(--ink-1)}
+.stage.fl .sel .cupdoor:active{transform:scale(.98)}

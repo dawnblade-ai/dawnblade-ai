@@ -78,6 +78,8 @@ function Select(p){
   var rec = C && store ? C.matchRecord(store, s.hero, s.foe, field) : {first: {w: 0, l: 0, d: 0}, second: {w: 0, l: 0, d: 0}};
   var begun = !!(camp && camp.green) || !!(store && store.games && store.games.length);   /* L4 (v9.63): a phone with no game yet is shown heroes, not a wall of zeros; the Field has its door in the Circuit */
   var cols = heroes.length > 12 ? 5 : 4, rows = Math.ceil(heroes.length / cols);
+  /* the tournament's door takes the places the heroes leave free, or a row of its own */
+  var free = cols * rows - heroes.length, wide = free > 1; if(!wide){ rows++; free = cols; }
   var tap = function(k){ if(s.step === "hero") set({hero: k, step: "foe"}); else set({foe: k}); };
   var cell = function(k, first){ var c = field[C ? C.cellKey(s.hero, k, first) : ""]; return !!(c && c.w > 0); };
   var random = function(){ var pk = C && store ? C.pickUnbeaten(store, heroes) : null; if(pk) p.onFight(pk); };
@@ -106,6 +108,7 @@ function Select(p){
         return html`<button class=${"pt hero" + (on ? " on " + (s.step === "hero" ? "me" : "foe") : "")} data-tap data-b=${"sel-" + h.k} aria-label=${h.n} aria-pressed=${on ? "true" : "false"}
           style=${bg(cat.art(h.k))} onClick=${function(){ tap(h.k); }}><span class="tn">${second(h) ? html`${F().firstName(h.n)}<small>${second(h)}</small>` : label(h)}</span>${mark}</button>`;
       })}
+      <button class="cupdoor" style=${"grid-column:span " + free} data-tap data-b="sel-cup" onClick=${p.onCup}><b>Tournament</b>${cupAt() ? html`<span>${cupAt()}</span>` : null}</button>
     </div>
     <div class="order">
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true, "Go first"], [false, "Go second"]].map(function(x){
@@ -121,6 +124,9 @@ function Select(p){
       <button class="btn" data-tap data-b="sel-fight" onClick=${function(){ p.onFight({me: s.hero, foe: s.foe, first: s.first}); }}>Fight</button></div></div>
   </div></div>`;
 }
+
+/* where a tournament that is still running stands (ui/cupdesk.js wrote the word); its files need not be here to say so */
+function cupAt(){ try { var k = JSON.parse(root.localStorage.getItem("dawnblade.cup") || "null"); return k && typeof k.at === "string" ? k.at : null; } catch(e){ return null; } }
 
 /* F4's seating for a campaign match: the player chose the order, so there is no coin to call. `label`: a draft did (B8) */
 function campSeating(first, foeName, label){

@@ -332,7 +332,7 @@ wallOf:(sd,vw)=>{const l=vw&&vw.pend?J.linkNow(vw):null;return l?l.wall:root.Daw
 defOf:uid=>J.defValueNow(state,me,uid),
 markCard:markedCard(),
 live:(uid,from)=>J.handNow(state,me,uid,from),
-name:i=>i===me?"You":heroName(s.names[i]),
+name:i=>i===me?W&&W.me||"You":heroName(s.names[i]),
 
 board:uid=>J.boardAttackOf(state,me,uid)?{attack:true,ability:!!J.boardAbilityOf(state,me,"bp"+uid)}
 :J.boardAbilityOf(state,me,uid)?{attack:false}:null,
@@ -495,7 +495,7 @@ const dom=root.document;
 on.held=RT.held;on.fit=RT.fit;
 on.anc=RT.dir&&root.DawnUIAnnounce&&RT.layout?{
 face:faceNamed,
-director:RT.dir,viewer:me,view:{names:s.names.map(heroName)},layout:RT.layout,api:RT.api,size:{w:393,h:660},tune:root.DawnUITune,
+director:RT.dir,viewer:me,view:{names:s.names.map(heroName),me:W&&W.me},layout:RT.layout,api:RT.api,size:{w:393,h:660},tune:root.DawnUITune,
 onHide:(uid,hide)=>{const st0=dom.querySelector(".stage"),e=st0&&st0.querySelector('[data-uid="'+uid+'"]');if(e)e.style.visibility=hide?"hidden":"";},
 onTold:(d,n,name)=>{const LA=root.DawnUILastAct,x=LA?LA.fold(RT.last,d,n,name):RT.last;if(x!==RT.last){RT.last=x;bump();}},
 onContact:d=>{if(d.kind!=="change")release(d);},

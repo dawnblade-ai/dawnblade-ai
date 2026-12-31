@@ -29,9 +29,9 @@
                                          Two players' words decide when they agree, or when a player says that they LOST. note {life: [a, b], turn, how}: what the tree shows
      out         outWord(seat)           this chair's player is gone
    Read off the state:
-     games(s) -> [{i, round, seats: [a, b], heroes, first, win, how, life, turn, live}]     seats null: not known yet; first: 0 | 1, the coin's; live: may be played now
-     gameOf(s, seat) -> its game, or null     champion(s) -> seat | null     beaten(s, seat) -> the round it lost in, or null     rounds(n)     roundName(n, r)
-     holds · banned · turns(s) (who picks from here on) · seedOf(s, i)
+     bracket(s) -> [{i, round, seats: [a, b], heroes, first, win, how, life, turn, live}]     seats null: not known yet; first: 0 | 1, the coin's; live: may be played now
+     gameFor(s, seat) -> its game, or null     champion(s) -> seat | null     beaten(s, seat) -> the round it lost in, or null     rounds(n)     roundName(n, r)
+     holds · banned · pickers(s) (who picks from here on) · seedOf(s, i)
    A COMPUTER'S CHAIR: act(s, seat, table, rng, taste) -> {x, rng, eyes}: what it says now, from the table of win rates engine/draft.js drafts from. It sees what its seat may see.
    ============================================================ */
 (function(root, factory){
@@ -40,6 +40,7 @@
 })(typeof self !== "undefined" ? self : this, function(SHA, RNG, DR){
 
 const SIZES = [4, 8], TAKE = [2, 1], HOLD = 3, TRIES = 3, HERO_RE = /^[a-z0-9]{1,32}$/, SEAL_RE = /^[0-9a-f]{64}$/, ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const CROWD = 14;   /* what a hero loses in a computer's eyes for every other chair that holds it (**CEO**): an evening of eight Prisms is nobody's idea of a tournament */
 const HOWS = ["life", "concession", "stalemate", "clock", "forfeit", "away"];
 const none = n => new Array(n).fill(null), whole = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const rounds = n => Math.log2(n);
@@ -59,20 +60,20 @@ const seatsOf = s => s.out.map((x, i) => i), here = s => seatsOf(s).filter(i => 
 const banned = s => Array.from(new Set(s.bans.o.filter(Boolean).map(e => e.x).filter(x => x != null)));
 const holds = (s, seat) => s.picks.filter(e => e.seat === seat).reduce((a, e) => a.concat(e.x), []);
 /* who picks from here on: two heroes each in the order, then one each the other way round. A chair that is out is passed over */
-function turns(s){
+function pickers(s){
   if(!s.order) return []; const at = new Array(s.n).fill(0); s.picks.forEach(e => { at[e.seat]++; });
   return TAKE.reduce((a, take, r) => a.concat((r % 2 ? s.order.slice().reverse() : s.order).filter(i => s.out[i] == null && at[i] <= r).map(seat => ({seat, take, round: r}))), []);
 }
 function stepOf(s){
   const owes = l => here(s).some(i => l[i] == null);
   if(!s.order) return {k: owes(s.bans.c) ? "ban" : "ban-open"};
-  if(!s.tree){ const t = turns(s)[0]; return t ? {k: "pick", ...t} : {k: owes(s.choice.c) ? "choice" : "choice-open"}; }
-  const g = games(s).filter(x => x.live); return g.length ? {k: "play", round: g[0].round} : {k: "done"};
+  if(!s.tree){ const t = pickers(s)[0]; return t ? {k: "pick", ...t} : {k: owes(s.choice.c) ? "choice" : "choice-open"}; }
+  const g = bracket(s).filter(x => x.live); return g.length ? {k: "play", round: g[0].round} : {k: "done"};
 }
 const slotOf = (s, k) => k === "ban" ? s.bans.c : k === "ban-open" ? s.bans.o : k === "choice" ? s.choice.c : k === "choice-open" ? s.choice.o : null;
 function waitingOn(s){
   const st = stepOf(s), slot = slotOf(s, st.k); if(slot) return here(s).filter(i => slot[i] == null);
-  return st.k === "pick" ? [st.seat] : games(s).filter(g => g.live).reduce((a, g) => a.concat(g.seats), []).sort((a, b) => a - b);
+  return st.k === "pick" ? [st.seat] : bracket(s).filter(g => g.live).reduce((a, g) => a.concat(g.seats), []).sort((a, b) => a - b);
 }
 function legal(s, seat){
   const st = stepOf(s); if(waitingOn(s).indexOf(seat) < 0) return [];
@@ -84,7 +85,7 @@ function legal(s, seat){
 const chance = (s, i, what) => RNG.next(RNG.make(SHA.sha256("cup|" + s.salt + "|" + i + "|" + s.games[i].n + "|" + what))).v;
 /* THE DECK SEED OF GAME i, for games a page plays by itself. Never for a game between people: their decks lie in an order of their own (docs/MULTIPLAYER.md) */
 const seedOf = (s, i) => SHA.sha256("cup-deal|" + s.salt + "|" + i + "|" + s.games[i].n).slice(0, 16);
-function games(s){
+function bracket(s){
   if(!s.tree) return []; const w = [];
   return s.games.map((g, i) => {
     const f = from(s.n, i), seats = f ? f.map(k => w[k] == null ? null : w[k]) : [s.tree[2 * i], s.tree[2 * i + 1]]; w[i] = g.win;
@@ -92,9 +93,9 @@ function games(s){
     return {i, round: roundOf(s.n, i), seats, heroes: seats.map(x => x == null || !s.choice.o[x] ? null : s.choice.o[x].x), first: chance(s, i, "coin") < .5 ? 0 : 1, win: g.win, how: g.how, life: g.life || null, turn: g.turn || null, try: g.n, live: both && !over};
   });
 }
-const gameOf = (s, seat) => games(s).find(g => g.live && g.seats.indexOf(seat) >= 0) || null;
+const gameFor = (s, seat) => bracket(s).find(g => g.live && g.seats.indexOf(seat) >= 0) || null;
 const champion = s => s.games[s.n - 2].win;
-const beaten = (s, seat) => { const g = games(s).find(x => x.how != null && x.win !== seat && x.seats.indexOf(seat) >= 0); return g ? g.round : null; };
+const beaten = (s, seat) => { const g = bracket(s).find(x => x.how != null && x.win !== seat && x.seats.indexOf(seat) >= 0); return g ? g.round : null; };
 const roundName = (n, r) => ["The final", "Semifinal", "Quarterfinal"][rounds(n) - 1 - r];
 
 /* ---- the words ---- */
@@ -112,7 +113,7 @@ const endWord = (s, i, by, win, note) => { const m = {t: "cup", k: "end", i, n: 
 function settle(s){
   const all = (o, l) => here(s).every(i => l[i] != null), salt = l => SHA.sha256("cup|" + s.id + "|" + l.map(e => e ? e.nonce : "-").join("|"));
   if(!s.order && all(s, s.bans.o)) s = {...s, order: RNG.shuffle(RNG.make(salt(s.bans.o)), seatsOf(s)).arr};
-  if(s.order && !s.tree && !turns(s).length && all(s, s.choice.o)){
+  if(s.order && !s.tree && !pickers(s).length && all(s, s.choice.o)){
     const key = salt(s.choice.o); let r = RNG.make(key), t;
     /* two empty chairs never meet while there is a player for each of them: the draw is made again until they do not */
     const twin = l => { let k = 0; for(let i = 0; i < l.length; i += 2) if(s.out[l[i]] != null && s.out[l[i + 1]] != null) k++; return k; }, least = Math.max(0, s.out.filter(x => x != null).length - s.n / 2);
@@ -160,7 +161,7 @@ function reduce(s, m){
 }
 /* a game is over: one word from the judge, or two that agree, or one that says "I lost" */
 function end(s, m, no, yes){
-  if(!s.tree || !whole(m.i, 0, s.n - 2)) return no("no such game"); const g = games(s)[m.i], was = s.games[m.i], judge = m.by === "judge", at = judge ? -1 : g.seats.indexOf(m.by);
+  if(!s.tree || !whole(m.i, 0, s.n - 2)) return no("no such game"); const g = bracket(s)[m.i], was = s.games[m.i], judge = m.by === "judge", at = judge ? -1 : g.seats.indexOf(m.by);
   if(!judge && (m.by == null || at < 0)) return no("only its two players know how it ended"); if(m.win !== null && (m.win === undefined || g.seats.indexOf(m.win) < 0)) return no("the winner is one of the two");
   if(m.how != null && HOWS.indexOf(m.how) < 0) return no("no such ending"); if(m.turn != null && !whole(m.turn, 0, 999)) return no("no such turn"); if(m.life != null && !(Array.isArray(m.life) && m.life.length === 2 && m.life.every(x => whole(x, -99, 999)))) return no("no such life");
   if(!whole(m.n, 0, TRIES)) return no("which try?"); if(m.n < was.n) return no("that try is over", true); if(m.n > was.n) return no("too early");
@@ -177,15 +178,15 @@ function end(s, m, no, yes){
 /* ---- a computer's chair ---- */
 function act(s, seat, table, rng, taste){
   const can = legal(s, seat), st = stepOf(s); if(!can.length) return {x: undefined, rng};
-  const likes = h => taste && taste[h] || 0, W = DR.reader(table), out = banned(s), left = s.pool.filter(h => out.indexOf(h) < 0);
+  const likes = h => taste && taste[h] || 0, W = DR.ratesOf(table), out = banned(s), left = s.pool.filter(h => out.indexOf(h) < 0);
   /* whom it will meet nobody knows: every open hero, and those that somebody holds three times over */
   const held = {}; seatsOf(s).forEach(i => { if(i !== seat) holds(s, i).forEach(h => { held[h] = (held[h] || 0) + 1; }); });
-  const good = h => { let v = 0, k = 0; left.forEach(o => { if(o === h) return; const w = 1 + 3 * (held[o] || 0); v += w * W(h, o); k += w; }); return k ? v / k : 50; };
-  if(st.k === "ban" || st.k === "ban-open") return DR.near(left.map(h => [h, good(h) - likes(h)]), rng);
-  if(st.k === "choice" || st.k === "choice-open") return DR.near(can.map(h => [h, good(h) + likes(h) / 3]), rng);
-  const first = DR.near(can.map(h => [h, good(h) + likes(h) / 2]), rng); if(st.take === 1) return {...first, x: [first.x]};
-  const two = DR.near(can.filter(h => h !== first.x).map(h => [h, good(h) + likes(h) / 2]), first.rng); return {x: [first.x, two.x], rng: two.rng, eyes: first.eyes};
+  const good = h => { let v = 0, k = 0; left.forEach(o => { if(o === h) return; const w = 1 + 3 * (held[o] || 0); v += w * W(h, o); k += w; }); return k ? v / k : 50; }, crowd = h => CROWD * (held[h] || 0);
+  if(st.k === "ban" || st.k === "ban-open") return DR.nearBest(left.map(h => [h, good(h) - likes(h)]), rng);
+  if(st.k === "choice" || st.k === "choice-open") return DR.nearBest(can.map(h => [h, good(h) + likes(h) / 2 - crowd(h)]), rng);
+  const want = h => good(h) + likes(h) - crowd(h), first = DR.nearBest(can.map(h => [h, want(h)]), rng); if(st.take === 1) return {...first, x: [first.x]};
+  const two = DR.nearBest(can.filter(h => h !== first.x).map(h => [h, want(h)]), first.rng); return {x: [first.x, two.x], rng: two.rng, eyes: first.eyes};
 }
 
-return {SIZES, TAKE, HOLD, TRIES, newCup, stepOf, waitingOn, legal, reduce, sealFor, canOpen, pickWord, outWord, endWord, games, gameOf, champion, beaten, rounds, roundName, roundOf, holds, banned, turns, seedOf, act};
+return {SIZES, TAKE, HOLD, TRIES, newCup, stepOf, waitingOn, legal, reduce, sealFor, canOpen, pickWord, outWord, endWord, bracket, gameFor, champion, beaten, rounds, roundName, roundOf, holds, banned, pickers, seedOf, act};
 });

@@ -171,5 +171,5 @@ const more=left.filter(h=>foe.indexOf(h)<0).map(h=>[h,good(h)]).sort((a,b)=>b[1]
 return near(can.map(h=>{const m=mine.concat(h);return[h,mix(m.map(a=>all.map(b=>W(a,b)))).v+good(h) / 5+likes(h) / 2];}),rng);
 }
 
-return{MIN_POOL,HOLD,WORDS,CALLS,newDraft,stepOf,waitingOn,legal,reduce,word,chooseFor,canOpen,defaultFor,holds,banned,mirrors,drafter,starter,result,mix,tasteOf,draftAct};
+return{MIN_POOL,HOLD,WORDS,CALLS,newDraft,stepOf,waitingOn,legal,reduce,word,chooseFor,canOpen,defaultFor,holds,banned,mirrors,drafter,starter,result,mix,nearBest:near,ratesOf:reader,tasteOf,draftAct};
 });

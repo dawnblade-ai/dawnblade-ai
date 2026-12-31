@@ -65,7 +65,7 @@ function kindOf(c){var t=String((c&&c.tt)||""),m= /\b(aura|item|ally|equipment)\
 
 
 function seatName(seat,viewer,view){
-if(seat===viewer)return "YOU";
+if(seat===viewer)return view&&view.me?upper(view.me):"YOU";
 var n=view&&view.names&&view.names[seat];
 return upper(n||"THEY");
 }

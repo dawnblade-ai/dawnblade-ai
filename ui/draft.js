@@ -7,6 +7,7 @@
      ask(d, me, name) -> words         what the board says now
      limit(d, rope) -> ms | null       the time for the word that is owed
      mostOf(storage) -> [hero]         this player's heroes, most played first: what silence takes
+     fly(page, from, to)               a hero on its way to the chair that took it (the tournament's board asks for it too)
 
    THE TEN MARKS ARE THE TEN PLACES (B8): each side has its two bans and its three heroes, the place that is being filled glows in its owner's color, and what
    was said is seen where it went: a hero flies to the side that took it, a banned one is struck out. So no line explains the order (user, 2026-12-28).
@@ -129,5 +130,5 @@ function Board(p){
 function mostOf(storage){
   try { var n = {}; root.DawnCircuit.load(storage).games.forEach(function(g){ if(g && g.me) n[g.me] = (n[g.me] || 0) + 1; }); return Object.keys(n).sort(function(a, b){ return n[b] - n[a] || (a < b ? -1 : 1); }); } catch(e){ return []; }
 }
-return {Board: Board, said: said, ask: ask, limit: limit, mostOf: mostOf, TIMES: TIMES};
+return {Board: Board, said: said, ask: ask, limit: limit, mostOf: mostOf, fly: fly, TIMES: TIMES};
 });

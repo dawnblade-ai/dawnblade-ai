@@ -63,9 +63,9 @@ function resultOf(over, viewer, names){
 /* what a card that is no attack, reaction or instant is, in one word */
 function kindOf(c){ var t = String((c && c.tt) || ""), m = /\b(aura|item|ally|equipment)\b/i.exec(t.split(/[-–—]/).slice(1).join(" ")); return m ? upper(m[1]) : c ? "ACTION" : "A CARD"; }
 
-/* the name a slab speaks for a seat: the viewer's own seat is "YOU" */
+/* the name a slab speaks for a seat: the viewer's own seat is "YOU", or `view.me` where somebody watches a game that is not theirs */
 function seatName(seat, viewer, view){
-  if(seat === viewer) return "YOU";
+  if(seat === viewer) return view && view.me ? upper(view.me) : "YOU";
   var n = view && view.names && view.names[seat];
   return upper(n || "THEY");
 }

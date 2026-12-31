@@ -257,7 +257,7 @@ async function seasonFlow(pw, browser, engine, vp){
       const l = q("lnote"); return { line: t(l), cut: l && l.scrollWidth > l.clientWidth, back: q("season-back") && !q("season-back").disabled, on: q("season-on") && !q("season-on").disabled, rows: [...document.querySelectorAll('.c4 .lr .nm2')].map(t), place: !!document.querySelector(".c4 .cx-card"), fins: t(q("finishes")), taps: [...document.querySelectorAll(".c4 .lnote button")].map(bx), W: innerWidth, asked: window.__asked }; });
     try {
       await page.waitForSelector('.c4 [data-b="season"]', { timeout: 6000 }); await settle(page, 300); let r = await read();
-      want(r.line === "Season 1 · 40 days left" && !r.cut && r.back && !r.on && r.place && r.fins === "2nd in Season 0", n + "the running season, its days, a place and a finish", r);
+      want(r.line === "Alpha season · 40 days left" && !r.cut && r.back && !r.on && r.place && r.fins === "2nd in Season 0", n + "the running season, its days, a place and a finish", r);
       want(r.taps.length === 3 && r.taps.every(b => b[2] >= 44 && b[3] >= 44 && b[0] >= 0 && b[1] <= r.W), n + "three buttons a thumb can hit", r.taps); if (OPT.shots) await page.screenshot({ path: require("path").join(OPT.shots, `season-now-${engine}-${size[0]}.png`) });
       await tapB(page, "season-back"); await page.waitForTimeout(300); const o = await read();
       want(o.line === "Season 0 · final" && !o.back && o.on && !o.place && o.rows.length === 3 && o.rows[0] !== r.rows[0] && JSON.stringify(o.asked.slice(-1)) === "[0]", n + "the season before: its own list, final, and nobody's place", o); if (OPT.shots) await page.screenshot({ path: require("path").join(OPT.shots, `season-was-${engine}-${size[0]}.png`) });

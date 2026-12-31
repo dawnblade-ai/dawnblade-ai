@@ -440,7 +440,7 @@ test("every engine module is loaded by play.html, or declared headless", () => {
   const HEADLESS = ["actions", "court", "hub"];
   const mods = fs.readdirSync(path.join(__dirname, "..", "engine")).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
   const src = require("./helpers/extract").playHtml();
-  const loaded = mods.filter(m => src.includes('<script src="engine/' + m + '.js"') || src.includes('data-group="net" href="engine/' + m + '.js"'));
+  const loaded = mods.filter(m => src.includes('<script src="engine/' + m + '.js"') || /* on demand: two phones, a draft, a tournament */ ["net", "cup"].some(g => src.includes('data-group="' + g + '" href="engine/' + m + '.js"')));
   assert.deepEqual(mods.filter(m => loaded.indexOf(m) < 0 && HEADLESS.indexOf(m) < 0), [], "an engine module is neither loaded by play.html nor declared headless here");
   assert.deepEqual(HEADLESS.filter(m => loaded.indexOf(m) >= 0), [], "a headless module is on the page now: take it off this list");
 });

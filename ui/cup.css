@@ -1,0 +1,107 @@
+/* ui/cup.css — the tournament (ui/cup.js, B10). Loaded with its script, after ui/draft.css: the board wears that sheet's tiles, marks and places */
+.stage.fl .cu .frame{display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+/* the start: two brackets, one tap */
+.stage.fl .cu-start h1{flex:none;padding:18px var(--gut) 6px;font:800 34px/38px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .cu-sizes{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 var(--gut)}
+.stage.fl .cu-size{flex:1;min-height:0;max-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:18px;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail),var(--e2);color:var(--brass-hi)}
+.stage.fl .cu-size:active{transform:scale(.985)}
+.stage.fl .cu-size svg{flex:0 1 96px;min-height:0;width:170px}
+.stage.fl .cu-size b{font:800 28px/32px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .cu-size span{font:600 15px/18px var(--f-text);color:var(--ink-1)}
+/* the chairs of the draft, two to a line, in the order they pick */
+.stage.fl .cu-chairs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;padding:8px var(--gut) 7px}
+.stage.fl .cu-ch{--own:var(--you);--own-rgb:var(--you-rgb);min-width:0;padding:4px 6px 6px;border-radius:11px;background:var(--mat-1);box-shadow:inset 0 0 0 1px var(--rail)}
+.stage.fl .cu-ch.opp{--own:var(--opp);--own-rgb:var(--opp-rgb)}
+.stage.fl .cu-ch.on{background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--own),0 0 14px rgba(var(--own-rgb),.35)}
+.stage.fl .cu-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;height:20px;margin-bottom:4px}
+.stage.fl .cu-nm{min-width:0;font:800 15px/18px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--own);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .cu-pk{display:flex;gap:5px}
+.stage.fl .cu-ch .dsl{height:30px;max-width:none;border-radius:7px;background-size:115% auto;background-position:50% 19%;box-shadow:0 0 0 1.5px var(--own)}
+.stage.fl .cu-ch .dbn{flex:none;width:20px;height:20px;border-radius:6px}
+.stage.fl .cu-ch .dsl.e{box-shadow:inset 0 0 0 1.5px var(--rail)}
+.stage.fl .cu-ch :is(.dsl,.dbn).e.now{box-shadow:inset 0 0 0 2px var(--own),0 0 12px rgba(var(--own-rgb),.55)}
+.stage.fl .cu-ch .dbn.e.shut{background:var(--brass);box-shadow:0 0 0 1.5px var(--brass-hi)}
+.stage.fl .cu-4 .dsl{height:44px}
+.stage.fl .cu .dask{height:58px;margin-bottom:7px;padding:4px 12px}
+.stage.fl .cu .dask p:not(:empty){min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.stage.fl .cu .dt em.o{min-width:19px;text-align:center}
+.stage.fl .cu .dt.me em.o{right:4px}
+/* THE BRACKET. Every round is a column, and a game stands in the middle of the two it came from; a chair is as high in the last round as in the first */
+.stage.fl .cu-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;height:56px;padding:6px var(--gut) 0}
+.stage.fl .cu-top h1{min-width:0;font:800 30px/34px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .cu-end{flex:none;min-width:56px;min-height:44px;margin-right:calc(-1*var(--gut));font:800 15px/18px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-1)}
+.stage.fl .cu-map{flex:1;min-height:0;max-height:900px;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:14px;padding:4px var(--gut)}
+.stage.fl .cu-4 .cu-map{max-height:620px;margin:auto 0}
+.stage.fl .cu-col{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.stage.fl .cu-cell{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.stage.fl .cu-col:not(:first-child) .cu-cell::before{content:"";position:absolute;left:-12px;width:5px;top:25%;bottom:25%;border:2px solid var(--rail);border-left:0;border-radius:0 5px 5px 0}
+.stage.fl .cu-col:not(:first-child) .cu-cell::after{content:"";position:absolute;left:-7px;width:7px;top:50%;border-top:2px solid var(--rail)}
+.stage.fl .cu-g{position:relative;z-index:1;width:100%;height:calc(100%/pow(2,var(--r)) - 8px);display:flex;flex-direction:column;gap:2px;border-radius:11px;text-align:left}
+.stage.fl .cu-col:nth-child(1) .cu-g{height:calc(100% - 8px)}
+.stage.fl .cu-col:nth-child(2) .cu-g{height:calc(50% - 6px)}
+.stage.fl .cu-col:nth-child(3) .cu-g{height:calc(25% - 5px)}
+.stage.fl .cu-p{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:0 6px 0 8px;overflow:hidden;background:linear-gradient(90deg,rgba(10,14,16,.9) 34%,rgba(10,14,16,.42) 66%,rgba(10,14,16,.05)),var(--art,none) -12% 16.5%/140% auto no-repeat,#1a2327}
+.stage.fl .cu-p:first-child{border-radius:11px 11px 3px 3px}
+.stage.fl .cu-p:nth-child(2){border-radius:3px 3px 11px 11px}
+.stage.fl .cu-p.e{background:none;box-shadow:inset 0 0 0 1.5px var(--rail)}
+.stage.fl .cu-p small{font:700 13px/14px var(--f-display);letter-spacing:.03em;color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .cu-p b{font:800 17px/18px var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.stage.fl .cu-p.me small{color:var(--you)}
+.stage.fl .cu-p.me{box-shadow:inset 3px 0 0 var(--you)}
+.stage.fl .cu-p.out{filter:brightness(.62) saturate(.2)}
+.stage.fl .cu-g.mine{box-shadow:0 0 0 3px var(--you),0 0 20px rgba(var(--you-rgb),.5)}
+.stage.fl .cu-g:is(button):active{transform:scale(.98)}
+/* every other table can be looked at: the mark of the replay, on the seam. Lit while that game is still going on */
+.stage.fl .cu-eye{position:absolute;right:5px;top:50%;width:28px;height:28px;margin-top:-14px;padding:6px;border-radius:50%;background:rgba(10,14,16,.82);box-shadow:0 0 0 1.5px var(--rail);color:var(--ink-1);z-index:2}
+.stage.fl .cu-g.live .cu-eye{background:var(--brass);box-shadow:0 0 0 1.5px var(--brass-hi);color:var(--ink-inv)}
+.stage.fl .cu-champ{position:absolute;left:0;right:0;top:4px;height:calc(50% - 50%/var(--n)*2 - 14px);max-height:220px;display:flex;align-items:center;justify-content:center;border-radius:14px;color:var(--rail)}
+.stage.fl .cu-champ svg{width:44px;height:44px}
+.stage.fl .cu-champ.won{align-items:flex-end;justify-content:flex-end;padding:6px;background:linear-gradient(to top,rgba(10,14,16,.5),transparent 60%),var(--art) 50% 25%/auto 208% no-repeat,#1a2327;box-shadow:0 0 0 3px var(--brass-hi),0 0 34px rgba(var(--dawn),.5);color:var(--brass-hi)}
+.stage.fl .cu-4 .cu-champ.won{background-size:auto,125% auto;background-position:0 0,50% 17%}
+.stage.fl .cu-champ.won svg{width:34px;height:34px;filter:drop-shadow(0 1px 4px #000)}
+.stage.fl .cu .drfoot{flex:none;margin-top:auto}
+.stage.fl .cu-no{padding:0 0 8px;font:600 15px/18px var(--f-text);color:var(--brass-hi);text-align:center}
+@media (max-height:700px){
+  .stage.fl .cu-chairs{gap:4px 6px;padding:6px var(--gut) 5px}
+  .stage.fl .cu-ch{padding:2px 6px 5px}
+  .stage.fl .cu-hd{height:18px;margin-bottom:3px}
+  .stage.fl .cu-ch .dsl{height:20px}
+  .stage.fl .cu-4 .cu-ch .dsl{height:34px}
+  .stage.fl .cu-ch .dbn{width:16px;height:16px;border-radius:5px}
+  .stage.fl .cu .dask{height:50px;margin-bottom:5px}
+  .stage.fl .cu .dask h1{font-size:22px;line-height:24px}
+  .stage.fl .cu-top{height:48px;padding-top:2px}
+  .stage.fl .cu-p b{font-size:16px;line-height:16px}
+  .stage.fl .cu-p small{line-height:13px}
+}
+@media (max-width:340px){.stage.fl .cu-map{gap:12px}.stage.fl .cu-p{padding:0 4px 0 7px}.stage.fl .cu-nm{font-size:14px;letter-spacing:.02em}}
+@media (min-width:900px) and (min-height:560px){
+  .stage.fl .cu-sizes{flex-direction:row;align-items:center;gap:24px}
+  .stage.fl .cu-size{height:300px;max-height:none}
+  .stage.fl .cu-chairs{grid-template-columns:repeat(4,1fr);gap:8px 12px;padding-top:14px}
+  .stage.fl .cu-ch .dsl,.stage.fl .cu-4 .cu-ch .dsl{height:46px}
+  .stage.fl .cu-map{gap:26px;max-height:640px}
+  .stage.fl .cu-col:not(:first-child) .cu-cell::before{left:-22px;width:9px}
+  .stage.fl .cu-col:not(:first-child) .cu-cell::after{left:-13px;width:13px}
+  .stage.fl .cu-p{padding-left:14px}
+  .stage.fl .cu-p b{font-size:21px;line-height:23px}
+  .stage.fl .cu-p small{font-size:15px;line-height:17px}
+  .stage.fl .cu .drfoot .tb{max-width:560px;margin:0 auto}
+}
+@media (prefers-reduced-motion:no-preference){
+  .stage.fl .cu-g.mine{animation:cu-call 1.5s ease-in-out infinite alternate}
+  .stage.fl .cu-g.busy .cu-eye{animation:d-breathe .5s ease-in-out infinite alternate}
+  .stage.fl .cu-p.won{animation:cu-won 460ms cubic-bezier(.2,1.2,.4,1)}
+  .stage.fl .cu-champ.won{animation:cu-crown 700ms cubic-bezier(.2,1.3,.4,1)}
+  /* the bracket is dealt, game by game: nobody knew it before the last hero was shown */
+  .stage.fl .cu-cell{animation:cu-in 380ms cubic-bezier(.2,.9,.3,1) backwards}
+  .stage.fl .cu-cell:nth-child(2){animation-delay:90ms}
+  .stage.fl .cu-cell:nth-child(3){animation-delay:180ms}
+  .stage.fl .cu-cell:nth-child(4){animation-delay:270ms}
+}
+/* nothing goes on moving behind the question */
+.stage.fl .asks :is(.cu-g.mine,.cu-g.busy .cu-eye){animation-play-state:paused}
+@keyframes cu-call{from{box-shadow:0 0 0 3px var(--you),0 0 8px rgba(var(--you-rgb),.25)}to{box-shadow:0 0 0 3px var(--you),0 0 26px rgba(var(--you-rgb),.7)}}
+@keyframes cu-won{from{filter:brightness(1.8)}to{filter:none}}
+@keyframes cu-crown{from{transform:translateY(40%) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes cu-in{from{transform:translateX(-14px);opacity:0}to{transform:none;opacity:1}}

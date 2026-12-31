@@ -72,32 +72,8 @@ function Failed(p){
   </div>`;
 }
 
-/* ---- what the URL asks for ---- */
-/* the Pub's list is open to everybody (data/site.js `PUB`), or to this phone alone: ?pub=1 is remembered here. ?pub=0 forgets it and shows this visit the doors without the list */
-const K_PUB = "dawnui.pub";
-const pubOn = () => { const F = root.DawnUIFlow; return !/[?&]pub=0(&|$)/.test(root.location.search) && !!(root.PUB && (root.PUB.on || F.store(K_PUB) === "1")) && !!(root.SERVER_TABLE && root.SERVER_TABLE.on); };
-const newSeed = () => String(Math.floor(Math.random() * 1e9));
-function fromQuery(search, hash){
-  const K = root.DawnUIFlow, q = new URLSearchParams(search || ""), cat = K.catalog;
-  if(/^[01]$/.test(q.get("pub") || "")) K.store(K_PUB, q.get("pub"));
-  const last = K.readLast() || {}, has = k => !!cat.byKey(k);
-  const hero = has(q.get("hero")) ? q.get("hero") : has(last.hero) ? last.hero : cat.list()[0].k;
-  const foe = has(q.get("foe")) && q.get("foe") !== hero ? q.get("foe") : has(last.foe) && last.foe !== hero ? last.foe : cat.draw(hero);
-  const urlFirst = q.get("first") === "1" ? 1 : q.get("first") === "0" ? 0 : null;
-  const base = {screen: "f1", hero, foe, kind: "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
-    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, park: null, pub: null, mate: null, seatAs: null, row: null, ask: null, any: false, ranked: false, pace: q.get("pace"), join: String(q.get("join") || "").trim().toUpperCase() || null, key: hash ? root.DawnUIFriend.linkKey(hash) : null, guest: false};
-  const sc = q.get("screen");
-  if(/^f[134]$|^f9$|^c[1-8]$|^sel$|^who$|^house$|^doors$|^pub$|^draft$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : sc === "draft" && q.get("seed") ? {seed: q.get("seed")} : {})};
-  /* A GAME SENT AS A LINK (v9.41, ui/send.js) */
-  const gift = root.DawnUIFriend.gameOf(hash);
-  if(gift) return {...base, screen: "shared", shared: {code: gift}};
-  /* A FRIEND'S LINK (v9.23): the friend reaches the table at once and reads its rules (B6a), then picks a hero and sits down; a first visit too (nothing
-     else is asked, the code is never lost) */
-  if(/^[A-Z0-9]{4}$/.test(base.join || "")) return {...base, screen: "f9", kind: "phones", guest: true, roomCode: base.join};
-  if(q.has("hero") || q.has("foe") || q.has("seed") || sc === "table")
-    return {...base, screen: "table", query: Object.fromEntries(q.entries()), game: 1};
-  return base;
-}
+/* what the address asks for, and whether the Pub's list is open here (ui/friend.js) */
+const fromQuery = (q, h) => root.DawnUIFriend.fromQuery(q, h, newSeed), pubOn = () => root.DawnUIFriend.pubOn(), newSeed = () => String(Math.floor(Math.random() * 1e9));
 
 /* the Peer a drive may install first (two phones in one page, offline); the real one loads from the CDN */
 const peerSeam = () => root.__dawnPeer ? {Peer: root.__dawnPeer} : {};
@@ -362,11 +338,17 @@ function App(){
   /* a table (or the replay of one) hands over to the next screen: nothing of it stays behind */
   const leave = to => nav({session: null, query: null, menu: false, net: null, ctx: null, fixedFoe: null, again: null, ended: null, replay: null, game: s.game + 1, ...to});
 
+  const pickUp = saved => later(() => {
+    try { const sess = S.openLocal({query: s.pace != null ? {pace: s.pace} : {}, resume: saved.rec}, root);
+      nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
+    catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
+  });
+
   /* a page whose files come when it is asked for (ui/lazy.js) */
   const byDemand = (group, here, draw) => { if(here) return draw();
     if(!s.lateBad) root.DawnUILazy.load(group, root).then(bump, () => nav({lateBad: true}));
     return s.lateBad ? html`<div class="scr"><div class="frame"><div class="failbox"><b>This page did not arrive.</b><p>Check your connection, then try again.</p><button class="btn" data-tap data-b=${group + "-retry"} onClick=${() => nav({lateBad: false})}>Try again</button><button class="btn sec" data-tap data-b="back" aria-label="Back" onClick=${() => go("f1", {lateBad: false})}>Back to the title</button></div></div></div>` : html`<${Dealing} onBack=${() => go("f1")}/>`; };
-  let body;
+  let body; const foeName = () => K.firstName((cat.byKey(s.foe) || {}).n);
   const waits = late && (s.hold || s.menu || s.rules || !EARLY.test(s.screen));
   if(waits) body = html`<${Dealing} onBack=${s.screen === "table" ? null : () => s.hold || s.menu || s.rules ? nav({hold: null, menu: false, rules: false}) : go("f1")}/>`;
   else if(!late && !whole() && !EARLY.test(s.screen)) body = html`<${Failed} why="Part of the game did not arrive. Check your connection, then try again."/>`;
@@ -386,7 +368,7 @@ function App(){
         onBack=${() => go("f1", {after: null})} onExport=${() => Sel.backup(s.who)}
         onImport=${r => { const w = root.DawnUIBackup.restore(null, r, root.DawnCircuit); if(root.DawnUICircuitView) root.DawnUICircuitView.reload(); wear(); nav({who: w}); return w; }}/>`; break;
     case "sel": body = html`<${Sel.Select} key=${"sel" + (s.selStep || "")} hero=${s.hero} foe=${s.foe} step=${s.selStep} first=${s.selFirst !== false}
-        onBack=${() => go("f1")} onFight=${fight} onField=${() => go("c7")} onDraft=${draft}/>`; break;
+        onBack=${() => go("f1")} onFight=${fight} onField=${() => go("c7")} onDraft=${draft} onCup=${() => go("cup", {seed: newSeed()})}/>`; break;
     /* JOIN (B6b): the list, one table's rules, a hero, the knock; every step's Back is the one before */
     case "pub": if(pubbed){ body = byDemand("net", PU(), () => { const PB = PU(), r = s.row, HU = root.DawnUIHouse, fn = r && r.h ? K.fullName(r.h) : null, own = !!r && r.r.heroes === "own";
         if(!r) return html`<${PB.List} onPick=${x => nav({row: x, word: "", wrong: false})} onBack=${() => go("doors")} onCreate=${fresh(true)} onLink=${fresh(false)}/>`;
@@ -412,8 +394,10 @@ function App(){
     /* against the computer (B8, ui/solo.js), or at a table */
     case "draft": body = !s.net ? byDemand("draft", root.DawnUISolo, () => html`<${root.DawnUISolo.Page} key=${s.seed} seed=${s.seed} was=${(s.ctx || {}).was} pace=${s.pace} onBack=${() => go("sel")}
         onDone=${r => sit({hero: r.heroes[0], foe: r.heroes[1], kind: "ai", urlFirst: r.first, peek: null, fixedFoe: null, ctx: {kind: "draft", was: r.was}})}/>`) : s.net.draft && s.net.draft() ? html`<${root.DawnUIDraft.Board} key=${s.game} net=${s.net} name=${s.mate || (s.net.other && s.net.other()) || (s.net.table() ? "The other player" : "Your friend")} onBack=${() => { dropNet(); K.spendLink(root); go("f1", {net: null, netErr: null, join: null, guest: false, kind: "ai"}); }}/>` : html`<${Dealing}/>`; break;
+    /* a tournament against the computer (B10, ui/cup.js): its home between the games */
+    case "cup": body = byDemand("cup", root.DawnUICup, () => html`<${root.DawnUICup.Page} key=${s.game} seed=${s.seed} pace=${s.pace} onBack=${() => go("sel")} onPlay=${m => sit({...m, kind: "ai", peek: null, fixedFoe: null})} onResume=${pickUp} onExit=${leave}/>`); break;
     case "f4": {
-      let seating, shuffle, choose = () => {}, foeKey = s.foe;
+      let seating, shuffle, choose = () => {}, foeKey = s.foe; const sat = !!s.ctx && /^(draft|cup)$/.test(s.ctx.kind);   /* both heroes, and who begins, were settled before this page */
       /* both heroes are known here, seconds before the deal: their art starts now (ui/art.js; asked once, a repeat costs a lookup) */
       if(!s.net && s.hero && s.foe && warmed !== s.hero + "|" + s.foe){ warmed = s.hero + "|" + s.foe; S.warmMatch(root, s.hero, s.foe); }
       if(s.net){
@@ -423,13 +407,13 @@ function App(){
         choose = id => { const why = s.net.awaiting() === "throw" ? s.net.throwNow(id) : s.net.callSeating(id); if(!why) bump(); };
         shuffle = () => nav({screen: "table", session: s.net, game: s.game + 1});
       } else if(s.pre){
-        seating = s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, K.firstName((cat.byKey(s.foe) || {}).n)) : K.seatingLocal(s.pre.seating || {winner: 0, first: 0, needsChoice: false}, K.firstName((cat.byKey(s.foe) || {}).n));
+        seating = s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, foeName()) : K.seatingLocal(s.pre.seating || {winner: 0, first: 0, needsChoice: false}, foeName());
         shuffle = () => nav({screen: "table", session: s.pre, pre: null, game: s.game + 1});
       } else {
-        const dcall = s.ctx && s.ctx.kind === "daily" && root.DawnUICircuitPlay ? root.DawnUICircuitPlay.dailySeating(s.urlFirst, K.firstName((cat.byKey(s.foe) || {}).n))
-          : s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, K.firstName((cat.byKey(s.foe) || {}).n)) : s.ctx && s.ctx.kind === "draft" && Sel ? Sel.campSeating(s.urlFirst === 0, K.firstName((cat.byKey(s.foe) || {}).n), "The draft") : null;
+        const dcall = s.ctx && s.ctx.kind === "daily" && root.DawnUICircuitPlay ? root.DawnUICircuitPlay.dailySeating(s.urlFirst, foeName())
+          : s.ctx && s.ctx.kind === "camp" && Sel ? Sel.campSeating(s.ctx.first, foeName()) : sat && Sel ? Sel.campSeating(s.urlFirst === 0, foeName(), s.ctx.label || "The draft") : null;
         const call = s.urlFirst != null ? {winner: s.urlFirst === 0 ? 0 : 1, first: s.urlFirst, needsChoice: false} : S.coinCall(s.seed, root, s.choice);
-        seating = dcall || K.seatingLocal(call, K.firstName((cat.byKey(s.foe) || {}).n), s.choice);
+        seating = dcall || K.seatingLocal(call, foeName(), s.choice);
         choose = id => nav({choice: id});
         shuffle = () => {
           try {
@@ -439,8 +423,8 @@ function App(){
           } catch(e){ fail(String(e && e.message || e)); }
         };
       }
-      body = html`<${K.SitDown} ctx=${s.ctx} clash=${s.ctx && s.ctx.kind === "draft" ? s.seed : s.net && s.net.draft && s.net.draft() ? "t" + s.game : null} rules=${s.net && s.net.rules ? s.net.rules() : null} chair=${s.net ? s.net.seat : 0} key=${s.hero + foeKey + (s.seed || "") + (seating.text || "") + (seating.choices ? "c" : "")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
-        onBack=${() => { if(!s.asked && s.net && s.net.counts && s.net.counts()) return nav({asked: true}); dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : s.ctx.kind === "camp" ? s.ctx.from || "sel" : s.ctx.kind === "draft" ? "sel" : "f1") : "f1", {pre: null, net: null}); }}
+      body = html`<${K.SitDown} ctx=${s.ctx} clash=${sat ? s.seed : s.net && s.net.draft && s.net.draft() ? "t" + s.game : null} rules=${s.net && s.net.rules ? s.net.rules() : null} chair=${s.net ? s.net.seat : 0} key=${s.hero + foeKey + (s.seed || "") + (seating.text || "") + (seating.choices ? "c" : "")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
+        onBack=${() => { if(!s.asked && s.net && s.net.counts && s.net.counts()) return nav({asked: true}); dropPre(); dropNet(); go(s.ctx ? (s.ctx.kind === "daily" ? "c8" : s.ctx.kind === "camp" ? s.ctx.from || "sel" : s.ctx.kind === "draft" ? "sel" : s.ctx.kind === "cup" ? "cup" : "f1") : "f1", {pre: null, net: null}); }}
         onHero=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "hero"}) : go("f3", {mode: "hero"})} onFoe=${() => s.ctx && s.ctx.kind === "camp" ? go("sel", {selStep: "foe"}) : go("f3", {mode: "foe"})}
         note=${s.net || foeKey == null ? "" : S.guideNote(root, s.hero, foeKey)} onChoose=${choose} onShuffle=${shuffle} onDeck=${() => nav({screen: "lo"})}/>`;
       break;
@@ -516,11 +500,7 @@ function App(){
     default: { const mate0 = s.net ? null : FR.read(root), mate = FR.ahead(mate0, S.readSave(root)) ? null : mate0, back = mate || (modes.server && !s.net ? savedSeat(root) : null);
       /* J57: a saved single-player game is offered back (a seat at a server table, the rarer and older promise, wins the slot) */
       const saved = back ? null : S.readSave(root);
-      const resume = saved ? {hero: saved.rec.hero, foe: saved.rec.foe, go: () => later(() => {
-        try { const sess = S.openLocal({query: s.pace != null ? {pace: s.pace} : {}, resume: saved.rec}, root);
-          nav({screen: "table", session: sess, query: null, ctx: saved.ctx || null, hero: saved.rec.hero, foe: saved.rec.foe, game: s.game + 1}); }
-        catch(e){ S.clearSave(root); fail("Your saved game could not be picked up again: " + String(e && e.message || e) + ". It has been cleared."); }
-      })} : null;
+      const resume = saved ? {hero: saved.rec.hero, foe: saved.rec.foe, go: () => pickUp(saved)} : null;
       body = html`<${K.Title} back=${back} resume=${resume} onBack=${() => back && later(() => mate ? backTo(mate) : rejoin(back))} onCircuit=${() => go("c6")} onTrain=${tutorial} who=${s.who} onWho=${() => go("who")} onPlay=${() => single("hero")} onMulti=${() => gate("doors")} mine=${s.park && !s.park.missed ? s.park.kind === "online" ? "Your search" : "Your open table" : null} onMine=${() => unpark()} onHero=${() => single("hero")} onRules=${() => nav({rules: true})} onStory=${() => nav({story: true})} onSun=${() => { root.DawnUIPaint.turn("sky"); }}
         onGear=${() => nav({menu: true})} onFull=${() => nav({menu: "full"})}/>`; }
   }

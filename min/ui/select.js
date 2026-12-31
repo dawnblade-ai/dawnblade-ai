@@ -78,6 +78,8 @@ var C=CC(),camp=C&&store?C.campaign(store,heroes):null,field=C&&store?C.field(st
 var rec=C&&store?C.matchRecord(store,s.hero,s.foe,field):{first:{w:0,l:0,d:0},second:{w:0,l:0,d:0}};
 var begun=!!(camp&&camp.green)||!!(store&&store.games&&store.games.length);
 var cols=heroes.length>12?5:4,rows=Math.ceil(heroes.length / cols);
+
+var free=cols*rows-heroes.length,wide=free>1;if(!wide){rows++;free=cols;}
 var tap=function(k){if(s.step==="hero")set({hero:k,step:"foe"});else set({foe:k});};
 var cell=function(k,first){var c=field[C?C.cellKey(s.hero,k,first):""];return!!(c&&c.w>0);};
 var random=function(){var pk=C&&store?C.pickUnbeaten(store,heroes):null;if(pk)p.onFight(pk);};
@@ -106,6 +108,7 @@ mark=html`<span class="halves" role="img" aria-label=${"Going first "+(a?"won":"
 return html`<button class=${"pt hero"+(on?" on "+(s.step==="hero"?"me":"foe"):"")} data-tap data-b=${"sel-"+h.k} aria-label=${h.n} aria-pressed=${on?"true":"false"}
           style=${bg(cat.art(h.k))} onClick=${function(){tap(h.k);}}><span class="tn">${second(h)?html`${F().firstName(h.n)}<small>${second(h)}</small>`:label(h)}</span>${mark}</button>`;
 })}
+      <button class="cupdoor" style=${"grid-column:span "+free} data-tap data-b="sel-cup" onClick=${p.onCup}><b>Tournament</b>${cupAt()?html`<span>${cupAt()}</span>`:null}</button>
     </div>
     <div class="order">
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true,"Go first"],[false,"Go second"]].map(function(x){
@@ -121,6 +124,9 @@ return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"f
       <button class="btn" data-tap data-b="sel-fight" onClick=${function(){p.onFight({me:s.hero,foe:s.foe,first:s.first});}}>Fight</button></div></div>
   </div></div>`;
 }
+
+
+function cupAt(){try{var k=JSON.parse(root.localStorage.getItem("dawnblade.cup")||"null");return k&&typeof k.at==="string"?k.at:null;}catch(e){return null;}}
 
 
 function campSeating(first,foeName,label){

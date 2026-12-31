@@ -13,6 +13,7 @@
      pipe        the second way to the other phone (engine/pipe.js), and the key a friend's link carries for it
      Gone        the panel over a table whose friend is away: both phones are calling, nothing is asked of anybody
      ended(o)    a table that ends before its first card, in words: {title, text, go: {id, label} | null}. The list of every ending: docs/MULTIPLAYER.md "How a table ends"
+     fromQuery(search, hash, newSeed)   the page's opening state: a friend's link, a game sent as a link, a screen or a table named in the address. `pubOn`: is the Pub's list open here
    Every read and write is guarded: a phone that keeps nothing plays on, and only cannot come back.
    ============================================================ */
 (function(root, factory){
@@ -141,5 +142,31 @@ function rejoinWords(why, code){
   if(why === "auth") return {title: "That seat is not yours now", text: "Table " + code + " no longer knows this phone's seat.", dim: true};
   return {title: "The server did not answer", text: "Your seat at table " + code + " is kept. Check your connection, then try again.", dim: true, again: true};
 }
-return {ahead: ahead, between: between, early: early, keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, ended: ended, refused: refused, table: table, Gone: Gone};
+/* ---- what the address asks for (ui/app.js opens the page with it) ---- */
+/* the Pub's list is open to everybody (data/site.js `PUB`), or to this phone alone: ?pub=1 is remembered here. ?pub=0 forgets it and shows this visit the doors without the list */
+const K_PUB = "dawnui.pub";
+const pubOn = () => { const F = root.DawnUIFlow; return !/[?&]pub=0(&|$)/.test(root.location.search) && !!(root.PUB && (root.PUB.on || F.store(K_PUB) === "1")) && !!(root.SERVER_TABLE && root.SERVER_TABLE.on); };
+function fromQuery(search, hash, newSeed){
+  const K = root.DawnUIFlow, q = new URLSearchParams(search || ""), cat = K.catalog;
+  if(/^[01]$/.test(q.get("pub") || "")) K.store(K_PUB, q.get("pub"));
+  const last = K.readLast() || {}, has = k => !!cat.byKey(k);
+  const hero = has(q.get("hero")) ? q.get("hero") : has(last.hero) ? last.hero : cat.list()[0].k;
+  const foe = has(q.get("foe")) && q.get("foe") !== hero ? q.get("foe") : has(last.foe) && last.foe !== hero ? last.foe : cat.draw(hero);
+  const urlFirst = q.get("first") === "1" ? 1 : q.get("first") === "0" ? 0 : null;
+  const base = {screen: "f1", hero, foe, kind: "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
+    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, park: null, pub: null, mate: null, seatAs: null, row: null, ask: null, any: false, ranked: false, pace: q.get("pace"), join: String(q.get("join") || "").trim().toUpperCase() || null, key: hash ? root.DawnUIFriend.linkKey(hash) : null, guest: false};
+  const sc = q.get("screen");
+  if(/^f[134]$|^f9$|^c[1-8]$|^sel$|^who$|^house$|^doors$|^pub$|^draft$|^cup$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : q.get("seed") ? {seed: q.get("seed")} : {})};
+  /* A GAME SENT AS A LINK (v9.41, ui/send.js) */
+  const gift = root.DawnUIFriend.gameOf(hash);
+  if(gift) return {...base, screen: "shared", shared: {code: gift}};
+  /* A FRIEND'S LINK (v9.23): the friend reaches the table at once and reads its rules (B6a), then picks a hero and sits down; a first visit too (nothing
+     else is asked, the code is never lost) */
+  if(/^[A-Z0-9]{4}$/.test(base.join || "")) return {...base, screen: "f9", kind: "phones", guest: true, roomCode: base.join};
+  if(q.has("hero") || q.has("foe") || q.has("seed") || sc === "table")
+    return {...base, screen: "table", query: Object.fromEntries(q.entries()), game: 1};
+  return base;
+}
+
+return {fromQuery: fromQuery, pubOn: pubOn, ahead: ahead, between: between, early: early, keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, ended: ended, refused: refused, table: table, Gone: Gone};
 });
