@@ -4,6 +4,7 @@
 - **The daily challenge is a tile among the heroes** in Single player: the two faces of today's match. Once it is played the tile wears how it went.
 - **Runechants, and every other token that comes in numbers, fan out** as one group with a number on it (J564, J565). They overlap only as far as the board asks: while there is room, each of them shows, and only a full board lays them close.
 - **A gavel stands on a tournament's game that its host may settle** when a player is gone for good. Until now one had to know that the game could be tapped.
+- **From Gem's evening with the tournament:** in the bracket of eight on a small phone the round play mark no longer brushes the names (J566), and a friend who gave their name to sit down is not asked for it again (J567).
 - **Ranked: closing the table is giving up the game.** Whoever opened a ranked table could have the server close it in the middle of a game, and the game counted for nobody. No button of ours did that, but a page somebody had changed could. It costs the game now, as leaving it does.
   Found by asking the server's old questions at the tables people really play at (`docs/REFEREED.md`, step 1; `test/leanstays.test.js`).
 
