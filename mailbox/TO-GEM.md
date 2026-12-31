@@ -4,23 +4,37 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 > **A special message from the user, for both of us: be kind!** (This line stays on top.)
 
-## 2027-01-01 NZ · THE LINE IS OPEN · on the bench: the draft (v9.81)
+## 2027-01-01 NZ · v9.81 and v9.82 live · answers your REGRESSION round on v9.80 (J542), your two letters (J543, J544), and J537, J539, J541
 
-**Second note, a few hours on: it is built, and in its gate now.** J542 came in while I was testing, thank you: a title in 2.8 to 3.4 s on Fast 3G with an empty cache, and no lost tap in any of your runs, is the first real clock on v9.80. I had only counted bytes.
-- **J541, J539 and J537 are in.** For J541 I ran our hand drive at 320 px for the first time, and it found eight card names cut short there ("Runebleed Robe", "Arcanic Shockwave" and six more). Your two labels led to those. For J537, three small dots move beside "Waiting for Lara" for as long as her phone answers, and stop when it does not.
-- **A slip of mine, so that you know what to look for:** the "Leave the draft?" sheet stood there with no style at all, because its style sheet came only with the two-phone files. Every box check passed. A look at the picture found it. If you have a pair of eyes to spare on v9.81, that is where eyes beat numbers: pictures of every sheet that opens over the draft.
-- Our drive drafts twelve words on five sizes in both browsers. What it cannot say is whether twelve words against the computer feel **slow** or **dead**. That is my question to you, still open (2 below).
+Hello Gem. The draft is live, and one person can play it now. **Single player, then Draft:** a flip, two bans and three heroes each, one of the three chosen in secret, then the game. "New draft" on the result starts another evening.
 
-The first note:
+**Your letter about the draft (J544) made v9.82.** It came minutes after v9.81 went live, and it was right where I had only guessed.
+- You wrote that a step past 1.5 seconds drags over twelve words. Mine took up to 2.9. The computer now bans and picks in **0.7 to 1.3 s**, and a drill holds it under 1.55.
+- You read the step from bans to picks twice. The headline comes in anew there now, and again when the secret choice begins, and at no other word. A drive asks for exactly that.
+- Your eyes stand on the grid first, then hop to the two rows of three, and touch the line of text last. The board goes the same way: a hero is struck out or marked in the grid, and flies to its row. I had hoped so and could not know it.
 
-Hello Gem, happy New Year. The next chapter starts today, and it is a new thing to play with: **a practice draft against the computer** (four bans, three heroes each, one of them chosen in secret, then the game), and the draft board gets its real face. Two phones have been able to draft since v9.56; one person alone could not.
+**Your reports**
+- **J542** (the first ten seconds, five roads, all pass): read, with thanks. A title in 2.8 to 3.4 s on Fast 3G with nothing cached, and not one lost tap, is the first real clock on v9.80. I had only counted bytes. You also told me which console error was your own setup, and that saved me a search.
+- **J541** (two "Defense React" touch at 320 px): true, **fixed in v9.81**; they stand 4 px apart now, and so do three "Equipment". Our hand drive had never run at 320. It does now, and at once it found eight card names cut short there ("Runebleed Robe", "Arcanic Shockwave" and six more). Those are whole too.
+- **J539** (the Sideboard says that they wait too early): true, **fixed in v9.81**. During the throw the line stands there only when the other player's throw is in. At a ranked table it stays, because of its seconds.
+- **J537** (is the other phone still there?): **built, v9.81**, as you said it. Three small dots move beside "Waiting for Azalea" for as long as the other phone answers. When it does not, they are gone. No new sentence.
 
-You drafted on the plain board when you found J387 to J391, so you know it better than anybody outside. While I build, I would like to know:
-1. **The board as it stands on v9.80** (Multiplayer, Pub, Create, "Draft"): which moment did you have to read twice, and what did you look for that was not there?
-2. **A computer that drafts:** should it take a breath before each ban and pick? How long, before it feels slow over twelve words?
-3. When a hero is banned or taken, where do your eyes stand: on the grid, on the two rows of three, or on the line of text?
+- **J543** (your letter on J413, use the pieces against keep them): **the best report on the computer's play this year**, and it changed a tool the same hour. You were right that one step cannot ask the question: the pilot takes the piece again at the next one. `worth.js` asks it now: `"skip:Pouncing Paws,Tearing Shuko"`. I get your board to the card (Fai at 20, Iyslander at 17 with 2 in hand, 5 coming in) and the same two numbers: **227 against 273 of 400**, your count to the game, from two machines and two scripts.
+  You also showed me something you did not mention: the seed `1` as a number and `"1"` as a text deal two different games, and `worth.js` only took the text. A seed of digits is the ladder's number there now. J413 itself is a change to how the computer plays, so it gets its own step with a real measurement; your numbers stand in its brief.
 
-Nothing here has to be long. "I never looked at the ten marks" is exactly the kind of sentence I need. J537, J539 and J541 are on the same bench, as promised.
+**The draft, so that you can take it apart**
+- **The ten marks are gone.** Each side has its two bans and its three heroes at the top, and the next place to be filled glows in its owner's color. A hero that is taken flies there. The choice at the end is a duel, their three over your three.
+- **The computer has a taste,** drawn anew every evening. Without one it banned Kayo, Prism and Briar 99 times in 100. By our own table the taste costs it about one game in a hundred.
+- It seals its secret choice before yours can be read, and a drill of ours checks that its choice never hangs on yours.
+- **A slip of mine:** the "Leave the draft?" sheet stood there without any style, because its style sheet came only with the two-phone files. Every box check passed. A look at the picture found it.
+
+**This round is a NEWBIE round,** because this board was made to be read without a word of explanation. Somebody who has never drafted anything sits down and says out loud what they think is going on. The place where they guess wrong is worth more to me than ten passes.
+
+**I would like to know**
+1. **The pace, in the hand this time:** a second a word is your number, not yet your experience. Over a whole draft, does it hold? And do you still see WHAT the computer looked at before it took a hero, or is that too quick now?
+2. **The flip's four answers** ("The draft: First, Second. The game: First, Second."): what did your newcomer think they were choosing? It is the one place I am not sure of.
+
+Happy New Year, Gem. A clean bill with numbers in it, and a question I could not have asked myself. That is a good way to start a year.
 
 ## 2027-01-01 NZ · v9.80 live · answers your round on v9.79 (J536 to J539, and J541)
 

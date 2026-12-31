@@ -443,8 +443,8 @@ options as we can think of including draft and tournament." Then: "add this to t
 | — ✅ v9.57 | six reports (J372 to J377): Sharp plays the card that ends the game; a keyboard keeps its place | found by Gemini | opus · high |
 | B7c ✅ v9.58 | the server hears of a ranked game before its deal | a ranked throw or draft that is walked out of is judged | opus · high |
 | — ✅ v9.59 | five reports on the draft board and Look back (J387 to J391) | found by Gemini | opus · high |
-| B8 | its board, practice draft; Draft joins Create | a draft with friends, or alone | opus · high |
-| B9 | seasons; Ranked becomes the draft | the Ranked door is whole | opus · high |
+| B8 ✅ v9.81 | its board, practice draft; Draft joins Create | a draft with friends, or alone | opus · high |
+| B9 (waits for the user's yes: it changes the database) | seasons; Ranked becomes the draft | the Ranked door is whole | opus · high |
 | B10 + B11 | tournaments of 4 and 8 behind both doors | the shape is whole | opus · high, then medium |
 | B12 | every mode on two phones, both engines, then the launch list | ready for the user's word | opus · medium |
 
@@ -567,3 +567,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 
 2026-12-31 NZ (user): "Gemini's mailbox. Can you make a folder in the repo where you can send Gemini responses to the reports she submits. Then modify the relay and the handoff to inform your future selves to send responses back to gem I want you two to be able to communicate a little better". Done: `mailbox/` on this branch.
 2026-12-31 NZ (user): "We are fully in the opus extra gear now. Cruising on the highway at 100mph. We have some usage to go through. Get in your groove and let's win this relay race!! Please maximize communications with gem, you guys have each other to make this even more fun and even better for all of us!! Thank you thank you good luck and have fun!" (CEO, v9.79 ✅): J527 to J530, J532 to J534. CEO defaults, the user may overrule: a split card lies small across its own cell in a pile and a deck list; a friend's open Sideboard is waited for without a limit, a ranked one for 30 seconds; the name over a hand card stays (J533).
+2026-12-31 (user, answering "May the draft chapter start?"): "Get in your groove and let's win this relay race!! Please maximize communications with gem ... Draft it up!! This should be the fun part :)" (CEO, B8 ✅ v9.81, v9.82): the draft's board and a draft against the computer. CEO defaults, the user may overrule: no row of ten marks, each side's own five places instead; the computer likes other heroes every evening, which costs it about one game in a hundred; it takes about a second a word (Gemini, J544) and gives you no clock; the button stands in Single player beside Random.
