@@ -458,6 +458,9 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 | L2 | the table, the Circuit, the result and Look back say less; one or two things to find | opus · medium | ✅ v9.62 (words down 19%, not a third) |
 | L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · R3 ✅ v9.64 (`data/site.js`) · R4 ✅ v9.65 (the drills play the live page) · R5a ✅ v9.66 (the old board is gone, its links live on) · R5b ✅ v9.67 (the sweep) · R6 ✅ v9.68 (old plans to the archive). **L3 is done, and PART 12 with it** |
 | L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | ✅ v9.63 |
+| — | player and tester reports, v9.64 to v9.78 | opus | ✅ (CHANGELOG) |
+| — | J527 (a player, 2026-12-31: "ensure split cards are presented horizontally (unless they are in the hand)"), with J528 to J530 | opus · medium | NOW, v9.79 |
+| L5 | what the page still carries: exports nobody reads, a margin under the weight limits | opus · medium | next |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
