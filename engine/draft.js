@@ -171,5 +171,5 @@ function draftAct(s, seat, table, rng, taste){
   return near(can.map(h => { const m = mine.concat(h); return [h, mix(m.map(a => all.map(b => W(a, b)))).v + good(h) / 5 + likes(h) / 2]; }), rng);
 }
 
-return {MIN_POOL, HOLD, WORDS, CALLS, newDraft, stepOf, waitingOn, legal, reduce, word, chooseFor, canOpen, defaultFor, holds, banned, mirrors, drafter, starter, result, mix, tasteOf, draftAct};
+return {MIN_POOL, HOLD, WORDS, CALLS, newDraft, stepOf, waitingOn, legal, reduce, word, chooseFor, canOpen, defaultFor, holds, banned, mirrors, drafter, starter, result, mix, near, reader, tasteOf, draftAct};
 });
