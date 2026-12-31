@@ -354,6 +354,29 @@ test("SABOTAGE (9): a referee that trusts the backend is seen", () => {
     assert.ok(probe(() => contractFailures(loadServer(edits))).length >= 1, "the sabotage must be seen: " + what);
 });
 
+/* ---------------------------------------------------------------------------------------------- (10) SEASONS (B9, 016_seasons.sql: its own self-check and tools/sql-sab-016.js hold the database's half) */
+function seasonFailures(server){
+  const bad = [], w = world(server, {salt: "season"}), Q = Date.UTC(2026, 11, 31, 11), TO = Date.UTC(2027, 2, 31, 11), ok = (c, m) => { if(!c) bad.push(m); };
+  const rows = ["Aye", "Bee"].map((name, i) => ({rank: i + 1, name, rating: 1500 - i, games: 5, wins: 5, losses: 0, draws: 0})), me = w.player("p-me", "Me Myself", 1300, 4), asked = [];
+  const run = (over, req) => json(server.handleNow({op: "ladder", identity: {token: me.tok}, ...(req || {})}, {...w.deps, season: x => { asked.push(x); return x.season > 1 ? null : {season: {n: x.season, from: x.season ? Q : null, to: x.season ? TO : Q}, ladder: rows}; },
+    ladder: x => { const a = w.lad.ladder(x); return {...a, season: {n: 1, from: Q, to: TO}, you: {...a.you, finishes: [{n: 0, rank: 2}]}, ...(over || {})}; }}));
+  ok(!("season" in w.go()) && !("finishes" in (w.go({op: "ladder", identity: {token: me.tok}}).you || {})), "a database without 016 answers as before");
+  const now = run(); ok(now.ok && now.season.n === 1 && now.season.from === Q && now.season.to === TO && JSON.stringify(now.you.finishes) === '[{"n":0,"rank":2}]', "the running season and the caller's finishes: " + JSON.stringify(now.season) + JSON.stringify(now.you));
+  const old = run(null, {season: 0}); ok(old.ok && old.season.n === 0 && old.season.from === null && old.ladder.length === 2 && !("you" in old) && !("mine" in old) && !old.recent.length, "a season that is over: its list alone, nobody's own line: " + JSON.stringify(old));
+  ok(JSON.stringify(asked) === '[{"season":0,"floor":3,"limit":50}]', "the referee's own numbers go along: " + JSON.stringify(asked));
+  ok(run(null, {season: 7}).refused === "no-season", "a season to come"); for(const x of [-1, 1.5, "1", null, 10000]) ok(run(null, {season: x}).refused === "bad-request", "season " + x);
+  ok(json(server.handleNow({op: "ladder", season: 0}, w.deps)).refused === "unavailable", "no such function: unavailable");
+  for(const [what, q] of [["a season without an end", {n: 1, from: Q, to: null}], ["one that ends before it begins", {n: 1, from: TO, to: Q}], ["Season 1 with no beginning", {n: 1, from: null, to: TO}], ["a half number", {n: 0.5, from: Q, to: TO}]]) ok(run({season: q}).refused === "internal", what);
+  const wrong = json(server.handleNow({op: "ladder", season: 0}, {...w.deps, season: () => ({season: {n: 1, from: Q, to: TO}, ladder: rows})})); ok(wrong.refused === "internal", "another season than the one asked for");
+  const boast = json(server.handleNow({op: "ladder", identity: {token: me.tok}}, {...w.deps, ladder: x => { const a = w.lad.ladder(x); return {...a, season: {n: 1, from: Q, to: TO}, you: {...a.you, finishes: [{n: 1, rank: 1}]}}; }})); ok(boast.refused === "internal", "a finish in the season that still runs");
+  return bad;
+}
+test("(10) SEASONS — the ladder says its season, one that is over is read by its number, and a server without them answers as before", () => { assert.deepEqual(seasonFailures(SERVER), []); });
+test("SABOTAGE (10): a referee that takes any season for the one asked, or a finish in the running one, is seen", () => {
+  for(const [what, edits] of [["any season", [["      if(!s.season || s.season.n !== req.season) throw new Error(\"ladder answered another season\");", ""]]], ["a running finish", [["intIn(x.n, 0, q.n - 1)", "intIn(x.n, 0, q.n)"]]], ["no bounds on the ask", [["    if(!intIn(req.season, 0, 9999)) return no(\"bad-request\");", ""]]]])
+    assert.ok(probe(() => seasonFailures(loadServer(edits))).length >= 1, "the sabotage must be seen: " + what);
+});
+
 /* the ledger: the three numbers are stated once, here, and the referee still imports no rating rule */
 test("(ledger) THE LADDER'S NUMBERS ARE STATED ONCE IN THE REFEREE and the answer says them", () => {
   assert.equal(SERVER.LADDER_FLOOR, 3); assert.equal(SERVER.LADDER_CAP, 50); assert.equal(SERVER.LADDER_RECENT, 10);
@@ -361,5 +384,5 @@ test("(ledger) THE LADDER'S NUMBERS ARE STATED ONCE IN THE REFEREE and the answe
   const sql = fs.readFileSync(path.join(ROOT, "server", "supabase", "008_ladder.sql"), "utf8");
   assert.ok(!/p_floor\s*:?=\s*\d/.test(sql) && !/limit\s+50\b/i.test(sql.replace(/--.*$/gm, "")), "the SQL does not hard-code the rule");
   const ts = fs.readFileSync(path.join(ROOT, "server", "supabase", "entry.template.ts"), "utf8");
-  assert.ok(/ladder: mkLadder\(c\)/.test(ts) && !/TABLE_IDENTITY"\) === "off" \? \{\} : \{[^}]*ladder/.test(ts), "the function wires the ladder whether or not identity is on (it is public)");
+  assert.ok(/ladder: mkLadder\(c\)/.test(ts) && !/TABLE_IDENTITY"\) === "off" \? \{\} : \{[^}]*ladder/.test(ts), "the function wires the ladder whether or not identity is on (it is public)"); assert.ok(/season: mkSeason\(c\)/.test(ts), "and the standings of a season with it");
 });

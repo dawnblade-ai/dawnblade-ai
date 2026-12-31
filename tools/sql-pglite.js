@@ -2,7 +2,7 @@
 /* tools/sql-pglite.js — RUN server/supabase/*.sql ON PGLITE (WASM Postgres), OFFLINE (SERVER S4.1)
    The repo keeps zero dependencies: install PGlite into a scratch dir and point at it.
      npm install --prefix <scratch> @electric-sql/pglite
-     PGLITE_DIR=<scratch> node tools/sql-pglite.js [file.sql ...]        (default: 001..015)
+     PGLITE_DIR=<scratch> node tools/sql-pglite.js [file.sql ...]        (default: 001..016)
    Creates the three Supabase role names (anon, authenticated, service_role), runs each file TWICE (the self-checks are idempotent),
    prints the last row of each run, then proves anon cannot read the tables or call the functions. Exits 1 on any failure.
    NOT part of `npm test`. It does not touch any Supabase project. */
@@ -11,7 +11,7 @@ const path = require("path"), fs = require("fs");
 const dir = process.env.PGLITE_DIR;
 if(!dir){ console.error("set PGLITE_DIR to a directory with @electric-sql/pglite installed"); process.exit(2); }
 const {PGlite} = require(require.resolve("@electric-sql/pglite", {paths: [dir]}));
-const files = process.argv.slice(2).length ? process.argv.slice(2) : ["001_tables.sql", "002_players.sql", "003_names.sql", "004_recovery.sql", "005_table_cap.sql", "006_ratings.sql", "007_forfeit.sql", "008_ladder.sql", "009_seek.sql", "010_rating_window.sql", "011_seek_wait.sql", "012_my_games.sql", "013_reports.sql", "014_seek_lean.sql", "015_clock.sql"].map(f => path.join(__dirname, "..", "server", "supabase", f));
+const files = process.argv.slice(2).length ? process.argv.slice(2) : ["001_tables.sql", "002_players.sql", "003_names.sql", "004_recovery.sql", "005_table_cap.sql", "006_ratings.sql", "007_forfeit.sql", "008_ladder.sql", "009_seek.sql", "010_rating_window.sql", "011_seek_wait.sql", "012_my_games.sql", "013_reports.sql", "014_seek_lean.sql", "015_clock.sql", "016_seasons.sql"].map(f => path.join(__dirname, "..", "server", "supabase", f));
 (async () => {
   const db = new PGlite(); let bad = 0;
   await db.exec("create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;");
@@ -25,17 +25,25 @@ const files = process.argv.slice(2).length ? process.argv.slice(2) : ["001_table
   /* S5.1: the Elo arithmetic is checked against the table the drills share (test/fixtures/elo-vectors.json): the SAME numbers prove the fake
      backend the drills run on and the SQL's own rounding, so the two cannot drift apart. Each vector is a fresh pair set to the two ratings. */
   const V = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "test", "fixtures", "elo-vectors.json"), "utf8"));
-  let vi = 0;
+  let vi = 0, wrong = 0; const seasons = files.some(f => /016_/.test(f));   /* from 016 on a pair is seeded in the RUNNING season: one from an older season is halved toward 1200 before its first game, as it should be */
   for(const v of V.vectors){
     const a = "zz-vec-a" + vi, b = "zz-vec-b" + vi; vi++;
     await db.query("insert into public.players (id) values ($1), ($2)", [a, b]);
     await db.query("insert into public.ratings (player_id, rating) values ($1, $2), ($3, $4)", [a, v.a, b, v.b]);
+    if(seasons) await db.query("update public.ratings set season = public.season_of(now()) where player_id in ($1, $2)", [a, b]);
     const r = (await db.query("select public.result_record($1, 'ZZVEC', $2, $3, null, null, 'kayo', 'dash', $4, $5, 5, null, 0, 0) as r",
       ["zz-vec-" + vi, a, b, v.outcome === "a" ? 0 : v.outcome === "b" ? 1 : null, v.outcome === "draw" ? "stalemate" : "life"])).rows[0].r;
     const got = [r.ratings[0].to, r.ratings[1].to];
-    if(got[0] !== v.after[0] || got[1] !== v.after[1]){ bad++; console.log("ELO VECTOR WRONG", JSON.stringify(v), "->", JSON.stringify(got)); }
+    if(got[0] !== v.after[0] || got[1] !== v.after[1]){ bad++; wrong++; console.log("ELO VECTOR WRONG", JSON.stringify(v), "->", JSON.stringify(got)); }
   }
-  console.log("elo vectors:", V.vectors.length, "checked against result_record");
+  console.log("elo vectors:", V.vectors.length - wrong, "of", V.vectors.length, "right in result_record");
+  /* B9: a season is a New Zealand quarter: the database's own time tables against the game's clock (engine/nz.js), over ten years of seasons */
+  if(seasons){
+    const NZ = require("../engine/nz.js"); let n = 0;
+    for(let k = 1; k <= 40; k++){ const from = NZ.at(2027, (k - 1) * 3, 1, 0), to = NZ.at(2027, k * 3, 1, 0), q = (await db.query("select public.season_span($1) s, public.season_of($2) a, public.season_of($3) b", [k, new Date(from).toISOString(), new Date(to - 1).toISOString()])).rows[0];
+      if(q.s.from !== from || q.s.to !== to || q.a !== k || q.b !== k){ bad++; console.log("SEASON WRONG", k, JSON.stringify(q), from, to); } else n++; }
+    console.log("seasons:", n, "of 40 as engine/nz.js says");
+  }
   await db.exec("delete from public.results where game_id like 'zz-vec-%'; delete from public.players where id like 'zz-vec-%';");
   await db.exec("set role anon");
   for(const q of ["select * from public.tables", "select * from public.players", "select * from public.identities", "select * from public.recovery",

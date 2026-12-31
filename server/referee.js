@@ -133,7 +133,7 @@
         token and the subject never are.
 
    ---- the ladder (S5.3: PUBLIC, read without signing in) ---------------------------------------------------------------------------
-     {op:"ladder", identity?:{token}}
+     {op:"ladder", identity?:{token}, season?: n}      (with `season`, 016: that season's standings alone -> {ok, floor, cap, ladder, recent:[], season} | no-season)
         -> {ok:true, floor, cap, ladder:[{rank, name, rating, games, wins, losses, draws}], recent:[{names:[a,b], heroes:[a,b], winner:0|1|null, how, at}], you?, mine?}
         WHO IS LISTED: a player with a chosen name, at least `floor` (3) recorded ranked games and a sign-in that points at them (an orphan kept by 007's recovery
         rule, a nameless player and a provisional player (fewer games) never appear). ORDER: rating, then more games, then name: a total order; `rank` is the
@@ -520,6 +520,7 @@ function createAs(req, id, given, deps){
 
 /* ---- {op:"ladder", identity?:{token}} (S5.3) — the public ladder -------------------------------------------------------------------- */
 const LADDER_FLOOR = 3, LADDER_CAP = 50, LADDER_RECENT = 10;
+const SEASONS_KEPT = 20;   /* how many of a caller's finishes are told (016_seasons.sql) */
 const LADDER_MINE = 10;   /* a named caller's own last games (012_my_games.sql) */
 const ladderStr = v => typeof v === "string" && v.length >= 1 && v.length <= 64;
 const ladderCmp = (x, y) => y.rating - x.rating || y.games - x.games;
@@ -566,13 +567,35 @@ function ladderShape(a){
        || (y.listed ? !intIn(y.rank, 1, 1e9) : y.rank !== null)) bad("the caller's line");
     you = {name: y.name, rating: y.rating, games: y.games, wins: y.wins, losses: y.losses, draws: y.draws, listed: y.listed, rank: y.listed ? y.rank : null, toGo: y.listed ? 0 : Math.max(0, LADDER_FLOOR - y.games)};
   }
-  return {ladder, recent, you, mine};
+  /* 016: the season these lines belong to {n, from (null for Season 0), to}, and where the caller stood among the first three of seasons that are over. Absent before 016 */
+  let season = null;
+  if(a.season != null){
+    const q = a.season;
+    if(typeof q !== "object" || !intIn(q.n, 0, 9999) || !(q.from === null ? q.n === 0 : intIn(q.from, 1, 1e15)) || !intIn(q.to, 1, 1e15) || q.to <= (q.from || 0)) bad("a season");
+    season = {n: q.n, from: q.from, to: q.to};
+    if(you && a.you.finishes !== undefined){
+      if(!Array.isArray(a.you.finishes) || !a.you.finishes.every(x => x && intIn(x.n, 0, q.n - 1) && intIn(x.rank, 1, 3))) bad("the caller's finishes");
+      you.finishes = a.you.finishes.slice(0, SEASONS_KEPT).map(x => ({n: x.n, rank: x.rank}));
+    }
+  }
+  return {ladder, recent, you, mine, season};
 }
 function opLadder(req, deps){
   if(typeof deps.ladder !== "function") return no("unavailable");
+  /* the standings of ONE season, by its number (016): the list alone, nobody's own line. A season that has not begun is no season, whatever the database says about asking */
+  if(req.season !== undefined){
+    if(!intIn(req.season, 0, 9999)) return no("bad-request");
+    if(typeof deps.season !== "function") return no("unavailable");
+    return then(deps.season({season: req.season, floor: LADDER_FLOOR, limit: LADDER_CAP}), a => {
+      if(a == null) return no("no-season");
+      const s = ladderShape({...a, recent: [], you: null, mine: undefined});
+      if(!s.season || s.season.n !== req.season) throw new Error("ladder answered another season");
+      return {ok: true, floor: LADDER_FLOOR, cap: LADDER_CAP, ladder: s.ladder, recent: [], season: s.season};
+    });
+  }
   return then(ladderWho(req, deps), player => then(deps.ladder({player, floor: LADDER_FLOOR, limit: LADDER_CAP, recent: LADDER_RECENT}), a => {
     const s = ladderShape(a);
-    return {ok: true, floor: LADDER_FLOOR, cap: LADDER_CAP, ladder: s.ladder, recent: s.recent, ...(s.you ? {you: s.you} : {}), ...(s.you && s.mine ? {mine: s.mine} : {})};
+    return {ok: true, floor: LADDER_FLOOR, cap: LADDER_CAP, ladder: s.ladder, recent: s.recent, ...(s.you ? {you: s.you} : {}), ...(s.you && s.mine ? {mine: s.mine} : {}), ...(s.season ? {season: s.season} : {})};
   }));
 }
 

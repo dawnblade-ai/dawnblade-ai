@@ -63,6 +63,8 @@ function ladderAnswer(v){
   if (v === "empty") return { ...base, ladder: [], recent: [] };
   if (v === "signedout") return base;
   if (v === "provisional") return { ...base, you: { name: "Kestrel", rating: 1216, games: 2, wins: 2, losses: 0, draws: 0, listed: false, rank: null, toGo: 1 } };
+  if (v === "season") { const day = 864e5, one = { n: 1, from: NOW - 50 * day, to: NOW + 39.5 * day };   /* B9: the second season ran out of nothing yet; Season 0 is over */
+    return { ...base, season: one, you: { ...YOU, finishes: [{ n: 0, rank: 2 }] }, mine: mineRows, past: { 0: { ok: true, floor: 3, cap: 50, ladder: rowsL.slice(3, 6).map((r, i) => ({ ...r, rank: i + 1 })), recent: [], season: { n: 0, from: null, to: one.from } } } }; }
   return { ...base, you: YOU, mine: mineRows };
 }
 /* runs in the page BEFORE its scripts: the store, the cache, the last choices, and the fake server (mode: ok | signedout | empty | provisional | fail | hang) */
@@ -73,7 +75,7 @@ const INIT = ({ store, cache, mode, ans }) => {
     if (store) localStorage.setItem("dawnblade.circuit", store);
     if (cache) localStorage.setItem("dawnblade.circuit.cache", cache);
   } catch (e) {}
-  window.__dawnServerTransport = { post: env => mode === "fail" ? Promise.reject(new Error("down")) : mode === "hang" ? new Promise(() => {}) : Promise.resolve(env.op === "ladder" ? ans : { ok: false, refused: "x" }), subscribe: () => () => {} };
+  window.__dawnServerTransport = { post: env => mode === "fail" ? Promise.reject(new Error("down")) : mode === "hang" ? new Promise(() => {}) : Promise.resolve(env.op === "ladder" ? (window.__asked = (window.__asked || []).concat([env.season]), env.season != null && ans.past ? ans.past[env.season] || { ok: false, refused: "no-season" } : ans) : { ok: false, refused: "x" }), subscribe: () => () => {} };
 };
 const initFor = (o) => ({ store: o.store || null, cache: o.cache || null, mode: o.mode || "ok", ans: o.mode === "fail" || o.mode === "hang" ? null : ladderAnswer(o.mode === "ok" || !o.mode ? "you" : o.mode) });
 
@@ -246,6 +248,28 @@ async function fieldFlow(pw, browser, engine, vp){
   return { bad, steps };
 }
 
+/* SEASONS (B9): the ladder names the running season and its days, the one before is read when it is looked at and shows nobody's own place, and a finish stays on the player's line */
+async function seasonFlow(pw, browser, engine, vp){
+  const errors = [], bad = [], steps = [], want = (c, m, more) => c ? steps.push(m) : bad.push(m + (more ? ": " + JSON.stringify(more) : ""));
+  for (const size of [[320, 568], [375, 548], vp]) {
+    const a = await openApp(pw, browser, engine, size, "?screen=c4", { mode: "season", cache: CACHE }, errors), page = a.page, n = size.join("x") + " ";
+    const read = () => page.evaluate(() => { const q = x => document.querySelector('.c4 [data-b="' + x + '"]'), t = e => e ? e.textContent.replace(/\s+/g, " ").trim() : null, bx = e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.width, r.height].map(Math.round); };
+      const l = q("lnote"); return { line: t(l), cut: l && l.scrollWidth > l.clientWidth, back: q("season-back") && !q("season-back").disabled, on: q("season-on") && !q("season-on").disabled, rows: [...document.querySelectorAll('.c4 .lr .nm2')].map(t), place: !!document.querySelector(".c4 .cx-card"), fins: t(q("finishes")), taps: [...document.querySelectorAll(".c4 .lnote button")].map(bx), W: innerWidth, asked: window.__asked }; });
+    try {
+      await page.waitForSelector('.c4 [data-b="season"]', { timeout: 6000 }); await settle(page, 300); let r = await read();
+      want(r.line === "Season 1 · 40 days left" && !r.cut && r.back && !r.on && r.place && r.fins === "2nd in Season 0", n + "the running season, its days, a place and a finish", r);
+      want(r.taps.length === 3 && r.taps.every(b => b[2] >= 44 && b[3] >= 44 && b[0] >= 0 && b[1] <= r.W), n + "three buttons a thumb can hit", r.taps); if (OPT.shots) await page.screenshot({ path: require("path").join(OPT.shots, `season-now-${engine}-${size[0]}.png`) });
+      await tapB(page, "season-back"); await page.waitForTimeout(300); const o = await read();
+      want(o.line === "Season 0 · final" && !o.back && o.on && !o.place && o.rows.length === 3 && o.rows[0] !== r.rows[0] && JSON.stringify(o.asked.slice(-1)) === "[0]", n + "the season before: its own list, final, and nobody's place", o); if (OPT.shots) await page.screenshot({ path: require("path").join(OPT.shots, `season-was-${engine}-${size[0]}.png`) });
+      await tapB(page, "tab-latest"); await page.waitForTimeout(150); const l = await read(); want(l.line === r.line && l.on === false, n + "the latest games are the running season's", l);
+      await tapB(page, "tab-standings"); await page.waitForTimeout(100); await tapB(page, "season-back"); await page.waitForTimeout(150); await tapB(page, "season-on"); await page.waitForTimeout(150); const b = await read(), k = b.asked.filter(x => x === 0).length; want(b.line === r.line && b.rows[0] === r.rows[0] && k === 1, n + "and back; what is over is read once", [b.line, b.asked]);
+      await tapB(page, "info"); await page.waitForTimeout(250); want(/three months.*halfway between where it stood and 1200/.test(await page.evaluate(() => document.body.innerText.replace(/\s+/g, " "))), n + "the rule is behind the i");
+    } catch (e) { bad.push(n + String(e.message).split("\n")[0]); }
+    await a.context.close();
+  }
+  errors.forEach(e => bad.push(e)); return { bad, steps };
+}
+
 async function main(){
   const argv = process.argv.slice(2);
   let pw;
@@ -270,7 +294,7 @@ async function main(){
           r.bad.slice(0, verbose ? 999 : 5).forEach(b => console.log("        " + b));
         }
       }
-      if (!only || only === "flows") for (const [nm, fn] of [["daily flow", flows], ["field flow", fieldFlow]]) {
+      if (!only || only === "flows") for (const [nm, fn] of [["daily flow", flows], ["field flow", fieldFlow], ["season flow", seasonFlow]].filter(x => !flt || x[0].startsWith(flt))) {
         const r = await fn(pw, browser, engine, [393, 660]);
         if (r.bad.length) failed = true;
         console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${nm.padEnd(15)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);

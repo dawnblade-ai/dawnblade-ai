@@ -687,7 +687,7 @@ const T=o.transport;
 if(!T||typeof T.post!=="function")throw fail("unavailable","no transport");
 let token=null;
 if(o.identity&&typeof o.identity.token==="function"){try{token=await o.identity.token();}catch(_){token=null;}}
-const r=await call(T,{op:"ladder",...(typeof token==="string"&&token?{identity:{token}}:{})});
+const r=await call(T,{op:"ladder",...(o.season!=null?{season:o.season}:{}),...(typeof token==="string"&&token&&o.season==null?{identity:{token}}:{})});
 if(!r.ok)throw fail("unavailable","refused: "+r.refused);
 const bad=()=>fail("unavailable","an answer that is not a ladder");
 if(!Array.isArray(r.ladder)||!Array.isArray(r.recent)||!isInt(r.floor)||!isInt(r.cap))throw bad();
@@ -705,7 +705,11 @@ you={name:typeof y.name==="string"?y.name:null,rating:y.rating,games:y.games,win
 const OUTCOME=["won","lost","drew"];
 const mine=Array.isArray(r.mine)&&you?r.mine.filter(x=>x&&typeof x.hero==="string"&&typeof x.foeHero==="string"&&(x.foe===null||typeof x.foe==="string")&&OUTCOME.indexOf(x.result)>=0
 &&LADDER_HOW.indexOf(x.how)>=0&&Number.isInteger(x.change)&&isInt(x.at)).slice(0,10).map(x=>({hero:x.hero,foeHero:x.foeHero,foe:x.foe,result:x.result,how:x.how,change:x.change,at:x.at})):null;
-return{floor:r.floor,cap:r.cap,ladder:rows,recent,you,...(mine?{mine}:{})};
+
+const q=r.season,season=q&&isInt(q.n)&&isInt(q.to)&&(q.from===null||isInt(q.from))?{n:q.n,from:q.from,to:q.to}:null;
+if(you&&season&&Array.isArray(y.finishes))you.finishes=y.finishes.filter(x=>x&&isInt(x.n)&&isInt(x.rank)&&x.rank>=1&&x.rank<=3).map(x=>({n:x.n,rank:x.rank}));
+if(o.season!=null&&(!season||season.n!==o.season))throw bad();
+return{floor:r.floor,cap:r.cap,ladder:rows,recent,you,...(mine?{mine}:{}),...(season?{season}:{})};
 }
 
 

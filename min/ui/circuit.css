@@ -278,6 +278,11 @@ html[data-band="compact"] .stage.fl .c3 .kept-say{display:none}html[data-band="c
 .stage.fl .c4 .lnote{position:absolute;left:var(--gut);right:6px;top:108px;height:44px;display:flex;align-items:center;gap:4px}
 .stage.fl .c4 .lnote .t13{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .c4 .lnote .inf{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--ink-1);border-radius:50%}
+.stage.fl .c4 .lnote.seas{left:0;gap:0}
+.stage.fl .c4 .lnote.seas .t13{text-align:center}
+.stage.fl .c4 .lnote .inf:disabled{opacity:.3}
+.stage.fl .c4 .lnote .fwd .ico{transform:scaleX(-1)}
+.stage.fl .c4 .fins{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px}
 .stage.fl .c4 .lnote .inf:active{background:rgba(255,255,255,.08)}
 
 .stage.fl .c6 .k1 .strk{font:800 18px/20px var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:var(--brass-hi);margin-top:3px}

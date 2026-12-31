@@ -189,6 +189,19 @@ const mkLadder = (c: any) => async (x: any) => {
     return v;
   } finally { c.get += nowMs() - t; }
 };
+/* B9 — the standings of one season (016_seasons.sql). `deps.season({season, floor, limit})` is season_ladder: {season: {n, from, to}, ladder} or null for a season that has not begun. Before 016 is run the function does not exist (404): that throws, and the page keeps the running list. READ-ONLY, public like the ladder. */
+const mkSeason = (c: any) => async (x: any) => {
+  const t = nowMs();
+  try {
+    const k = conf();
+    const r = await fetch(k.url + "/rest/v1/rpc/season_ladder", {method: "POST", headers: k.headers, body: JSON.stringify({p_season: x.season, p_floor: x.floor, p_limit: x.limit})});
+    if(!r.ok) throw new Error("season " + r.status);
+    const v: any = await r.json();
+    if(v === null) return null;
+    if(typeof v !== "object" || !Array.isArray(v.ladder) || !v.season) throw new Error("season answered no standings");
+    return v;
+  } finally { c.get += nowMs() - t; }
+};
 /* v7.26 — JUDGE!! (013_reports.sql). `deps.report(row)` is report_put: ONE insert, answering {id} | {busy:true} | {full:true}. */
 const mkReport = (c: any) => async (x: any) => {
   const t = nowMs();
@@ -352,7 +365,7 @@ Deno.serve(async (req: Request) => {
   const tr = nowMs();
   try { r = ready(); } catch(e){ console.error(e); return send(req, {ok: false, refused: "internal"}); }
   c.ready = nowMs() - tr;
-  const answer = await G.DawnServer.handle(request, {store: mkStore(c), broadcast: mkBroadcast(c), deal: r.deal, build: r.build, heroes: r.heroes, now: () => Date.now(), ladder: mkLadder(c), report: mkReport(c), seekCount: mkSeekCount(c), seekWait: mkSeekWait(c),
+  const answer = await G.DawnServer.handle(request, {store: mkStore(c), broadcast: mkBroadcast(c), deal: r.deal, build: r.build, heroes: r.heroes, now: () => Date.now(), ladder: mkLadder(c), season: mkSeason(c), report: mkReport(c), seekCount: mkSeekCount(c), seekWait: mkSeekWait(c),
     ...(Deno.env.get("TABLE_IDENTITY") === "off" ? {} : {identify: mkIdentify(c), rename: mkRename(c), mint: mkMint(c), redeem: mkRedeem(c), rating: mkRating(c), record: mkRecord(c), seek: mkSeek(c)}),
     log: (e: any) => console.error(String(e && e.stack || e))});          // operator logs only; an error never rides a response
   return send(req, answer, 200, timingHeaders(c, cold));

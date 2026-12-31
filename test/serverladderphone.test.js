@@ -58,9 +58,9 @@ test("(a) THE ANSWER, AS THE SCREEN READS IT — rows, recent results and the ca
   assert.deepEqual(await guard(answerFailures(ST)), []);
 });
 test("SABOTAGE (a): a phone that drops the caller's line, or the recent list, or passes an unknown key through is seen", async () => {
-  for(const [what, edits] of [["the line dropped", [["  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {})};", "  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you: null};"]]],
-      ["the recent list dropped", [["  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {})};", "  return {floor: r.floor, cap: r.cap, ladder: rows, recent: [], you};"]]],
-      ["the raw answer passed through", [["  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {})};", "  return r;"]]]])
+  for(const [what, edits] of [["the line dropped", [["  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {}), ...(season ? {season} : {})};", "  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you: null};"]]],
+      ["the recent list dropped", [["  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {}), ...(season ? {season} : {})};", "  return {floor: r.floor, cap: r.cap, ladder: rows, recent: [], you};"]]],
+      ["the raw answer passed through", [["  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {}), ...(season ? {season} : {})};", "  return r;"]]]])
     assert.ok((await guard(answerFailures(stCopy(edits)))).length >= 1, "the sabotage must be seen: " + what);
 });
 
@@ -87,9 +87,9 @@ test("(b) A PUBLIC CALL — no identity sent and the provider never asked; a sig
   assert.deepEqual(await guard(publicFailures(ST)), []);
 });
 test("SABOTAGE (b): a call that always signs in, one that fails with the sign-in, one that never sends it are seen", async () => {
-  for(const [what, edits] of [["an identity sent even when there is none (an empty token)", [["{op: \"ladder\", ...(typeof token === \"string\" && token ? {identity: {token}} : {})}", "{op: \"ladder\", identity: {token: token || \"\"}}"]]],
+  for(const [what, edits] of [["an identity sent even when there is none (an empty token)", [["{op: \"ladder\", ...(o.season != null ? {season: o.season} : {}), ...(typeof token === \"string\" && token && o.season == null ? {identity: {token}} : {})}", "{op: \"ladder\", identity: {token: token || \"\"}}"]]],
       ["a sign-in that throws fails the call", [["try { token = await o.identity.token(); } catch(_){ token = null; } }\n  const r = await call(T, {op: \"ladder\"", "token = await o.identity.token(); }\n  const r = await call(T, {op: \"ladder\""]]],
-      ["the sign-in is never sent", [["{op: \"ladder\", ...(typeof token === \"string\" && token ? {identity: {token}} : {})}", "{op: \"ladder\"}"]]]])
+      ["the sign-in is never sent", [["{op: \"ladder\", ...(o.season != null ? {season: o.season} : {}), ...(typeof token === \"string\" && token && o.season == null ? {identity: {token}} : {})}", "{op: \"ladder\"}"]]]])
     assert.ok((await guard(publicFailures(stCopy(edits)))).length >= 1, "the sabotage must be seen: " + what);
 });
 
@@ -112,4 +112,15 @@ test("(c) FAILURES ARE THE PHONE'S OWN WORD — a dead server, a missing functio
 });
 test("SABOTAGE (c): a phone that shows a half answer is seen", async () => {
   assert.ok((await guard(failureFailures(stCopy([["  if(!r.ladder.every(rec)) throw bad();", ""]])))).length >= 1);
+});
+
+test("(d) SEASONS: the running one comes with the list, one that is over is asked for by its number and without a sign-in, and another season than the one asked for is no answer", async () => {
+  const w = ladderWorld(), me = w.player("p-me", "Me Myself", 1300, 4), span = n => ({n, from: n ? 1000 * n : null, to: 1000 * (n + 1)}); w.player("p-a", "Aye Aye", 1500, 5);
+  const plain = await ST.ladder({transport: w.world.transport("a"), identity: me.identity}); assert.ok(!("season" in plain) && !("finishes" in plain.you), "a server without seasons");
+  const was = w.world.deps.ladder; w.world.deps.ladder = x => { const a = was(x); return {...a, season: span(2), ...(a.you ? {you: {...a.you, finishes: [{n: 1, rank: 3}]}} : {})}; };
+  w.world.deps.season = x => ({season: span(w.lie == null ? x.season : w.lie), ladder: [{rank: 1, name: "Old Hand", rating: 1400, games: 9, wins: 9, losses: 0, draws: 0}]});
+  const now = await ST.ladder({transport: w.world.transport("b"), identity: me.identity}); assert.deepEqual(now.season, span(2)); assert.deepEqual(now.you.finishes, [{n: 1, rank: 3}]);
+  const old = await ST.ladder({transport: w.world.transport("c"), identity: me.identity, season: 0}); assert.deepEqual([old.season, old.ladder.map(x => x.name), old.you], [span(0), ["Old Hand"], null]);
+  const ask = sent(w).pop(); assert.deepEqual([ask.season, "identity" in ask], [0, false], "nobody signs in to read an old list");
+  w.lie = 1; await assert.rejects(ST.ladder({transport: w.world.transport("d"), season: 0}), e => e.why === "unavailable");
 });

@@ -450,21 +450,35 @@ function C3(p){
 /* ============================================================
    C4 The ladder
    ============================================================ */
+function daysLeft(to){ var n = Math.ceil((to - Date.now()) / 86400000); return n > 1 ? n + " days left" : "the last day"; }
 var LAD_END = {life: "Won on life", concession: "They conceded", forfeit: "They left the table", stalemate: "A dead position", clock: "On the clock"};
 function C4(p){
   var nav = p.nav, net = useNet(), ui = useState(p.tab || "standings"), tab = ui[0], setTab = ui[1], s = useStore(), inf = useState(!!p.info), info = inf[0], setInfo = inf[1];
   useEffect(function(){ ladderLoad().then(null, function(){}); }, []);
+  /* SEASONS (B9): the server names the running one with its list; one that is over is read when it is looked at, and stays read (it can not change) */
+  var ps = useState(null), past = ps[0], os = useState({}), old = os[0], live = net.r && net.r.season, final = past != null;
+  var look = function(n){
+    var rt = serverRoute(), put = function(v){ os[1](function(o){ var x = Object.assign({}, o); x[n] = v; return x; }); };
+    if(live && n === live.n) return ps[1](null);
+    ps[1](n); setTab("standings"); if(old[n] && old[n].ladder) return; put(null); (rt ? rt.ST.ladder(Object.assign({season: n}, rt.o)) : Promise.reject(new Error("no server table"))).then(put, function(){ put({fail: true}); });
+  };
+  var at = final ? past : live ? live.n : 0, turn = function(d, on){ return html`<button class=${"inf" + (d > 0 ? " fwd" : "")} aria-label=${d < 0 ? "The season before" : "The season after"} disabled=${!on} data-tap data-b=${d < 0 ? "season-back" : "season-on"} onClick=${function(){ look(at + d); }}>${Ic("back", 22)}</button>`; };
   var r = net.r, state = net.state === "ok" && r ? "ok" : net.state === "fail" ? "fail" : net.state === "loading" || net.state === "idle" ? "loading" : "ok";
+  if(final){ r = old[past]; state = r && r.fail ? "fail" : r ? "ok" : "loading"; }
+  var again = function(){ if(final) look(past); else ladderLoad().then(null, function(){}); };
   var tabs = [{id: "standings", label: "Standings"}, {id: "latest", label: "Latest games"}];
-  var note = function(){ return html`<div class="lnote"><span class="t13" data-b="lnote">${r ? html`Ranked tables only · the best <b>${r.cap}</b> by rating` : "Ranked tables only"}</span><button class="inf" aria-label="How the ladder works" data-tap data-b="info" onClick=${function(){ setInfo(true); }}>${Ic("info", 24)}</button></div>`; };
+  var note = function(){ if(live) return html`<div class="lnote seas" data-b="season">${turn(-1, at > 0)}<span class="t13" data-b="lnote"><b>Season ${at}</b> · ${final ? "final" : daysLeft(live.to)}</span>${turn(1, at < live.n)}<button class="inf" aria-label="How the ladder works" data-tap data-b="info" onClick=${function(){ setInfo(true); }}>${Ic("info", 24)}</button></div>`;
+    return html`<div class="lnote"><span class="t13" data-b="lnote">${r ? html`Ranked tables only · the best <b>${r.cap}</b> by rating` : "Ranked tables only"}</span><button class="inf" aria-label="How the ladder works" data-tap data-b="info" onClick=${function(){ setInfo(true); }}>${Ic("info", 24)}</button></div>`; };
   var you = r && r.you, body;
+  /* a season ended among the first three stays with a player for good */
+  var won = function(){ var f = (you && you.finishes) || []; return f.length ? html`<p class="t13 fins" data-b="finishes">${f.map(function(x){ return html`<span><b>${["1st", "2nd", "3rd"][x.rank - 1]}</b> in Season ${x.n}</span>`; })}</p>` : null; };
   var place = function(){
-    if(!r) return null;
+    if(!r || final) return null;
     if(you && you.listed) return html`<div class="cx-card lead" style="margin:0"><div class="row"><h2 class="ct br">Your place</h2><span class="sp"></span><span class="mono i1">${you.wins} won · ${you.losses} lost</span></div>
-      <div class="row" style="margin-top:6px;gap:14px"><span class="nn m" aria-label=${"Number " + you.rank}>#${you.rank}</span><span class="sp"></span><span class="nn m" aria-label=${"Rating " + you.rating}>${you.rating}</span></div></div>`;
+      <div class="row" style="margin-top:6px;gap:14px"><span class="nn m" aria-label=${"Number " + you.rank}>#${you.rank}</span><span class="sp"></span><span class="nn m" aria-label=${"Rating " + you.rating}>${you.rating}</span></div>${won()}</div>`;
     if(you && you.toGo > 0) return html`<div class="cx-card lead"><div class="row"><h2 class="ct br">Your place</h2><span class="sp"></span><span class="mono i1">Rated, not yet listed</span></div>
       <div class="row" style="margin-top:6px;gap:14px"><span class="ttl2" style="font-size:28px;line-height:30px">${you.toGo} more ${you.toGo === 1 ? "game" : "games"}</span><span class="sp"></span><span class="nn m" aria-label=${"Rating " + you.rating}>${you.rating}</span></div>
-      <p class="t13" style="margin-top:6px">${you.games > 0 ? "Rated after " + plural(you.games, "ranked game") + ". " : ""}${you.toGo === 1 ? "One more" : cap1(numw(you.toGo)) + " more"} and you are on the ladder.</p></div>`;
+      <p class="t13" style="margin-top:6px">${you.games > 0 ? "Rated after " + plural(you.games, "ranked game") + ". " : ""}${you.toGo === 1 ? "One more" : cap1(numw(you.toGo)) + " more"} and you are on the ladder.</p>${won()}</div>`;
     if(you) return html`<div class="cx-card"><div class="row"><h2 class="ct">Your place</h2><span class="sp"></span><span class="mono i1">Not listed yet</span></div><p class="t13" style="margin-top:8px">You have played ${plural(you.games, "ranked game")}. Choose a player name and you are on the ladder.</p></div>`;
     return html`<div class="cx-card"><div class="row"><h2 class="ct">Your place</h2><span class="sp"></span><span class="mono i1">Not rated yet</span></div>
       <p class="t13" style="margin-top:8px">Anyone can read the ladder. To be on it, open a ranked table, choose a player name and play ${r.floor} ranked games. You start at 1200.</p>
@@ -474,7 +488,8 @@ function C4(p){
   if(state === "loading") body = html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><div class="mono br" style="text-align:center;padding:10px 0 4px" data-b="loading">Reading the ladder<span class="dots"><i></i><i></i><i></i></span></div>
       <div class="lst">${[120, 143, 166, 189, 142, 165, 188, 141].map(function(w, i){ return html`<div class="lr"><span class="rk" style="color:var(--rail)">${i + 1}</span><span class="sp"><div class="skel" style=${"width:" + w + "px"}></div><div class="skel" style="width:150px;height:10px;margin-top:8px;opacity:.6"></div></span><div class="skel" style="width:56px;height:22px"></div></div>`; })}</div></div></div>`;
   else if(state === "fail") body = html`<div class="sc" style="top:156px;bottom:76px"><div class="scin" style="padding-top:0"><div class="note warn" role="alert" data-b="fail">${Ic("off", 22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">The ladder is not answering</div><div class="t13" style="margin-top:3px">Your record is safe on this device. You can still play.</div></div></div></div></div>
-      <div class="hub two"><button class="btn sec" data-tap data-b="retry" onClick=${function(){ ladderLoad().then(null, function(){}); }}>Try again</button></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toPlay}>Play</button></div>`;
+      <div class="hub two"><button class="btn sec" data-tap data-b="retry" onClick=${again}>Try again</button></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toPlay}>Play</button></div>`;
+  else if(final && !r.ladder.length) body = html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><${Empty} ic="ladder" title="Nobody was listed" text=${"Season " + past + " ended with no player at " + r.floor + " ranked games."}/></div></div>`;
   else if(tab === "standings" && r.ladder.length === 0) body = html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><${Empty} ic="ladder" title="No one is on the ladder yet" text=${"Be the first: play " + r.floor + " ranked games and your name stands at the top."}/></div></div>
       <div class="hub"><button class="btn" data-tap data-b="find" onClick=${nav.findOpponent}>Find an opponent</button></div>`;
   else if(tab === "standings") body = html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0">${place()}
@@ -488,9 +503,9 @@ function C4(p){
         : html`<div class="lg">No games yet.</div>`}</div></div></div>`;
   return html`<div class="scr cx c4" data-b="c4"><${Sprite}/><div class="frame">
     <${Hdr} title="The ladder" onBack=${nav.back}/>
-    <div class="vw"><${Seg} two=${true} tabs=${tabs} active=${tab === "standings" ? 0 : 1} onGo=${setTab}/>${note()}${body}
+    <div class="vw"><${Seg} two=${true} tabs=${tabs} active=${tab === "standings" ? 0 : 1} onGo=${function(t){ if(t !== "standings") ps[1](null); setTab(t); }}/>${note()}${body}
       ${info ? html`<${Sheet} b="info-sheet" onClose=${function(){ setInfo(false); }}><div class="ttl2">How the ladder works</div>
-        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">Ranked server tables only: friendly tables never count. ${r ? html`The best <b>${r.cap}</b> by rating are listed; a player name and <b>${r.floor}</b> ranked games put you on it.` : "A player name and a few ranked games put you on it."} Everything here is read from the server.</p>
+        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">Ranked server tables only: friendly tables never count. ${r ? html`The best <b>${r.cap}</b> by rating are listed; a player name and <b>${r.floor}</b> ranked games put you on it.` : "A player name and a few ranked games put you on it."} Everything here is read from the server.${live ? " A season is three months. When a new one begins, your rating starts halfway between where it stood and 1200, and your games count from nothing." : ""}</p>
         <button class="btn" style="width:100%;margin-top:16px" data-tap data-b="info-close" onClick=${function(){ setInfo(false); }}>Got it</button><//>` : null}</div></div></div>`;
 }
 

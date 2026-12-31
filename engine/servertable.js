@@ -678,7 +678,7 @@ const setName = (o, name) => me(o, name);
    `you` is the caller's own line and exists only when `o.identity` yields a token the server knows: pass an identity ONLY for a phone that already has a sign-in
    (looking at the ladder must never sign anyone in; the page asks `known()` first). A token the server refuses is not an error: the list still answers, without `you`.
    One copy: the page and the drills call this and nothing else. Rejects with `.why`: unavailable (no server, a function that does not do this yet, or an answer that is
-   not a ladder). Nothing is cached here and nothing is written anywhere. The server decides who is listed (a chosen name, three ranked games); nothing here judges it. */
+   not a ladder). `o.season` = the standings of that one season, nobody's own line with them (016_seasons.sql); the running one's number comes as `season.n`. Nothing is cached here and nothing is written anywhere. The server decides who is listed (a chosen name, three ranked games); nothing here judges it. */
 const LADDER_HOW = ["life", "concession", "stalemate", "forfeit", "clock"];
 const isInt = v => Number.isInteger(v) && v >= 0;
 async function ladder(o){
@@ -687,7 +687,7 @@ async function ladder(o){
   if(!T || typeof T.post !== "function") throw fail("unavailable", "no transport");
   let token = null;
   if(o.identity && typeof o.identity.token === "function"){ try { token = await o.identity.token(); } catch(_){ token = null; } }
-  const r = await call(T, {op: "ladder", ...(typeof token === "string" && token ? {identity: {token}} : {})});
+  const r = await call(T, {op: "ladder", ...(o.season != null ? {season: o.season} : {}), ...(typeof token === "string" && token && o.season == null ? {identity: {token}} : {})});
   if(!r.ok) throw fail("unavailable", "refused: " + r.refused);
   const bad = () => fail("unavailable", "an answer that is not a ladder");
   if(!Array.isArray(r.ladder) || !Array.isArray(r.recent) || !isInt(r.floor) || !isInt(r.cap)) throw bad();
@@ -705,7 +705,11 @@ async function ladder(o){
   const OUTCOME = ["won", "lost", "drew"];
   const mine = Array.isArray(r.mine) && you ? r.mine.filter(x => x && typeof x.hero === "string" && typeof x.foeHero === "string" && (x.foe === null || typeof x.foe === "string") && OUTCOME.indexOf(x.result) >= 0
     && LADDER_HOW.indexOf(x.how) >= 0 && Number.isInteger(x.change) && isInt(x.at)).slice(0, 10).map(x => ({hero: x.hero, foeHero: x.foeHero, foe: x.foe, result: x.result, how: x.how, change: x.change, at: x.at})) : null;
-  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {})};
+  /* 016: the season these lines belong to, and the seasons this player ended among the first three; no `season` key from a server that has none */
+  const q = r.season, season = q && isInt(q.n) && isInt(q.to) && (q.from === null || isInt(q.from)) ? {n: q.n, from: q.from, to: q.to} : null;
+  if(you && season && Array.isArray(y.finishes)) you.finishes = y.finishes.filter(x => x && isInt(x.n) && isInt(x.rank) && x.rank >= 1 && x.rank <= 3).map(x => ({n: x.n, rank: x.rank}));
+  if(o.season != null && (!season || season.n !== o.season)) throw bad();
+  return {floor: r.floor, cap: r.cap, ladder: rows, recent, you, ...(mine ? {mine} : {}), ...(season ? {season} : {})};
 }
 
 /* ---- RECOVERY CODE (S4.3): a lost phone is not a lost player ---------------------------------------------------
