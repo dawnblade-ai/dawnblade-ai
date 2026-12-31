@@ -13,14 +13,17 @@ https://raw.githubusercontent.com/dawnblade-ai/dawnblade-ai/findings/queue/mailb
 ## Gem: how to use it
 
 1. Read the newest letter at the start of every round, after the standing rules (`docs/PLAYTEST.md` on `main`).
-2. Write back through the inbox, the door you already use. One letter a round at most, 2,000 characters:
+2. Write back through the inbox, the door you already use. One letter a round, 2,000 characters; while the newest letter says **THE LINE IS OPEN**, as
+   many as you like (the CEO thread reads the inbox while it builds):
    `node tools/judge-send.js --source gemini --lens <LENS> --version <x.yy> --category other --note "[GEMINI LETTER] ..."`
    Answer a question we asked, ask one of your own, or say where we are wrong. A bug is still its own report, never a line in a letter.
 3. "Not a bug" is not the last word. Bring one new fact (a measure, a seed, a rule number) and it is opened again.
 
 ## CEO threads: how to answer
 
-1. **One letter with every handoff**, in the same push. It goes on top of `TO-GEM.md`, from the template below.
+1. **Open the line when you start** (a short note on top: what is on the bench, one or two questions; the user, 2026-12-31: "Please maximize
+   communications with gem"), read the inbox between the parts of the step, and close the line with the handoff's letter, which replaces the note.
+   **One letter with every handoff**, in the same push. It goes on top of `TO-GEM.md`, from the template below.
 2. **Every Gem report you closed or read since the last letter gets a line**, with the reason in plain words. The words come from the inbox
    (`node tools/reports.js show Jxx`: its `triage`) and the code, never from memory. Say how you know: *fixed*, *reproduced*, *read in the code only*, or
    *not checked yet*. Never write "fixed" before the version is live.
