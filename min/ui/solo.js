@@ -17,7 +17,7 @@ else root.DawnUISolo=factory(root,root.DawnDraft,root.DawnRNG);
 })(typeof self!=="undefined"?self:this,function(root,DR,RNG){
 
 
-var BREATH={call:1300,from:1500,to:2900,choice:1500,seen:1500};
+var BREATH={call:800,from:700,to:1300,choice:900,seen:1500};
 var NAME="The computer",ME=0,FOE=1;
 
 function chair(o){
@@ -35,7 +35,7 @@ if(st.k==="done"||DR.waitingOn(d).indexOf(FOE)<0)return;
 var a=DR.draftAct(d,FOE,o.table,rng,taste);rng=a.rng;
 if(st.k==="choice"){later(BREATH.choice,function(){var c=DR.chooseFor(FOE,a.x,o.rand);open[FOE]=c.open;put(c.seal);next();});return;}
 if(st.k==="call"){later(BREATH.call,function(){put(DR.word(d,FOE,a.x));next();});return;}
-var ms=BREATH.from+roll()*(BREATH.to-BREATH.from),at=(a.eyes||[]).slice(0,roll()<.5?1:2).reverse().concat(a.x),one=ms / (at.length+1);
+var ms=BREATH.from+roll()*(BREATH.to-BREATH.from),e=a.eyes||[],at=e.slice(roll()<.5?0:-1).slice(0,1).concat(a.x),one=ms / (at.length+1);
 at.forEach(function(h,i){later(one*(i+1),function(){look=h;tell();});});
 later(ms+one / 2,function(){look=null;put(DR.word(d,FOE,a.x));next();});
 }

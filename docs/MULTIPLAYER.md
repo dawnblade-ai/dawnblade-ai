@@ -317,13 +317,13 @@ at once and your table comes off the list.
 **B8 as built (v9.81, 2026-12-31): the board a draft deserves, and a draft against the computer.** `ui/draft.js` + `ui/draft.css` (one board for a friend, a ranked game and the computer), `ui/solo.js` (the computer's chair and the page around it),
 `engine/draft.js` `tasteOf` and `eyes`. Drills: `test/solo.test.js`, `tools/ui-practice-drive.js`, `tools/ui-draft-drive.js`. **CEO** throughout; the user may overrule any of it.
 - **No ten marks.** The paper asked for a rail of ten marks for the order. Each side has its two bans and three heroes at the top instead: they ARE the ten marks, the next one to be filled glows in its owner's color, and what was said is seen where it
-  went (a hero flies there, a banned one is struck out). So no sentence says whose turn comes next, and the "how it works" line went.
+  went (a hero flies there, a banned one is struck out). So no sentence says whose turn comes next, and the "how it works" line went. The headline comes in anew with each part of the draft (J544: the step from bans to picks was the one that had to be read twice).
 - **The flip's four answers stand in two rows,** the draft and the game, because whoever takes one leaves the other row to the other player. What was called wears its owner's color.
 - **The choice is a duel:** their three over your three. Yours lights up when it is said, theirs when both are open, and the sit-down brings the two together once.
 - **The hero you mark while picking tells its class and life** in the grid's last free cells; nothing else explains a hero there.
 - **The computer has a taste** (`TASTE` 30): a small liking or dislike for every hero, drawn anew each evening, on top of the table's numbers. `node tools/drafts.js --taste` has what it costs (about one game in a hundred) and what it buys: without it the
   same three heroes are banned 99 evenings in 100, with it each about 30, and every hero gets played.
-- **The computer is a player like another.** Its words go through `reduce`, its secret choice is sealed before yours can be read (and does not hang on yours: a drill), and its eyes go over heroes it really weighed. It breathes 1.5 to 2.9 s a word, at the
+- **The computer is a player like another.** Its words go through `reduce`, its secret choice is sealed before yours can be read (and does not hang on yours: a drill), and its eyes go over heroes it really weighed. It breathes 0.7 to 1.3 s a word (v9.82; it was twice that for an hour, and Gemini, J544, found that a word past 1.5 s drags over twelve), at the
   player's own Computer speed; there is no clock for you.
 - **The game that comes of it** is an ordinary game against the computer (`ctx.kind` "draft"): the record keeps it, Rematch plays the same two again, "New draft" on the result starts over. The draft itself is stored nowhere.
 - **Where it lives:** Single player, a button beside Random. A table with a friend drafts by "Hero draft" on Create, since v9.56. On demand (`ui/lazy.js`, group "draft"): the first visit pays nothing.

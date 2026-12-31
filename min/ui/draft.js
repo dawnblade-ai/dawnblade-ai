@@ -14,6 +14,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/draft.js"));
 else root.DawnUIDraft=factory(root,root.DawnDraft);
@@ -115,7 +116,7 @@ return html`<button key=${x} class=${"dopt"+(on?" sel":"")+(whose==null?"":whose
 var M=root.DawnUIMenu;
 return html`<div class=${"scr dr-page"+(end?" end":"")} ref=${pg} data-b="draft" data-step=${step} data-mine=${mine?"1":"0"}><div class="frame">
     <div class="dtop"><${Side} d=${d} seat=${me} name="You"/>${left==null?html`<b class="dvs" aria-hidden="true">vs</b>`:html`<b class=${"dclock"+(mine?" on":"")+(left<=5&&mine?" low":"")+((away&&!rk)||lost?" still":"")} role="timer" aria-label=${left+" seconds"} data-b="draft-clock">${left}</b>`}<${Side} d=${d} seat=${1-me} name=${p.label||name} opp=${true}/></div>
-    <div class=${"dask"+(mine?" on":"")}><h1>${ask(d,me,name)}</h1><p class=${away||stuck||wh[0]?"warn":""} role="status" data-b="draft-said">${note}</p></div>
+    <div class=${"dask"+(mine?" on":"")}><h1 key=${st.k}>${ask(d,me,name)}</h1><p class=${away||stuck||wh[0]?"warn":""} role="status" data-b="draft-said">${note}</p></div>
     <div class="drbody">${call?html`<div class="dopts"><i class=${"dcoin "+(d.winner===me?"you":"opp")} aria-hidden="true"></i>${ROWS.map(function(r){return html`<div class="drow" role="group" aria-label=${r[0]}><h2>${r[0]}</h2>${r[1].map(opt)}</div>`;})}</div>`
 :end?html`<div class="dduel"><div class="dthree opp" role="group" aria-label=${"The heroes of "+inside(name)}>${their.map(function(h){return html`<div key=${h} class=${"dt hero foe"+shown(h,1-me)} role="img" aria-label=${nameOf(h)} data-b=${"foe-"+h} style=${"background-image:url("+cat.art(h)+")"}><span class="dtn">${label2(h)}</span></div>`;})}</div>
           <div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div></div>`

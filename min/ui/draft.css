@@ -117,10 +117,12 @@
 .stage.fl .f4.clash .half.o{animation:d-foe 380ms cubic-bezier(.3,0,.1,1)}
 .stage.fl .f4.clash .half.y{animation:d-you 380ms cubic-bezier(.3,0,.1,1)}
 .stage.fl .f4.clash .seam{animation:d-seam 520ms linear}
+.stage.fl .dask h1{animation:d-ask 340ms cubic-bezier(.2,1.3,.4,1)}
 .stage.fl .dcoin{animation:d-toss 700ms cubic-bezier(.2,.7,.3,1)}
 .stage.fl .dt.lit{animation:d-land 260ms cubic-bezier(.2,1.4,.4,1)}
 }
 @keyframes d-land{from{transform:scale(.7);opacity:.2}to{transform:none;opacity:1}}
+@keyframes d-ask{from{transform:scale(1.35);opacity:.1}to{transform:none;opacity:1}}
 @keyframes d-toss{from{transform:translateY(-40px) rotateX(1080deg) scale(.6);opacity:0}30%{opacity:1}to{transform:none}}
 @keyframes d-foe{from{transform:translateX(100%)}to{transform:none}}
 @keyframes d-you{from{transform:translateX(-100%)}to{transform:none}}

@@ -1,3 +1,8 @@
+## v9.82 — A livelier draft
+
+- **The computer drafts twice as fast,** about a second for each ban and pick, so that a whole draft keeps moving.
+- **When the bans are over and the picks begin,** the headline says so with a small jump. Both came from Gemini (J544), who was asked about the draft on the day it went out.
+
 ## v9.81 — Draft your hero
 
 - **A draft against the computer.** Single player, then Draft: a flip, two bans and three heroes each, then you both choose in secret who plays. The computer likes other heroes every evening. After the game, New draft starts another.

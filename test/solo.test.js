@@ -40,9 +40,9 @@ test("its eyes: on heroes that are still open, only while the word is its own, a
 
 test("a seed is an evening: the same twice, and another one is another; the computer breathes, and a rate of nought waits for nothing", () => {
   const a = evening(7).d, b = evening(7).d; assert.deepEqual(a.log, b.log); assert.deepEqual(DR.result(a), DR.result(b)); assert.ok(new Set([1, 2, 3, 4, 5, 6].map(s => JSON.stringify(evening(s, (d, can) => can[0]).d.log))).size >= 5);
-  const full = evening(7).ck.now, none = evening(7, null, null, { rate: 0 }).ck.now; assert.equal(none, 0); assert.ok(full > 6000 && full < 25000, "all its breaths together: " + full + " ms");
-  /* never longer than a person waits: no word of its own takes more than BREATH.to and half a look */
-  let last = 0, n = 0, worst = 0; evening(3, null, (net, ck) => { const d = net.draft(); if(d.log.length !== n){ if(d.log[d.log.length - 1].seat === 1) worst = Math.max(worst, ck.now - last); n = d.log.length; last = ck.now; } }); assert.ok(worst > 1000 && worst <= S.BREATH.to * 1.25, worst + " ms");
+  const full = evening(7).ck.now, none = evening(7, null, null, { rate: 0 }).ck.now; assert.equal(none, 0); assert.ok(full > 4000 && full < 12000, "all its breaths together: " + full + " ms");
+  /* never longer than a person waits (J544: past 1.5 s a word begins to drag), never at once */
+  let worst = 0; for(let s = 1; s <= 40; s++){ let last = 0, n = 0; evening(s, null, (net, ck) => { const d = net.draft(); if(d.log.length !== n){ if(d.log[d.log.length - 1].seat === 1) worst = Math.max(worst, ck.now - last); n = d.log.length; last = ck.now; } }); } assert.ok(worst > 500 && worst <= 1550, worst + " ms");
 });
 
 test("out of turn, twice, or not open: refused, and nothing changes; a page that is left leaves no clock behind", () => {

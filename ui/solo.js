@@ -7,7 +7,7 @@
                                                             on(f) · eyes() (the hero the computer is looking at, or null) · dispose()
 
    THE COMPUTER IS A PLAYER LIKE ANOTHER: it speaks through `reduce`, seals its secret choice before it can see yours, and knows what its seat may know
-   (engine/draft.js `draftAct`). It takes a breath before each word and its eyes go over a hero or two that it really weighed. `rate`: 1 at the standard
+   (engine/draft.js `draftAct`). It takes a breath before each word, and its eyes rest on a hero that it really weighed before they rest on the one it takes. `rate`: 1 at the standard
    speed, 0 for a drive (nothing is waited for). Every seed is another evening: who wins the flip, what the computer likes (`tasteOf`), what it says.
    No clock: alone, nobody is kept waiting. Nothing of a practice draft is stored; the game that comes of it is a game against the computer like any other.
    ============================================================ */
@@ -16,8 +16,8 @@
   else root.DawnUISolo = factory(root, root.DawnDraft, root.DawnRNG);
 })(typeof self !== "undefined" ? self : this, function(root, DR, RNG){
 
-/* ms: a call; a ban or a pick, from .. to; what each look takes; the secret choice; both choices seen before the page goes on (**CEO**) */
-var BREATH = {call: 1300, from: 1500, to: 2900, choice: 1500, seen: 1500};
+/* ms: a call; a ban or a pick, from .. to; the secret choice; both choices seen before the page goes on (**CEO**; J544: past 1.5 s a word drags over twelve, at once it is a machine) */
+var BREATH = {call: 800, from: 700, to: 1300, choice: 900, seen: 1500};
 var NAME = "The computer", ME = 0, FOE = 1;
 
 function chair(o){
@@ -35,7 +35,7 @@ function chair(o){
     var a = DR.draftAct(d, FOE, o.table, rng, taste); rng = a.rng;
     if(st.k === "choice"){ later(BREATH.choice, function(){ var c = DR.chooseFor(FOE, a.x, o.rand); open[FOE] = c.open; put(c.seal); next(); }); return; }
     if(st.k === "call"){ later(BREATH.call, function(){ put(DR.word(d, FOE, a.x)); next(); }); return; }
-    var ms = BREATH.from + roll() * (BREATH.to - BREATH.from), at = (a.eyes || []).slice(0, roll() < .5 ? 1 : 2).reverse().concat(a.x), one = ms / (at.length + 1);
+    var ms = BREATH.from + roll() * (BREATH.to - BREATH.from), e = a.eyes || [], at = e.slice(roll() < .5 ? 0 : -1).slice(0, 1).concat(a.x), one = ms / (at.length + 1);
     at.forEach(function(h, i){ later(one * (i + 1), function(){ look = h; tell(); }); });
     later(ms + one / 2, function(){ look = null; put(DR.word(d, FOE, a.x)); next(); });
   }
