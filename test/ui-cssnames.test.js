@@ -8,8 +8,9 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path");
 const UI = path.join(__dirname, "..", "ui");
 const LAYOUT = /(?:^|[;\s])(?:position|transform|top|left|right|bottom|width|height|display|pointer-events|animation)\s*:/;
-/* shared on purpose: `.cd` is the card itself and `.pile` the pile sheet, both based in one sheet and refined in others; `.gl` is one glyph */
-const SHARED = new Set(["cd", "pile", "gl"]);
+/* shared on purpose: `.cd` is the card itself and `.pile` the pile sheet, both based in one sheet and refined in others; `.gl` is one glyph;
+   `.hz` is a card printed sideways, lying on its side on whatever screen draws it (J527; every place measured by tools/ui-split-drive.js) */
+const SHARED = new Set(["cd", "pile", "gl", "hz"]);
 function clashes(sheets){
   const bare = {}, mod = {}, out = [];
   for(const [f, src] of Object.entries(sheets)) for(const m of src.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)) for(const s of m[1].split(",").map(x => x.trim())){

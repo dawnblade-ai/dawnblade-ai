@@ -51,7 +51,7 @@ function freshSeat(){
 function freshCell(){ return {sent: 0, through: 0, blocked: 0, prevented: 0, past: 0, ally: 0}; }
 
 /* a card as the sheet draws it */
-function faceOf(c){ return {name: plain(c.name), pitch: c.pitch | 0, img: c.img || c.dbImg || null}; }
+function faceOf(c){ return Object.assign({name: plain(c.name), pitch: c.pitch | 0, img: c.img || c.dbImg || null}, c.hz ? {hz: true} : null); }
 
 function count(rec, env, start){
   env = env || root;

@@ -13,7 +13,7 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIArt=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var LANES=6;
 var keep=new Map();
@@ -51,7 +51,7 @@ return out;
 }
 
 function pump(env){
-while(busy < LANES&&queue.length){
+while(busy<LANES&&queue.length){
 (function(u){
 var rec=keep.get(u),im=new env.Image(),done=function(ok){if(rec.done)return;rec.done=true;rec.ok=ok;busy--;subs.slice().forEach(function(f){f();});pump(env);};
 busy++;rec.im=im;im.decoding="async";
@@ -63,11 +63,11 @@ im.src=u;
 }
 
 function load(env,urls,lite){
-if(!env||typeof env.Image !=="function")return 0;
+if(!env||typeof env.Image!=="function")return 0;
 var fresh=(urls||[]).filter(function(u){var r=u&&keep.get(u);return u&&(!r||(!lite&&r.lite));});
 fresh.forEach(function(u){var r=keep.get(u);if(r&&!r.done&&r.im)r.lite=false;else keep.set(u,{im:null,ok:false,done:false,lite:!!lite});});
-if(!lite)queue=queue.filter(function(u){return fresh.indexOf(u)< 0;});
-var go=fresh.filter(function(u){return !keep.get(u).im;});
+if(!lite)queue=queue.filter(function(u){return fresh.indexOf(u)<0;});
+var go=fresh.filter(function(u){return!keep.get(u).im;});
 queue=lite?queue.concat(go):go.concat(queue);
 pump(env);
 return fresh.length;
@@ -79,7 +79,7 @@ function progress(urls){var n=0;urls.forEach(function(u){var r=keep.get(u);if(r&
 
 function warm(env,db,builds,heroes){try{return load(env,urlsOf(db,builds,heroes));}catch(e){return 0;}}
 
-function onChange(f){subs.push(f);return function(){subs=subs.filter(function(x){return x !==f;});};}
+function onChange(f){subs.push(f);return function(){subs=subs.filter(function(x){return x!==f;});};}
 
-return{urlsOf:urlsOf,tokensNamed:tokensNamed,load:load,warm:warm,progress:progress,stock:stock,stop:stop,onChange:onChange,LANES:LANES,waiting:function(){return queue.length + busy;}};
+return{urlsOf:urlsOf,tokensNamed:tokensNamed,load:load,warm:warm,progress:progress,stock:stock,stop:stop,onChange:onChange,LANES:LANES,waiting:function(){return queue.length+busy;}};
 });

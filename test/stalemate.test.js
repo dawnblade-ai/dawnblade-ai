@@ -175,10 +175,7 @@ test("the draw is said plainly, in words with no identifiers, and every reader h
   const W = require("../engine/wire.js");
   assert.deepEqual(W.decode(W.encode(end)).over, {winner: null, how: "stalemate"});
   assert.deepEqual(W.decode(W.encode(end)).still, end.still, "the tracker rides the wire");
-  /* and the trainer-shaped flat state the sides layer converts keeps the tracker */
-  const SD = require("../engine/sides.js");
-  assert.ok(SD.GAME_KEYS.includes("still"), "the tracker is a registered game key");
-  assert.deepEqual(SD.toSides(SD.fromSides(end)).still, end.still, "and survives the flat round trip");
+  assert.ok(require("../engine/sides.js").GAME_KEYS.includes("still"), "the tracker is a registered game key");
 });
 
 /* What the page says of a draw is driven where it is drawn: `resultOf` and the one last beat in test/ui-announce.test.js, "a draw is not a win for the

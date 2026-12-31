@@ -39,7 +39,7 @@
    `makeEffects(ctx)` takes the trainer closures the bodies reach
    for. They are listed explicitly rather than passed as a bag so
    that adding a dependency is a deliberate edit — the same
-   discipline the bridge and P_MAP keep one layer up, and
+   discipline sides.js's field lists keep, and
    test/effects.test.js fails if the trainer’s literal drifts.
    ============================================================ */
 (function(root, factory){
@@ -6138,7 +6138,7 @@ function makeEffects(ctx){
       let boostAfter = null;
       if(isBoostPlay(n, card)){
         const top = act(n).deck[0];
-        actMut(n).deck = act(n).deck.slice(1); actMut(n).banish = [...act(n).banish, top];
+        actMut(n).deck = act(n).deck.slice(1); actMut(n).banish = [top, ...act(n).banish];   /* newest first, as every pile but pitch is filed */
         n.boostChain = (n.boostChain||0)+1;
         const mech = P.boostPays(top);
         if(mech) ga = true;
@@ -9918,7 +9918,7 @@ function makeEffects(ctx){
        loudest error, and ours rather than a caught one. */
     if(n._soulSelf){ delete n._soulSelf;
       if(total>0){ n = liftSelf(n, pc);
-        actMut(n).soul = [...act(n).soul, pc]; actMut(n).hist = P.soulPutNote(act(n).hist, [pc]);
+        actMut(n).soul = [pc, ...act(n).soul]; actMut(n).hist = P.soulPutNote(act(n).hist, [pc]);
         n = L(n, `${pc.name} ascends to the soul.`); n = soulEntered(n, [pc]); }
     }
     n.featured = {card:{name:pc.name,img:pc.img,dbImg:pc.dbImg,pitch:0}, chip:`LINK ${n.chain.length} — ${total} DMG`};

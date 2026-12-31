@@ -1,3 +1,11 @@
+## v9.79 — Split cards lie down
+
+- **A split card lies on its side everywhere but in your hand** (J527, a player), so both halves read left to right: in the middle of the table, in a block, on the mats, in a pile, held up to read, in the deck list and in Look back.
+- **The graveyard shows its newest card on top**, and its pile lists the newest first. So do the banished zone and the soul. The two boards had been showing the oldest one.
+- **With a friend, an open Sideboard is waited for** (J530). When the seats are called while you are still choosing, nothing is dealt until you tap Done; both phones say who is waited for. In a ranked game you have 30 seconds.
+- **Card text in the hero grid and the Sideboard** says "life", not a code. A sideboard picture that failed once no longer hides the next one (J529), and a board that names no equipment is dealt a legal one (J528). J528 to J530 were found by Gemini.
+- Lighter: unused code from earlier versions is gone.
+
 ## v9.78 — Small repairs
 
 - **Restoring a backup** brings your saved game back even when a broken one was in its place (J400).

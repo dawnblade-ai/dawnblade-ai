@@ -28,31 +28,31 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory();
 else root.DawnUISettle=factory();
-})(typeof self !=="undefined"?self:this,function(){
+})(typeof self!=="undefined"?self:this,function(){
 
 function line(x){
-const{srv,seat,L,fault,emit}=x,foe=1 - seat;
+const{srv,seat,L,fault,emit}=x,foe=1-seat;
 const J={every:1000,slack:10,step:15000,belt:90000,blind:45000,slept:15000,limit:null,soon:3000,back:25000,lag:10000,tell:5000,...(x.tune||{})};
 let pinning=false,verifying=false,verified=false,dead=false,recT=null,clmT=null;
-const seedC=()=> seat===0?x.lob().seedC:undefined;
+const seedC=()=>seat===0?x.lob().seedC:undefined;
 
 
 function pin(k,then){
 if(pinning||dead)return;
 pinning=true;
-Promise.resolve(x.words?x.words():undefined).then(ws=> srv.commit(k.msg.c,seedC(),k.msg.pk,x.lob().heroes,ws)).then(r=>{
+Promise.resolve(x.words?x.words():undefined).then(ws=>srv.commit(k.msg.c,seedC(),k.msg.pk,x.lob().heroes,ws)).then(r=>{
 if(dead)return;
 if(r.result)return x.settled(r);
-if(!r.ok)return fault(k.msg.pk?"The server would not take this seat's deck commitment (" + r.refused + ") — leave and look for another game."
+if(!r.ok)return fault(k.msg.pk?"The server would not take this seat's deck commitment ("+r.refused+") — leave and look for another game."
 :"This browser cannot sign a ranked game. Open Dawnblade in Safari or Chrome and look for another game.");
 then();
-},e=>{if(dead)return;pinning=false;setTimeout(()=> pin(k,then),2000);});
+},e=>{if(dead)return;pinning=false;setTimeout(()=>pin(k,then),2000);});
 }
 
 function verify(then){
 if(verifying||verified||dead)return;
 const lob=x.lob();
-const same=c=> !!c&&c.seedC===lob.seedC&&[0,1].every(i=> c.deckCs[i]===lob.deckCs[i]&&!!c.pks&&c.pks[i]===lob.pks[i]&&!!c.heroes&&c.heroes[i]===lob.heroes[i]);
+const same=c=>!!c&&c.seedC===lob.seedC&&[0,1].every(i=>c.deckCs[i]===lob.deckCs[i]&&!!c.pks&&c.pks[i]===lob.pks[i]&&!!c.heroes&&c.heroes[i]===lob.heroes[i]);
 
 if(same(srv.lean().commits)){verified=true;return then();}
 verifying=true;
@@ -63,7 +63,7 @@ if(r.ok&&same(srv.lean().commits)){verified=true;return then();}
 
 verifying=true;
 Promise.resolve(x.accuse&&x.accuse()).then(()=>{if(!dead&&!done)fault("The other phone showed this table a deck the server never saw — this ranked game cannot be played. Leave and look for another.");});
-},e=>{verifying=false;if(!dead)setTimeout(()=> verify(then),2000);});
+},e=>{verifying=false;if(!dead)setTimeout(()=>verify(then),2000);});
 }
 
 
@@ -74,7 +74,7 @@ srv.submit(rec,check).then(r=>{
 if(dead)return;
 if(r.ok&&r.waiting){
 const left=Number.isFinite(r.wait)?Math.max(0,r.wait):120000,soon=[2000,4000,8000][tries];
-recT=setTimeout(()=>{recT=null;record(rec,tries + 1,check);},soon !=null&&soon < left?soon:left + 500);
+recT=setTimeout(()=>{recT=null;record(rec,tries+1,check);},soon!=null&&soon<left?soon:left+500);
 return emit({t:"record",state:"waiting"});
 }
 emit(r.ok?{t:"record",state:r.disputed?"disputed":"settled"}:{t:"record",state:"refused",why:r.refused});
@@ -94,7 +94,7 @@ return told=true;
 }
 let claiming=false,claimed=-1;
 function claim(now){
-if(!told&&x.dealt){first().then(ok=>{if(ok)claim(now);},()=>{claiming=false;rest(5000);if(!dead&&!done)setTimeout(()=> claim(now),5000);});return;}
+if(!told&&x.dealt){first().then(ok=>{if(ok)claim(now);},()=>{claiming=false;rest(5000);if(!dead&&!done)setTimeout(()=>claim(now),5000);});return;}
 const sess=x.sess();
 if(dead||done||!srv.claim||!sess)return;
 const g=sess.state();
@@ -107,7 +107,7 @@ srv.claim(half,g&&Number.isInteger(g.turn)?g.turn:0).then(r=>{
 if(dead||done)return;
 if(r.ok&&r.waiting){
 if(clmT)clearTimeout(clmT);
-clmT=setTimeout(()=>{clmT=null;claim(now);},Math.max(0,Number.isFinite(r.wait)?r.wait:120000)+ 500);
+clmT=setTimeout(()=>{clmT=null;claim(now);},Math.max(0,Number.isFinite(r.wait)?r.wait:120000)+500);
 return emit({t:"record",state:"waiting",claim:true,wait:r.wait});
 }
 if(r.ok&&!r.result&&!r.disputed){claiming=false;saidLeft=null;court=null;return void ask();}
@@ -120,13 +120,13 @@ emit({t:"record",state:"refused",why:r.refused,claim:true});
 
 let done=false,court=null,asking=false,again=false,notBefore=0,beat=null,offPoke=null,lastBeat=0,askedAt=0,stepAt=null,saidLeft=null;
 let back=!!x.back,idleAt=null,idleUp=false,idles={n:-1,k:0},retold=0,short=false,shownAt=-1,eager=-1;
-const rest=ms=>{notBefore=Math.max(notBefore,Date.now()+ ms);};
+const rest=ms=>{notBefore=Math.max(notBefore,Date.now()+ms);};
 function finish(r){if(done)return;done=true;halt();emit({t:"record",state:r.disputed?"disputed":"settled",claim:true});}
 function halt(){if(beat){clearInterval(beat);beat=null;}if(offPoke){offPoke();offPoke=null;}if(clmT){clearTimeout(clmT);clmT=null;}}
 
-const allowed=c=> J.limit !=null?J.limit:x.K.most(c);
+const allowed=c=>J.limit!=null?J.limit:x.K.most(c);
 
-const mineLeft=(c,secs)=> !c||!c.now||c.now.seat !==seat?0:Math.max(0,Math.ceil(allowed(c)- secs));
+const mineLeft=(c,secs)=>!c||!c.now||c.now.seat!==seat?0:Math.max(0,Math.ceil(allowed(c)-secs));
 async function ask(word){
 if(dead||done||!srv.call)return;
 if(asking){again=true;return;}
@@ -148,12 +148,12 @@ const was=court&&court.on;
 if(r.court)court={...r.court,at:Date.now()};
 if(!r.ok)rest(r.court?3000:30000);
 if(r.early)rest(r.early);
-if(court&&court.on !==was)emit({t:"judge",on:court.on,left:court.left,grace:court.grace});
+if(court&&court.on!==was)emit({t:"judge",on:court.on,left:court.left,grace:court.grace});
 if(claiming){if(r.claimed&&!r.claimed[seat])claiming=false;else return;}
 const why=r.foe?sess.hear(r.foe):null;
 if(why)emit({t:"judge-parted",why});
 
-if(why||r.stands)short=r.stands?r.stands.n > sess.seq():true;
+if(why||r.stands)short=r.stands?r.stands.n>sess.seq():true;
 if(!(r.recorded&&r.recorded[seat])&&(why||r.parted||(r.claimed&&r.claimed[foe])))return claim(true);
 if(court&&court.on===seat)Promise.resolve().then(look);
 }
@@ -165,14 +165,14 @@ function lone(sess,now){
 const st=sess.status(),up=x.up();
 if(st==="ready"){idleAt=null;back=short=false;return;}
 if(st==="diverged"||short)return;
-if(idleAt==null||up !==idleUp){idleAt=now;idleUp=up;retold=0;}
-const run=now - idleAt,sure=court&&court.on===seat&&court.n===sess.seq()&&!up,wait=sure?0:up?J.lag:back?J.back:J.soon;
-if(run >=wait){if(idles.n !==sess.seq())idles={n:sess.seq(),k:0};if(sess.alone(++idles.k >=3)){idleAt=null;back=false;}return;}
-if(back&&!up&&retold <(run >=wait - J.tell?2:run >=J.soon?1:0)){retold++;ask({});}
+if(idleAt==null||up!==idleUp){idleAt=now;idleUp=up;retold=0;}
+const run=now-idleAt,sure=court&&court.on===seat&&court.n===sess.seq()&&!up,wait=sure?0:up?J.lag:back?J.back:J.soon;
+if(run>=wait){if(idles.n!==sess.seq())idles={n:sess.seq(),k:0};if(sess.alone(++idles.k>=3)){idleAt=null;back=false;}return;}
+if(back&&!up&&retold<(run>=wait-J.tell?2:run>=J.soon?1:0)){retold++;ask({});}
 }
 function look(){
 if(dead||done||asking)return;
-const sess=x.sess(),now=Date.now(),slept=lastBeat&&now - lastBeat > J.slept;
+const sess=x.sess(),now=Date.now(),slept=lastBeat&&now-lastBeat>J.slept;
 if(!sess||!sess.stand)return;
 if(claiming){if((sess.state()||{}).over||sess.seq()===claimed)return;claiming=false;if(clmT){clearTimeout(clmT);clmT=null;}}
 lastBeat=now;
@@ -180,28 +180,28 @@ if(slept)return void ask();
 lone(sess,now);if(asking)return;
 const g=sess.state(),c=sess.clock(),on=c&&c.now?c.now.seat:null,ms=sess.ms(),out=on===seat&&sess.pending();
 stepAt=out?stepAt||now:null;
-if(now < notBefore)return;
+if(now<notBefore)return;
 if(court&&court.on===seat){
-const moved=sess.seq()> court.n||(out&&sess.seq()===court.n);
+const moved=sess.seq()>court.n||(out&&sess.seq()===court.n);
 if(!moved&&saidLeft===court.n)return;
 if(!moved)saidLeft=court.n;
 return void ask({left:moved?0:mineLeft(c,ms / 1000),call:moved&&!!out});
 }
 if(!g||g.over||on==null)return;
 if(court&&court.on===foe){
-if(sess.seq()> court.n)return void ask({});
-if(now - court.at >=court.left + court.grace + 500)ask();
+if(sess.seq()>court.n)return void ask({});
+if(now-court.at>=court.left+court.grace+500)ask();
 return;
 }
-if(stepAt&&!x.up()&&now - stepAt >=J.soon&&eager !==sess.seq()){eager=sess.seq();return void ask({});}
-if(on===foe?ms >=(allowed(c)+ J.slack)* 1000:stepAt&&now - stepAt >=J.step)return void ask({call:true});
+if(stepAt&&!x.up()&&now-stepAt>=J.soon&&eager!==sess.seq()){eager=sess.seq();return void ask({});}
+if(on===foe?ms>=(allowed(c)+J.slack)*1000:stepAt&&now-stepAt>=J.step)return void ask({call:true});
 const belt=srv.listening&&srv.listening()?J.belt:J.blind;
-if(ms >=belt&&now - askedAt >=belt)ask();
+if(ms>=belt&&now-askedAt>=belt)ask();
 }
 
-const poked=()=>{const s=x.sess();ask(s&&!x.up()&&shownAt !==s.seq()?{}:undefined);};
+const poked=()=>{const s=x.sess();ask(s&&!x.up()&&shownAt!==s.seq()?{}:undefined);};
 function watch(){if(dead||beat||!srv.call)return;offPoke=srv.onPoke?srv.onPoke(poked):null;beat=setInterval(look,J.every);if(beat.unref)beat.unref();}
-return{pin,verify,verified:()=> verified,record,claim,watch,court:()=> court,heard:r=>{const s=x.sess();if(s&&!dead)heard(s,r);},
+return{pin,verify,verified:()=>verified,record,claim,watch,court:()=>court,heard:r=>{const s=x.sess();if(s&&!dead)heard(s,r);},
 stop(){dead=true;if(recT){clearTimeout(recT);recT=null;}halt();}};
 }
 return{line};

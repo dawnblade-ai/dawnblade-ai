@@ -119,8 +119,6 @@ const KW_PREFIX = new Set(["lightning flow", "solflare"]);
       with a blue color strip is considered blue." */
 const COLOR_PITCH = {red: 1, yellow: 2, blue: 3};
 const KW_VOCAB = new RegExp("^(?:" + KW_VOCAB_SRC + ")$", "i");
-const hasGA = c => (c.kw||[]).some(k=>/go again/i.test(k)) || /\bgo again\b/i.test(c.tx||"");
-const arcaneDmg = c => { const m=(c.tx||"").match(/deals? (\d+) arcane damage/i); return m?+m[1]:null; };
 
 const NWORD = {a:1,an:1,one:1,two:2,three:3,four:4};
 const num = w => NWORD[w] || parseInt(w,10) || 1;
@@ -9941,7 +9939,7 @@ function splitHalves(c){
        Go again is on the TOP half only — copying the list to both halves
        hands the instant half a keyword it does not print, which is the
        most valuable keyword in the game to get wrong. Left empty, so
-       `hasGA` and friends read the half's own text. */
+       `hasKw` and friends read the half's own text. */
     kw: [],
     pitch: c.pitch, cost: c.cost, def: c.def, power: c.power,
     uid: c.uid, _half: i, _of: c.name
@@ -11770,7 +11768,7 @@ function arcAnyTarget(c){
   try { return (fxParse(c).ops || []).some(o => o && o[0] === "arcane" && o[2] === "any"); } catch(e){ return false; }
 }
 
-return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeapon, hasGA, arcaneDmg, num, clean, optFilter,
+return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeapon, num, clean, optFilter,
   PER_COUNT, DEF_PER, perCountKey, chainHits, pickSubject, attackQual, markRed, costCtx, qualMatches, abWindow, defCap, defCounts, defCapWhy, defCapRxWhy, isBlockCard,
         nextTurnTax, nextTurnDebuff, nextTurnHas, nextTurnBars, qualLabel, qualColour, CLASS_TALENT_WORDS, attackTail, isSplit, splitHalves, splitFx, splitCostsAP, isNonAtkActionCard, isActionCard, costOffFor, heaveOf,
         classifyClause, fxParse, fxReset, playableFromZone, playZoneWhy, addCostWhy, isArrowCard, boostPays, playsAsInstant, asInstantCond, asInstantMet, arcAmount, parseHeroPower, parseHandAbility, runeRed, boardRed, effCost, isActivation, isActionPaid, costTaxes, handAbilityTax,

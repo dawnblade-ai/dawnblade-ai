@@ -119,7 +119,7 @@ function beatsFor(step, viewer, view){
       var extras = (l.pitched || []).map(function(c){ return {card: c, name: c.name, pitch: c.pitch | 0}; });
       if(own && extras.length) out.push({kind: "pitch", own: true, seat: l.seat, cards: extras.map(function(e){ return e.card; }), line: l});
       out.push({kind: "play", own: own, seat: l.seat, line: l, card: l.card, extras: own ? [] : extras, attack: l.k === "attack",
-                reaction: reaction, dest: "chain", back: !l.card,
+                reaction: reaction, dest: "chain", lone: l.k !== "attack" && !next.pend, back: !l.card,
                 /* a permanent is not played again to attack: "SWINGS FOR 3 · WITH TITAN'S FIST" (l.used, v8.99) */
                 slab: {label: nm(l.seat) + " · " + small, line: (l.used && l.k === "attack" ? "WITH" : verb) + " " + upper(String(l.head).replace(/ — (?:hero power|ability)$/i, "")), seat: l.seat}});
       if(l.k === "attack" && l.ga) out.push({kind: "goagain", seat: l.seat, line: l});
@@ -218,6 +218,14 @@ function rank(b){ return {draw: 7, turn: 8, ko: 6, change: 5}[b.kind] || 0; }
    the controller: descriptors -> DOM clones + director beats
    ============================================================ */
 var poseOf = function(r, k){ return {x: r.x, y: r.y, s: (r.w / CARD_W) * (k || 1)}; };
+var LONE_TOP = 14;   /* ui/table.css .atk.lone .cd.hz: a sideways card stands under the step's word, clear of the priority band */
+/* a card printed sideways lies on its side wherever it is not in a hand (J527): the same clone, turned a quarter on its way there, across the middle of the box
+   `r`, or `w` wide from the top of it and inside the `W` of the screen (the big look, the centre). Every other card: its pose as ever */
+var laid = function(card, r, w, W){
+  if(!card || !card.hz) return poseOf(r);
+  var h = (w || r.w) * CARD_W / CARD_H, x = r.x + (r.w - (w || r.w)) / 2;
+  return {x: w ? Math.max(12, Math.min(W - 12 - w, x)) : x, y: w ? r.y + h : r.y + (r.h + h) / 2, s: h / CARD_W, r: -90};
+};
 
 /* a default table, in the layer's own pixel space, for a lab or a table that has not measured yet.
    The real table passes `layout.rect(place, arg)` from its cached slot rectangles (MOTION 1.4). */
@@ -281,6 +289,15 @@ function createAnnouncer(o){
     return all;
   }
   function drop(c){ if(c && c.el && c.el.parentNode) c.el.parentNode.removeChild(c.el); var i = cards.indexOf(c && c.el); if(i >= 0) cards.splice(i, 1); }
+  /* the big look: a sideways card takes the width of the screen, or the look's own where the cards that paid stand beside it */
+  var across = function(){ return layer && layer.clientWidth || size.w; };
+  function lookOf(card, xs){ var r = layout.rect("glimpse"), W = across(); return laid(card, r, xs && xs.length ? 0 : Math.min(W - 24, r.h * 1.16), W); }
+  /* where a card comes to stand at the centre. With no attack there it stands in the middle (.atk.lone), a sideways one as wide as an attack is tall */
+  function slotOf(d){
+    var r = layout.rect(d.dest || "chain", d.seat), W = across(), up = d.card && d.card.hz ? LONE_TOP : 0;
+    if(d.lone && r.x > -1000) r = {x: (W - r.w) / 2, y: r.y + up, w: r.w, h: r.h};
+    return r.x > -1000 ? laid(d.card, r, r.h, W) : poseOf(r);
+  }
   function hide(card, on){ if(o.onHide && card && card.uid != null) o.onHide(card.uid, on); }
   function land(d){ if(o.onLand) o.onLand(d); }
   /* THE WORDS GO UP AS THE BEAT BEGINS (a hit's as it lands, a change of the board's when its picture is over), and the big card finds its place under what is still up there: asked at that
@@ -297,9 +314,9 @@ function createAnnouncer(o){
         pile.over(fit.rows);
         if(!fit.rows && pile.tall() > rm.head) fit = N.roomFor(Object.assign(rm, {n: 1, head: pile.tall(), solo: true}));
         layout.under = fit.rows || rm.solo ? fit : null; layout.extras = (b.extras || []).length;
-        var g = poseOf(layout.rect("glimpse"));
+        var g = lookOf(d.card, b.extras);
         if(b.pose.back === b.pose.glimpse) b.pose.back = g;
-        b.pose.glimpse = g; (b.extras || []).forEach(function(e, i){ e.glimpse = poseOf(layout.rect("small", i)); });
+        b.pose.glimpse = g; (b.extras || []).forEach(function(e, i){ e.glimpse = laid((d.extras[i] || {}).card, layout.rect("small", i)); });
         layout.under = null; layout.extras = ex;
       }
       if(was) was.call(b, x);
@@ -314,21 +331,21 @@ function createAnnouncer(o){
     var R = layout.rect, seat = d.seat;
     switch(d.kind){
       case "play": {
-        var gl = poseOf(R("glimpse")), dest = poseOf(R(d.dest || "chain", seat));
+        var gl = lookOf(d.card, d.own ? null : d.extras), dest = slotOf(d);
         if(d.own){
           var fromR = d.card ? R("hand", d.card) : R("deck", seat), c = clone(d.card);
           var b = {kind: d.reaction ? "reaction" : "play", attack: !!d.attack, reaction: !!d.reaction, els: {card: c && c.el, back: c && c.back},
-            pose: {from: poseOf(fromR), glimpse: d.reaction ? poseOf(R("chain")) : gl, slot: dest}, reveal: false,
+            pose: {from: poseOf(fromR), glimpse: d.reaction ? dest : gl, slot: dest}, reveal: false,
             begin: function(){ hide(d.card, true); if(c) c.el.style.opacity = "1"; },
             commit: function(){ drop(c); hide(d.card, false); land(d); }};
           var rb = readyOf([c]); if(rb) b.ready = rb;
           return [b];
         }
-        var cc = clone(d.card, {faceDown: !d.card}), xs = (d.extras || []).map(function(x, i){ return {c: clone(x.card, {pitch: x.pitch}), x: x, i: i}; });
+        var cc = clone(d.card, {faceDown: !d.card}), xs = (d.extras || []).map(function(x, i){ return {c: clone(x.card, {pitch: x.pitch}), x: x, card: x.card, i: i}; });
         var els = {card: cc && cc.el, back: d.card ? cc && cc.back : null, scrim: q("scrim")};
         xs.forEach(function(e){ els["x" + e.i] = e.c && e.c.el; });
         var an = {kind: "announce", reaction: !!d.reaction, side: "left", reveal: !!d.card, els: els,
-          extras: xs.map(function(e){ var r = R("small", e.i); return {from: poseOf(R("oppHand")), glimpse: poseOf(r), to: poseOf(R("pile", seat))}; }),
+          extras: xs.map(function(e){ return {from: poseOf(R("oppHand")), glimpse: laid(e.card, R("small", e.i)), to: poseOf(R("pile", seat))}; }),
           pose: {back: poseOf(R("oppHand", seat), 1), glimpse: gl, dest: dest},
           begin: function(){ live(true); if(cc) cc.el.style.opacity = "1"; xs.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
           commit: function(){ live(false); drop(cc); xs.forEach(function(e){ drop(e.c); }); land(d); }};
@@ -336,12 +353,12 @@ function createAnnouncer(o){
         return [an];
       }
       case "note": {
-        var first = d.card ? clone(d.card) : null, xs2 = (d.extras || []).map(function(x, i){ return {c: clone(x.card, {pitch: x.pitch}), i: i}; });
+        var first = d.card ? clone(d.card) : null, xs2 = (d.extras || []).map(function(x, i){ return {c: clone(x.card, {pitch: x.pitch}), card: x.card, i: i}; });
         var els2 = {card: first && first.el, back: first && first.back, scrim: q("scrim")};
         if(first) first.back.style.opacity = "0";
         xs2.forEach(function(e){ els2["x" + e.i] = e.c && e.c.el; });
-        var nb = {kind: "announce", side: "left", reveal: !!d.card, els: els2, extras: xs2.map(function(e){ return {from: poseOf(R("oppHand")), glimpse: poseOf(R("small", e.i)), to: poseOf(R("wall", seat, e.i + 1))}; }),
-          pose: {back: poseOf(R("oppHand", seat)), glimpse: poseOf(R("glimpse")), dest: poseOf(R("wall", seat, 0))},
+        var nb = {kind: "announce", side: "left", reveal: !!d.card, els: els2, extras: xs2.map(function(e){ return {from: poseOf(R("oppHand")), glimpse: laid(e.card, R("small", e.i)), to: laid(e.card, R("wall", seat, e.i + 1))}; }),
+          pose: {back: poseOf(R("oppHand", seat)), glimpse: lookOf(d.card, xs2), dest: laid(d.card, R("wall", seat, 0))},
           begin: function(){ live(true); if(first) first.el.style.opacity = "1"; xs2.forEach(function(e){ if(e.c) e.c.el.style.opacity = "1"; }); },
           commit: function(){ live(false); drop(first); xs2.forEach(function(e){ drop(e.c); }); }};
         var rn = readyOf([first].concat(xs2.map(function(e){ return e.c; }))); if(rn) nb.ready = rn;
@@ -350,7 +367,7 @@ function createAnnouncer(o){
       case "effect": {
         var fc = d.card ? clone(d.card) : null;
         if(fc) fc.back.style.opacity = "0";
-        var eg = poseOf(R("glimpse")), eb = {kind: "announce", side: "left", reveal: !!d.card, look: !!d.look, fadeOut: !!d.stays, els: {card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
+        var eg = lookOf(d.card), eb = {kind: "announce", side: "left", reveal: !!d.card, look: !!d.look, fadeOut: !!d.stays, els: {card: fc && fc.el, back: fc && fc.back, scrim: q("scrim")}, extras: [],
           pose: {back: eg, glimpse: eg, dest: poseOf(R("chain"), .6)},
           begin: function(){ live(true); if(fc) fc.el.style.opacity = "1"; },
           commit: function(){ live(false); drop(fc); }};
@@ -378,7 +395,7 @@ function createAnnouncer(o){
       case "block": {
         var bs = (d.cards || []).map(function(c, i){ return {card: c, c: clone(c), i: i}; }), els4 = {total: elOf("total", seat)};
         bs.forEach(function(e){ els4["b" + e.i] = e.c.el; els4["n" + e.i] = elOf("defNum", e.i); });
-        return [{kind: "block", els: els4, blockers: bs.map(function(e){ return {from: poseOf(d.own ? R("hand", e.card, e.i) : R("oppHand", seat)), to: poseOf(R("wall", seat, e.i))}; }),
+        return [{kind: "block", els: els4, blockers: bs.map(function(e){ return {from: poseOf(d.own ? R("hand", e.card, e.i) : R("oppHand", seat)), to: laid(e.card, R("wall", seat, e.i))}; }),
           begin: function(){ bs.forEach(function(e){ hide(e.card, true); e.c.el.style.opacity = "1"; }); },
           commit: function(){ bs.forEach(function(e){ drop(e.c); hide(e.card, false); }); land(d); }}];
       }
@@ -471,5 +488,5 @@ function Announcer(props){
   </div>`;
 }
 
-return {beatsFor: beatsFor, createAnnouncer: createAnnouncer, Announcer: Announcer, defaultLayout: defaultLayout, poseOf: poseOf, seatName: seatName, resultOf: resultOf, CARD_W: CARD_W, CARD_H: CARD_H};
+return {beatsFor: beatsFor, createAnnouncer: createAnnouncer, Announcer: Announcer, defaultLayout: defaultLayout, poseOf: poseOf, seatName: seatName, resultOf: resultOf, laid: laid, CARD_W: CARD_W, CARD_H: CARD_H};
 });

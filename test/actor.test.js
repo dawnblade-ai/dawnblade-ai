@@ -255,7 +255,7 @@ test("actMut/foeMut clone the correct seat and leave the other identical", () =>
 test("actor is registered as a shared game key", () => {
   const S = require("../engine/sides.js");
   assert.ok(S.GAME_KEYS.includes("actor"),
-    "actor must be in GAME_KEYS or toSides/fromSides drops it and the state literal drill fails");
+    "actor must be in GAME_KEYS, or the drill on loose keys fails");
   assert.ok(!S.SIDE_FIELDS.includes("actor"),
     "actor names one of the two seats — it must NOT live on a side");
   assert.equal(S.makeGame({}).actor, 0, "a fresh game must open with seat 0 acting");

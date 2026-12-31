@@ -147,7 +147,7 @@ function Chart(p){
 }
 function Face(p){
   var c = p.c;
-  return html`<button class="lk-face" data-tap data-b="look-face" aria-label=${"Read " + c.name} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} loading="lazy" decoding="async"/>` : html`<span>${c.name}</span>`}</button>`;
+  return html`<button class=${"lk-face" + (c.hz && c.img ? " hzt" : "")} data-tap data-b="look-face" aria-label=${"Read " + c.name} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} loading="lazy" decoding="async"/>` : html`<span>${c.name}</span>`}</button>`;
 }
 function Turn(p){
   var v = voice(p.me), c = p.c, i = c.turns.findIndex(function(t){ return t.turn === p.turn; }), t = c.turns[i], foe = p.foe, hits = grouped(t.hits), tried = t.at && (p.tries || {})[t.at.i];
@@ -176,7 +176,7 @@ function Stats(p){
     <div class="lk-card"><span class="k">Turn by turn</span><${Chart} c=${c} turn=${p.turn} onTurn=${p.onTurn}/>
       <div class="lk-lg"><span><i class="y"></i>${v.Yours}, got through</span><span><i class="y off"></i>stopped</span><span><i class="o"></i>${foe}'s, got through</span><span><i class="o off"></i>stopped</span></div>
       <${Turn} c=${c} turn=${p.turn} foe=${foe} me=${p.me} tries=${p.tries} onTurn=${p.onTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${p.onRead}/></div>
-    ${next.length ? html`<div class="lk-card" data-b="look-next"><span class="k">${v.Your} next cards</span><div class="lk-fan">${next.map(function(x){ return html`<${Face} c=${{name: x.name, pitch: x.pitch | 0, img: x.img || null}} onRead=${p.onRead}/>`; })}</div></div>` : null}
+    ${next.length ? html`<div class="lk-card" data-b="look-next"><span class="k">${v.Your} next cards</span><div class="lk-fan">${next.map(function(x){ return html`<${Face} c=${{name: x.name, pitch: x.pitch | 0, img: x.img || null, hz: x.hz}} onRead=${p.onRead}/>`; })}</div></div>` : null}
     ${c.end && c.end.lean ? html`<p class="lk-p" data-b="look-friend">What ${foe} held and what was left in ${foe}'s deck stays on the other phone, so a game between two players has no replay. Everything here happened on the table.</p>` : null}
     ${c.loose[0] || c.loose[1] ? html`<p class="lk-p" data-b="look-loose">Some life changed in a way this count cannot name.</p>` : null}`;
 }

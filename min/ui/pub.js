@@ -13,7 +13,7 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/pub.js"));
 else root.DawnUIPub=factory(root,root.DawnPub);
-})(typeof self !=="undefined"?self:this,function(root,PB){
+})(typeof self!=="undefined"?self:this,function(root,PB){
 
 var P=root.htmPreact||{},html=P.html,useState=P.useState,useEffect=P.useEffect;
 var F=function(){return root.DawnUIFlow;},LINGER=4000,SLEPT=20000;
@@ -28,7 +28,7 @@ var ST=root.DawnServerTable,tr=ST.defaultTransport(root.SERVER_TABLE,root);
 h.st="opening";
 h.line=tr.hall(PB.HALL,function(state){
 var r=PB.readHall(state,{build:h.build,heroes:h.heroes,seen:h.seen,mine:h.mine});h.rows=r.rows;h.seen=r.seen;said();
-},function(st){h.st=st==="joined"?"open":st;if(h.st !=="open")h.rows=[];said();});
+},function(st){h.st=st==="joined"?"open":st;if(h.st!=="open")h.rows=[];said();});
 if(h.row)h.line.track(h.row);
 }
 function enter(fn){
@@ -38,20 +38,20 @@ connect(H);
 
 var h=H,d=root.document,seen=function(){
 if(d.hidden){h.away=Date.now();return;}
-if(!h.away||Date.now()- h.away < SLEPT)return;h.away=0;var old=h.line;connect(h);h.doors.forEach(function(x){x.hang();});old.close();
+if(!h.away||Date.now()-h.away<SLEPT)return;h.away=0;var old=h.line;connect(h);h.doors.forEach(function(x){x.hang();});old.close();
 };
 if(d&&d.addEventListener){d.addEventListener("visibilitychange",seen);h.off=function(){d.removeEventListener("visibilitychange",seen);};}
 }
 var me=H,gone=false;me.n++;clearTimeout(me.t);if(fn)me.subs.push(fn);
 return function(){
-if(gone)return;gone=true;me.n--;me.subs=me.subs.filter(function(x){return x !==fn;});
+if(gone)return;gone=true;me.n--;me.subs=me.subs.filter(function(x){return x!==fn;});
 if(!me.n)me.t=setTimeout(function(){if(me.n)return;if(me.off)me.off();me.line.close();if(H===me)H=null;},LINGER);
 };
 }
 
 function door(name,onFrame){
 var h=H,d={c:null,hang:function(){d.c=h.line.door(name,onFrame);}};d.hang();h.doors.push(d);
-return{send:function(m){d.c.send(m);},close:function(){h.doors=h.doors.filter(function(x){return x !==d;});d.c.close();}};
+return{send:function(m){d.c.send(m);},close:function(){h.doors=h.doors.filter(function(x){return x!==d;});d.c.close();}};
 }
 var stand=function(){return H?{st:H.st,rows:H.rows}:{st:"opening",rows:[]};};
 
@@ -77,13 +77,13 @@ var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"
 
 function nightWords(night,now){
 var x=PB.nextNight(night,now==null?Date.now():now);if(!x)return null;
-var say=function(day,h,m){return DAYS[day]+ ", " +((h + 11)% 12 + 1)+(m?":" +(m < 10?"0":"")+ m:"")+(h < 12?" am":" pm");};
+var say=function(day,h,m){return DAYS[day]+", "+((h+11)%12+1)+(m?":"+(m<10?"0":"")+m:"")+(h<12?" am":" pm");};
 var p=root.DawnNZ.clockAt(x.at),d=new Date(x.at),there=say(p.dow,p.h,p.min),here=say(d.getDay(),d.getHours(),d.getMinutes());
 return{on:x.on,text:there,here:here===there?null:here};
 }
 function Night(){
 var n=nightWords((root.PUB||{}).night);if(!n)return null;
-return html`<div class=${"pnight" +(n.on?" on":"")} data-b="night"><span class="lab">Table night</span><b>${n.on?"It is now":n.text}</b>${n.on?null:html`<span data-b="night-here">${"New Zealand time" +(n.here?". On your clock: " + n.here:"")}</span>`}<span>${n.on?"This is the hour everyone tries to be here.":"The hour everyone tries to be here."}</span></div>`;
+return html`<div class=${"pnight"+(n.on?" on":"")} data-b="night"><span class="lab">Table night</span><b>${n.on?"It is now":n.text}</b>${n.on?null:html`<span data-b="night-here">${"New Zealand time"+(n.here?". On your clock: "+n.here:"")}</span>`}<span>${n.on?"This is the hour everyone tries to be here.":"The hour everyone tries to be here."}</span></div>`;
 }
 var NO={
 no:["Not this time","They are busy with something else, so their table has closed."],
@@ -93,17 +93,17 @@ word:["That is not the password","Ask them for it, then try again."],
 later:["Too many wrong passwords","This table takes no more for a minute. Then try again."]
 };
 
-var brings=function(r){return r.r.heroes==="random"?"Random heroes":r.r.heroes==="draft"?"A hero draft":r.r.heroes==="same"?"You both play " + nameOf(r.h):"Brings " + nameOf(r.h);};
-function useTick(ms){var t=useState(0);useEffect(function(){var i=setInterval(function(){t[1](function(n){return n + 1;});},ms);return function(){clearInterval(i);};},[]);}
-var secs=function(till){return Math.max(0,Math.ceil((till - Date.now()) / 1000));};
+var brings=function(r){return r.r.heroes==="random"?"Random heroes":r.r.heroes==="draft"?"A hero draft":r.r.heroes==="same"?"You both play "+nameOf(r.h):"Brings "+nameOf(r.h);};
+function useTick(ms){var t=useState(0);useEffect(function(){var i=setInterval(function(){t[1](function(n){return n+1;});},ms);return function(){clearInterval(i);};},[]);}
+var secs=function(till){return Math.max(0,Math.ceil((till-Date.now()) / 1000));};
 
 
 function Row(p){
 var r=p.row,words=r.old?[]:root.DawnUIHouse.brief(r.r,1,"They"),art=!r.old&&r.h&&F().catalog.art(r.h);
-return html`<button class=${"prow" +(r.old?" old":"")} disabled=${r.old} data-tap data-b="pub-row" onClick=${function(){p.onPick(r);}}>
-    <span class=${"pface" +(art?" hero":"")} aria-hidden="true" style=${art?"background-image:url(" + art + ")":""}>${art?"":"?"}</span>
+return html`<button class=${"prow"+(r.old?" old":"")} disabled=${r.old} data-tap data-b="pub-row" onClick=${function(){p.onPick(r);}}>
+    <span class=${"pface"+(art?" hero":"")} aria-hidden="true" style=${art?"background-image:url("+art+")":""}>${art?"":"?"}</span>
     <span class="ptext"><b>${called(r.n)}</b><span>${r.old?"Another version of Dawnblade. One of you needs to load the page again.":brings(r)}</span>
-      ${r.old?null:html`<span class="pchips">${r.p?html`<i class="plock"><${F().Ico} n="lock"/>Password</i>`:null}${(r.w?["New players welcome"]:[]).concat(words.length?words.filter(function(w){return w !==brings(r);}):["Standard rules"]).map(function(w){return html`<i>${w}</i>`;})}</span>`}</span>
+      ${r.old?null:html`<span class="pchips">${r.p?html`<i class="plock"><${F().Ico} n="lock"/>Password</i>`:null}${(r.w?["New players welcome"]:[]).concat(words.length?words.filter(function(w){return w!==brings(r);}):["Standard rules"]).map(function(w){return html`<i>${w}</i>`;})}</span>`}</span>
     ${r.old?null:html`<${F().Ico} n="next"/>`}</button>`;
 }
 function List(p){
@@ -113,7 +113,7 @@ return html`<div class="scr hs-page" data-b="pub"><div class="frame">
     <div class="hbody pbody">
       ${rows.length?html`<div class="prows">${rows.map(function(r){return html`<${Row} key=${r.k} row=${r} onPick=${p.onPick}/>`;})}</div>
           <p class="hnote" data-b="pub-note">A table is listed while its host is here.</p>`
-:html`<div class="pempty" data-b=${bad?"pub-" + h.st:"pub-empty"}><div class=${"sunrise" +(bad?" dim":"")}><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>
+:html`<div class="pempty" data-b=${bad?"pub-"+h.st:"pub-empty"}><div class=${"sunrise"+(bad?" dim":"")}><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>
           <h2>${h.st==="full"?"The Pub is full":h.st==="lost"?"The Pub did not answer":h.st==="opening"?"Looking for tables":"No open tables right now"}</h2>
           <p>${h.st==="full"?"Every place is taken. A friend\u2019s link still works.":h.st==="lost"?"Check your connection. This page keeps trying.":h.st==="opening"?"One moment.":"Create one and play the computer while it stands. A bell rings when somebody sits down."}</p></div>`}
       ${rows.length||bad?null:html`<${Night}/>`}
@@ -126,25 +126,25 @@ return html`<div class="scr hs-page" data-b="pub"><div class="frame">
 function Wait(p){
 var T=F().Thumb;
 return html`<div class="scr f9" data-b=${p.b}><div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">
-    <div class="wr" style=${p.btns.length > 1?"--btnh:138px":""}><div class="stack"><div class=${"sunrise" +(p.dim?" dim":"")}><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>
+    <div class="wr" style=${p.btns.length>1?"--btnh:138px":""}><div class="stack"><div class=${"sunrise"+(p.dim?" dim":"")}><div class="halo"></div><div class="disc"></div><div class="horizon"><i></i></div></div>
       <div class="h"><h1>${p.title}</h1><p role="status">${p.text}</p></div>${p.children}${p.dots?html`<p><span class="dots"><i></i><i></i><i></i></span></p>`:null}</div>
-      <div class="btns">${p.btns.slice(0,-1)}<${T} dk=${true} onBack=${p.onBack}>${p.btns[p.btns.length - 1]||null}</${T}></div></div></div></div>`;
+      <div class="btns">${p.btns.slice(0,-1)}<${T} dk=${true} onBack=${p.onBack}>${p.btns[p.btns.length-1]||null}</${T}></div></div></div></div>`;
 }
-var Btn=function(b,text,on,sec){return html`<button class=${"btn" +(sec?" sec":"")} data-tap data-b=${b} onClick=${on}>${text}</button>`;};
+var Btn=function(b,text,on,sec){return html`<button class=${"btn"+(sec?" sec":"")} data-tap data-b=${b} onClick=${on}>${text}</button>`;};
 function Asking(p){
 useTick(500);
 var who=called(p.row.n),no=p.no&&NO[p.no];
 if(no)return html`<${Wait} b="pub-no" dim=${true} title=${no[0]} text=${no[1]} onBack=${p.onBack} btns=${[Btn("pub-back","See the tables",p.onBack)]}/>`;
-return html`<${Wait} b="pub-asking" dots=${true} title=${p.till?"The bell is ringing":"Knocking"} text=${p.till?who + " has " + secs(p.till)+ " seconds to answer.":"Reaching " + who + "\u2019s table."} onBack=${p.onBack} btns=${[Btn("pub-stop","Stop",p.onBack,true)]}/>`;
+return html`<${Wait} b="pub-asking" dots=${true} title=${p.till?"The bell is ringing":"Knocking"} text=${p.till?who+" has "+secs(p.till)+" seconds to answer.":"Reaching "+who+"\u2019s table."} onBack=${p.onBack} btns=${[Btn("pub-stop","Stop",p.onBack,true)]}/>`;
 }
 
 function Sitting(p){
 var who=called(p.name);
 
-if(p.gone)return html`<${Wait} b="pub-gone" dim=${true} title=${who + " has left"} text=${"They got up before the first card." +(p.onAgain?" Your table can stand again.":"")} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
-if(p.fail)return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${who + "\u2019s phone could not be reached. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
-if(p.late)return html`<${Wait} b="pub-late" dim=${true} title=${who + " did not come"} text="Their phone went quiet on the way. Your table can stand again." onBack=${p.onBack} btns=${[Btn("pub-again","Open the table again",p.onAgain)]}/>`;
-return html`<${Wait} b="pub-sitting" dots=${true} title=${"Sitting down with " + who} text="The two phones are finding each other." onBack=${p.onBack} btns=${[]}/>`;
+if(p.gone)return html`<${Wait} b="pub-gone" dim=${true} title=${who+" has left"} text=${"They got up before the first card."+(p.onAgain?" Your table can stand again.":"")} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
+if(p.fail)return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${who+"\u2019s phone could not be reached. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
+if(p.late)return html`<${Wait} b="pub-late" dim=${true} title=${who+" did not come"} text="Their phone went quiet on the way. Your table can stand again." onBack=${p.onBack} btns=${[Btn("pub-again","Open the table again",p.onAgain)]}/>`;
+return html`<${Wait} b="pub-sitting" dots=${true} title=${"Sitting down with "+who} text="The two phones are finding each other." onBack=${p.onBack} btns=${[]}/>`;
 }
 
 
@@ -167,10 +167,10 @@ useEffect(function(){var t=setTimeout(function(){up[1](true);},AWAKE);return fun
 var note=r.k==="missed"||r.k==="gone",n=r.till?secs(r.till):null;
 var w=r.k==="missed"?["You missed somebody",r.search?"An opponent was found and nobody answered, so the search has ended.":"They knocked and nobody answered, so your table came off the list."]
 :r.k==="gone"?r.search?["The other player is gone","They left before the first card. Look again from Multiplayer."]:["Your table has closed","The connection was lost. Open it again from Multiplayer."]
-:[r.k==="link"?"Your friend is here":r.k==="search"?"An opponent is here":called(r.name)+ " is here",(r.ranked?"This is a ranked game. ":"")+(p.playing?"Sit down with them? Your practice game is kept.":"Sit down with them?")];
+:[r.k==="link"?"Your friend is here":r.k==="search"?"An opponent is here":called(r.name)+" is here",(r.ranked?"This is a ranked game. ":"")+(p.playing?"Sit down with them? Your practice game is kept.":"Sit down with them?")];
 return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-modal="true" aria-label=${w[0]}>
     <span class="grab"></span><h2>${w[0]}</h2><p>${w[1]}</p>
-    ${n !=null?html`<div class="btime" role="timer" data-b="bell-time"><i style=${"width:" +(r.ms?Math.max(0,Math.min(100,(r.till - Date.now()) / r.ms * 100)):0).toFixed(1)+ "%"}></i><b>${n}</b></div>`:null}
+    ${n!=null?html`<div class="btime" role="timer" data-b="bell-time"><i style=${"width:"+(r.ms?Math.max(0,Math.min(100,(r.till-Date.now()) / r.ms*100)):0).toFixed(1)+"%"}></i><b>${n}</b></div>`:null}
     <div class="brow">${note?html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>All right</button>${r.k==="missed"&&!r.search?html`<button class="btn" disabled=${!up[0]} data-tap data-b="bell-again" onClick=${p.onAgain}>Open it again</button>`:null}`
 :html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>Not now</button><button class="btn" disabled=${!up[0]} data-tap data-b="bell-yes" onClick=${p.onYes}>Sit down</button>`}</div>
   </div></div>`;

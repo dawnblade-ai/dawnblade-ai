@@ -49,3 +49,18 @@ test("a hand is not asked for once the game is over, nor while the line is down 
   let posts = 0, up = false; const g = {sides: [{hand: []}, {hand: [1], arsenal: null}]}, h = OH.make({db: null, seat: 0, state: () => g, up: () => up, post: () => { posts++; }, late: 2, again: 2});
   h.now(); await wait(60); assert.equal(posts, 0, "the line is down"); up = true; await until(() => posts > 0, "it is back"); g.over = true; await wait(20); const n = posts; h.now(); await wait(60); assert.equal(posts, n, "the game is over"); h.stop();
 });
+/* J530 (Gemini): one player had the Sideboard open when the seats were called, and the page sent the board they had saved before, mid-edit */
+test("a Sideboard that stands open is waited for: nothing is sealed or dealt before it is shut, the other player is told who is waited for, and the new board is the one dealt", async () => {
+  const P = fakePeerLib(), hold = {manual: {throw: true, seat: true}}, A = phone(P, "room-host", "SDBD", {hero: "kayo", rules: mk({}), ...hold}), B = phone(P, "room-guest", "SDBD", {hero: "azalea", ...hold});
+  await Promise.all([A.open(), B.open()]); await until(() => A.s.awaiting() === "throw" && B.s.awaiting() === "throw", "at the throw");
+  try {
+    B.s.siding(true); assert.equal(B.s.awaiting(), "throw", "an open Sideboard hides no question"); A.s.throwNow("rock"); B.s.throwNow("scissors"); await until(() => A.s.awaiting() === "seat", "called"); A.s.callSeating("first");
+    await until(() => B.s.awaiting() === "board", "the friend's phone waits for its Sideboard"); await until(() => A.s.owed() > 1600, "and the host waits for the friend");
+    assert.equal(B.s.lobby().boardCs[1], null, "nothing is sealed"); assert.equal(A.s.state(), null, "nothing is dealt");
+    const a = F.seatingNet(A.s, "Azalea"), b = F.seatingNet(B.s, "Kayo"); assert.deepEqual([a.label, a.text, a.sent, a.ready], ["Waiting for Azalea", "You go first", true, false]); assert.equal(b.sent, false, "the friend may still open it");
+    /* Done: the board is saved, then the page is back at the versus screen */
+    B.m.set("dawnblade.loadout.azalea", JSON.stringify({gearIdx: [], cuts: {0: 1}})); B.s.siding(false);
+    await until(() => A.s.phase() === "playing" && B.s.phase() === "playing" && A.s.state() && B.s.state(), "dealt"); assert.deepEqual([A.s.lobby().boards[1].gearIdx, A.s.lobby().boards[1].cuts], [[], {0: 1}], "the board they just made");
+    assert.equal(F.seatingNet(A.s, "Azalea").label, "The throw"); assert.equal(F.seatingNet(A.s, "Azalea").ready, true);
+  } finally { A.s.dispose(); B.s.dispose(); }
+});

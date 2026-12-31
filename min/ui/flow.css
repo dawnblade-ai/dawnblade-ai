@@ -12,7 +12,6 @@
 .stage.fl .ab{position:absolute}
 .stage.fl .ico{width:24px;height:24px;flex:none}
 .stage.fl .lab{font:600 12px/14px var(--f-mono);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1)}
-.stage.fl .ttl{font:var(--t-title);letter-spacing:.04em;text-transform:uppercase}
 .stage.fl .sc{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none}
 .stage.fl .sc::-webkit-scrollbar{display:none}
 .stage.fl .hero{background-repeat:no-repeat;background-size:auto 190%;background-position:50% 15%;background-color:#0b0d10}
@@ -48,6 +47,13 @@ background:var(--mat-3);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #
 .stage.fl .cd.gl{--w:var(--cw-glimpse);border-radius:var(--r-card-glimpse);box-shadow:var(--e4)}
 .stage.fl .cd.gp{--w:var(--cw-glimpse-pitch);border-radius:8px;box-shadow:var(--e3)}
 .stage.fl .cd.t56{--w:56px}
+
+.stage.fl .reader{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91}
+.stage.fl .reader:has(>.hz){width:min(100% - 24px,349px)}
+.stage.fl .reader>span{display:block;width:100%}
+.stage.fl .reader img{display:block;width:100%;border-radius:12px;box-shadow:var(--e4)}
+.stage.fl .reader p{margin:10px 0 0;padding:10px 12px;border-radius:12px;font:var(--t-body);color:var(--ink-0);background:rgba(10,14,16,.86)}
+.stage.fl .reader p>*{display:block}
 .stage.fl .strip{position:absolute;left:0;right:0;top:0;height:4px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;z-index:2}
 .stage.fl .red .strip{background:var(--pitch-red-hi)}
 .stage.fl .yellow .strip{background:var(--pitch-yellow)}
@@ -278,7 +284,6 @@ box-shadow:var(--e4),0 0 0 1px rgba(0,0,0,.25);transform:rotate(-.5deg);transfor
 .stage.fl .paper .r.t.x{color:rgba(27,34,51,.55)}
 .stage.fl .paper .r.t.x::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:2.5px;background:var(--pencil);border-radius:2px;transform:rotate(-5deg)}
 .stage.fl .paper .r.t.cur{font-size:44px;line-height:44px;height:44px;text-decoration:underline double var(--pen);text-underline-offset:5px;text-decoration-thickness:1.4px}
-.stage.fl .paper .pnote{position:absolute;left:44px;right:12px;bottom:12px;font:700 17px/20px var(--f-hand);color:var(--pencil-soft)}
 .stage.fl .paper .ring{position:absolute;pointer-events:none;overflow:visible}
 .stage.fl .f7 .veil{position:absolute;left:var(--out-l);right:var(--out-r);bottom:var(--out-b);top:var(--h-bout);background:rgba(0,0,0,.72);z-index:var(--z-scrim)}
 .stage.fl .f7 .tapon{position:absolute;left:0;right:0;bottom:30px;text-align:center;z-index:72;font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--brass-hi)}

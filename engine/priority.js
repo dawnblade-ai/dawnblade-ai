@@ -81,9 +81,7 @@ const other = i => i === 0 ? 1 : 0;
 function seat(g, first){
   return {...g, firstPlayer:first, turnPlayer:first, priority:null,
     /* explicitly null, not absent: `attacker` is a field breakChain and
-       endTurn both clear, and a seated game has no attacker. Leaving it
-       undefined made fromTrainer return a state that PRI_FIELDS promised
-       and did not deliver, so the trainer merged `undefined` over it. */
+       endTurn both clear, and a seated game has no attacker. */
     attacker:null,
     passed:[false,false], turn:1, round:1, phase:"start", step:"layer"};
 }
@@ -406,100 +404,12 @@ function endTurn(g){
     phase:"start", step:"layer", attacker:null, chainOpen:false, chain:[]};
 }
 
-/* ---- the trainer bridge (v2.27) --------------------------------------
-   THE MACHINE, DERIVED FROM THE TRAINER'S GATES.
-
-   The trainer gates its windows with `mode`/`bphase` and has done since
-   long before this module existed. Flipping it to the phase/step machine
-   in one move would change control flow across the whole reducer, so it
-   lands in two: first the machine's state is DERIVED here and carried in
-   shadow, then the consumers move over.
-
-   This function is the mapping, and it lives here rather than in the
-   trainer for two reasons: it is pure and drillable, and it is a
-   statement about priority, so it belongs beside the rules it encodes.
-
-   It builds the state by CALLING the transitions above rather than
-   restating them, so there is exactly one description of who holds
-   priority in which step.
-
-   `t` is the trainer state ({mode, bphase, chainOpen, over}) and
-   `foeFirst` is the pregame seating. NO `sides` is read or written: this
-   derives, and `toPhase` would issue an action point if it saw one. */
-function fromTrainer(t, foeFirst){
-  t = t || {};
-  let p = seat({}, foeFirst ? 1 : 0);
-  if(t.over) return {...p, phase:"end", step:"layer", priority:null,
-                     passed:[false,false], attacker:null};
-
-  if(t.mode === "block"){
-    /* The dummy is swinging, so it is the dummy's turn and the dummy is
-       the attacker. CR 7.3: in the DEFEND step the TURN-PLAYER holds
-       priority. Declaring defenders is free and simultaneous (CR 7.3.2)
-       and is not a priority action at all — which is exactly why the
-       trainer can let you pick blockers while the dummy holds it, and
-       why canDeclareDefenders is a separate question from canAct. */
-    p = toPhase({...p, turnPlayer:1}, "action");
-    p = toDefend(declareAttack(p, 1));
-    /* CR: the attacking player receives priority first in the reaction
-       step. The dummy has no reactions, so it passes and priority slides
-       to you — which is the window the trainer actually presents. */
-    return t.bphase === "react" ? pass(toReaction(p)) : p;
-  }
-
-  /* THE OPPONENT'S ACTION PHASE, WITH THE WINDOW HANDED OVER (v2.71).
-     Seat 1 has taken its actions and passed. CR 4.3.4 ends the action
-     phase only when the stack is empty and players pass IN SUCCESSION —
-     so the non-turn player holds a window before the phase can end, and
-     until now the trainer had none: the only window on the opponent's
-     turn was the reaction step of an incoming swing, which is a window
-     that exists only if they attack.
-
-     `turnPlayer` is 1 and the pass slides priority to you, so
-     `speedAllowed` falls through to instants only. That is exactly the
-     window Iyslander's arsenal clause, Spellfire Cloak's "activate only
-     during an opponent's turn" and Emeritus Scolding's opponent-turn
-     branch are printed for. */
-  if(t.mode === "foeturn")
-    return pass(toPhase({...p, turnPlayer:1}, "action"));
-
-  p = toPhase({...p, turnPlayer:0}, "action");
-  if(t.mode === "stack"){
-    /* You attacked, the dummy has declared its defenders, and this is
-       your reaction window. You are the attacker, so priority is yours
-       first without anybody passing. */
-    return toReaction(toDefend(declareAttack(p, 0)));
-  }
-  /* THE ARSENAL SET IS AN END-PHASE STEP, NOT AN ACTION (CR 4.4.3b), and
-     CR 4.4.1 says players do not get priority during the end phase. It used
-     to be lumped in with `act`/`pay`/`boostpick` as an open action-phase
-     window, which reported a player holding priority in a closed phase —
-     precisely what the PRIORITY-IN-CLOSED-PHASE invariant exists to catch,
-     and it could never fire while the mapping said otherwise. */
-  if(t.mode === "arsenal") return {...p, phase:"end", step:"layer", priority:null};
-  /* Everything else — act, pay, boostpick — is the action phase with an open
-     window. The only question is whether a chain is already running.
-
-     An open chain is the RESOLUTION step (CR 7.6.3), not the deleted
-     `link` step: the link has resolved, the turn-player holds priority,
-     and playing another attack starts a new link (CR 7.6.3a). Mapping it
-     to `close` would be wrong twice over — nobody holds priority there
-     (CR 7.7.1), and the trainer's open-chain window is precisely where
-     the player may still act. `speedAllowed` grants action speed in both
-     `layer` and `resolution`, so the trainer's hand stays live either way. */
-  return t.chainOpen ? {...p, step:"resolution"} : p;
-}
-
-/* The fields fromTrainer owns. The trainer merges exactly these back, so
-   naming them once here keeps the two from drifting. */
-const PRI_FIELDS = ["phase","step","priority","passed","turnPlayer","firstPlayer","attacker"];
-
 /* `closeLink` is DELETED, not aliased. The CR has no link step, and an
    alias under the old name would keep the retired concept reachable —
    same reasoning that deleted DawnGame.shuffle in v2.26 and sides.js's
    you/foe in v2.24. Use `toClose`. */
 return {
-  PHASES, STEPS, CLOSED_PHASES, CLOSED_STEPS, other, PRI_FIELDS, fromTrainer,
+  PHASES, STEPS, CLOSED_PHASES, CLOSED_STEPS, other,
   seat, holder, hasPriority, allPassed, give, reset, pass,
   stackEmpty, queueEmpty, windowClosed, passOutcome, actionPhaseEnds,
   speedAllowed, canAct, canDeclareDefenders,

@@ -15,7 +15,7 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUICircuitView=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var P=root.htmPreact||{};
 var html=P.html,useState=P.useState,useEffect=P.useEffect,useRef=P.useRef;
@@ -26,7 +26,7 @@ var KF=function(){return root.DawnUIFlow;};
 var SPRITE='<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="cx-i-up3" viewBox="0 0 24 24"><path d="M12 5l8 13H4z" fill="currentColor"/></symbol><symbol id="cx-i-dn3" viewBox="0 0 24 24"><path d="M12 19L4 6h16z" fill="currentColor"/></symbol><symbol id="cx-i-eq3" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol><symbol id="cx-i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 012-2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="cx-i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="cx-i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.500" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><circle cx="12" cy="7.800" r="1.300" fill="currentColor"/></symbol><symbol id="cx-i-road" viewBox="0 0 24 24"><path d="M9 3L5 21M15 3l4 18M12 5v3M12 11v3M12 17v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="cx-i-sun" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5" fill="currentColor"/><path d="M12 3v3M4.5 7l2 2M19.5 7l-2 2M2 18h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="cx-i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="cx-i-off" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0118 0M6.5 12.5a9 9 0 0111 0M10 16a4 4 0 014 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="cx-i-ladder" viewBox="0 0 24 24"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol><symbol id="cx-i-heroes" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.700 2 7.500 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="cx-i-seal" viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.7 3-.2.9 2.8 2.5 1.7-1 2.8 1 2.8-2.500 1.7-.9 2.800-3-.2L12 21.500l-2.400-1.700-3 .2-.9-2.800L3.200 15.500l1-2.800-1-2.800L5.700 8.200l.9-2.800 3 .2z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/><path d="M8.500 12.200l2.500 2.500 4.500-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="fl-m-circuit" viewBox="0 0 48 48"><path d="M3 38h42" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M14 38L20 24M34 38L28 24M24 38V30" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".8" fill="none"/><path d="M12 38c0-9 5-14 12-14s12 5 12 14" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="15" r="6.5" fill="#F2C66E"/><path d="M24 3v3.5M13 8l2.500 2.500M35 8l-2.500 2.500M7 17h3.500M37.500 17H41" stroke="#F2C66E" stroke-width="2.600" stroke-linecap="round"/></symbol></defs></svg>';
 var OWN={info:1,up3:1,dn3:1,eq3:1,copy:1,trash:1,road:1,sun:1,cal:1,off:1,ladder:1,heroes:1,seal:1};
 function Sprite(){return html`<div class="cx-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" dangerouslySetInnerHTML=${{__html:SPRITE}}></div>`;}
-function Ic(n,px){return html`<svg class="ico" style=${px?"width:" + px + "px;height:" + px + "px":""}><use href=${"#" +(OWN[n]?"cx-i-":"fl-i-")+ n}/></svg>`;}
+function Ic(n,px){return html`<svg class="ico" style=${px?"width:"+px+"px;height:"+px+"px":""}><use href=${"#"+(OWN[n]?"cx-i-":"fl-i-")+n}/></svg>`;}
 
 
 var heroes=function(){return root.HEROES||[];};
@@ -34,42 +34,42 @@ var heroOf=function(k){return heroes().filter(function(h){return h.k===k;})[0]||
 var shortOf=function(h){return h?(h.short||String(h.n||"").split(/[ ,]/)[0]):"";};
 var hname=function(k){return k==="dummy"?"The Dummy":k==="none"?"no hero yet":(heroOf(k)?shortOf(heroOf(k)):String(k||"").replace(/^./,function(c){return c.toUpperCase();}));};
 var first=function(k){var h=heroOf(k);return h?String(h.n||"").split(/[ ,]/)[0]:hname(k);};
-var art=function(k){var K=KF();return K&&k !=="dummy"&&k !=="none"?K.catalog.art(k):null;};
-var pad2=function(n){return(n < 10?"0":"")+ n;};
-var plural=function(n,one,many){return n + " " +(n===1?one:many||one + "s");};
+var art=function(k){var K=KF();return K&&k!=="dummy"&&k!=="none"?K.catalog.art(k):null;};
+var pad2=function(n){return(n<10?"0":"")+n;};
+var plural=function(n,one,many){return n+" "+(n===1?one:many||one+"s");};
 var NUMW=["no","one","two","three","four","five","six","seven","eight","nine","ten"];
-var numw=function(n){return n >=0&&n <=10?NUMW[n]:String(n);};
-var cap1=function(s){return s?s.charAt(0).toUpperCase()+ s.slice(1):s;};
+var numw=function(n){return n>=0&&n<=10?NUMW[n]:String(n);};
+var cap1=function(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;};
 var WEEKDAY=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 var MONTH=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 
 function ago(at,now){
-var m=Math.floor(Math.max(0,(now==null?Date.now():now)- at) / 60000);
-if(m < 1)return "just now";
-if(m < 60)return m + " min ago";
+var m=Math.floor(Math.max(0,(now==null?Date.now():now)-at) / 60000);
+if(m<1)return "just now";
+if(m<60)return m+" min ago";
 var h=Math.floor(m / 60);
-return h < 48?h + " h ago":Math.floor(h / 24)+ " d ago";
+return h<48?h+" h ago":Math.floor(h / 24)+" d ago";
 }
 function ladAgo(at,now){
-var m=Math.floor(Math.max(0,(now==null?Date.now():now)- at) / 60000);
-if(m < 1)return "just now";
-if(m < 60)return m + " min ago";
+var m=Math.floor(Math.max(0,(now==null?Date.now():now)-at) / 60000);
+if(m<1)return "just now";
+if(m<60)return m+" min ago";
 var h=Math.floor(m / 60);
-return h < 48?h +(h===1?" hour ago":" hours ago"):Math.floor(h / 24)+ " days ago";
+return h<48?h+(h===1?" hour ago":" hours ago"):Math.floor(h / 24)+" days ago";
 }
 function agoLong(ms){
 var h=Math.floor(ms / 3600000);
-return h < 1?Math.max(1,Math.floor(ms / 60000))+ " min":h < 48?plural(h,"hour"):plural(Math.floor(h / 24),"day");
+return h<1?Math.max(1,Math.floor(ms / 60000))+" min":h<48?plural(h,"hour"):plural(Math.floor(h / 24),"day");
 }
-function clock(at){var d=new Date(at);return d.getHours()+ ":" + pad2(d.getMinutes());}
-function dayKey(at){var d=new Date(at);return d.getFullYear()+ "-" + pad2(d.getMonth()+ 1)+ "-" + pad2(d.getDate());}
+function clock(at){var d=new Date(at);return d.getHours()+":"+pad2(d.getMinutes());}
+function dayKey(at){var d=new Date(at);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
 function dayHead(at,now){
-var t=dayKey(now==null?Date.now():now),y=dayKey((now==null?Date.now():now)- 86400000),k=dayKey(at),d=new Date(at);
-return k===t?"Today":k===y?"Yesterday":WEEKDAY[d.getDay()].slice(0,3)+ " " + d.getDate()+ " " + MONTH[d.getMonth()];
+var t=dayKey(now==null?Date.now():now),y=dayKey((now==null?Date.now():now)-86400000),k=dayKey(at),d=new Date(at);
+return k===t?"Today":k===y?"Yesterday":WEEKDAY[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MONTH[d.getMonth()];
 }
 var RES={w:["w","WON"],l:["l","LOST"],d:["d","DREW"]};
-var lineOf=function(t){return t.w + "–" + t.l +(t.d > 0?"–" + t.d:"");};
+var lineOf=function(t){return t.w+"–"+t.l+(t.d>0?"–"+t.d:"");};
 var HOWW={stalemate:"Dead position",forfeit:"They left the table"};
 function howWord(g){
 if(g.how==="concession")return g.result==="w"?"They conceded":"You conceded";
@@ -82,17 +82,17 @@ function kindWord(g,long){
 var ai=g.level==="steady"?"Steady AI":"Sharp AI";
 if(g.kind==="dummy")return "Training";
 if(g.kind==="daily")return "Daily";
-if(g.kind==="road")return long?"Road · " + ai:ai;
+if(g.kind==="road")return long?"Road · "+ai:ai;
 if(g.kind==="friend")return g.house?"House rules":"Friendly table";
 if(g.kind==="ranked")return "Ranked";
 return ai;
 }
 function rowSub(g,mode,now){
-var how=howWord(g),parts=[how&&g.how !=="life"&&g.result==="d"?how:kindWord(g,mode==="list")];
-if(how&&g.result !=="d")parts.push(how);
-parts.push("turn " + g.turns);
-if(mode==="list"&&g.result==="w"&&g.how==="life"&&g.life[0]> 0)parts.push("won with " + g.life[0]+ " life");
-if(mode !=="list")parts.push(ago(g.at,now));
+var how=howWord(g),parts=[how&&g.how!=="life"&&g.result==="d"?how:kindWord(g,mode==="list")];
+if(how&&g.result!=="d")parts.push(how);
+parts.push("turn "+g.turns);
+if(mode==="list"&&g.result==="w"&&g.how==="life"&&g.life[0]>0)parts.push("won with "+g.life[0]+" life");
+if(mode!=="list")parts.push(ago(g.at,now));
 return parts.join(" · ");
 }
 
@@ -103,16 +103,16 @@ function notify(){_subs.slice().forEach(function(f){try{f();}catch(e){}});}
 function commit(s){_store=s;var ok=CC().save(s);_saveFailed=!ok;notify();return ok;}
 function reload(){_store=null;notify();}
 function useStore(){
-var st=useState(0),bump=function(){st[1](function(n){return n + 1;});};
-useEffect(function(){_subs.push(bump);return function(){_subs=_subs.filter(function(f){return f !==bump;});};},[]);
+var st=useState(0),bump=function(){st[1](function(n){return n+1;});};
+useEffect(function(){_subs.push(bump);return function(){_subs=_subs.filter(function(f){return f!==bump;});};},[]);
 return store();
 }
 
 var SHELF="dawnblade.shelf.";
-function kept(g){try{return !!(root.DawnUILazy&&root.DawnUILazy.can("review")&&root.localStorage.getItem(SHELF + g.id));}catch(e){return false;}}
+function kept(g){try{return!!(root.DawnUILazy&&root.DawnUILazy.can("review")&&root.localStorage.getItem(SHELF+g.id));}catch(e){return false;}}
 
 function numbers(hero,foe){
-var seen={},end=new RegExp("^dawnblade\\.(?:sum|shelf)\\.(.+\\." + hero + "\\." +(foe||"[a-z0-9]+")+ "\\.[a-z0-9]+)$"),n=0;
+var seen={},end=new RegExp("^dawnblade\\.(?:sum|shelf)\\.(.+\\."+hero+"\\."+(foe||"[a-z0-9]+")+"\\.[a-z0-9]+)$"),n=0;
 try{if(root.DawnUILazy&&root.DawnUILazy.can("review"))Object.keys(root.localStorage).forEach(function(k){var m=end.exec(k);if(m&&!seen[m[1]]){seen[m[1]]=1;n++;}});}catch(e){}
 return n;
 }
@@ -120,7 +120,7 @@ return n;
 function Numbers(p){
 var st=useState(null),at=st[0],set=st[1],n=numbers(p.hero,null),m=p.foe?numbers(p.hero,p.foe):n;if(!n)return null;
 var go=function(){if(at==="wait")return;set("wait");root.DawnUILazy.load("review",root).then(function(){set(null);p.onOpen(m?p.foe||null:null);},function(){set("fail");});};
-return html`<button class=${p.cls||"btn sec"} data-tap data-b="numbers" onClick=${go}>${at==="fail"?"No connection. Try again":"Your numbers"}<small>${p.foe&&!m?"none against " + first(p.foe)+ " yet":m +(m===1?" game":" games")+(p.foe?" against " + first(p.foe):"")}</small></button>`;
+return html`<button class=${p.cls||"btn sec"} data-tap data-b="numbers" onClick=${go}>${at==="fail"?"No connection. Try again":"Your numbers"}<small>${p.foe&&!m?"none against "+first(p.foe)+" yet":m+(m===1?" game":" games")+(p.foe?" against "+first(p.foe):"")}</small></button>`;
 }
 function wipe(){
 try{root.localStorage.removeItem(CC().KEY);root.localStorage.removeItem(CC().CACHE_KEY);
@@ -137,8 +137,8 @@ try{var o=JSON.parse(root.localStorage.getItem(CC().CACHE_KEY)||"null");return o
 
 function aboveOf(r){
 var y=r&&r.you,rows=r&&r.ladder;
-if(!y||!y.listed||y.rank==null||y.rank < 2||!rows)return null;
-var a=rows.filter(function(x){return x.rank===y.rank - 1;})[0];
+if(!y||!y.listed||y.rank==null||y.rank<2||!rows)return null;
+var a=rows.filter(function(x){return x.rank===y.rank-1;})[0];
 return a&&isFinite(a.rating)?{rank:a.rank,rating:a.rating}:null;
 }
 function writeCache(r){
@@ -148,7 +148,7 @@ function serverRoute(){
 var ST=root.DawnServerTable,S=root.DawnUISession;
 if(!ST||!S||!root.SERVER_TABLE||!S.modes(root).server)return null;
 var transport=ST.defaultTransport(root.SERVER_TABLE),who=ST.defaultIdentity(root.SERVER_TABLE,S.pageStore(root));
-var signedIn=!!who&&(typeof who.known !=="function"||who.known());
+var signedIn=!!who&&(typeof who.known!=="function"||who.known());
 return{ST:ST,o:Object.assign({transport:transport},signedIn?{identity:who}:{})};
 }
 function netTell(){_net.subs.slice().forEach(function(f){try{f();}catch(e){}});notify();}
@@ -162,7 +162,7 @@ function(e){_net.state="fail";netTell();throw e;});
 }
 function useNet(){
 var st=useState(0);
-useEffect(function(){var f=function(){st[1](function(n){return n + 1;});};_net.subs.push(f);return function(){_net.subs=_net.subs.filter(function(g){return g !==f;});};},[]);
+useEffect(function(){var f=function(){st[1](function(n){return n+1;});};_net.subs.push(f);return function(){_net.subs=_net.subs.filter(function(g){return g!==f;});};},[]);
 return _net;
 }
 
@@ -179,24 +179,24 @@ return html`<div class="hdr" style="height:60px"><h1>${p.sub?html`<span class="s
     <button class="ib dk cx-back" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}>${Ic("back")}</button>`;
 }
 function Seg(p){
-return html`<div class=${"cx-seg" +(p.two?" two":"")} role="tablist" data-b="seg" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${p.tabs.map(function(t,i){
-return html`<button role="tab" aria-selected=${i===p.active?"true":"false"} class=${i===p.active?"on":""} data-tap data-b=${"tab-" + t.id} onClick=${function(){if(i !==p.active)p.onGo(t.id);}}>${t.label}</button>`;})}</div>`;
+return html`<div class=${"cx-seg"+(p.two?" two":"")} role="tablist" data-b="seg" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${p.tabs.map(function(t,i){
+return html`<button role="tab" aria-selected=${i===p.active?"true":"false"} class=${i===p.active?"on":""} data-tap data-b=${"tab-"+t.id} onClick=${function(){if(i!==p.active)p.onGo(t.id);}}>${t.label}</button>`;})}</div>`;
 }
 var RECORD_TABS=[{id:"c1",label:"You"},{id:"c2",label:"Heroes"},{id:"c3",label:"Games"}];
 function Pips(p){
 var out=[],n=p.n|0,names=CC().RANKS;
-for(var i=0;i < 5;i++)out.push(html`<svg class=${"pip" +(i < n?" on":"")} width=${p.px} height=${p.px} viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg>`);
-return html`<span class="pips" style=${"gap:" +(p.gap==null?2:p.gap)+ "px"} role="img" aria-label=${"Mastery " + n + " of 5, " + names[n].toLowerCase()}>${out}</span>`;
+for(var i=0;i<5;i++)out.push(html`<svg class=${"pip"+(i<n?" on":"")} width=${p.px} height=${p.px} viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg>`);
+return html`<span class="pips" style=${"gap:"+(p.gap==null?2:p.gap)+"px"} role="img" aria-label=${"Mastery "+n+" of 5, "+names[n].toLowerCase()}>${out}</span>`;
 }
 function Pt(p){
 var u=art(p.k);
-return html`<span class=${"pt" +(p.cls?" " + p.cls:"")} style=${"--s:" +(p.s||44)+ "px;" +(u?"background-image:url(" + u + ")":"")+(p.pos?";background-position:" + p.pos:"")}>${p.children}</span>`;
+return html`<span class=${"pt"+(p.cls?" "+p.cls:"")} style=${"--s:"+(p.s||44)+"px;"+(u?"background-image:url("+u+")":"")+(p.pos?";background-position:"+p.pos:"")}>${p.children}</span>`;
 }
 function Mv(p){
-var d=p.d,k=d > 0?"up":d < 0?"dn":"lv";
-return html`<span class=${"mv " + k +(p.big?" big":"")} role="img" aria-label=${d > 0?"Rating up " + d:d < 0?"Rating down " +(-d):"Rating unchanged"}>${Ic(d > 0?"up3":d < 0?"dn3":"eq3",p.big?20:14)}<b>${d > 0?"+" + d:d < 0?"−" +(-d):"±0"}</b></span>`;
+var d=p.d,k=d>0?"up":d<0?"dn":"lv";
+return html`<span class=${"mv "+k+(p.big?" big":"")} role="img" aria-label=${d>0?"Rating up "+d:d<0?"Rating down "+(-d):"Rating unchanged"}>${Ic(d>0?"up3":d<0?"dn3":"eq3",p.big?20:14)}<b>${d>0?"+"+d:d<0?"−"+(-d):"±0"}</b></span>`;
 }
-function Empty(p){return html`<div class="cx-card"><div class="empty">${p.ic?html`<div class="glyph">${Ic(p.ic,30)}</div>`:html`<div class="sunm"><i></i><b></b></div>`}<div class="ttl2">${p.title}</div><p class="t13" style=${"max-width:" +(p.w||290)+ "px"}>${p.text}</p></div></div>`;}
+function Empty(p){return html`<div class="cx-card"><div class="empty">${p.ic?html`<div class="glyph">${Ic(p.ic,30)}</div>`:html`<div class="sunm"><i></i><b></b></div>`}<div class="ttl2">${p.title}</div><p class="t13" style=${"max-width:"+(p.w||290)+"px"}>${p.text}</p></div></div>`;}
 function Sheet(p){
 return html`<div class="scrimf full" data-b="scrim" onClick=${p.onClose}></div><div class="sheet cs" data-b=${p.b} style="padding:18px 16px 16px;border-radius:16px 16px 0 0">${p.children}</div>`;
 }
@@ -204,9 +204,9 @@ return html`<div class="scrimf full" data-b="scrim" onClick=${p.onClose}></div><
 function Gm(p){
 var g=p.g,r=RES[g.result],tag=g.kind==="daily"?"Daily":g.kind==="road"?"Road":null;
 var Tag=p.onClick?"button":"div";
-var mv=g.kind==="ranked"&&g.rating?html`<${Mv} d=${g.rating.to - g.rating.from}/>`:tag?html`<span class="tag br">${tag}</span>`:null;
+var mv=g.kind==="ranked"&&g.rating?html`<${Mv} d=${g.rating.to-g.rating.from}/>`:tag?html`<span class="tag br">${tag}</span>`:null;
 var end=p.mode==="list"?html`<span class="rgt">${kept(g)?html`<svg class="kept" viewBox="0 0 24 24" role="img" aria-label="Can be watched again" data-b="kept"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></svg>`:null}${mv}<span class="tm">${clock(g.at)}</span></span>`:mv;
-return html`<${Tag} class="gm" data-tap=${p.onClick?"":undefined} data-b="game" onClick=${p.onClick}><span class=${"rs " + r[0]}>${r[1]}</span><span class="sp"><div class="tt">${hname(g.me)}<i>vs</i>${hname(g.foe)}</div><div class="ss">${rowSub(g,p.mode,p.now)}</div></span>${end}<//>`;
+return html`<${Tag} class="gm" data-tap=${p.onClick?"":undefined} data-b="game" onClick=${p.onClick}><span class=${"rs "+r[0]}>${r[1]}</span><span class="sp"><div class="tt">${hname(g.me)}<i>vs</i>${hname(g.foe)}</div><div class="ss">${rowSub(g,p.mode,p.now)}</div></span>${end}<//>`;
 }
 function HeroOrder(){return heroes().map(function(h){return h.k;});}
 
@@ -216,25 +216,25 @@ function HeroOrder(){return heroes().map(function(h){return h.k;});}
 
 function ratingPath(you,mine){
 if(!you||!mine||!mine.length)return null;
-var rows=mine.slice(0,10).reverse(),total=rows.reduce(function(a,x){return a + x.change;},0),v=you.rating - total,pts=[v];
-rows.forEach(function(x){v +=x.change;pts.push(v);});
+var rows=mine.slice(0,10).reverse(),total=rows.reduce(function(a,x){return a+x.change;},0),v=you.rating-total,pts=[v];
+rows.forEach(function(x){v+=x.change;pts.push(v);});
 return{pts:pts,from:pts[0],to:you.rating,move:total,n:rows.length};
 }
 function Spark(p){
-var pts=p.pts,lo=Math.min.apply(null,pts),hi=Math.max.apply(null,pts),n=pts.length - 1;
+var pts=p.pts,lo=Math.min.apply(null,pts),hi=Math.max.apply(null,pts),n=pts.length-1;
 
-var base=1200 >=lo - 40&&1200 <=hi + 40;
+var base=1200>=lo-40&&1200<=hi+40;
 if(base){lo=Math.min(lo,1200);hi=Math.max(hi,1200);}
-var span=Math.max(1,hi - lo),yOf=function(v){return 56 -(v - lo)* 48 / span;};
-var xy=pts.map(function(v,i){return[n?6 + i *(341 / n):176,n?yOf(v):32];});
-var d=xy.map(function(a){return a[0].toFixed(0)+ "," + a[1].toFixed(0);}).join(" ");
-return html`<svg viewBox="0 0 353 64" width="100%" height="64" role="img" aria-label=${"Your rating went from " + p.from + " to " + p.to + " over your last " + n + " ranked games"}>
-    ${base?html`<line x1="6" x2="347" y1=${yOf(1200).toFixed(0)} y2=${yOf(1200).toFixed(0)} stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/><text x="347" y=${(yOf(1200)- 5).toFixed(0)} text-anchor="end" font-size="13" font-family="var(--f-mono)" fill="var(--ink-1)" stroke="var(--mat-2)" stroke-width="4" paint-order="stroke">1200 · start</text>`:null}
+var span=Math.max(1,hi-lo),yOf=function(v){return 56-(v-lo)*48 / span;};
+var xy=pts.map(function(v,i){return[n?6+i*(341 / n):176,n?yOf(v):32];});
+var d=xy.map(function(a){return a[0].toFixed(0)+","+a[1].toFixed(0);}).join(" ");
+return html`<svg viewBox="0 0 353 64" width="100%" height="64" role="img" aria-label=${"Your rating went from "+p.from+" to "+p.to+" over your last "+n+" ranked games"}>
+    ${base?html`<line x1="6" x2="347" y1=${yOf(1200).toFixed(0)} y2=${yOf(1200).toFixed(0)} stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/><text x="347" y=${(yOf(1200)-5).toFixed(0)} text-anchor="end" font-size="13" font-family="var(--f-mono)" fill="var(--ink-1)" stroke="var(--mat-2)" stroke-width="4" paint-order="stroke">1200 · start</text>`:null}
     <polyline points=${d} fill="none" stroke="var(--brass-hi)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-    ${xy.map(function(a,i){return html`<circle cx=${a[0].toFixed(0)} cy=${a[1].toFixed(0)} r=${i===xy.length - 1?4.5:2.4} fill=${i===xy.length - 1?"var(--brass-hi)":"var(--ink-2)"}/>`;})}</svg>`;
+    ${xy.map(function(a,i){return html`<circle cx=${a[0].toFixed(0)} cy=${a[1].toFixed(0)} r=${i===xy.length-1?4.5:2.4} fill=${i===xy.length-1?"var(--brass-hi)":"var(--ink-2)"}/>`;})}</svg>`;
 }
 function rankedCard(p){
-var srv=p.srv,you=srv&&srv.you,nav=p.nav,offline=p.offline,age=srv&&!srv.live&&Date.now()- srv.at > 600000?Date.now()- srv.at:0;
+var srv=p.srv,you=srv&&srv.you,nav=p.nav,offline=p.offline,age=srv&&!srv.live&&Date.now()-srv.at>600000?Date.now()-srv.at:0;
 if(!you||you.games===0){
 return html`<div class="cx-card"><div class="row"><h2 class="ct">Ranked</h2><span class="sp"></span><span class="mono i1">Not rated yet</span></div>
       <div class="row" style="margin-top:8px;align-items:flex-end"><span class="nn" style="color:var(--ink-2)">1200</span></div>
@@ -244,43 +244,43 @@ var path=ratingPath(you,srv.mine),peak=p.peak,ab=srv.above,hook=null;
 
 if(!offline){
 if(you.listed&&you.rank===1)hook="You lead the ladder.";
-else if(you.listed&&ab&&ab.rating > you.rating)hook=html`Next: <b>#${ab.rank}</b> is <b>${plural(ab.rating - you.rating,"point")}</b> ahead of you.`;
-else if(!you.listed&&you.toGo > 0)hook=(you.toGo===1?"One more":cap1(numw(you.toGo))+ " more")+ " ranked " +(you.toGo===1?"game":"games")+ " and you are on the ladder.";
+else if(you.listed&&ab&&ab.rating>you.rating)hook=html`Next: <b>#${ab.rank}</b> is <b>${plural(ab.rating-you.rating,"point")}</b> ahead of you.`;
+else if(!you.listed&&you.toGo>0)hook=(you.toGo===1?"One more":cap1(numw(you.toGo))+" more")+" ranked "+(you.toGo===1?"game":"games")+" and you are on the ladder.";
 }
 return html`<div class="cx-card" style=${offline?"opacity:.92":""} onClick=${p.onRefresh} data-b="ranked-card">
-    <div class="row"><h2 class="ct">Ranked${age?html` <span style="color:var(--ink-2)">· as of ${agoLong(age)} ago</span>`:null}</h2><span class="sp"></span>${you.listed&&you.rank !=null&&!offline?html`<span class="mono i1">#${you.rank}${age?"":" on the ladder"}</span>`:null}</div>
-    <div class="row" style="margin-top:8px;align-items:flex-end"><span class="nn" aria-label=${"Rating " + you.rating}>${you.rating}</span><span class="sp"></span>
+    <div class="row"><h2 class="ct">Ranked${age?html` <span style="color:var(--ink-2)">· as of ${agoLong(age)} ago</span>`:null}</h2><span class="sp"></span>${you.listed&&you.rank!=null&&!offline?html`<span class="mono i1">#${you.rank}${age?"":" on the ladder"}</span>`:null}</div>
+    <div class="row" style="margin-top:8px;align-items:flex-end"><span class="nn" aria-label=${"Rating "+you.rating}>${you.rating}</span><span class="sp"></span>
       ${path?html`<span style="text-align:right"><${Mv} d=${path.move} big=${true}/><div class="mono" style="margin-top:6px">over ${plural(path.n,"game")}</div></span>`:null}</div>
     ${path&&!offline?html`<div style="margin-top:8px"><${Spark} pts=${path.pts} from=${path.from} to=${path.to}/></div><div class="row" style="justify-content:space-between"><span class="mono">${path.from}</span><span class="mono">${path.to}</span></div>`:null}
     ${hook?html`<div class="nxt" data-b="next-up">${hook}</div>`:null}
-    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${offline?(you.listed&&you.rank !=null?" · #" + you.rank + " on the ladder then":""):html` · peak <b>${peak}</b> on this device`}</span>${offline?null:html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){e.stopPropagation();nav.go("c4");}}>Ladder</button>`}</div></div>`;
+    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${offline?(you.listed&&you.rank!=null?" · #"+you.rank+" on the ladder then":""):html` · peak <b>${peak}</b> on this device`}</span>${offline?null:html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){e.stopPropagation();nav.go("c4");}}>Ladder</button>`}</div></div>`;
 }
 function bestTiles(s,srv,lg){
 var b=CC().bests(s,{rating:srv&&srv.you?srv.you.rating:null,best:lg.best}),st=CC().streak(s,CC().dayOf());
 var dummyHero=null,dv=null;
-Object.keys(lg.best||{}).forEach(function(k){if(dv==null||lg.best[k]< dv){dv=lg.best[k];dummyHero=k;}});
+Object.keys(lg.best||{}).forEach(function(k){if(dv==null||lg.best[k]<dv){dv=lg.best[k];dummyHero=k;}});
 var run=Math.max(b.streak||0,st.cur),no="\u00a0";
-var mw=null;s.games.forEach(function(g){if(!g.house&&g.me===g.foe&&g.result==="w"&&g.turns > 0&&(!mw||g.turns < mw.turns))mw=g;});
+var mw=null;s.games.forEach(function(g){if(!g.house&&g.me===g.foe&&g.result==="w"&&g.turns>0&&(!mw||g.turns<mw.turns))mw=g;});
 return[
-{k:"Fastest win",v:b.fastWin?b.fastWin.turns:null,u:"TURNS",p:b.fastWin?hname(b.fastWin.me)+ " vs " + hname(b.fastWin.foe):no},
-{k:"Closest win",v:b.closeWin?b.closeWin.life:null,u:"LIFE LEFT",p:b.closeWin?hname(b.closeWin.me)+ " vs " + hname(b.closeWin.foe):no},
-{k:"Longest winning run",v:b.run > 0?b.run:null,u:"GAMES",p:b.run > 0?"\u00a0":no},
-{k:"Peak rating",v:b.peak,u:"",p:b.peak !=null?"\u00a0":no},
+{k:"Fastest win",v:b.fastWin?b.fastWin.turns:null,u:"TURNS",p:b.fastWin?hname(b.fastWin.me)+" vs "+hname(b.fastWin.foe):no},
+{k:"Closest win",v:b.closeWin?b.closeWin.life:null,u:"LIFE LEFT",p:b.closeWin?hname(b.closeWin.me)+" vs "+hname(b.closeWin.foe):no},
+{k:"Longest winning run",v:b.run>0?b.run:null,u:"GAMES",p:b.run>0?"\u00a0":no},
+{k:"Peak rating",v:b.peak,u:"",p:b.peak!=null?"\u00a0":no},
 
-b.dummy !=null?{k:"Dummy, fastest clear",v:b.dummy,u:"TURNS",p:dummyHero?hname(dummyHero):""}
-:{k:"Mirror, fastest win",v:mw?mw.turns:null,u:"TURNS",p:mw?hname(mw.me)+ " vs " + hname(mw.foe):no},
-{k:"Daily, best run",v:run > 0?run:null,u:"DAYS",p:run > 0?(st.cur > 0?cap1(numw(st.cur))+(st.cur===1?" day":" days")+ " running now":"\u00a0"):no}
+b.dummy!=null?{k:"Dummy, fastest clear",v:b.dummy,u:"TURNS",p:dummyHero?hname(dummyHero):""}
+:{k:"Mirror, fastest win",v:mw?mw.turns:null,u:"TURNS",p:mw?hname(mw.me)+" vs "+hname(mw.foe):no},
+{k:"Daily, best run",v:run>0?run:null,u:"DAYS",p:run>0?(st.cur>0?cap1(numw(st.cur))+(st.cur===1?" day":" days")+" running now":"\u00a0"):no}
 ];
 }
 function C1(p){
 var nav=p.nav,s=useStore(),net=useNet(),ui=useState(p.sheet||null),sheet=ui[0],setSheet=ui[1],said=useState(""),msg=said[0],setMsg=said[1];
 var lg=legacy(),srv=serverNow(),offline=net.state==="fail"&&!!srv&&!srv.live;
 var tl=CC().tallies(s,lg,srv&&srv.you?{you:srv.you}:null);
-var total=tl.total.w + tl.total.l + tl.total.d,fresh=!s.games.length&&!(lg.ai.w + lg.ai.l + lg.ai.d + lg.people.w + lg.people.l + lg.people.d)&&!(srv&&srv.you&&srv.you.games > 0);
-var refresh=function(){if(net.state !=="loading")ladderLoad().then(null,function(){});};
-var recent=s.games.slice().sort(function(a,b){return b.at - a.at;}).slice(0,5),now=Date.now();
+var total=tl.total.w+tl.total.l+tl.total.d,fresh=!s.games.length&&!(lg.ai.w+lg.ai.l+lg.ai.d+lg.people.w+lg.people.l+lg.people.d)&&!(srv&&srv.you&&srv.you.games>0);
+var refresh=function(){if(net.state!=="loading")ladderLoad().then(null,function(){});};
+var recent=s.games.slice().sort(function(a,b){return b.at-a.at;}).slice(0,5),now=Date.now();
 var copy=function(){
-var t="DAWNBLADE-RECORD 1 " + JSON.stringify(Object.assign({},s,{flag:undefined}));
+var t="DAWNBLADE-RECORD 1 "+JSON.stringify(Object.assign({},s,{flag:undefined}));
 try{root.navigator.clipboard.writeText(t).then(function(){setMsg("Copied");},function(){setMsg("Could not copy here");});}catch(e){setMsg("Could not copy here");}
 };
 var tiles=bestTiles(s,srv,lg);
@@ -291,16 +291,16 @@ if(fresh)body=html`<div class="sc" style="top:116px;bottom:76px"><div class="sci
     <div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toPlay}>Play a game</button></div>`;
 else body=html`<div class="sc" style="top:116px;bottom:0"><div class="scin">
       ${s.flag==="unavailable"||_saveFailed||s.flag==="newer"||s.flag==="corrupt"?html`<div class="note warn" role="status" data-b="nosave">${Ic("off",22)}<div class="t13">${s.flag==="newer"?"A newer version of the game owns this record, so this page will not change it.":s.flag==="corrupt"?"The record kept on this device could not be read, so it starts empty here.":"This phone is not letting the game save. Your record will not be kept after you close the page."}</div></div>`:null}
-      ${offline?html`<div class="note warn" role="status">${Ic("off",22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">Showing your ranked games as of ${agoLong(Date.now()- srv.at)} ago</div><div class="t13" style="margin-top:3px">The server is not answering right now. Everything else here is kept on this device and is current.</div><button class="link2" style="margin-top:2px;padding:0" data-tap data-b="retry" onClick=${refresh}>Try again</button></div></div>`:null}
-      ${rankedCard({srv:srv,nav:nav,offline:offline,peak:tiles[3].v !=null?tiles[3].v:1200,onRefresh:refresh})}
+      ${offline?html`<div class="note warn" role="status">${Ic("off",22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">Showing your ranked games as of ${agoLong(Date.now()-srv.at)} ago</div><div class="t13" style="margin-top:3px">The server is not answering right now. Everything else here is kept on this device and is current.</div><button class="link2" style="margin-top:2px;padding:0" data-tap data-b="retry" onClick=${refresh}>Try again</button></div></div>`:null}
+      ${rankedCard({srv:srv,nav:nav,offline:offline,peak:tiles[3].v!=null?tiles[3].v:1200,onRefresh:refresh})}
       <div class="cx-card" style="padding:14px 0 4px"><div class="row" style="padding:0 14px 8px"><h2 class="ct">The record</h2><span class="sp"></span><span class="mono i1">${plural(total,"game")}</span></div>
         <div class="row" style="padding:0 14px 10px;gap:18px"><span><span class="nn m">${tl.total.w}</span><div class="mono">won</div></span><span><span class="nn m">${tl.total.l}</span><div class="mono">lost</div></span><span><span class="nn m">${tl.total.d}</span><div class="mono">drawn</div></span></div>
         <div class="rowl"><span class="k">Against the AI</span><span class="v">${lineOf(tl.ai)}</span></div>
         <div class="rowl"><span class="k">Against people</span><span class="v">${lineOf(tl.people)}</span></div>
         ${tl.ranked?html`<div class="rowl"><span class="k">Ranked <span class="mono">from the server</span></span><span class="v">${lineOf(tl.ranked)}</span></div>`:null}
-        ${tl.dummy.w + tl.dummy.l + tl.dummy.d?html`<div class="rowl"><span class="k">The Dummy</span><span class="v">${lineOf(tl.dummy)}</span></div>`:null}</div>
+        ${tl.dummy.w+tl.dummy.l+tl.dummy.d?html`<div class="rowl"><span class="k">The Dummy</span><span class="v">${lineOf(tl.dummy)}</span></div>`:null}</div>
       <div><div class="row" style="padding:2px 4px 8px"><h2 class="ct">Personal bests</h2></div><div class="tiles">${tiles.map(function(t){
-return html`<div class="tile2"><span class="mono">${t.k}</span><b>${t.v !=null?t.v:"–"}${t.v !=null&&t.u?html`<small>${t.u}</small>`:null}</b><p>${t.p}</p></div>`;})}</div></div>
+return html`<div class="tile2"><span class="mono">${t.k}</span><b>${t.v!=null?t.v:"–"}${t.v!=null&&t.u?html`<small>${t.u}</small>`:null}</b><p>${t.p}</p></div>`;})}</div></div>
       <div><div class="row" style="padding:2px 4px 0"><h2 class="ct">Recent games</h2><span class="sp"></span><button class="link2" data-tap data-b="all-games" onClick=${function(){nav.go("c3");}}>All games ${Ic("next",18)}</button></div>
         <div class="lst">${recent.length?recent.map(function(g){return html`<${Gm} g=${g} mode="recent" now=${now}/>`;}):html`<div class="gm"><span class="sp"><div class="ss">Nothing yet</div></span></div>`}</div></div>
       <div class="cx-card" style="padding:12px 14px"><div class="t13" style="margin-bottom:8px">Kept on this device. Ranked games, by the server.</div>
@@ -325,53 +325,53 @@ return html`<div class="scr cx c1" data-b="c1"><${Sprite}/><div class="frame">
 function heroLine(s,k){
 var t={w:0,l:0,d:0};
 s.games.forEach(function(g){if(g.me===k&&!g.house)t[g.result]++;});
-Object.keys(s.folded||{}).forEach(function(kind){var c=s.folded[kind][k];if(c){t.w +=c.w;t.l +=c.l;t.d +=c.d;}});
+Object.keys(s.folded||{}).forEach(function(kind){var c=s.folded[kind][k];if(c){t.w+=c.w;t.l+=c.l;t.d+=c.d;}});
 return t;
 }
 function heroRows(s){
 var hs=heroes();
-var rows=hs.map(function(h,i){var m=CC().mastery(s,h.k,hs),ln=heroLine(s,h.k);return{h:h,i:i,m:m,ln:ln,n:ln.w + ln.l + ln.d};});
-rows.sort(function(a,b){return(b.n - a.n)||(a.i - b.i);});
+var rows=hs.map(function(h,i){var m=CC().mastery(s,h.k,hs),ln=heroLine(s,h.k);return{h:h,i:i,m:m,ln:ln,n:ln.w+ln.l+ln.d};});
+rows.sort(function(a,b){return(b.n-a.n)||(a.i-b.i);});
 return rows;
 }
 function sheetSentence(m,k){
-var left=m.n - m.beat,nx=m.next;
+var left=m.n-m.beat,nx=m.next;
 if(!nx)return html`<b>Every foe beaten</b> with ${first(k)} against the Sharp AI. This is the Dawnblade.`;
-var goal=m.rank < 3?m.need.proven:nx.need,more=Math.max(0,goal - m.beat),word=m.rank < 3?"Proven":cap1(nx.name.toLowerCase());
+var goal=m.rank<3?m.need.proven:nx.need,more=Math.max(0,goal-m.beat),word=m.rank<3?"Proven":cap1(nx.name.toLowerCase());
 return html`<b>${m.beat} of ${m.n}</b> foes beaten with ${first(k)} against the Sharp AI. <b>${more} more</b> for ${word}.`;
 }
 function C2(p){
 var nav=p.nav,s=useStore(),ui=useState(p.sheet||null),sel=ui[0],setSel=ui[1],hs=heroes(),nu=useState(null),nums=nu[0],setNums=nu[1];
-var rows=heroRows(s),tried=rows.filter(function(r){return r.n > 0;}).length,proven=rows.filter(function(r){return r.m.rank >=3;}).length;
+var rows=heroRows(s),tried=rows.filter(function(r){return r.n>0;}).length,proven=rows.filter(function(r){return r.m.rank>=3;}).length;
 var row=function(r,plain){
 var h=r.h,none=r.n===0;
 var inner=html`<${Pt} k=${h.k}/><span class="sp" style="text-align:left"><div class="ttl3">${shortOf(h)}</div>${plain?null:html`<div class="mono" style="margin-top:2px">${h.cls}</div>`}
-      <div class="row" style="gap:8px;margin-top:5px"><${Pips} n=${r.m.rank} px=${12} gap=${2}/>${r.m.rank >=1?html`<span class="mono br">${plain?cap1(CC().RANKS[r.m.rank].toLowerCase()):CC().RANKS[r.m.rank]}</span>`:null}</div></span>`;
+      <div class="row" style="gap:8px;margin-top:5px"><${Pips} n=${r.m.rank} px=${12} gap=${2}/>${r.m.rank>=1?html`<span class="mono br">${plain?cap1(CC().RANKS[r.m.rank].toLowerCase()):CC().RANKS[r.m.rank]}</span>`:null}</div></span>`;
 if(plain)return html`<div class="hrow none">${inner}</div>`;
-return html`<button class=${"hrow" +(none?" none":"")} data-tap data-b=${"hero-" + h.k} onClick=${function(){setSel(h.k);}}>${inner}
+return html`<button class=${"hrow"+(none?" none":"")} data-tap data-b=${"hero-"+h.k} onClick=${function(){setSel(h.k);}}>${inner}
       ${none?null:html`<span style="text-align:right"><div class="ttl2" style="font-size:24px">${lineOf(r.ln)}</div><div class="mono">${r.m.beat} of ${r.m.n} foes</div></span>`}${Ic("next",20)}</button>`;
 };
 var empty=tried===0;
 var sh=sel?rows.filter(function(r){return r.h.k===sel;})[0]:null;
 var sheet=null;
 if(sh){
-var m=sh.m,h=sh.h,beat=(s.marks.beat[h.k]||[]),nextFoe=(hs.filter(function(x){return beat.indexOf(x.k)< 0;})[0]||{}).k;
-var th=[["Sparred","1 game"],["Blooded","1 win"],["Proven",m.need.proven + " foes"],["Master",m.need.master + " foes"],["Dawnblade",m.need.dawnblade + " foes"]];
+var m=sh.m,h=sh.h,beat=(s.marks.beat[h.k]||[]),nextFoe=(hs.filter(function(x){return beat.indexOf(x.k)<0;})[0]||{}).k;
+var th=[["Sparred","1 game"],["Blooded","1 win"],["Proven",m.need.proven+" foes"],["Master",m.need.master+" foes"],["Dawnblade",m.need.dawnblade+" foes"]];
 sheet=html`<div class="scrimf full" data-b="scrim" onClick=${function(){setSel(null);}}></div>
       <div class="sheet cs f3 pk" data-b="hero-sheet" style="top:92px;overflow:hidden">
-        <div class="ban" style=${"height:150px;background-size:140% auto;background-position:50% 22%;" +(art(h.k)?"background-image:url(" + art(h.k)+ ")":"")}><button class="ib dk" aria-label="Close" data-tap data-b="sheet-close" onClick=${function(){setSel(null);}}>${Ic("x")}</button></div>
+        <div class="ban" style=${"height:150px;background-size:140% auto;background-position:50% 22%;"+(art(h.k)?"background-image:url("+art(h.k)+")":"")}><button class="ib dk" aria-label="Close" data-tap data-b="sheet-close" onClick=${function(){setSel(null);}}>${Ic("x")}</button></div>
         <div class="bshade" style="height:150px;inset:0 0 auto 0;background:linear-gradient(to top,var(--mat-3) 0,rgba(32,43,48,.6) 24%,transparent 58%)"></div>
         <div class="bn" style="top:92px;bottom:auto"><b>${shortOf(h)}</b><span class="mono" style="color:var(--ink-1)">${h.cls} · Chapter ${h.ch}</span></div>
         <div class="sc" style="position:absolute;left:0;right:0;top:154px;bottom:86px"><div style="padding:6px 16px 16px">
           <div class="row" style="gap:10px"><${Pips} n=${m.rank} px=${26} gap=${4}/><span class="ttl2" style="font-size:26px;line-height:26px">${cap1(m.name.toLowerCase())}</span><span class="sp"></span><span class="ttl2" style="font-size:22px">${sh.n?lineOf(sh.ln):"–"}</span></div>
-          <div class="thr">${th.map(function(t,i){return html`<span class=${m.rank >=i + 1?"on":""}>${t[0]}<small>${t[1]}</small></span>`;})}</div>
+          <div class="thr">${th.map(function(t,i){return html`<span class=${m.rank>=i+1?"on":""}>${t[0]}<small>${t[1]}</small></span>`;})}</div>
           <p class="t13" style="margin-top:8px;font-size:14px;line-height:19px">${sheetSentence(m,h.k)}</p>
           <${Numbers} key=${h.k} hero=${h.k} cls="btn sec nums-b" onOpen=${function(){setNums(h.k);}}/>
           <div class="mono" style="margin:14px 0 8px">Your book · a tick means beaten</div>
           <div class="fg">${hs.map(function(x){
 var done=beat.indexOf(x.k)>=0;
-return html`<div class=${"f" +(done?"":" no")}><${Pt} k=${x.k}>${done?html`<span class="ck"><svg><use href="#fl-i-check"/></svg></span>`:null}<//><span class="mono">${x.k===h.k?"Mirror":first(x.k)}</span></div>`;})}</div></div></div>
-        <div class="sitbar"><button class="btn" style="width:100%;max-width:370px" data-tap data-b="sit" onClick=${function(){nav.sitAs(h.k,nextFoe&&nextFoe !==h.k?nextFoe:null);}}>Sit down as ${first(h.k)}</button></div></div>`;
+return html`<div class=${"f"+(done?"":" no")}><${Pt} k=${x.k}>${done?html`<span class="ck"><svg><use href="#fl-i-check"/></svg></span>`:null}<//><span class="mono">${x.k===h.k?"Mirror":first(x.k)}</span></div>`;})}</div></div></div>
+        <div class="sitbar"><button class="btn" style="width:100%;max-width:370px" data-tap data-b="sit" onClick=${function(){nav.sitAs(h.k,nextFoe&&nextFoe!==h.k?nextFoe:null);}}>Sit down as ${first(h.k)}</button></div></div>`;
 }
 return html`<div class="scr cx c2 f3" data-b="c2"><${Sprite}/><div class="frame">
     <${Hdr} title="Heroes" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${1} onGo=${nav.go}/>
@@ -379,7 +379,7 @@ return html`<div class="scr cx c2 f3" data-b="c2"><${Sprite}/><div class="frame"
       ${empty?html`<div class="sc" style="top:114px;bottom:70px"><div class="scin"><${Empty} ic="heroes" title="Pick your first hero" text="Beat every deck with one hero." w=${300}/>
           <div class="lst">${rows.map(function(r){
 var h=r.h;
-return html`<button class="hrow" data-tap data-b=${"hero-" + h.k} onClick=${function(){nav.sitAs(h.k,null);}}><${Pt} k=${h.k}/><span class="sp" style="text-align:left"><div class="ttl3">${shortOf(h)}</div><div class="mono" style="margin-top:2px">${h.cls}</div></span><span class="try">Try one</span>${Ic("next",20)}</button>`;})}</div></div></div>`
+return html`<button class="hrow" data-tap data-b=${"hero-"+h.k} onClick=${function(){nav.sitAs(h.k,null);}}><${Pt} k=${h.k}/><span class="sp" style="text-align:left"><div class="ttl3">${shortOf(h)}</div><div class="mono" style="margin-top:2px">${h.cls}</div></span><span class="try">Try one</span>${Ic("next",20)}</button>`;})}</div></div></div>`
 :html`<div class="sc" style="top:152px;bottom:70px"><div class="lst flat">${rows.map(function(r){return row(r,false);})}</div><div class="dayh" style="height:40px;align-items:center;justify-content:center"></div></div>
           <div style="position:absolute;left:var(--gut);right:var(--gut);top:114px;height:30px;display:flex;align-items:center" class="row"><span class="mono i1">${tried} of ${hs.length} played · ${proven} proven</span></div>`}
       ${sheet}
@@ -400,24 +400,24 @@ var NOUN={ai:"AI games",people:"games against people",ranked:"ranked games",dail
 
 function rankedRows(s,srv){
 var mine=srv&&srv.mine?srv.mine:[],R={won:"w",lost:"l",drew:"d"};
-var rows=mine.map(function(x){return{src:"srv",at:x.at,g:{id:"srv" + x.at,at:x.at,kind:"ranked",me:x.hero,foe:x.foeHero,result:R[x.result],how:x.how,turns:0,life:[0,0],first:0,rating:{from:0,to:x.change},change:x.change},name:x.foe};});
+var rows=mine.map(function(x){return{src:"srv",at:x.at,g:{id:"srv"+x.at,at:x.at,kind:"ranked",me:x.hero,foe:x.foeHero,result:R[x.result],how:x.how,turns:0,life:[0,0],first:0,rating:{from:0,to:x.change},change:x.change},name:x.foe};});
 s.games.filter(function(g){return g.kind==="ranked";}).forEach(function(g){
-var dup=rows.some(function(r){return r.g.me===g.me&&r.g.foe===g.foe&&r.g.result===g.result&&Math.abs(r.at - g.at)<=120000;});
-if(!dup)rows.push({src:"loc",at:g.at,g:g,change:g.rating?g.rating.to - g.rating.from:0});
+var dup=rows.some(function(r){return r.g.me===g.me&&r.g.foe===g.foe&&r.g.result===g.result&&Math.abs(r.at-g.at)<=120000;});
+if(!dup)rows.push({src:"loc",at:g.at,g:g,change:g.rating?g.rating.to-g.rating.from:0});
 });
-return rows.sort(function(a,b){return b.at - a.at;});
+return rows.sort(function(a,b){return b.at-a.at;});
 }
 function C3(p){
 var nav=p.nav,s=useStore(),net=useNet(),ui=useState(p.filter||"all"),f=ui[0],setF=ui[1];
 var lim=useState(40),limit=lim[0],setLimit=lim[1],det=useState(p.detail||null),detail=det[0],setDetail=det[1];
 var now=Date.now(),srv=serverNow();
-var list=f==="ranked"?null:s.games.filter(function(g){return passes(f,g);}).sort(function(a,b){return b.at - a.at;});
+var list=f==="ranked"?null:s.games.filter(function(g){return passes(f,g);}).sort(function(a,b){return b.at-a.at;});
 var rr=f==="ranked"?rankedRows(s,srv):null;
-var more=function(e){var el=e.currentTarget;if(list&&limit < list.length&&el.scrollHeight - el.scrollTop - el.clientHeight < 240)setLimit(limit + 40);};
+var more=function(e){var el=e.currentTarget;if(list&&limit<list.length&&el.scrollHeight-el.scrollTop-el.clientHeight<240)setLimit(limit+40);};
 var shown=list?list.slice(0,limit):[],groups=[];
-shown.forEach(function(g){var h=dayHead(g.at,now),last=groups[groups.length - 1];if(last&&last.h===h)last.g.push(g);else groups.push({h:h,g:[g]});});
+shown.forEach(function(g){var h=dayHead(g.at,now),last=groups[groups.length-1];if(last&&last.h===h)last.g.push(g);else groups.push({h:h,g:[g]});});
 var emptyText=f==="all"?["The first line is waiting","Every game you finish lands here."]
-:f==="ranked"?["No ranked games yet","Ranked is where they come from."]:["No " + NOUN[f]+ " yet","Play one."];
+:f==="ranked"?["No ranked games yet","Ranked is where they come from."]:["No "+NOUN[f]+" yet","Play one."];
 var none=f==="ranked"?!rr.length:!list.length;
 var body;
 if(none)body=html`<div class="sc" style="top:164px;bottom:76px"><div class="scin"><${Empty} ic="pad" title=${emptyText[0]} text=${emptyText[1]}/></div></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toPlay}>Play a game</button></div>`;
@@ -425,18 +425,18 @@ else if(f==="ranked")body=html`<div class="sc" style="top:164px;bottom:0"><div c
       <div class="lst">${rr.map(function(r){
 var g=r.g,how=r.src==="srv"?cap1(r.g.how==="life"?"on life":r.g.how==="stalemate"?"a dead position":r.g.how==="clock"?howWord(g):r.g.how==="concession"?(g.result==="w"?"they conceded":"you conceded"):g.result==="w"?"they left the table":"the clock ran out"):howWord(g)||"On life";
 var d=r.change;
-return html`<button class="gm" data-tap data-b="game" onClick=${function(){setDetail(r.src==="loc"?g.id:null);}}><span class=${"rs " + RES[g.result][0]}>${RES[g.result][1]}</span><span class="sp"><div class="tt">${hname(g.me)}<i>vs</i>${hname(g.foe)}</div><div class="ss">${how}${r.name?" · " + r.name:""} · ${ago(r.at,now)}</div></span><${Mv} d=${d}/></button>`;})}</div></div></div>`;
+return html`<button class="gm" data-tap data-b="game" onClick=${function(){setDetail(r.src==="loc"?g.id:null);}}><span class=${"rs "+RES[g.result][0]}>${RES[g.result][1]}</span><span class="sp"><div class="tt">${hname(g.me)}<i>vs</i>${hname(g.foe)}</div><div class="ss">${how}${r.name?" · "+r.name:""} · ${ago(r.at,now)}</div></span><${Mv} d=${d}/></button>`;})}</div></div></div>`;
 else body=html`<div class="sc" onScroll=${more} style="top:164px;bottom:0">${groups.map(function(gr){return html`<div class="dayh">${gr.h}</div><div class="lst flat">${gr.g.map(function(g){return html`<${Gm} g=${g} mode="list" now=${now} onClick=${function(){setDetail(g.id);}}/>`;})}</div>`;})}
-      <div class="dayh" style="justify-content:center;height:56px;align-items:center">${list.length > limit?"Older games load as you scroll":""}</div></div>`;
+      <div class="dayh" style="justify-content:center;height:56px;align-items:center">${list.length>limit?"Older games load as you scroll":""}</div></div>`;
 var dg=detail?s.games.filter(function(g){return g.id===detail;})[0]:null,sheet=null;
 if(dg){
-var seeded=!!dg.seed&&dg.kind !=="friend"&&dg.kind !=="ranked"&&dg.kind !=="dummy",
+var seeded=!!dg.seed&&dg.kind!=="friend"&&dg.kind!=="ranked"&&dg.kind!=="dummy",
 firstName=dg.first?"You":hname(dg.foe);
-var rows2=[["How it ended",dg.result==="d"?howWord(dg)||"A draw":dg.result==="w"?"You won" +(dg.how==="life"?" on life":", " + howWord(dg).toLowerCase()):(dg.how==="life"?"You lost on life":howWord(dg))],["Turns",String(dg.turns)],
-["Life at the end","You " + dg.life[0]+ " · " + hname(dg.foe)+ " " + dg.life[1]],["Who went first",(dg.first?"You":hname(dg.foe))+(dg.seed?", by the coin":"")],
-["Opponent",dg.kind==="dummy"?"The Dummy":dg.kind==="friend"?"A friend" +(dg.house?", by house rules":""):dg.level==="steady"?"The Steady AI":"The Sharp AI"]];
+var rows2=[["How it ended",dg.result==="d"?howWord(dg)||"A draw":dg.result==="w"?"You won"+(dg.how==="life"?" on life":", "+howWord(dg).toLowerCase()):(dg.how==="life"?"You lost on life":howWord(dg))],["Turns",String(dg.turns)],
+["Life at the end","You "+dg.life[0]+" · "+hname(dg.foe)+" "+dg.life[1]],["Who went first",(dg.first?"You":hname(dg.foe))+(dg.seed?", by the coin":"")],
+["Opponent",dg.kind==="dummy"?"The Dummy":dg.kind==="friend"?"A friend"+(dg.house?", by house rules":""):dg.level==="steady"?"The Steady AI":"The Sharp AI"]];
 sheet=html`<${Sheet} b="detail-sheet" onClose=${function(){setDetail(null);}}><div style="padding:0">
-      <div class="row"><span class=${"rs " + RES[dg.result][0]}>${RES[dg.result][1]}</span><span style="margin-left:12px"><div class="ttl2">${hname(dg.me)} <span style="color:var(--ink-2)">vs</span> ${hname(dg.foe)}</div><div class="mono" style="margin-top:3px">${kindWord(dg,true)} · ${clock(dg.at)}</div></span></div>
+      <div class="row"><span class=${"rs "+RES[dg.result][0]}>${RES[dg.result][1]}</span><span style="margin-left:12px"><div class="ttl2">${hname(dg.me)} <span style="color:var(--ink-2)">vs</span> ${hname(dg.foe)}</div><div class="mono" style="margin-top:3px">${kindWord(dg,true)} · ${clock(dg.at)}</div></span></div>
       <div style="margin-top:8px">${rows2.map(function(r){return html`<div class="rowl" style="padding:0"><span class="dl sp"><span class="k">${r[0]}</span><span class="v">${r[1]}</span></span></div>`;})}</div>
       ${kept(dg)?html`<button class="btn" style="width:100%;margin-top:14px" data-tap data-b="look-back" onClick=${function(){nav.lookBack(dg);}}>Look back</button><p class="hint kept-say" style="text-align:center;margin-top:8px">Numbers, highlights, the replay. The last 30 are kept.</p>`:null}
       ${seeded?html`<button class=${kept(dg)?"btn sec":"btn"} style="width:100%;margin-top:14px" data-tap data-b="replay" onClick=${function(){nav.replay(dg);}}>Play this deal again</button><p class="hint" style="text-align:center;margin-top:8px">Same decks, same shuffle, same coin. A practice game: it does not change your record.</p>`:null}
@@ -444,7 +444,7 @@ sheet=html`<${Sheet} b="detail-sheet" onClose=${function(){setDetail(null);}}><d
 }
 return html`<div class="scr cx c3" data-b="c3"><${Sprite}/><div class="frame">
     <${Hdr} title="Games" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${2} onGo=${nav.go}/>
-    <div class="vw"><div class="fchips" role="tablist" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${FILTERS.filter(function(x){return x[0]!=="dummy"||s.games.some(function(g){return g.kind==="dummy";});}).map(function(x){return html`<button role="tab" aria-selected=${f===x[0]?"true":"false"} class=${"fc" +(f===x[0]?" on":"")} data-tap data-b=${"chip-" + x[0]} onClick=${function(){setF(x[0]);setLimit(40);}}>${x[1]}</button>`;})}</div>
+    <div class="vw"><div class="fchips" role="tablist" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${FILTERS.filter(function(x){return x[0]!=="dummy"||s.games.some(function(g){return g.kind==="dummy";});}).map(function(x){return html`<button role="tab" aria-selected=${f===x[0]?"true":"false"} class=${"fc"+(f===x[0]?" on":"")} data-tap data-b=${"chip-"+x[0]} onClick=${function(){setF(x[0]);setLimit(40);}}>${x[1]}</button>`;})}</div>
       ${body}${sheet}</div></div></div>`;
 }
 
@@ -462,10 +462,10 @@ var you=r&&r.you,body;
 var place=function(){
 if(!r)return null;
 if(you&&you.listed)return html`<div class="cx-card lead" style="margin:0"><div class="row"><h2 class="ct br">Your place</h2><span class="sp"></span><span class="mono i1">${you.wins} won · ${you.losses} lost</span></div>
-      <div class="row" style="margin-top:6px;gap:14px"><span class="nn m" aria-label=${"Number " + you.rank}>#${you.rank}</span><span class="sp"></span><span class="nn m" aria-label=${"Rating " + you.rating}>${you.rating}</span></div></div>`;
-if(you&&you.toGo > 0)return html`<div class="cx-card lead"><div class="row"><h2 class="ct br">Your place</h2><span class="sp"></span><span class="mono i1">Rated, not yet listed</span></div>
-      <div class="row" style="margin-top:6px;gap:14px"><span class="ttl2" style="font-size:28px;line-height:30px">${you.toGo} more ${you.toGo===1?"game":"games"}</span><span class="sp"></span><span class="nn m" aria-label=${"Rating " + you.rating}>${you.rating}</span></div>
-      <p class="t13" style="margin-top:6px">${you.games > 0?"Rated after " + plural(you.games,"ranked game")+ ". ":""}${you.toGo===1?"One more":cap1(numw(you.toGo))+ " more"} and you are on the ladder.</p></div>`;
+      <div class="row" style="margin-top:6px;gap:14px"><span class="nn m" aria-label=${"Number "+you.rank}>#${you.rank}</span><span class="sp"></span><span class="nn m" aria-label=${"Rating "+you.rating}>${you.rating}</span></div></div>`;
+if(you&&you.toGo>0)return html`<div class="cx-card lead"><div class="row"><h2 class="ct br">Your place</h2><span class="sp"></span><span class="mono i1">Rated, not yet listed</span></div>
+      <div class="row" style="margin-top:6px;gap:14px"><span class="ttl2" style="font-size:28px;line-height:30px">${you.toGo} more ${you.toGo===1?"game":"games"}</span><span class="sp"></span><span class="nn m" aria-label=${"Rating "+you.rating}>${you.rating}</span></div>
+      <p class="t13" style="margin-top:6px">${you.games>0?"Rated after "+plural(you.games,"ranked game")+". ":""}${you.toGo===1?"One more":cap1(numw(you.toGo))+" more"} and you are on the ladder.</p></div>`;
 if(you)return html`<div class="cx-card"><div class="row"><h2 class="ct">Your place</h2><span class="sp"></span><span class="mono i1">Not listed yet</span></div><p class="t13" style="margin-top:8px">You have played ${plural(you.games,"ranked game")}. Choose a player name and you are on the ladder.</p></div>`;
 return html`<div class="cx-card"><div class="row"><h2 class="ct">Your place</h2><span class="sp"></span><span class="mono i1">Not rated yet</span></div>
       <p class="t13" style="margin-top:8px">Anyone can read the ladder. To be on it, open a ranked table, choose a player name and play ${r.floor} ranked games. You start at 1200.</p>
@@ -473,18 +473,18 @@ return html`<div class="cx-card"><div class="row"><h2 class="ct">Your place</h2>
 };
 var nm=function(h){return hname(h);};
 if(state==="loading")body=html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><div class="mono br" style="text-align:center;padding:10px 0 4px" data-b="loading">Reading the ladder<span class="dots"><i></i><i></i><i></i></span></div>
-      <div class="lst">${[120,143,166,189,142,165,188,141].map(function(w,i){return html`<div class="lr"><span class="rk" style="color:var(--rail)">${i + 1}</span><span class="sp"><div class="skel" style=${"width:" + w + "px"}></div><div class="skel" style="width:150px;height:10px;margin-top:8px;opacity:.6"></div></span><div class="skel" style="width:56px;height:22px"></div></div>`;})}</div></div></div>`;
+      <div class="lst">${[120,143,166,189,142,165,188,141].map(function(w,i){return html`<div class="lr"><span class="rk" style="color:var(--rail)">${i+1}</span><span class="sp"><div class="skel" style=${"width:"+w+"px"}></div><div class="skel" style="width:150px;height:10px;margin-top:8px;opacity:.6"></div></span><div class="skel" style="width:56px;height:22px"></div></div>`;})}</div></div></div>`;
 else if(state==="fail")body=html`<div class="sc" style="top:156px;bottom:76px"><div class="scin" style="padding-top:0"><div class="note warn" role="alert" data-b="fail">${Ic("off",22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">The ladder is not answering</div><div class="t13" style="margin-top:3px">Your record is safe on this device. You can still play.</div></div></div></div></div>
       <div class="hub two"><button class="btn sec" data-tap data-b="retry" onClick=${function(){ladderLoad().then(null,function(){});}}>Try again</button></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toPlay}>Play</button></div>`;
-else if(tab==="standings"&&r.ladder.length===0)body=html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><${Empty} ic="ladder" title="No one is on the ladder yet" text=${"Be the first: play " + r.floor + " ranked games and your name stands at the top."}/></div></div>
+else if(tab==="standings"&&r.ladder.length===0)body=html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0"><${Empty} ic="ladder" title="No one is on the ladder yet" text=${"Be the first: play "+r.floor+" ranked games and your name stands at the top."}/></div></div>
       <div class="hub"><button class="btn" data-tap data-b="find" onClick=${nav.findOpponent}>Find an opponent</button></div>`;
 else if(tab==="standings")body=html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0">${place()}
       <div class="lst">${r.ladder.map(function(x){
 var me=you&&you.listed&&you.rank===x.rank;
-return html`<div class=${"lr" +(x.rank <=3?" top":"")+(me?" me":"")} data-b="row"><span class="rk">${x.rank}</span><span class="sp"><div class="nm2">${x.name}${me?html`<span class="you2">YOU</span>`:null}</div><div class="mono">${x.wins} won · ${x.losses} lost${x.draws > 0?" · " + x.draws + " drawn":""}</div></span><span class="rt">${x.rating}</span></div>`;})}</div></div></div>`;
+return html`<div class=${"lr"+(x.rank<=3?" top":"")+(me?" me":"")} data-b="row"><span class="rk">${x.rank}</span><span class="sp"><div class="nm2">${x.name}${me?html`<span class="you2">YOU</span>`:null}</div><div class="mono">${x.wins} won · ${x.losses} lost${x.draws>0?" · "+x.draws+" drawn":""}</div></span><span class="rt">${x.rating}</span></div>`;})}</div></div></div>`;
 else body=html`<div class="sc" style="top:156px;bottom:0"><div class="scin" style="padding-top:0">${place()}
       <div class="lst">${r.recent.length?r.recent.map(function(x){
-var a=(x.names[0]||"A player")+ " (" + nm(x.heroes[0])+ ")",b=(x.names[1]||"A player")+ " (" + nm(x.heroes[1])+ ")";
+var a=(x.names[0]||"A player")+" ("+nm(x.heroes[0])+")",b=(x.names[1]||"A player")+" ("+nm(x.heroes[1])+")";
 return html`<div class="lg" data-b="latest">${x.winner===null?html`${a} and ${b} drew`:x.winner===0?html`<b>${a}</b> beat ${b}`:html`<b>${b}</b> beat ${a}`}<small>${LAD_END[x.how]||"Played"} · ${ladAgo(x.at)}</small></div>`;})
 :html`<div class="lg">No games yet.</div>`}</div></div></div>`;
 return html`<div class="scr cx c4" data-b="c4"><${Sprite}/><div class="frame">

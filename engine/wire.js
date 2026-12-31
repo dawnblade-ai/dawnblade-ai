@@ -418,7 +418,7 @@ const PROTO  = "dawnblade/1";
    from sides.js's SIDE_FIELDS, and split by container shape because that
    is the only thing the encoder needs to know about them.
 
-   THIS IS A LEDGER, in the same sense as sides.js's P_MAP/GAME_KEYS: a
+   THIS IS A LEDGER, in the same sense as sides.js's GAME_KEYS: a
    zone that is missing here is not an error the encoder can detect — it
    simply ships verbatim, uninterned, and keeps working. So the drill in
    test/wire.test.js checks this list against SIDE_FIELDS and fails if a

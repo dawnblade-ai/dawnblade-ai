@@ -22,11 +22,11 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUITune=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var SPEED_KEY="dawnui.speed";
 var BY_SPEED={notice:{standard:4000,quick:3000,instant:2000}};
-var sec=function(ms){return(ms / 1000)+ " s";};
+var sec=function(ms){return(ms / 1000)+" s";};
 var OLD_ACT="dawnui.holdact";
 
 var DEFS={
@@ -49,13 +49,13 @@ function chosen(name){
 var d=DEFS[name],v=raw(d.key);
 if((v==null||v==="")&&d.old)v=raw(d.old);
 if(v==null||v==="")return null;
-if(d.range)return +v >=d.range[0]&&+v <=d.range[1]&&+v % d.range[2]===0?+v:null;
+if(d.range)return+v>=d.range[0]&&+v<=d.range[1]&&+v%d.range[2]===0?+v:null;
 if(!d.opts)return v==="1";
 return d.opts.indexOf(+v)>=0?+v:null;
 }
 
 function get(name){
-var v=chosen(name);if(v !=null)return v;
+var v=chosen(name);if(v!=null)return v;
 if(BY_SPEED[name])return BY_SPEED[name][raw(SPEED_KEY)]||BY_SPEED[name].standard;
 return DEFS[name].def;
 }
@@ -65,12 +65,12 @@ function forget(){Object.keys(DEFS).forEach(function(n){stow(DEFS[n].key,null);}
 
 function apply(director){
 try{var d=director||(root.DawnUIApp&&root.DawnUIApp.director&&root.DawnUIApp.director());if(d&&d.linger)d.linger(chosen("big"));}catch(e){}
-try{root.document.documentElement.style.setProperty("--hold-read",get("read")+ "ms");}catch(e){}
+try{root.document.documentElement.style.setProperty("--hold-read",get("read")+"ms");}catch(e){}
 }
 
 
 var TONES={go:"holdGo",careful:"holdCareful"};
-function actMs(ms,tone){var n=TONES[tone]||"holdPlay";return ms > 0?Math.round(ms * get(n) / DEFS[n].def):ms;}
+function actMs(ms,tone){var n=TONES[tone]||"holdPlay";return ms>0?Math.round(ms*get(n) / DEFS[n].def):ms;}
 
 
 var P=root.htmPreact||{};
@@ -81,24 +81,24 @@ var html=P.html,useState=P.useState,useEffect=P.useEffect;
 function pitchFor(read,step,seat){
 var S=root.DawnSparring,n=0;
 if(!S)return 0;
-for(;n < 12;n++){
+for(;n<12;n++){
 var st=read(),pd=st&&st.pending;
-if(!pd||pd.kind !=="pay"||pd.seat !==seat)break;
+if(!pd||pd.kind!=="pay"||pd.seat!==seat)break;
 var a=S.act(st,seat,{});
-if(!a||a.t !=="paySel"||step({t:"paySel",uid:a.uid}))break;
+if(!a||a.t!=="paySel"||step({t:"paySel",uid:a.uid}))break;
 }
 return n;
 }
 
 function passes(m,solo){
 var p=m&&m.primary;
-return !!(solo&&p&&p.go&&!p.disabled&&p.act&&p.act.t==="pass"&&!m.over&&!m.menu&&!m.insp&&!m.prompted&&!m.sheet);
+return!!(solo&&p&&p.go&&!p.disabled&&p.act&&p.act.t==="pass"&&!m.over&&!m.menu&&!m.insp&&!m.prompted&&!m.sheet);
 }
 var AUTO_PASS_MS=350;
 
 function useAuto(o){
 var pd=o.state&&o.state.pending,pay=pd&&pd.kind==="pay"&&pd.seat===o.seat?pd:null;
-var payKey=pay&&pay.card?String(pay.card.uid)+ ":" + pay.need + ":" + o.state.turn:null;
+var payKey=pay&&pay.card?String(pay.card.uid)+":"+pay.need+":"+o.state.turn:null;
 useEffect(function(){
 if(!payKey||!get("autoPitch")||(o.state.sides[o.seat].paySel||[]).length)return;
 pitchFor(o.read,o.submit,o.seat);
@@ -119,7 +119,7 @@ function artList(){var S=root.DawnUISession;if(!artUrls||!artUrls.length)artUrls
 function stockArt(){var A=root.DawnUIArt;if(!A)return;if(get("allArt"))A.stock(root,artList());else A.stop();}
 function artLine(){
 var A=root.DawnUIArt;if(!get("allArt")||!A)return "Loads every card when you open the game, about 25 MB. Best on Wi-Fi";
-var p=A.progress(artList());return p.of&&p.done >=p.of?"All " + p.of + " pictures are ready":p.done + " of " + p.of + " pictures ready";
+var p=A.progress(artList());return p.of&&p.done>=p.of?"All "+p.of+" pictures are ready":p.done+" of "+p.of+" pictures ready";
 }
 
 
@@ -130,9 +130,9 @@ var ROWS=[
 {n:"read",t:"Hold to read a card",s:"Press a card this long to open it",say:sec}
 ];
 
-function near(opts,ms){return opts.reduce(function(a,b){return Math.abs(b - ms)< Math.abs(a - ms)?b:a;});}
+function near(opts,ms){return opts.reduce(function(a,b){return Math.abs(b-ms)<Math.abs(a-ms)?b:a;});}
 function shown(name,director){
-var v=get(name);if(v !=null)return v;
+var v=get(name);if(v!=null)return v;
 if(name==="big"){var T=director&&director.tokens?director.tokens().T:null,s=raw(SPEED_KEY)||"standard";
 return near(DEFS.big.opts,s==="quick"?700:s==="instant"?400:T?T.holdAnnounce:1900);}
 return null;
@@ -146,21 +146,21 @@ var HOLDS=[
 function Holds(){
 var b=useState(0),CH=root.DawnUIChannel;if(!CH)return null;
 return html`<div class="mrow sp" data-b="tune-holds"><span class="t">Hold to act<small>Conceding is always 1 s</small></span>${HOLDS.map(function(h){
-var v=get(h.n),r=DEFS[h.n].range,said=v?sec(v):"Tap",put=function(e){set(h.n,+e.currentTarget.value);b[1](function(x){return x + 1;});};
-return html`<div class="holdr" key=${h.n}><${CH.ChannelButton} cls=${"btn " + h.tone} b=${"try-" + h.n} label=${said} say=${"Try it: " + h.t + ", " + said} tone=${h.tone} ms=${1000} armKey=${"try" + v} onFire=${function(){}}/>
-      <label>${h.t}<input type="range" min=${r[0]} max=${r[1]} step=${r[2]} value=${v} style=${"--at:" + v / r[1]} aria-valuetext=${said} data-b=${"tune-" + h.n} onInput=${put}/></label></div>`;})}</div>`;
+var v=get(h.n),r=DEFS[h.n].range,said=v?sec(v):"Tap",put=function(e){set(h.n,+e.currentTarget.value);b[1](function(x){return x+1;});};
+return html`<div class="holdr" key=${h.n}><${CH.ChannelButton} cls=${"btn "+h.tone} b=${"try-"+h.n} label=${said} say=${"Try it: "+h.t+", "+said} tone=${h.tone} ms=${1000} armKey=${"try"+v} onFire=${function(){}}/>
+      <label>${h.t}<input type="range" min=${r[0]} max=${r[1]} step=${r[2]} value=${v} style=${"--at:"+v / r[1]} aria-valuetext=${said} data-b=${"tune-"+h.n} onInput=${put}/></label></div>`;})}</div>`;
 }
 function Page(p){
 var F=root.DawnUIFlow||{},Ico=F.Ico,Switch=F.Switch,N=root.DawnUINotices;
-var bump=useState(0),n=bump[0],redraw=function(){bump[1](n + 1);},tick=useState(0);
-useEffect(function(){var A=root.DawnUIArt,t=0;if(!A)return;var off=A.onChange(function(){if(!t&&get("allArt"))t=root.setTimeout(function(){t=0;tick[1](function(x){return x + 1;});},200);});return function(){off();root.clearTimeout(t);};},[]);
+var bump=useState(0),n=bump[0],redraw=function(){bump[1](n+1);},tick=useState(0);
+useEffect(function(){var A=root.DawnUIArt,t=0;if(!A)return;var off=A.onChange(function(){if(!t&&get("allArt"))t=root.setTimeout(function(){t=0;tick[1](function(x){return x+1;});},200);});return function(){off();root.clearTimeout(t);};},[]);
 var pick=function(name,v){set(name,v);if(name==="allArt")stockArt();if(p.director)apply(p.director);redraw();};
-var sw=function(name,icon,t,s){var on=get(name);return html`<button class="mrow" data-tap data-b=${"tune-" + name} aria-pressed=${on?"true":"false"} onClick=${function(){pick(name,!on);}}><${Ico} n=${icon}/><span class="t">${t}<small>${s}</small></span><${Switch} on=${on}/></button>`;};
+var sw=function(name,icon,t,s){var on=get(name);return html`<button class="mrow" data-tap data-b=${"tune-"+name} aria-pressed=${on?"true":"false"} onClick=${function(){pick(name,!on);}}><${Ico} n=${icon}/><span class="t">${t}<small>${s}</small></span><${Switch} on=${on}/></button>`;};
 
 var row=function(b,icon,t,s,on,press){return html`<button class="mrow" data-tap data-b=${b} aria-pressed=${on==null?undefined:on?"true":"false"} onClick=${function(){press();redraw();}}><${Ico} n=${icon}/><span class="t">${t}<small>${s}</small></span>${on==null?null:html`<${Switch} on=${on}/>`}</button>`;};
 var RP=root.DawnUIRope,TP=root.DawnUITips,quick=F.store(F.K_PAY)!=="0",timed=!!(RP&&RP.on()),tips=!!(TP&&TP.tipsOn()),ag=useState(false);
 var mine=html`${row("row-quickpay","check","Quick pay",quick?"Plays the card once your pitch covers it exactly":"You press Play after you pitch",quick,function(){F.store(F.K_PAY,quick?"0":"1");})}
-      ${RP&&!p.net?row("row-clock","clock","Practice clock",p.table&&timed !==!!(p.session&&p.session.timer)?"Starts with your next game":"A rope burns if you think too long. Against the AI",timed,function(){RP.set(!timed);}):null}`;
+      ${RP&&!p.net?row("row-clock","clock","Practice clock",p.table&&timed!==!!(p.session&&p.session.timer)?"Starts with your next game":"A rope burns if you think too long. Against the AI",timed,function(){RP.set(!timed);}):null}`;
 var tipRows=TP&&(!p.table||p.tips)?html`${row("row-tips","book","Tutorial tips","A short note the first time something happens",tips,function(){TP.setTipsOn(!tips);if(tips&&p.tips)p.tips.off();})}
       ${row("row-tips-again","book","Show tips again",html`<span data-b="tips-again-note">${ag[0]?"Every tip shows again in your next tutorial":"Tips you have seen stay quiet"}</span>`,null,function(){TP.resetSeen();ag[1](true);})}`:null;
 return html`<div class="sheet mn" data-b="tune-sheet" role="dialog" aria-modal="true" aria-label="Fine-tune" ref=${(root.DawnUIMenu||{}).dlg}>
@@ -168,11 +168,11 @@ return html`<div class="sheet mn" data-b="tune-sheet" role="dialog" aria-modal="
     <div class="mb">
       ${mine}
       <${Holds}/>
-      ${N?html`<${N.Sample} key=${"s" + n} ms=${get("notice")}/>`:null}
+      ${N?html`<${N.Sample} key=${"s"+n} ms=${get("notice")}/>`:null}
       ${ROWS.map(function(r){var cur=shown(r.n,p.director),d=DEFS[r.n];
-return html`<div class="mrow sp" data-b=${"tune-" + r.n}><span class="t">${r.t}<small>${r.s}</small></span>
-          <div class="seg" style=${"grid-template-columns:repeat(" + d.opts.length + ",1fr)"} role="radiogroup" aria-label=${r.t}>${d.opts.map(function(v){
-return html`<button class=${"tn" +(cur===v?" on":"")} role="radio" aria-checked=${cur===v?"true":"false"} data-tap data-b=${"tune-" + r.n + "-" + v} onClick=${function(){pick(r.n,v);}}>${r.say(v)}</button>`;})}</div></div>`;})}
+return html`<div class="mrow sp" data-b=${"tune-"+r.n}><span class="t">${r.t}<small>${r.s}</small></span>
+          <div class="seg" style=${"grid-template-columns:repeat("+d.opts.length+",1fr)"} role="radiogroup" aria-label=${r.t}>${d.opts.map(function(v){
+return html`<button class=${"tn"+(cur===v?" on":"")} role="radio" aria-checked=${cur===v?"true":"false"} data-tap data-b=${"tune-"+r.n+"-"+v} onClick=${function(){pick(r.n,v);}}>${r.say(v)}</button>`;})}</div></div>`;})}
       ${sw("autoPitch","check","Auto pitch","Picks the cards that pay. You can still swap them")}
       ${sw("autoPass","next","Auto pass","Passes when you have no play. Never ends your turn, and only against the AI")}
       ${sw("allArt","deck","All card art",artLine())}

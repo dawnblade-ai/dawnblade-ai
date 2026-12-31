@@ -57,6 +57,7 @@
 /* a card, small: a tap reads it. The picture is 44 px wide, and so is the thumb's target */
 .stage.fl .lk-face{display:block;width:44px;aspect-ratio:1/1.3966;padding:0;border-radius:4px;overflow:hidden;background:var(--mat-3)}
 .stage.fl .lk-face img{display:block;width:100%;height:100%;object-fit:cover}
+.stage.fl .lk-face.hzt{background:none}.stage.fl .lk-face.hzt img{transform:rotate(-90deg) scale(.716)}   /* a split card reads left to right (J527) */
 .stage.fl .lk-face span{display:grid;place-items:center;height:100%;padding:2px;font:600 9px/10px var(--f-text);color:var(--ink-1);text-align:center;overflow:hidden}
 .stage.fl .lk-fan{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .stage.fl .lk-fan .lk-face{width:62px;border-radius:5px}
@@ -145,5 +146,5 @@ html[data-band=compact] .stage.fl .ag .foot{padding-bottom:12px}
 .stage.fl .paper .lline .fork{stroke:var(--pencil);stroke-width:1.6;stroke-dasharray:2 5;opacity:.8}
 /* a card, read: over the sheet, a tap anywhere puts it away */
 .stage.fl .rvs-read{position:absolute;inset:var(--out);z-index:calc(var(--z-menu) + 2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;background:rgba(4,6,8,.86);pointer-events:auto}
-.stage.fl .rvs-read .cd{--w:min(300px,calc((var(--vh) - 90px)/1.3966));border-radius:14px;box-shadow:var(--e4)}
+.stage.fl .rvs-read .cd{--w:min(300px,calc((var(--vh) - 90px)/1.3966));border-radius:14px;box-shadow:var(--e4)}.stage.fl .rvs-read .cd.hz{--w:min(100%,419px)}
 .stage.fl .rvs-read .lab{color:var(--ink-1)}

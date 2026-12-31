@@ -16005,3 +16005,12 @@ games: deaths that turn 323 -> 121 of 1,440 replays, games won 151 -> 137 of 960
 block 323. J514's own position did not come back from its seed. NOT SHIPPED. M11 (v7.51) said it first, counted in damage.
 **How to apply:** an AI report that counts survival, life or cards at the end of the turn is half a measure. `node tools/worth.js` plays both moves to the end of the game; ask for that number before any policy work.
 `laSave` stays as it is: it asks only where the first deal, or the hit as it stands, already kills. `explain`'s `wallDone` is a label for the words, not the rule that stopped the wall.
+
+## v9.79: a drill that builds its own pile proves the pile it built (2026-12-31)
+
+The mats drew the OLDEST card of a graveyard on top for a whole month, over a green drill named "the graveyard shows its top card". The engine files newest first
+(`[card, ...grave]`, every site); the drill appended its cards at the end and then asked for the last one, so the page and its drill were wrong together.
+Found by a drive that looked for a split card on the mat after a real game. **How to apply:** an order, a side or a sign is asked of the engine (play a game, watch one card move), never of a state the
+drill wrote by hand. Every pile is newest first; only the pitch zone is filed in the order it was paid (`test/ui-mat.test.js`).
+A second one, the same day: two drills of LIVE words sat in a file named after dead code (`callprice.test.js`) and went out with it. Before a test file is deleted, read every `test(` in it.
+And a check of "what lands where" that samples animation frames measures the machine: WebKit under load skipped the whole landing. Read the target off the animation as it is ordered.

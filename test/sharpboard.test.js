@@ -381,13 +381,31 @@ test("J180 — an activation is told to do it, never to play a card", () => {
   assert.match(e.why, /beats holding back/);
 });
 
-/* J122: the Review's price names what the board term was made of. Azalea vs Kayo, seed 4, turn 1: Death Dealer against
-   Bull's Eye Bracers keeps equipment and leaves fewer debuffs; the parts never exceed what `board` counted. */
-test("J122 — a choice's price splits the board into debuffs and equipment", () => {
-  const S = require("../tools/selfplay.js");
-  const g = S.match("azalea", "kayo", 4, 0), by = n => S.J.moves(g, 0).find(m => SP.moveLine(g, 0, m) === n);
-  const c = SP.costOf(g, 0, by("Activate Death Dealer"), by("Activate Bull's Eye Bracers"));
-  assert.ok(c.d.spent < 0, "the call spends less equipment " + JSON.stringify(c.d));
-  assert.ok(c.d.made < 0, "and leaves fewer debuffs " + JSON.stringify(c.d));
-  assert.equal(c.d.board, c.d.made - c.d.spent, "together they are the whole board term here");
+/* ---- the words over a decision of the AI's (`explain`) ---- */
+const env = require("../tools/reports.js").pageEnv(), J = env.DawnJudge; env.DawnUISession = require("../ui/session.js");
+
+/* J103 (Gemini, v8.67): `laBoard` told the player the card they play "stays on your board" — said of Bare Fangs, an
+   attack. The board term is the LINE's board after the turn, so the words say that and never claim the card stays. */
+test("J103: the board reason never claims the played card stays on the board", () => {
+  const w = (SP.CALL_WHY || {}).laBoard;
+  assert.ok(w, "laBoard has words");
+  assert.doesNotMatch(w, /stays on your board/);
+  assert.match(w, /board stronger/);
+});
+
+/* J269 (Gemini CRITIC v9.32): a pass at their attack said "Nothing you hold is worth playing right now", which is about the wrong thing: the player is
+   being asked to block. Every such pass speaks of the hit now, and what it says of the wall and the armour is true of that very table. */
+test("J269: a pass while you may block is told in the wall's words, each one true", () => {
+  const said = {}, HIT = /^(wall|laTake)/;
+  env.HEROES.forEach((h, i) => { for(const search of i % 6 ? [false] : [false, true]){
+    let g = env.DawnUISession.deal({hero: h.k, foe: env.HEROES[(i + 3) % env.HEROES.length].k, seed: "p" + i, first: 0, askPitch: false, board: null}, env).state;
+    for(let n = 0; n < 1500 && !g.over; n++){
+      const s = J.waitingOn(g), may = s === 0 && g.step === "defend" && !J.pendingOf(g) ? J.moves(g, 0).filter(m => m.t === "defend") : [];
+      const x = may.length ? SP.explain(g, 0, {search}) : null, a = (x ? x.action : SP.act(g, s)) || {t: "pass"};
+      if(x && a.t === "pass"){ said[x.key] = (said[x.key] || 0) + 1; assert.match(x.key, HIT, h.k + ": " + x.why);
+        const hit = J.linkNow(g).power, wall = SP.wallOf(g.sides[0], g, 0), gear = may.every(m => g.sides[0].gear.some(e => e.uid === m.uid));
+        if(x.key === "wallDone") assert.ok(wall >= hit && hit > 0); if(x.key === "wallRest") assert.ok(wall > 0 && wall < hit && !gear); if(x.key === "wallTake") assert.ok(wall === 0 && hit > 0 && !gear);
+        if(x.key === "wallGear") assert.ok(gear && wall < hit); if(x.key === "wallZero") assert.equal(hit, 0); }
+      const o = J.reduce(g, a, s); assert.ok(!o.error, o.error); g = o.state; } } });
+  for(const k of ["wallDone", "wallRest", "wallTake", "wallGear", "wallZero"]) assert.ok(said[k], "no game of these said " + k + " " + JSON.stringify(said));
 });

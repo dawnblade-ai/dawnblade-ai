@@ -165,7 +165,9 @@ function seatingNet(s, foeName){
   if(again && c.first == null) return {label: "Who starts", text: again, first: null, choices: w === "seat" ? SEAT_CHOICES : null, ready: false, coin: true};
   if(again) rule = "Game " + pr.info().n;
   if(w === "seat") return {label: (j ? j.label : "The throw") + sec, text: "You won the throw", first: null, choices: SEAT_CHOICES, ready: false, coin: true, won: true};
-  if(c && c.first != null) return {label: rule || "The throw", text: c.first === me ? "You go first" : (foeName || "They") + " goes first", first: c.first === me ? 0 : 1, choices: null, ready: !!(s.phase && s.phase() === "playing" && s.state && s.state()), coin: true};   /* v9.64: "playing" comes a moment before the deal lands at a refereed table */
+  /* my board is sent and theirs is not: their Sideboard stands open, and nothing is dealt before they shut it (J530) */
+  var l = s.lobby && s.lobby(), bc = l && l.boardCs, sent = !!(bc && bc[me] != null), held = sent && bc[1 - me] == null && s.owed && s.owed() > 1500;
+  if(c && c.first != null) return {sent: sent, label: j ? j.label : held ? "Waiting for " + (foeName || "them") : rule || "The throw", text: c.first === me ? "You go first" : (foeName || "They") + " goes first", first: c.first === me ? 0 : 1, choices: null, ready: !!(s.phase && s.phase() === "playing" && s.state && s.state()), coin: true};   /* v9.64: "playing" comes a moment before the deal lands at a refereed table */
   /* the other player owes this lobby its next word, and it does not come: nothing is lost by getting up (v9.50) */
   if(j) return {label: j.label, text: j.text, first: null, choices: null, ready: false, coin: true};
   if(!tb && s.owed && s.owed() > OWED_MS) return {label: (foeName || "The other player") + " is not answering", text: "You may leave", first: null, choices: null, ready: false, coin: true};
@@ -324,17 +326,21 @@ function Heroes(p){
         <div class="dk-l"><span class="lab">The deck, as printed</span><span class="lab">Tap a card</span></div>
         <div class="dstrip sc" style="overflow-x:auto;overflow-y:hidden;touch-action:pan-x">
           ${info.groups.map(function(g){
-            return html`<button class=${"dc cd t56 " + (PITCH[g.pitch] || "")} data-tap aria-label=${g.name} onClick=${function(){ setCard(g.card); }}>${g.card && g.card.img ? html`<img alt=${g.name} src=${g.card.img}/>` : html`<span style="font:var(--t-label);padding:3px">${g.name}</span>`}<span class="strip"></span><span class="x">×${g.n}</span></button>`;
+            return html`<button class=${"dc cd t56 " + (PITCH[g.pitch] || "") + (g.card && g.card.hz ? " hz" : "")} data-tap aria-label=${g.name} onClick=${function(){ setCard(g.card); }}>${g.card && g.card.img ? html`<img alt=${g.name} src=${g.card.img}/>` : html`<span style="font:var(--t-label);padding:3px">${g.name}</span>`}<span class="strip"></span><span class="x">×${g.n}</span></button>`;
           })}
         </div>
         <div class="sitbar"><${Thumb} dk=${true} b="peek-close" onBack=${function(){ setPeek(null); }}><button class="btn" data-tap data-b="sit" onClick=${function(){ p.onPick(peek); }}>${second(info.hero.n) ? p.mode === "foe" ? "Face them" : "Sit down" : (p.mode === "foe" ? "Face " : "Sit down as ") + firstName(info.hero.n)}</button></${Thumb}></div>
       </div>` : null}
-    ${card ? html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${function(){ setCard(null); }}></div>
-      <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${function(){ setCard(null); }}>
-        ${card.img ? html`<img alt=${card.name} src=${card.img} style="width:250px;border-radius:12px;box-shadow:var(--e4)"/>` : null}
-        <p style="margin-top:10px;font:var(--t-body);color:var(--ink-0);background:rgba(10,14,16,.86);border-radius:12px;padding:10px 12px">${String(card.tx || "").split("\n").filter(Boolean).map(function(t){ return html`<span style="display:block">${t}</span>`; })}</p>
-      </div>` : null}
+    ${card ? html`<${CardUp} card=${card} words=${true} onClose=${function(){ setCard(null); }}/>` : null}
   </div></div>`;
+}
+
+/* a card held up over the page (F3, the Sideboard): its picture, and its words where they are asked for or there is no picture. A split card lies down (J527) */
+function CardUp(p){
+  var c = p.card, words = p.words || !c.img;
+  return html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${p.onClose}></div>
+    <div class="reader" data-b="reader-card" onClick=${p.onClose}>${c.img ? html`<span class=${c.hz ? "hz" : ""}><img alt=${c.name} src=${c.img}/></span>` : null}
+      ${words ? html`<p>${c.img ? null : html`<b>${c.name}</b>`}${String(c.tx || "").split("\n").filter(Boolean).map(function(t){ return html`<span><${root.DawnUISheets.Glyphs} s=${t}/></span>`; })}</p>` : null}</div>`;
 }
 
 /* ============================================================
@@ -370,7 +376,7 @@ function SitDown(p){
       ${sg.choices ? html`<div class="seatpick" data-b="seatpick">${sg.choices.map(function(c){ return html`<button class="btn sec" data-tap data-b=${"pick-" + c.id} onClick=${function(){ p.onChoose(c.id); }}>${c.label}</button>`; })}</div>` : null}
       <div class="namey" style="pointer-events:none"><span class="lab">You</span><b>${firstName(me.hero.n)}</b><i class="bar3"></i><span class="lab">${role(me, mine)}</span></div>
       ${fixHero ? null : html`<span class="swap low" style="right:var(--gut);bottom:84px">change ›</span>`}
-      <div class="hub"><${Back} dk=${true} onClick=${p.onBack}/>${p.rules && !p.rules.boards ? null : html`<button class="btn sec" data-tap aria-label="Sideboard: your equipment, cuts and notes" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
+      <div class="hub"><${Back} dk=${true} onClick=${p.onBack}/>${p.rules && !p.rules.boards ? null : html`<button class=${"btn sec" + (sg.sent ? " dis" : "")} disabled=${!!sg.sent} data-tap aria-label="Sideboard: your equipment, cuts and notes" data-b="gear" onClick=${p.onDeck}><${Ico} n="deck"/>Deck</button>`}
         ${root.DawnUIChannel ? html`<${root.DawnUIChannel.ChannelButton} cls=${"btn" + (sg.ready ? "" : " dis")} b="shuffle" label="Shuffle up" disabled=${!sg.ready} fixed=${true} ms=${2000} armKey=${String(!!sg.ready)} onFire=${function(){ if(sg.ready) p.onShuffle(); }}/>`
           : html`<button class=${"btn" + (sg.ready ? "" : " dis")} disabled=${!sg.ready} data-tap=${sg.ready ? "" : undefined} data-b="shuffle" onClick=${sg.ready ? p.onShuffle : null}>Shuffle up</button>`}</div>
     </div></div>`;
@@ -459,6 +465,6 @@ function Waiting(p){
   return html`<div class="scr f9" data-b="waiting">${v === "quiet" && !solo ? body : solo ? html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}` : html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return {share: share, pageOf: pageOf, tableLink: tableLink, spendLink: spendLink, Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Doors: Doors, Heroes: Heroes, SitDown: SitDown, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
+return {share: share, pageOf: pageOf, tableLink: tableLink, spendLink: spendLink, Alpha: Alpha, NOTICE: NOTICE, Sprite: Sprite, Thumb: Thumb, Title: Title, Doors: Doors, Heroes: Heroes, SitDown: SitDown, CardUp: CardUp, Menu: Menu, Result: Result, Rules: Rules, Waiting: Waiting, NameAsk: NameAsk, Thinking: Thinking, seatingLocal: seatingLocal, seatingNet: seatingNet, dieRoll: dieRoll, netStage: netStage, rematchKind: rematchKind, findOpponent: findOpponent,
         catalog: catalog, store: store, Ico: Ico, Switch: Switch, readLast: readLast, firstName: firstName, fullName: fullName, K_SPEED: K_SPEED, K_PAY: K_PAY, K_PAY_SAID: K_PAY_SAID};
 });

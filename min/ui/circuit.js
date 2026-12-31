@@ -35,15 +35,15 @@ var api=factory(root);
 if(typeof module==="object"&&module.exports)module.exports=api;
 root.DawnUICircuit=api;
 root.DawnCircuit=api;
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var KEY="dawnblade.circuit",CACHE_KEY="dawnblade.circuit.cache",FOLD=2000,V=1;
 var RANKS=["UNTRIED","SPARRED","BLOODED","PROVEN","MASTER","DAWNBLADE"];
 var KINDS=["ai","dummy","daily","road","friend","ranked"],AIK=["ai","road","daily"];
 var HOWS=["life","concession","stalemate","forfeit","clock"];
 
-function isObj(x){return !!x&&typeof x==="object"&&!Array.isArray(x);}
-function cnt(n){return Number.isInteger(n)&&n >=0?n:0;}
+function isObj(x){return!!x&&typeof x==="object"&&!Array.isArray(x);}
+function cnt(n){return Number.isInteger(n)&&n>=0?n:0;}
 function keyOf(h){return typeof h==="string"?h:h&&h.k;}
 function copy(x){return JSON.parse(JSON.stringify(x));}
 
@@ -57,7 +57,7 @@ return o;
 }
 
 function empty(device){
-return{v:V,device:device||"d_" + Math.random().toString(36).slice(2,10),created:Date.now(),games:[],
+return{v:V,device:device||"d_"+Math.random().toString(36).slice(2,10),created:Date.now(),games:[],
 marks:{beat:{},road:{},days:{},best:{fastWin:null,closeWin:null,run:0,peak:null},streak:{best:0},summit:null},
 folded:{},foldCells:{},sync:{at:null},flag:null};
 }
@@ -70,15 +70,15 @@ return NZ().day(t);
 }
 function prevDay(day){
 var p=day.split("-");
-return new Date(Date.UTC(+p[0],+p[1]- 1,+p[2]- 1)).toISOString().slice(0,10);
+return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]-1)).toISOString().slice(0,10);
 }
 
 
 function cleanGame(g){
 if(!isObj(g))return null;
-var id=typeof g.id==="string"&&g.id&&g.id.length <=120?g.id:null;
-if(!id||KINDS.indexOf(g.kind)< 0||["w","l","d"].indexOf(g.result)< 0)return null;
-if(typeof g.me !=="string"||!g.me||typeof g.foe !=="string"||!g.foe)return null;
+var id=typeof g.id==="string"&&g.id&&g.id.length<=120?g.id:null;
+if(!id||KINDS.indexOf(g.kind)<0||["w","l","d"].indexOf(g.result)<0)return null;
+if(typeof g.me!=="string"||!g.me||typeof g.foe!=="string"||!g.foe)return null;
 var how=HOWS.indexOf(g.how)>=0?g.how:(g.how==null?(g.result==="d"?"stalemate":"life"):null);
 if(!how)return null;
 var at=typeof g.at==="number"&&isFinite(g.at)?g.at:Date.now();
@@ -95,7 +95,7 @@ return out;
 }
 
 function cleanStore(raw){
-if(!isObj(raw)||raw.v !==V)return null;
+if(!isObj(raw)||raw.v!==V)return null;
 var s=empty(typeof raw.device==="string"?raw.device:undefined);
 s.created=typeof raw.created==="number"?raw.created:s.created;
 var seen={};
@@ -114,7 +114,7 @@ if(isObj(m.best.peak)&&isFinite(m.best.peak.rating))s.marks.best.peak=m.best.pea
 if(isObj(m.streak))s.marks.streak.best=cnt(m.streak.best);
 if(isObj(m.summit))s.marks.summit=m.summit;
 if(isObj(raw.folded))Object.keys(raw.folded).forEach(function(k){
-if(KINDS.indexOf(k)< 0||!isObj(raw.folded[k]))return;
+if(KINDS.indexOf(k)<0||!isObj(raw.folded[k]))return;
 Object.keys(raw.folded[k]).forEach(function(h){
 var c=raw.folded[k][h];if(!isObj(c))return;
 (s.folded[k]=s.folded[k]||{})[h]={w:cnt(c.w),l:cnt(c.l),d:cnt(c.d)};
@@ -142,7 +142,7 @@ try{raw=ls.getItem(KEY);}catch(e){var f=empty();f.flag="unavailable";return f;}
 if(raw==null)return empty();
 var parsed;
 try{parsed=JSON.parse(raw);}catch(e){var c=empty();c.flag="corrupt";return c;}
-if(isObj(parsed)&&typeof parsed.v==="number"&&parsed.v > V){var n=empty();n.flag="newer";return n;}
+if(isObj(parsed)&&typeof parsed.v==="number"&&parsed.v>V){var n=empty();n.flag="newer";return n;}
 var s=cleanStore(parsed);
 if(!s){var b=empty();b.flag="corrupt";return b;}
 return s;
@@ -152,7 +152,7 @@ try{
 var ls=pickStorage(storage);
 if(!ls||!store||store.flag==="newer")return false;
 var held=ls.getItem(KEY);
-if(held !=null){try{var p=JSON.parse(held);if(isObj(p)&&typeof p.v==="number"&&p.v > V)return false;}catch(e){}}
+if(held!=null){try{var p=JSON.parse(held);if(isObj(p)&&typeof p.v==="number"&&p.v>V)return false;}catch(e){}}
 var out=Object.assign({},store);delete out.flag;
 ls.setItem(KEY,JSON.stringify(out));
 return true;
@@ -162,7 +162,7 @@ function legacyRead(storage){
 var out={ai:{w:0,l:0,d:0},people:{w:0,l:0,d:0},best:{},mine:{}},ls=pickStorage(storage);
 if(!ls)return out;
 function read(k){try{var r=ls.getItem(k);return r==null?null:JSON.parse(r);}catch(e){return null;}}
-function add(t,c){if(isObj(c)){t.w +=cnt(c.w);t.l +=cnt(c.l);t.d +=cnt(c.d);}}
+function add(t,c){if(isObj(c)){t.w+=cnt(c.w);t.l+=cnt(c.l);t.d+=cnt(c.d);}}
 var r=read("dawnblade.aiRecord");
 if(isObj(r)&&[1,2,3].indexOf(r.v)>=0){
 if(isObj(r.foes))Object.keys(r.foes).forEach(function(k){var f=r.foes[k];if(isObj(f)){add(out.ai,f.sharp);add(out.ai,f.steady);}});
@@ -178,13 +178,13 @@ return out;
 function dailyDeal(day,heroes){
 var R=root.DawnRNG||(typeof require==="function"?require("../engine/rng.js"):null);
 var keys=(heroes||[]).map(keyOf).filter(Boolean),N=keys.length;
-if(N < 2||!R)return null;
-var base="dawnblade-daily|" + day;
-var a=R.int(R.make(R.seedFrom(base + "|pair")),N);
-var b=R.int(a.rng,N - 1);
-var seed=base + "|match";
-return{day:day,me:keys[a.v],foe:keys[b.v >=a.v?b.v + 1:b.v],seed:seed,
-first:R.int(R.make(R.seedFrom(seed + ":rps")),2).v};
+if(N<2||!R)return null;
+var base="dawnblade-daily|"+day;
+var a=R.int(R.make(R.seedFrom(base+"|pair")),N);
+var b=R.int(a.rng,N-1);
+var seed=base+"|match";
+return{day:day,me:keys[a.v],foe:keys[b.v>=a.v?b.v+1:b.v],seed:seed,
+first:R.int(R.make(R.seedFrom(seed+":rps")),2).v};
 }
 
 
@@ -194,7 +194,7 @@ function foldedSum(store,kinds,hero){
 var t=zero();
 kinds.forEach(function(k){
 var f=store.folded[k];if(!f)return;
-Object.keys(f).forEach(function(h){if(hero==null||hero===h){t.w +=f[h].w;t.l +=f[h].l;t.d +=f[h].d;}});
+Object.keys(f).forEach(function(h){if(hero==null||hero===h){t.w+=f[h].w;t.l+=f[h].l;t.d+=f[h].d;}});
 });
 return t;
 }
@@ -204,10 +204,10 @@ store.games.forEach(function(g){
 if(g.house)return;
 if(AIK.indexOf(g.kind)>=0)bump(ai,g.result);else if(g.kind==="friend")bump(people,g.result);else if(g.kind==="dummy")bump(dummy,g.result);
 });
-function plus(t,o){t.w +=o.w;t.l +=o.l;t.d +=o.d;}
+function plus(t,o){t.w+=o.w;t.l+=o.l;t.d+=o.d;}
 plus(ai,foldedSum(store,AIK));plus(people,foldedSum(store,["friend"]));plus(dummy,foldedSum(store,["dummy"]));
 if(legacy){if(legacy.ai)plus(ai,legacy.ai);if(legacy.people)plus(people,legacy.people);}
-var you=server&&(server.you||(server.wins !=null||server.losses !=null?server:null)),ranked=null;
+var you=server&&(server.you||(server.wins!=null||server.losses!=null?server:null)),ranked=null;
 if(you)ranked={w:cnt(you.wins),l:cnt(you.losses),d:cnt(you.draws)};
 var total=zero();[ai,people,ranked||zero(),dummy].forEach(function(t){plus(total,t);});
 return{ai:ai,people:people,ranked:ranked,dummy:dummy,total:total};
@@ -215,31 +215,31 @@ return{ai:ai,people:people,ranked:ranked,dummy:dummy,total:total};
 
 
 function rankFrom(games,wins,b,N){
-if(N > 0&&b >=N)return 5;
-if(b >=Math.ceil(2 * N / 3)&&N > 0)return 4;
-if(b >=Math.ceil(N / 3)&&N > 0)return 3;
-if(wins >=1)return 2;
-return games >=1?1:0;
+if(N>0&&b>=N)return 5;
+if(b>=Math.ceil(2*N / 3)&&N>0)return 4;
+if(b>=Math.ceil(N / 3)&&N>0)return 3;
+if(wins>=1)return 2;
+return games>=1?1:0;
 }
 function heroCounts(store,hero){
 var games=0,wins=0;
 store.games.forEach(function(g){
-if(g.me !==hero||g.house)return;
-games++;if(g.result==="w"&&g.kind !=="dummy")wins++;
+if(g.me!==hero||g.house)return;
+games++;if(g.result==="w"&&g.kind!=="dummy")wins++;
 });
 Object.keys(store.folded).forEach(function(k){
 var c=store.folded[k][hero];if(!c)return;
-games +=c.w + c.l + c.d;if(k !=="dummy")wins +=c.w;
+games+=c.w+c.l+c.d;if(k!=="dummy")wins+=c.w;
 });
 return{games:games,wins:wins,beat:(store.marks.beat[hero]||[]).length};
 }
 function mastery(store,hero,heroes){
 var N=(heroes||[]).length,c=heroCounts(store,hero),rank=rankFrom(c.games,c.wins,c.beat,N);
-var need={proven:Math.ceil(N / 3),master:Math.ceil(2 * N / 3),dawnblade:N};
+var need={proven:Math.ceil(N / 3),master:Math.ceil(2*N / 3),dawnblade:N};
 var nx=null;
-if(rank < 5){
-var goal=rank < 2?1:need[["","","","proven","master","dawnblade"][rank + 1]];
-nx={rank:rank + 1,name:RANKS[rank + 1],need:goal};
+if(rank<5){
+var goal=rank<2?1:need[["","","","proven","master","dawnblade"][rank+1]];
+nx={rank:rank+1,name:RANKS[rank+1],need:goal};
 }
 return{hero:hero,rank:rank,name:RANKS[rank],games:c.games,wins:c.wins,beat:c.beat,n:N,need:need,next:nx};
 }
@@ -253,9 +253,9 @@ var t=tiers.filter(function(x){return x.ch===r.ch;})[0];
 if(!t){t={ch:r.ch,rungs:[],done:0,total:0,cleared:false};tiers.push(t);}
 t.rungs.push(r.k);t.total++;if(r.cleared)t.done++;
 });
-tiers.forEach(function(t){t.cleared=t.total > 0&&t.done===t.total;});
+tiers.forEach(function(t){t.cleared=t.total>0&&t.done===t.total;});
 tiers.sort(function(a,b){return(a.ch==null?99:a.ch)-(b.ch==null?99:b.ch);});
-var next=rungs.filter(function(r){return !r.cleared;})[0];
+var next=rungs.filter(function(r){return!r.cleared;})[0];
 return{rungs:rungs,tiers:tiers,next:next?next.k:null,summit:store.marks.summit||null,
 done:rungs.filter(function(r){return r.cleared;}).length,total:rungs.length};
 }
@@ -270,25 +270,25 @@ function streak(store,today){
 var cur=curStreak(store.marks.days,today);
 return{cur:cur,best:Math.max(store.marks.streak.best,cur),today:!!store.marks.days[today]};
 }
-function qualifies(g){return g.kind==="daily"?g.official===true:g.kind !=="dummy"&&!g.house;}
+function qualifies(g){return g.kind==="daily"?g.official===true:g.kind!=="dummy"&&!g.house;}
 function runOf(games){
 var best=0,cur=0;
-games.filter(qualifies).sort(function(a,b){return a.at - b.at;}).forEach(function(g){cur=g.result==="w"?cur + 1:0;if(cur > best)best=cur;});
+games.filter(qualifies).sort(function(a,b){return a.at-b.at;}).forEach(function(g){cur=g.result==="w"?cur+1:0;if(cur>best)best=cur;});
 return best;
 }
 
 
 
 function curRun(games){
-var gs=games.filter(qualifies).sort(function(a,b){return a.at - b.at;}),last=null,n=0;
-for(var i=gs.length - 1;i >=0;i--){var r=gs[i].result;if(last===null){last=r;n=1;}else if(r===last)n++;else break;}
+var gs=games.filter(qualifies).sort(function(a,b){return a.at-b.at;}),last=null,n=0;
+for(var i=gs.length-1;i>=0;i--){var r=gs[i].result;if(last===null){last=r;n=1;}else if(r===last)n++;else break;}
 return last?{kind:last,n:n}:null;
 }
 function bests(store,extra){
 var b=store.marks.best,peak=b.peak?b.peak.rating:null;
-if(extra&&isFinite(extra.rating)&&(peak==null||extra.rating > peak))peak=+extra.rating;
+if(extra&&isFinite(extra.rating)&&(peak==null||extra.rating>peak))peak=+extra.rating;
 var dummy=null;
-if(extra&&isObj(extra.best))Object.keys(extra.best).forEach(function(k){if(dummy==null||extra.best[k]< dummy)dummy=extra.best[k];});
+if(extra&&isObj(extra.best))Object.keys(extra.best).forEach(function(k){if(dummy==null||extra.best[k]<dummy)dummy=extra.best[k];});
 return{fastWin:b.fastWin,closeWin:b.closeWin,run:b.run,peak:peak,streak:store.marks.streak.best,dummy:dummy};
 }
 
@@ -297,19 +297,19 @@ return{fastWin:b.fastWin,closeWin:b.closeWin,run:b.run,peak:peak,streak:store.ma
 
 
 var CELL_RE= /^[a-z0-9_]+\|[a-z0-9_]+\|(first|second)$/;
-function cellKey(me,foe,first){return me + "|" + foe + "|" +(first?"first":"second");}
-function campaignGame(g){return AIK.indexOf(g.kind)>=0&&g.level==="sharp"&&g.foe !=="dummy";}
+function cellKey(me,foe,first){return me+"|"+foe+"|"+(first?"first":"second");}
+function campaignGame(g){return AIK.indexOf(g.kind)>=0&&g.level==="sharp"&&g.foe!=="dummy";}
 function cells(games,pick){
 var out={};
 (games||[]).forEach(function(g){
-if(!g||(pick&&!pick(g))||["w","l","d"].indexOf(g.result)< 0)return;
+if(!g||(pick&&!pick(g))||["w","l","d"].indexOf(g.result)<0)return;
 var k=cellKey(g.me,g.foe,g.first===1);(out[k]=out[k]||zero())[g.result]+=1;
 });
 return out;
 }
 function field(store){
 var out=cells(store.games,campaignGame);
-Object.keys(store.foldCells||{}).forEach(function(k){var c=store.foldCells[k],o=(out[k]=out[k]||zero());o.w +=c.w;o.l +=c.l;o.d +=c.d;});
+Object.keys(store.foldCells||{}).forEach(function(k){var c=store.foldCells[k],o=(out[k]=out[k]||zero());o.w+=c.w;o.l+=c.l;o.d+=c.d;});
 return out;
 }
 
@@ -321,20 +321,20 @@ return{first:f[cellKey(me,foe,true)]||zero(),second:f[cellKey(me,foe,false)]||ze
 function campaign(store,heroes){
 var keys=(heroes||root.HEROES||[]).map(keyOf).filter(Boolean),f=field(store),open=[],per={},green=0;
 keys.forEach(function(me){
-per[me]={green:0,total:keys.length * 2};
+per[me]={green:0,total:keys.length*2};
 keys.forEach(function(foe){[true,false].forEach(function(first){
 var c=f[cellKey(me,foe,first)];
-if(c&&c.w > 0){green++;per[me].green++;}else open.push({me:me,foe:foe,first:first});
+if(c&&c.w>0){green++;per[me].green++;}else open.push({me:me,foe:foe,first:first});
 });});
 });
-return{total:keys.length * keys.length * 2,green:green,open:open,hero:per};
+return{total:keys.length*keys.length*2,green:green,open:open,hero:per};
 }
 
 function pickUnbeaten(store,heroes,rnd){
 var o=campaign(store,heroes).open;
 if(!o.length)return null;
 var r=rnd==null?Math.random():rnd;
-return o[Math.min(o.length - 1,Math.floor(r * o.length))];
+return o[Math.min(o.length-1,Math.floor(r*o.length))];
 }
 
 
@@ -351,11 +351,11 @@ var official=false;
 if(g.kind==="daily"){official=!m.days[g.day];g.official=official;}
 var roadBefore=road(s,heroes);
 
-var halfK=cellKey(g.me,g.foe,g.first===1),fBefore=field(s),newHalf=campaignGame(g)&&g.result==="w"&&!(fBefore[halfK]&&fBefore[halfK].w > 0);
-var openB=newHalf&&N > 0?campaign(s,heroes).open:[],fieldDone=openB.length===1&&cellKey(openB[0].me,openB[0].foe,openB[0].first)===halfK;
+var halfK=cellKey(g.me,g.foe,g.first===1),fBefore=field(s),newHalf=campaignGame(g)&&g.result==="w"&&!(fBefore[halfK]&&fBefore[halfK].w>0);
+var openB=newHalf&&N>0?campaign(s,heroes).open:[],fieldDone=openB.length===1&&cellKey(openB[0].me,openB[0].foe,openB[0].first)===halfK;
 
 s.games.push(g);
-while(s.games.length > FOLD){
+while(s.games.length>FOLD){
 var o=s.games.shift();if(o.house)continue;var f=(s.folded[o.kind]=s.folded[o.kind]||{});
 (f[o.me]=f[o.me]||zero())[o.result]+=1;
 if(campaignGame(o)){var ck=cellKey(o.me,o.foe,o.first===1);(s.foldCells[ck]=s.foldCells[ck]||zero())[o.result]+=1;}
@@ -364,12 +364,12 @@ if(campaignGame(o)){var ck=cellKey(o.me,o.foe,o.first===1);(s.foldCells[ck]=s.fo
 var newTierCh=null,newRung=false,summit=false,pairAdded=false;
 if(sharpWin){
 var bl=m.beat[g.me]=m.beat[g.me]||[];
-if(bl.indexOf(g.foe)< 0){bl.push(g.foe);pairAdded=true;}
+if(bl.indexOf(g.foe)<0){bl.push(g.foe);pairAdded=true;}
 if(!m.road[g.foe]){
 m.road[g.foe]={at:g.at,me:g.me,turns:g.turns,id:g.id};newRung=true;
 var r1=road(s,heroes);
 r1.tiers.forEach(function(t,i){if(t.cleared&&!roadBefore.tiers[i].cleared)newTierCh=t.ch;});
-if(N > 0&&r1.next===null&&!m.summit){m.summit={at:g.at};summit=true;}
+if(N>0&&r1.next===null&&!m.summit){m.summit={at:g.at};summit=true;}
 }
 }
 var today=g.kind==="daily"?g.day:dayOf(g.at);
@@ -380,24 +380,24 @@ var bestEvent=null;
 if(qualifies(g)){
 var bb=m.best;
 if(g.result==="w"&&g.how==="life"){
-if(!bb.fastWin||g.turns < bb.fastWin.turns){
+if(!bb.fastWin||g.turns<bb.fastWin.turns){
 bestEvent={t:"best",which:"fastWin",value:g.turns,was:bb.fastWin?bb.fastWin.turns:null};
 bb.fastWin={turns:g.turns,me:g.me,foe:g.foe,at:g.at};
 }
-if(g.life[0]>=1&&(!bb.closeWin||g.life[0]< bb.closeWin.life)){
+if(g.life[0]>=1&&(!bb.closeWin||g.life[0]<bb.closeWin.life)){
 if(!bestEvent)bestEvent={t:"best",which:"closeWin",value:g.life[0],was:bb.closeWin?bb.closeWin.life:null};
 bb.closeWin={life:g.life[0],me:g.me,foe:g.foe,at:g.at};
 }
 }
 bb.run=Math.max(bb.run,runOf(s.games));
-if(g.kind==="ranked"&&g.rating&&(!bb.peak||g.rating.to > bb.peak.rating))bb.peak={rating:g.rating.to,at:g.at};
+if(g.kind==="ranked"&&g.rating&&(!bb.peak||g.rating.to>bb.peak.rating))bb.peak={rating:g.rating.to,at:g.at};
 }
 
 var after=heroCounts(s,g.me),rankAfter=rankFrom(after.games,after.wins,after.beat,N);
 if(fieldDone)events.push({t:"field",at:g.at});
 if(summit)events.push({t:"summit",at:g.at});
-if(newTierCh !==null)events.push({t:"tier",ch:newTierCh});
-if(rankAfter > rankBefore&&rankAfter >=2)events.push({t:"rank",hero:g.me,from:rankBefore,to:rankAfter});
+if(newTierCh!==null)events.push({t:"tier",ch:newTierCh});
+if(rankAfter>rankBefore&&rankAfter>=2)events.push({t:"rank",hero:g.me,from:rankBefore,to:rankAfter});
 if(official)events.push({t:"daily",r:g.result,turns:g.turns});
 if(newHalf)events.push({t:"half",me:g.me,foe:g.foe,first:g.first===1});
 if(newRung)events.push({t:"rung",foe:g.foe});

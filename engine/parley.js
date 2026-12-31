@@ -27,7 +27,7 @@
 
 const T = {GRACE: 45 * 1000};      /* the most a phone may say it has left of a word: the longest one and a half */
 /* seconds for a word: **CEO**, the draft's as a friends' table has them (ui/draft.js) and its choice by ruling (user, 2026-12-03) */
-const SECS = {throw: 30, seat: 15, call: 15, ban: 30, pick: 30, choice: 10};
+const SECS = {throw: 30, seat: 15, call: 15, ban: 30, pick: 30, choice: 10, board: 30};      /* board: a Sideboard still open when the seats are known (J530); a shut one is sent at once */
 const WORDS_MAX = 160, TEXT_MAX = 32768;
 
 const canon = v => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v === undefined ? null : v);

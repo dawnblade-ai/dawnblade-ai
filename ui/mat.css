@@ -70,6 +70,7 @@ html[data-band="compact"] .mat-page .cloth{--edge:3px;--gr:7px}
 /* the visible card: L wide x cw tall; the card itself (portrait, cw wide) is turned 90 degrees about its centre */
 .mat-page .mc{position:absolute;inset:0}
 .mat-page .mc .cd{--w:var(--cw);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(var(--turn));border-radius:calc(var(--cw)*.05);box-shadow:var(--e2),inset 0 0 0 1px var(--card-edge)}
+.mat-page .mc .cd.hzt{--turn:-90deg}   /* a split card reads left to right on either mat (J527) */
 .mat-page .mc .cd .cname{font-size:11px}
 /* a spent card (a used weapon, a tapped hero) turns out of line to read upright, scaled to fit its zone (Q27): 0.716 x cw wide, cw tall */
 .mat-page .mc.spent .cd,.mat-page.opp .mc.spent .cd{transform:translate(-50%,-50%) scale(.716)}

@@ -132,7 +132,7 @@ const SLOT_WORDS={
 "off-hand":"off","offhand":"off","quiver":"qvr"
 };
 
-const clean=s=> String(s==null?"":s).replace(/\s+/g," ").trim();
+const clean=s=>String(s==null?"":s).replace(/\s+/g," ").trim();
 
 
 
@@ -140,7 +140,7 @@ const clean=s=> String(s==null?"":s).replace(/\s+/g," ").trim();
 
 
 
-const frontFace=line=> clean(line).split("//")[0];
+const frontFace=line=>clean(line).split("//")[0];
 
 
 
@@ -198,8 +198,8 @@ const right=dash.slice(1).join(" ");
 const dfc=raw.indexOf("//")>=0;
 const arr=(!dfc&&obj&&Array.isArray(obj.ty)&&obj.ty.length)?obj.ty.map(String):null;
 
-const has=w=> arr.some(a=> a.toLowerCase()===w.toLowerCase());
-const hasS=w=> new RegExp("\\b" + w.replace(/[-\s]/g,"[-\\s]")+ "\\b","i");
+const has=w=>arr.some(a=>a.toLowerCase()===w.toLowerCase());
+const hasS=w=>new RegExp("\\b"+w.replace(/[-\s]/g,"[-\\s]")+"\\b","i");
 
 
 
@@ -243,8 +243,8 @@ if(types.indexOf("Weapon")>=0&&!slot)slot=hands===2?"2h":"1h";
 
 
 
-const known=new Set(CARD_TYPES.concat(SUBTYPES,Object.keys(SLOT_WORDS)).map(x=> x.toLowerCase()));
-const isMeta=w=> known.has(String(w).toLowerCase())|| /^\dH$/i.test(w);
+const known=new Set(CARD_TYPES.concat(SUBTYPES,Object.keys(SLOT_WORDS)).map(x=>x.toLowerCase()));
+const isMeta=w=>known.has(String(w).toLowerCase())|| /^\dH$/i.test(w);
 
 
 
@@ -256,12 +256,12 @@ const isMeta=w=> known.has(String(w).toLowerCase())|| /^\dH$/i.test(w);
 const shapeWord=types.indexOf("Weapon")>=0
 ?(clean(right.replace(/\(.*$/,""))||null)
 :null;
-const isShape=w=> shapeWord !=null&&String(w).toLowerCase()===shapeWord.toLowerCase();
+const isShape=w=>shapeWord!=null&&String(w).toLowerCase()===shapeWord.toLowerCase();
 
-const classGroups=clean(left).split("/").map(x=> clean(x)).filter(Boolean)
-.map(x=> x.split(" ").filter(w=> w&&!isMeta(w)&&!isShape(w)));
+const classGroups=clean(left).split("/").map(x=>clean(x)).filter(Boolean)
+.map(x=>x.split(" ").filter(w=>w&&!isMeta(w)&&!isShape(w)));
 const classes=arr
-?arr.filter(a=> !isMeta(a)&&!isShape(a))
+?arr.filter(a=>!isMeta(a)&&!isShape(a))
 :[...new Set([].concat(...classGroups))];
 
 return{line,classes,classGroups,types,subtypes,slot,shape:shapeWord,hands};
@@ -271,21 +271,21 @@ return{line,classes,classGroups,types,subtypes,slot,shape:shapeWord,hands};
 
 
 const T=x=>(x&&x.types)?x:cardType(x);
-const hasType=(c,t)=> T(c).types.indexOf(t)>=0;
-const hasSubtype=(c,s)=> T(c).subtypes.indexOf(s)>=0;
+const hasType=(c,t)=>T(c).types.indexOf(t)>=0;
+const hasSubtype=(c,s)=>T(c).subtypes.indexOf(s)>=0;
 
-const isAction=c=> hasType(c,"Action");
-const isInstant=c=> hasType(c,"Instant");
-const isAR=c=> hasType(c,"Attack Reaction");
-const isDR=c=> hasType(c,"Defense Reaction");
-const isEquipment=c=> hasType(c,"Equipment");
-const isWeaponType=c=> hasType(c,"Weapon");
-const isBlock=c=> hasType(c,"Block");
-const isAttack=c=> hasSubtype(c,"Attack");
-const isPermanent=c=> T(c).subtypes.some(s=> PERMANENT_SUBTYPES.indexOf(s)>=0);
-const isAllyCard=c=> hasSubtype(c,"Ally");
-const isAura=c=> hasSubtype(c,"Aura");
-const isItem=c=> hasSubtype(c,"Item");
+const isAction=c=>hasType(c,"Action");
+const isInstant=c=>hasType(c,"Instant");
+const isAR=c=>hasType(c,"Attack Reaction");
+const isDR=c=>hasType(c,"Defense Reaction");
+const isEquipment=c=>hasType(c,"Equipment");
+const isWeaponType=c=>hasType(c,"Weapon");
+const isBlock=c=>hasType(c,"Block");
+const isAttack=c=>hasSubtype(c,"Attack");
+const isPermanent=c=>T(c).subtypes.some(s=>PERMANENT_SUBTYPES.indexOf(s)>=0);
+const isAllyCard=c=>hasSubtype(c,"Ally");
+const isAura=c=>hasSubtype(c,"Aura");
+const isItem=c=>hasSubtype(c,"Item");
 
 
 
@@ -317,7 +317,7 @@ const NO_PLAY=["Equipment","Weapon","Block","Hero","Token"];
 const isPlayable=c=>{
 const t=T(c);
 if(!t.types.length)return false;
-if(t.types.every(x=> NO_PLAY.indexOf(x)>=0))return false;
+if(t.types.every(x=>NO_PLAY.indexOf(x)>=0))return false;
 
 
 
@@ -331,7 +331,7 @@ if(t.types.every(x=> NO_PLAY.indexOf(x)>=0))return false;
 
 
 
-return playWindows(t).length > 0;
+return playWindows(t).length>0;
 };
 
 
@@ -345,8 +345,8 @@ if(t.types.includes("Equipment"))return "equipment is worn, not played";
 if(t.types.includes("Block"))return "a block card can only be pitched or declared as a defender";
 if(!t.types.length)return "no printed card type";
 
-if(!playWindows(t).length)return "a " + t.types[0].toLowerCase()+ " card can only be pitched";
-return t.types[0]+ " cards are not played from hand";
+if(!playWindows(t).length)return "a "+t.types[0].toLowerCase()+" card can only be pitched";
+return t.types[0]+" cards are not played from hand";
 }
 
 
@@ -369,7 +369,7 @@ return w;
 
 function typeCostsAP(c,window){
 const t=T(c);
-if(window&&window !=="action")return false;
+if(window&&window!=="action")return false;
 if(t.types.includes("Action"))return true;
 
 return false;

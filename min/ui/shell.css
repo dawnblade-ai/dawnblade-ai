@@ -45,6 +45,14 @@ html[data-band="tall"]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:13px
 .cd.chain{--w:var(--cw-chain);border-radius:var(--r-card-chain);box-shadow:var(--e2)}
 .cd.block{--w:var(--cw-block);border-radius:var(--r-card-hand);box-shadow:var(--e2)}
 .cd.link{--w:var(--cw-link)}
+
+
+.hz{position:relative;height:auto!important;aspect-ratio:1.3966!important}
+.hz>img{position:absolute!important;left:50%;top:50%;width:71.6%!important;height:139.66%!important;transform:translate(-50%,-50%) rotate(-90deg)}
+.cd.chain.hz{--w:var(--ch-chain)}
+.cd.dc.hz{align-self:center}
+.cd.block.hz,.cd.dc.hz,.rvs .cd.hz{margin-block:calc(var(--w)*.34)}
+.cd.pc.hz,.cd.hs-c.hz,.sh-tile .hz{margin-block:34%}
 .cd.hb{--w:var(--hbw)}
 .cd.glimpse{--w:var(--cw-glimpse);border-radius:var(--r-card-glimpse);box-shadow:var(--e4)}
 .cd.gp{--w:var(--cw-glimpse-pitch);border-radius:8px;box-shadow:var(--e3)}

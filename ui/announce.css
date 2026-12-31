@@ -47,6 +47,7 @@ html[data-band="compact"] .an-n:not(.fx):not(.row) .an-tx b{font-size:min(26px,c
 .an-n.bad .an-nb em{color:var(--damage)}
 /* the card, small: its art window only (every frame prints it in the upper middle) */
 .an-nb .an-th{flex:none;width:44px;height:44px;border-radius:6px;object-fit:cover;object-position:50% 22%;box-shadow:0 0 0 1px var(--rail)}
+.an-nb .an-th.hzt{transform:rotate(-90deg)}
 .an-n.short .an-nb .an-th{width:36px;height:36px}
 /* the bar: how long is left. A clock, so it runs with reduced motion too */
 .an-t{position:absolute;left:4px;right:0;bottom:0;height:3px;background:var(--opp);transform-origin:0 50%;animation:an-drain 4s linear both}

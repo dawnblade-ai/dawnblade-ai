@@ -5,7 +5,6 @@
    One change from the mockup: the hub does not pad the safe area (the stage already does, PHONE rule 6).
    ========================================================================== */
 .world{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;z-index:var(--z-cards)}
-.world.shake{transform:translate(-6px,4px)}
 /* THE DUEL (P19): the heroes' art behind the play, fading into the seam; the turn player's half is lit (opacity only, BRIEF 1) */
 .duel{position:absolute;left:0;right:0;top:0;bottom:var(--h-hand);z-index:-1;pointer-events:none;overflow:hidden}
 .duel .d{position:absolute;left:-14%;right:-14%;height:60%;background-size:cover;background-repeat:no-repeat;opacity:.08;transition:opacity 420ms cubic-bezier(.2,.7,.2,1)}
@@ -184,8 +183,6 @@
 .slab .say{font:var(--t-announce);letter-spacing:var(--track-display);text-transform:uppercase;white-space:nowrap;margin-top:3px;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 .slab.me{border-left-color:var(--you)} .slab.me .who{color:var(--you)}
 .gl{position:absolute;z-index:75}
-.gl .tagchip{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);height:18px;padding:0 7px;border-radius:9px;font:var(--t-label);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.7);color:#fff;z-index:5}
-.gl .tagchip.red{background:var(--pitch-red)} .gl .tagchip.yellow{background:var(--pitch-yellow);color:var(--ink-inv)} .gl .tagchip.blue{background:var(--pitch-blue)}
 
 /* =============================== INSPECT SHEET (T10) =============================== */
 .veil{position:absolute;left:0;right:0;top:var(--h-bout);bottom:var(--h-hub)   /* the bout is never dimmed: the life totals are the duel's heartbeat (CEO 2026-11-28) */;background:rgba(5,8,10,.82);z-index:80}
@@ -293,12 +290,11 @@ html:not(:has(.an-scrim.live)):has(.think) .hub .btn.primary.dis .chlab{visibili
 .insp-wrap .insp-card{position:relative;z-index:1;flex:1 1 0;min-height:0;display:flex;justify-content:center}
 .insp-wrap .insp-card .cd{height:100%;width:auto;aspect-ratio:.716}
 .insp-wrap .insp-card .cd>img{width:100%;height:100%}
-/* J40: a card printed sideways (`hz`, the database's played_horizontally: Meld) inspects LANDSCAPE — the frame is the card's
-   aspect the other way up and the portrait image turns -90deg to fill it (the classic board's `.cfw.hz`, same 1.3974). The
-   frame is as wide as the sheet allows, capped so its height fits the slot (container units on the slot). */
+/* J40: a card printed sideways (ui/shell.css .hz) is read lying down, as wide as the sheet allows, capped so its height fits the slot */
 .insp-wrap .insp-card:has(>.cd.hz){container-type:size;align-items:center}
-.insp-wrap .insp-card .cd.hz{--hzr:1.3974;height:auto;width:min(100cqw - 24px, 100cqh * 1.3974);aspect-ratio:var(--hzr);position:relative;overflow:hidden}
-.insp-wrap .insp-card .cd.hz>img{position:absolute;top:50%;left:50%;width:calc(100% / var(--hzr));height:calc(100% * var(--hzr));transform:translate(-50%,-50%) rotate(-90deg)}
+.insp-wrap .insp-card .cd.hz{width:min(100cqw - 24px,100cqh*1.3966)}
+
+.atk .cd.hz{margin-top:calc((var(--ch-chain) - var(--cw-chain))/2)}.atk.lone .cd.hz{margin-top:14px}
 .insp-wrap .sheet{position:relative;left:auto;right:auto;margin:0 var(--gut);flex:none;max-height:60%;overflow:auto}
 
 /* WebKit leaks a hidden face's children through backface-visibility: hide the face's contents too (the mirrored TURN under the numeral) */

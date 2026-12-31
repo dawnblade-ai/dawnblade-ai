@@ -110,8 +110,8 @@ function Ico(p){ return html`<svg class="ico" style=${p.style || ""}><use href=$
 
 /* a tile's picture, or the card's name where there is none or it does not load (J523: no signal left a wall of broken pictures) */
 function Face(p){
-  const s = useState(false), c = p.card;
-  return c && c.img && !s[0] ? html`<img alt="" src=${c.img} draggable="false" onError=${() => s[1](true)}/>` : html`<span class="lo-nm">${c ? c.name : "?"}</span>`;
+  const s = useState(null), c = p.card;   /* the picture that failed: another card in this slot tries its own (J529) */
+  return c && c.img && s[0] !== c.img ? html`<img alt="" src=${c.img} draggable="false" onError=${() => s[1](c.img)}/>` : html`<span class="lo-nm">${c ? c.name : "?"}</span>`;
 }
 
 /* r: `recommended`'s answer · foeN, tab: the matchup and turn order it was asked for */
@@ -134,7 +134,8 @@ function recSlot(r, use, foeN, tab){
    three keys), behind a toggle that opens on this game's order; Done hands back the ones the player touched. Above the equipment:
    the RECOMMENDED board, then THE GUIDE (the player's notes on this matchup, both orders): on a small phone the board and the equipment show unscrolled (J273).
    p: {hero, foe (null = a table with no matchup yet: one board), first (0 = you go first, 1 = second, null = not called yet),
-       boards: [board1st, board2nd] (or board: the one), note, onBack(), onDone({boards: {0?, 1?}, board?, note})} */
+       boards: [board1st, board2nd] (or board: the one), note, onBack(), onDone({boards: {0?, 1?}, board?, note}),
+       wait: at a table of two phones, {who, n}: this player is waited for, and the seconds a ranked table leaves them (at 0 the board goes as it stands)} */
 function Loadout(p){
   const two = p.foe != null, init = two ? (p.boards || [null, null]) : [p.board || null, null];
   const sb = useState(() => ({0: init[0] || null, 1: init[1] || null})), boards = sb[0], setBoards = sb[1];
@@ -152,8 +153,10 @@ function Loadout(p){
     if(two){ out.boards = {}; [0, 1].forEach(t => { if(dirty[t]) out.boards[t] = t === tab ? m.board : model(p.hero, boards[t]).board; }); }
     else out.board = m.board;
     p.onDone(out); };
+  const w = p.wait || null, late = !!(w && w.n === 0);
+  P.useEffect(() => { if(late) done(); }, [late]);
   return html`<div class=${"scr lo" + (two ? " two" : "")} data-b="loadout"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${firstName(m.hero.n)}${two ? " vs " + foeN : " · before you sit down"}</span>Sideboard</h1></div>
+    <div class="hdr"><h1><span class="sub">${firstName(m.hero.n)}${two ? " vs " + foeN : w ? " · " + w.who + " is waiting" + (w.n == null ? "" : " · " + w.n + " s") : " · before you sit down"}</span>Sideboard</h1></div>
     ${two ? html`<div class="lo-turn" role="tablist" data-b="lo-turn" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${[0, 1].map(t => html`<button role="tab" class=${"lo-t" + (tab === t ? " on" : "")} data-tap data-b=${"lo-turn-" + t}
         aria-selected=${tab === t ? "true" : "false"} onClick=${() => setTab(t)}>${t === 0 ? "Going 1st" : "Going 2nd"}${p.first === t ? html`<i class="lo-now">this game</i>` : null}</button>`)}</div>` : null}
     <div class="lo-sum" data-b="lo-sum">
@@ -185,9 +188,7 @@ function Loadout(p){
       <i class="lo-pad"></i>
     </div>
     <div class="lo-bar"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button><button class="btn" data-tap data-b="lo-done" onClick=${done}>Done</button></div>
-    ${card ? html`<div class="scrim full" style="z-index:90" data-b="reader" onClick=${() => setCard(null)}></div>
-      <div class="reader" data-b="reader-card" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);width:250px;z-index:91" onClick=${() => setCard(null)}>
-        ${card.img ? html`<img alt=${card.name} src=${card.img} style="width:250px;border-radius:12px;box-shadow:var(--e4)"/>` : html`<div class="lo-txt"><b>${card.name}</b><p>${card.tx || ""}</p></div>`}</div>` : null}
+    ${card ? html`<${root.DawnUIFlow.CardUp} card=${card} onClose=${() => setCard(null)}/>` : null}
     ${nums ? html`<${root.DawnUISums.Page} hero=${p.hero} foe=${nums.foe} onClose=${() => setNums(null)}/>` : null}
   </div></div>`;
 }

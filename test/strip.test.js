@@ -24,15 +24,23 @@ test("a comment goes; a string, a template and a regex that look like one stay",
   const same = (src, want) => assert.equal(S.js(src).trimEnd(), want);
   same("a = 1; // no\nb = 2; /* no */ c = 3;", "a=1;\nb=2;c=3;");
   same('u = "https://x/*y*/"; v = \'//\'; w = "\\"//";', 'u="https://x/*y*/";v=\'//\';w="\\"//";');
-  same("t = `a // b /* c */ ${ x /* gone */ + `in ${ {a: 1}.a } // in` } d  e`;", "t=`a // b /* c */ ${x + `in ${{a:1}.a} // in`} d  e`;");
+  same("t = `a // b /* c */ ${ x /* gone */ + `in ${ {a: 1}.a } // in` } d  e`;", "t=`a // b /* c */ ${x+`in ${{a:1}.a} // in`} d  e`;");
   same("r = /\\/\\*[/*]\\//g.test(s); q = a / b / c;", "r= /\\/\\*[/*]\\//g.test(s);q=a / b / c;");
   same("if (x) /re'/.test(y); z = f(x) / 2; w = v[1] / 2;", "if(x) /re'/.test(y);z=f(x) / 2;w=v[1] / 2;");
   same("return /x\"/;", "return /x\"/;");
   same("n = o.return / 2 / 1;", "n=o.return / 2 / 1;");
-  same("x = i++ / 2; y = a + +b - -c; k = a - --b;", "x=i++ / 2;y=a + +b - -c;k=a - --b;");
+  same("x = i++ / 2; y = a + +b - -c; k = a - --b;", "x=i++ / 2;y=a+ +b- -c;k=a- --b;");
   same("var/**/a", "var a");
   same("return/*\n*/a", "return\na");   /* a comment that holds a line break IS one: the statement ends there */
-  same("if(a < !--b) c = d-- > 0;", "if(a < !--b)c=d-- > 0;");   /* `<!--` opens a comment in a classic script */
+  same("if(a < !--b) c = d-- > 0;", "if(a< !--b)c=d-- >0;");   /* `<!--` opens a comment in a classic script */
+});
+test("the spaces round an operator go, unless the two sides would join (v9.79)", () => {
+  const same = (src, want) => assert.equal(S.js(src).trimEnd(), want);
+  same("a = b + c - d * e % f;", "a=b+c-d*e%f;");
+  same("if(a < b && c >= d || !e !== f) g = a + -b;", "if(a<b&&c>=d||!e!==f)g=a+ -b;");
+  same('s = "a + b" + `c - ${ d + 1 }`;', 's="a + b"+`c - ${d+1}`;');   /* what stands inside a string is not ours to touch */
+  same("a = b\n  + c;", "a=b\n+c;");
+  same("return -1; case -x: typeof !y; a in +b;", "return-1;case-x:typeof!y;a in+b;");
 });
 test("what cannot be told is refused with its line, never guessed", () => {
   assert.throws(() => S.js("a;\n}/2/g", "f.js"), /f\.js:2 a \/ straight after a \}/);

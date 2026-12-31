@@ -297,3 +297,11 @@ test("J46: a look effect glimpses the looked-at card to the looker only, held lo
   }
   assert.ok(looks >= 3, "too few look effects reached in three Gravy games (" + looks + ")");
 });
+
+test("a split card lies on its side wherever it is not in a hand: the same clone, turned a quarter, inside the box it flies to (J527)", () => {
+  const box = p => { const h = 1.3966 * AV.CARD_W * p.s, w = AV.CARD_W * p.s; return p.r === -90 ? {l: p.x, t: p.y - w, r: p.x + h, b: p.y} : {l: p.x, t: p.y, r: p.x + w, b: p.y + h}; };   /* turned about its top left corner */
+  const slot = {x: 100, y: 200, w: 60, h: 83.8}, hz = {name: "Burn Up // Shock", hz: true}, near = (a, b) => assert.ok(Math.abs(a - b) < .6, a + " is not " + b);
+  assert.deepEqual(AV.laid({name: "Snatch"}, slot, 0, 390), AV.poseOf(slot), "every other card as ever");
+  const b = box(AV.laid(hz, slot, 0, 390)); near(b.r - b.l, 60); near(b.b - b.t, 60 / 1.3966); near(b.l, 100); near((b.t + b.b) / 2, 200 + 83.8 / 2);
+  const wide = box(AV.laid(hz, slot, 366, 390)); near(wide.l, 12); near(wide.r, 378); near(wide.t, 200);
+});

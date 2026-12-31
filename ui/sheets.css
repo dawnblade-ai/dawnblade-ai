@@ -8,6 +8,7 @@
 .sh-ask{display:flex;gap:10px;align-items:flex-start;flex:none}
 .sh-src{width:56px;height:78px;flex:none;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1.5px var(--brass)}
 .sh-src .sh-img{width:100%;height:100%;object-fit:cover}
+.sh-src:has(.hz){width:78px;height:56px}.sh-img.hz{display:block;overflow:hidden}
 .sh-asktx{min-width:0;flex:1}
 .sh-by{display:flex;gap:8px;align-items:center;font:var(--t-label);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
 .sh-chip{flex:none;font:var(--t-label);letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:var(--brass);color:var(--ink-inv)}

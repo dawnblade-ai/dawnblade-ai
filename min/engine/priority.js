@@ -69,7 +69,7 @@ const STEPS=["layer","attack","defend","reaction","damage","resolution","close"]
 
 
 
-const other=i=> i===0?1:0;
+const other=i=>i===0?1:0;
 
 
 
@@ -80,8 +80,6 @@ const other=i=> i===0?1:0;
 
 function seat(g,first){
 return{...g,firstPlayer:first,turnPlayer:first,priority:null,
-
-
 
 
 attacker:null,
@@ -101,11 +99,11 @@ const CLOSED_PHASES=["start","end"];
 
 const CLOSED_STEPS=["close"];
 const phaseGivesPriority=g=>
-CLOSED_PHASES.indexOf(g.phase)< 0&&CLOSED_STEPS.indexOf(g.step)< 0;
+CLOSED_PHASES.indexOf(g.phase)<0&&CLOSED_STEPS.indexOf(g.step)<0;
 
 const holder=g=>(g.over||g.priority==null)?null:g.priority;
-const hasPriority=(g,i)=> !g.over&&g.priority !=null&&g.priority===i;
-const allPassed=g=> !!(g.passed&&g.passed[0]&&g.passed[1]);
+const hasPriority=(g,i)=>!g.over&&g.priority!=null&&g.priority===i;
+const allPassed=g=>!!(g.passed&&g.passed[0]&&g.passed[1]);
 
 
 
@@ -132,7 +130,7 @@ const allPassed=g=> !!(g.passed&&g.passed[0]&&g.passed[1]);
 
 
 
-const stackEmpty=g=> !(g.stack&&g.stack.length);
+const stackEmpty=g=>!(g.stack&&g.stack.length);
 
 
 
@@ -140,11 +138,11 @@ const stackEmpty=g=> !(g.stack&&g.stack.length);
 
 
 
-const queueEmpty=g=> !(g.queue&&g.queue.length);
+const queueEmpty=g=>!(g.queue&&g.queue.length);
 
 
 
-const windowClosed=g=> allPassed(g)&&stackEmpty(g);
+const windowClosed=g=>allPassed(g)&&stackEmpty(g);
 
 
 
@@ -208,7 +206,7 @@ return{...g,passed,priority:passed[o]?g.priority:o};
 
 
 function speedAllowed(g,i){
-if(g.over||g.priority !==i)return[];
+if(g.over||g.priority!==i)return[];
 
 
 
@@ -252,14 +250,14 @@ if(g.phase==="action"&&(g.step==="layer"||g.step==="resolution")&&i===g.turnPlay
 return(g.stack||[]).length?["instant"]:["action","instant"];
 return["instant"];
 }
-const canAct=(g,i)=> speedAllowed(g,i).length > 0;
+const canAct=(g,i)=>speedAllowed(g,i).length>0;
 
 
 const canDeclareDefenders=(g,i)=>
 !g.over&&g.step==="defend"&&i===defendingPlayer(g);
 
-const attackingPlayer=g=> g.attacker !=null?g.attacker:g.turnPlayer;
-const defendingPlayer=g=> other(attackingPlayer(g));
+const attackingPlayer=g=>g.attacker!=null?g.attacker:g.turnPlayer;
+const defendingPlayer=g=>other(attackingPlayer(g));
 
 
 
@@ -272,7 +270,7 @@ const defendingPlayer=g=> other(attackingPlayer(g));
 
 
 function declareAttack(g,attacker){
-const a=attacker !=null?attacker:g.turnPlayer;
+const a=attacker!=null?attacker:g.turnPlayer;
 
 
 return{...give({...g,attacker:a,chainOpen:true,step:"attack"},g.turnPlayer),step:"attack"};
@@ -341,7 +339,7 @@ function advance(g){
 if(g.over)return g;
 
 
-if(g.step !=="close"&&!windowClosed(g))return g;
+if(g.step!=="close"&&!windowClosed(g))return g;
 switch(g.step){
 case "attack":return toDefend(g);
 case "defend":return toReaction(g);
@@ -394,7 +392,7 @@ function endTurn(g){
 const i=g.turnPlayer,nxt=other(i);
 const sides=g.sides?g.sides.slice():null;
 if(sides){
-for(let s=0;s < sides.length;s++){
+for(let s=0;s<sides.length;s++){
 sides[s]={...sides[s],
 wasted:(sides[s].wasted||0)+(sides[s].res||0),res:0,ap:0};
 }
@@ -410,96 +408,8 @@ phase:"start",step:"layer",attacker:null,chainOpen:false,chain:[]};
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function fromTrainer(t,foeFirst){
-t=t||{};
-let p=seat({},foeFirst?1:0);
-if(t.over)return{...p,phase:"end",step:"layer",priority:null,
-passed:[false,false],attacker:null};
-
-if(t.mode==="block"){
-
-
-
-
-
-
-p=toPhase({...p,turnPlayer:1},"action");
-p=toDefend(declareAttack(p,1));
-
-
-
-return t.bphase==="react"?pass(toReaction(p)):p;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-if(t.mode==="foeturn")
-return pass(toPhase({...p,turnPlayer:1},"action"));
-
-p=toPhase({...p,turnPlayer:0},"action");
-if(t.mode==="stack"){
-
-
-
-return toReaction(toDefend(declareAttack(p,0)));
-}
-
-
-
-
-
-
-if(t.mode==="arsenal")return{...p,phase:"end",step:"layer",priority:null};
-
-
-
-
-
-
-
-
-
-
-return t.chainOpen?{...p,step:"resolution"}:p;
-}
-
-
-
-const PRI_FIELDS=["phase","step","priority","passed","turnPlayer","firstPlayer","attacker"];
-
-
-
-
-
 return{
-PHASES,STEPS,CLOSED_PHASES,CLOSED_STEPS,other,PRI_FIELDS,fromTrainer,
+PHASES,STEPS,CLOSED_PHASES,CLOSED_STEPS,other,
 seat,holder,hasPriority,allPassed,give,reset,pass,
 stackEmpty,queueEmpty,windowClosed,passOutcome,actionPhaseEnds,
 speedAllowed,canAct,canDeclareDefenders,

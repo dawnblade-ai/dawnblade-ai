@@ -34,6 +34,7 @@
 .stage.fl .sg-mo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:9px 10px;border-radius:12px;background:rgba(32,43,48,.82);box-shadow:inset 3px 0 0 #2FB585,inset 0 0 0 1px var(--rail)}
 .stage.fl .sg-mo.o{box-shadow:inset 3px 0 0 #9B78EA,inset 0 0 0 1px var(--rail)}
 .stage.fl .sg-mo img{display:block;width:62px;aspect-ratio:1/1.3966;object-fit:cover;border-radius:4px}
+.stage.fl .sg-mo img.hzt{transform:rotate(-90deg) scale(.716)}
 .stage.fl .sg-mo .k{color:var(--ink-1)}
 .stage.fl .sg-mo b{display:block;margin:2px 0;font:800 20px/22px var(--f-display);color:var(--ink-0)}
 .stage.fl .sg-mo p{margin:0;font:400 14px/18px var(--f-text);color:var(--ink-1)}

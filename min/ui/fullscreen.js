@@ -19,18 +19,18 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIFull=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var KEY="dawnui.full";
 var doc=function(){return root.document||{};},nav=function(){return root.navigator||{};};
 function wants(){try{return root.localStorage.getItem(KEY)==="1";}catch(e){return false;}}
 function keep(on){try{root.localStorage.setItem(KEY,on?"1":"0");}catch(e){}}
-function mq(q){try{return !!(root.matchMedia&&root.matchMedia(q).matches);}catch(e){return false;}}
+function mq(q){try{return!!(root.matchMedia&&root.matchMedia(q).matches);}catch(e){return false;}}
 
-function held(){return !!(doc().fullscreenElement||doc().webkitFullscreenElement);}
-function able(){var e=doc().documentElement||{};return !!((doc().fullscreenEnabled||doc().webkitFullscreenEnabled)&&(e.requestFullscreen||e.webkitRequestFullscreen));}
+function held(){return!!(doc().fullscreenElement||doc().webkitFullscreenElement);}
+function able(){var e=doc().documentElement||{};return!!((doc().fullscreenEnabled||doc().webkitFullscreenEnabled)&&(e.requestFullscreen||e.webkitRequestFullscreen));}
 
-function pad(){return /iPad/.test(nav().userAgent||"")||(nav().platform==="MacIntel"&&nav().maxTouchPoints > 1);}
+function pad(){return /iPad/.test(nav().userAgent||"")||(nav().platform==="MacIntel"&&nav().maxTouchPoints>1);}
 function apple(){return /iPhone|iPod/.test(nav().userAgent||"")||pad();}
 function state(){
 if(held())return "on";
@@ -43,12 +43,12 @@ return able()?"off":mq("(display-mode: standalone)")?"app":"none";
 function upright(){
 try{
 var s=root.screen,o=s&&s.orientation;
-if(o&&o.lock&&mq("(pointer: coarse)")&&Math.min(s.width,s.height)< 600){var p=o.lock("portrait");if(p&&p.catch)p.catch(function(){});}
+if(o&&o.lock&&mq("(pointer: coarse)")&&Math.min(s.width,s.height)<600){var p=o.lock("portrait");if(p&&p.catch)p.catch(function(){});}
 }catch(e){}
 }
 
 function ask(o,names,arg){
-for(var i=0;i < names.length;i++)if(o&&o[names[i]])try{return Promise.resolve(o[names[i]](arg)).then(function(){return true;},function(){return false;});}catch(e){return Promise.resolve(false);}
+for(var i=0;i<names.length;i++)if(o&&o[names[i]])try{return Promise.resolve(o[names[i]](arg)).then(function(){return true;},function(){return false;});}catch(e){return Promise.resolve(false);}
 return Promise.resolve(false);
 }
 function enter(){return ask(doc().documentElement,["requestFullscreen","webkitRequestFullscreen"],{navigationUI:"hide"}).then(function(ok){if(ok)upright();return ok;});}
@@ -57,12 +57,12 @@ function toggle(){return held()?leave():enter();}
 
 
 var subs=[];
-function onChange(f){subs.push(f);return function(){subs=subs.filter(function(x){return x !==f;});};}
+function onChange(f){subs.push(f);return function(){subs=subs.filter(function(x){return x!==f;});};}
 function tell(){subs.slice().forEach(function(f){f(state());});}
 
 
 var offer=null;
-function installable(){return !!offer&&mq("(pointer: coarse)");}
+function installable(){return!!offer&&mq("(pointer: coarse)");}
 function install(){
 var o=offer;offer=null;
 if(!o)return Promise.resolve(false);
@@ -81,7 +81,7 @@ return true;
 var going=false;
 function changed(){
 if(held())keep(true);
-else if(!going&&doc().visibilityState !=="hidden")keep(false);
+else if(!going&&doc().visibilityState!=="hidden")keep(false);
 tell();
 }
 function back(){if(wants()&&state()==="off")enter();}
@@ -96,14 +96,14 @@ root.addEventListener("beforeinstallprompt",function(e){e.preventDefault();offer
 root.addEventListener("appinstalled",function(){offer=null;tell();});
 d.addEventListener("click",back,true);
 }
-if(typeof document !=="undefined"&&root.document&&!(typeof module==="object"&&module.exports))start();
+if(typeof document!=="undefined"&&root.document&&!(typeof module==="object"&&module.exports))start();
 
 
 var P=root.htmPreact||{};
 var html=P.html,useState=P.useState,useEffect=P.useEffect;
 var F=function(){return root.DawnUIFlow||{};};
 function Ico(p){return F().Ico(p);}
-function useFull(){var s=useState(0);useEffect(function(){return onChange(function(){s[1](function(n){return n + 1;});});},[]);return state();}
+function useFull(){var s=useState(0);useEffect(function(){return onChange(function(){s[1](function(n){return n+1;});});},[]);return state();}
 
 
 function Corner(p){
@@ -117,13 +117,13 @@ function Rows(p){
 var st=useFull();
 return html`${st==="on"||st==="off"?html`<button class="mrow" data-tap data-b="row-full" aria-pressed=${st==="on"?"true":"false"} onClick=${toggle}><${Ico} n="full"/><span class="t">Full screen</span><${F().Switch} on=${st==="on"}/></button>`:null}
     ${st==="steps"?html`<button class="mrow" data-tap data-b="row-full" onClick=${p.onSteps}><${Ico} n="full"/><span class="t">Full screen</span><${Ico} n="next"/></button>`:null}
-    ${st !=="app"&&installable()?html`<button class="mrow" data-tap data-b="row-install" onClick=${install}><${Ico} n="addto"/><span class="t">Add to Home Screen</span></button>`:null}`;
+    ${st!=="app"&&installable()?html`<button class="mrow" data-tap data-b="row-install" onClick=${install}><${Ico} n="addto"/><span class="t">Add to Home Screen</span></button>`:null}`;
 }
 
 
 function Steps(p){
 var s=useState(false),saved=s[0],setSaved=s[1],dev=pad()?"iPad":"iPhone";
-var row=function(n,ico,t,sub){return html`<li data-b=${"full-step-" + n}><i>${n}</i><span class="t"><b>${t}</b><small>${sub}</small></span>${ico?html`<${Ico} n=${ico}/>`:html`<img src="icons/icon.svg" alt="" width="28" height="28"/>`}</li>`;};
+var row=function(n,ico,t,sub){return html`<li data-b=${"full-step-"+n}><i>${n}</i><span class="t"><b>${t}</b><small>${sub}</small></span>${ico?html`<${Ico} n=${ico}/>`:html`<img src="icons/icon.svg" alt="" width="28" height="28"/>`}</li>`;};
 return html`<div class="sheet mn fsg" data-b="full-sheet" role="dialog" aria-modal="true" aria-label="Full screen" ref=${(root.DawnUIMenu||{}).dlg}>
     <div class="mh"><h2>Full screen</h2><button class="ib dk" aria-label="Close" data-tap data-b="menu-close" onClick=${p.onClose}><${Ico} n="x"/></button></div>
     <div class="mb">
@@ -144,15 +144,15 @@ return html`<div class="sheet mn fsg" data-b="full-sheet" role="dialog" aria-mod
 
 var way=[];
 function trail(e,off){
-var d=root.document,id=function(b){return d.querySelector('.scr [data-b="' + b + '"]');};
-var look=function(back,n){if(off()||d.activeElement&&d.activeElement !==d.body)return;
-var to=null;if(back){for(var i=way.length - 1;i >=0&&!to;i--)if((to=id(way[i])))way.length=i;}
-var found=!!to;if(!to){var all=d.querySelectorAll(".scr");to=all[all.length - 1];if(to&&!to.hasAttribute("tabindex")){to.tabIndex=-1;to.style.outline="none";}}
-if(to&&(!back||found||n > 2))to.focus({preventScroll:true});};
-if(e.repeat||off()||!/^(Enter| |Escape)$/.test(e.key))return;var on=d.activeElement;if(!on||on===d.body&&e.key !=="Escape")return;
+var d=root.document,id=function(b){return d.querySelector('.scr [data-b="'+b+'"]');};
+var look=function(back,n){if(off()||d.activeElement&&d.activeElement!==d.body)return;
+var to=null;if(back){for(var i=way.length-1;i>=0&&!to;i--)if((to=id(way[i])))way.length=i;}
+var found=!!to;if(!to){var all=d.querySelectorAll(".scr");to=all[all.length-1];if(to&&!to.hasAttribute("tabindex")){to.tabIndex=-1;to.style.outline="none";}}
+if(to&&(!back||found||n>2))to.focus({preventScroll:true});};
+if(e.repeat||off()||!/^(Enter| |Escape)$/.test(e.key))return;var on=d.activeElement;if(!on||on===d.body&&e.key!=="Escape")return;
 var back=e.key==="Escape"|| /^(Back|Close)$/.test(on.getAttribute("aria-label")||""),b=on.closest&&on.closest("[data-b]"),n=0;
-if(!back&&b&&way[way.length - 1]!==b.dataset.b){way.push(b.dataset.b);if(way.length > 12)way.shift();}
-var go=function(){if(on !==d.body&&on.isConnected&&d.activeElement===on)return n < 12&&again();look(back,n);if(n < 12&&d.activeElement===d.body)again();},again=function(){n++;setTimeout(go,60 + 20 * n);};
+if(!back&&b&&way[way.length-1]!==b.dataset.b){way.push(b.dataset.b);if(way.length>12)way.shift();}
+var go=function(){if(on!==d.body&&on.isConnected&&d.activeElement===on)return n<12&&again();look(back,n);if(n<12&&d.activeElement===d.body)again();},again=function(){n++;setTimeout(go,60+20*n);};
 again();
 }
 
@@ -165,15 +165,15 @@ again();
 function holdFlow(r,f){
 const H=r.history;
 if(!H||!H.pushState)return{sync:()=>{},off:()=>{}};
-const flow=sc=> sc !=="table"&&sc !=="f1";
-const tok=String(Math.random()).slice(2),ours=st=> !!(st&&st.dawn==="flow"&&st.id===tok);
+const flow=sc=>sc!=="table"&&sc!=="f1";
+const tok=String(Math.random()).slice(2),ours=st=>!!(st&&st.dawn==="flow"&&st.id===tok);
 const sync=()=>{
 const sc=f.screen();
 if(flow(sc)&&!f.held){try{H.pushState({dawn:"flow",id:tok},"");f.held=true;}catch(e){}}
 else if(sc==="f1"&&f.held){f.held=false;f.skip++;try{H.back();}catch(e){f.skip--;}}
 };
 const pop=e=>{
-if(f.skip > 0){f.skip--;return;}
+if(f.skip>0){f.skip--;return;}
 const sc=f.screen();
 if(sc==="table"||ours(H.state))return;
 if(!f.held)return;
@@ -184,12 +184,12 @@ r.setTimeout(sync,0);
 };
 
 
-const esc=e=>{if(e.key !=="Escape"||e.repeat)return;const d=r.document,on=d.activeElement;
+const esc=e=>{if(e.key!=="Escape"||e.repeat)return;const d=r.document,on=d.activeElement;
 if(on&& /^(INPUT|TEXTAREA)$/.test(on.tagName))return on.blur();
 r.setTimeout(()=>{if(e.defaultPrevented||f.screen()==="table")return;
 const b=d.querySelector('.scr [data-b="reader"]')||d.querySelector('.scr [data-b="scrim"]')||[...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
 if(b&&!b.disabled)b.click();},0);};
-const keep=e=> trail(e,()=> f.screen()==="table");r.addEventListener("keydown",keep,true);
+const keep=e=>trail(e,()=>f.screen()==="table");r.addEventListener("keydown",keep,true);
 r.addEventListener("popstate",pop);r.addEventListener("keydown",esc);
 return{sync,off:()=>{r.removeEventListener("keydown",keep,true);r.removeEventListener("popstate",pop);r.removeEventListener("keydown",esc);}};
 }

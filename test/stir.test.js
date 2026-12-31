@@ -212,9 +212,7 @@ test("instantNextQ is a real side field — both seats, wire and report", {skip}
      dropped field is a desync) and report.js's seat(). */
   const sd = S.makeSide({});
   assert.deepEqual(sd.instantNextQ, [], "it defaults empty on every seat");
-  const gap = S.symmetryGap();
-  assert.ok(gap.player.includes("instantNextQ") && gap.opponent.includes("instantNextQ"),
-    "both seats must carry it or a second human cannot occupy one");
+  assert.ok(S.SIDE_FIELDS.includes("instantNextQ"), "both seats must carry it or a second human cannot occupy one");
 
   /* ASKED OF THE REAL EXPORT, not of the file's text: wire.js names its
      non-card side fields in `NON_CARD_SIDE_FIELDS`, and a grep would be

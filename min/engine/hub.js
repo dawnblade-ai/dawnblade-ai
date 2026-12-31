@@ -57,7 +57,7 @@ const CH={LOBBY:"lobby",NET:"net",JUDGE:"judge"};
 
 function createHub(o){
 o=o||{};
-if(typeof o.deal !=="function")throw new Error("hub: a deal(spec) is required");
+if(typeof o.deal!=="function")throw new Error("hub: a deal(spec) is required");
 const onChange=o.onChange||(()=>{});
 const onEvent=o.onEvent||(()=>{});
 const conns=[null,null];
@@ -69,8 +69,8 @@ let lob=L.newLobby({code:o.code||null,judge:true});
 const lobLog=[];
 let seedH=null,spec=null,sess=null,revealed=false;
 const netQ=[];
-const evt=(t,d)=> onEvent({t,...(d||{})});
-const changed=()=> onChange(info());
+const evt=(t,d)=>onEvent({t,...(d||{})});
+const changed=()=>onChange(info());
 
 const sendSeat=(seat,f)=>{const c=conns[seat];if(c)try{c.send(f);}catch(_){}};
 
@@ -89,7 +89,7 @@ sess=N.createJudgeSession({
 state,catalog,restore:restore||null,
 reduce:o.reduce,legal:o.legal,check:o.check||null,build:o.build||null,
 seatView:o.seatView,
-send:(seat,m)=> sendSeat(seat,{ch:CH.NET,m}),
+send:(seat,m)=>sendSeat(seat,{ch:CH.NET,m}),
 onState:()=>{if(sess&&sess.over()&&!revealed){revealed=true;sess.reveal({seedH});evt("revealed",{});}changed();},
 onEvent:e=>{evt("net",e);changed();}
 });
@@ -102,7 +102,7 @@ if(sess||L.stepOf(lob)!=="ready")return;
 spec=L.matchSpec(lob,seedH);
 if(!spec){evt("fault",{reason:"the judge's seed did not open its own commitment"});return;}
 let d;
-try{d=o.deal(spec);}catch(e){evt("fault",{reason:"could not deal the match: " +(e.message||e)});return;}
+try{d=o.deal(spec);}catch(e){evt("fault",{reason:"could not deal the match: "+(e.message||e)});return;}
 startSession(d.state,d.catalog);
 evt("dealt",{});
 changed();
@@ -123,10 +123,10 @@ evt("seated",{seat});
 changed();
 }
 
-const unsat=()=>[0,1].filter(s=> !conns[s]&&keys[s]==null);
+const unsat=()=>[0,1].filter(s=>!conns[s]&&keys[s]==null);
 
 function connect(conn){
-const c={send:f=> conn.send(f),close:()=>{try{conn.close&&conn.close();}catch(_){}},seat:null,live:true};
+const c={send:f=>conn.send(f),close:()=>{try{conn.close&&conn.close();}catch(_){}},seat:null,live:true};
 loose.add(c);
 const f0=unsat();
 
@@ -135,17 +135,17 @@ if(!f0.length){try{c.send({ch:CH.JUDGE,full:true});}catch(_){}evt("full",{});}
 else bind(c,f0[0]);
 return{
 receive(f){
-if(!c.live||!f||typeof f !=="object")return;
+if(!c.live||!f||typeof f!=="object")return;
 if(f.ch===CH.JUDGE){
 
 
 const want=f.claim;
-if((want===0||want===1)&&c.seat !==want){
+if((want===0||want===1)&&c.seat!==want){
 const no=why=>{try{c.send({ch:CH.JUDGE,refused:why});}catch(_){}evt("claim-refused",{seat:want,reason:why});};
-if(keys[want]==null||f.key !==keys[want])return no("that seat's key does not match");
-if(conns[want])return no("seat " + want + " is taken");
+if(keys[want]==null||f.key!==keys[want])return no("that seat's key does not match");
+if(conns[want])return no("seat "+want+" is taken");
 
-if(c.seat !=null&&conns[c.seat]===c){conns[c.seat]=null;if(c.fresh)keys[c.seat]=null;}
+if(c.seat!=null&&conns[c.seat]===c){conns[c.seat]=null;if(c.fresh)keys[c.seat]=null;}
 bind(c,want);
 }
 return;
@@ -155,11 +155,11 @@ if(f.ch===CH.LOBBY){
 const m=f.m;
 
 
-if(!m||m.seat !==c.seat){evt("forged",{seat:c.seat,claimed:m&&m.seat});return;}
+if(!m||m.seat!==c.seat){evt("forged",{seat:c.seat,claimed:m&&m.seat});return;}
 const r=L.reduce(lob,m);
 if(r.error){if(!r.error.dup)evt("lobby-refused",{seat:c.seat,reason:r.error.why});return;}
 lob=r.state;lobLog.push(m);
-sendSeat(1 - c.seat,{ch:CH.LOBBY,m});
+sendSeat(1-c.seat,{ch:CH.LOBBY,m});
 maybeDeal();
 changed();
 return;
@@ -172,10 +172,10 @@ if(sess)sess.receive(c.seat,f.m);else netQ.push([c.seat,f.m]);
 closed(){
 if(!c.live)return;
 c.live=false;loose.delete(c);
-if(c.seat !=null&&conns[c.seat]===c){conns[c.seat]=null;evt("left",{seat:c.seat});}
+if(c.seat!=null&&conns[c.seat]===c){conns[c.seat]=null;evt("left",{seat:c.seat});}
 changed();
 },
-seat:()=> c.seat
+seat:()=>c.seat
 };
 }
 
@@ -214,12 +214,12 @@ sayLobby(sc.msg);
 
 return{
 connect,info,
-lobby:()=> lob,
-session:()=> sess,
-spec:()=> spec,
+lobby:()=>lob,
+session:()=>sess,
+spec:()=>spec,
 
 
-persist:()=> sess&&spec?{judge:true,spec,seedH,keys:keys.slice(),saved:sess.persist()}:null,
+persist:()=>sess&&spec?{judge:true,spec,seedH,keys:keys.slice(),saved:sess.persist()}:null,
 
 
 

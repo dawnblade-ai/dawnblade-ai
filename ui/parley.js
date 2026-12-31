@@ -106,8 +106,8 @@ function table(x){
     const lob = x.lob(), owes = P.owing(lob), n = [seat === 0 ? own.length : his.length, seat === 1 ? own.length : his.length], secs = P.most(lob) * J.scale;
     [0, 1].forEach(s => { const at = owes.indexOf(s) >= 0 ? n[s] : -1; if(since.n[s] !== at){ since.n[s] = at; since.t[s] = now; } });
     const mine = owes.indexOf(seat) >= 0, spent = mine ? now - since.t[seat] : 0;
-    /* a word nobody says is said by the clock: the throw and the call here, the draft's by its board (with the hero that is marked), and here if there is no board */
-    if(mine && secs && x.waiting() && spent >= secs + (x.waiting() === "draft" ? J.auto : 0)) return x.auto();
+    /* a word nobody says is said by the clock: the throw and the call here, the draft's by its board (with the hero that is marked) and the Sideboard's by its own page (as it stands), and here if there is no page */
+    if(mine && secs && x.waiting() && spent >= secs + (/^(draft|board)$/.test(x.waiting()) ? J.auto : 0)) return x.auto();
     if(asking) return;
     if(slept) return void ask();
     if(now < notBefore) return;

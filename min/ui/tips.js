@@ -12,7 +12,7 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUITips=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 
 
@@ -88,10 +88,10 @@ function quotes(key,o){
 var t=BY[key];if(!t)return null;
 if(t.hero){var h=o&&o.hero,x=heroText(h);return x?[{n:h.name||h.n,t:x,card:true}]:null;}
 var q=t.cr.map(function(n){return{n:n,t:quote(n)};});
-return q.every(function(x){return !!x.t;})?q:null;
+return q.every(function(x){return!!x.t;})?q:null;
 }
 
-function shipping(o){return TIPS.filter(function(t){return !!quotes(t.key,o);}).map(function(t){return t.key;});}
+function shipping(o){return TIPS.filter(function(t){return!!quotes(t.key,o);}).map(function(t){return t.key;});}
 
 var loading=null;
 function loadCR(fn){
@@ -111,8 +111,8 @@ var CORNERS=[
 {k:"power",cls:"pow",at:"Bottom left",t:"Power",s:"The damage it deals."},
 {k:"def",cls:"def",at:"Bottom right",t:"Defense",s:"The damage it blocks."}
 ];
-function teaches(c){return !!c&&!c.hidden&&CORNERS.every(function(x){var v=c[x.k];return v !=null&&v !==""&&!isNaN(+v);})&&+c.pitch > 0&&+c.power > 0&&+c.def > 0;}
-function sample(cards){var ok=(cards||[]).filter(teaches);return ok.filter(function(c){return +c.cost > 0;})[0]||ok[0]||null;}
+function teaches(c){return!!c&&!c.hidden&&CORNERS.every(function(x){var v=c[x.k];return v!=null&&v!==""&&!isNaN(+v);})&&+c.pitch>0&&+c.power>0&&+c.def>0;}
+function sample(cards){var ok=(cards||[]).filter(teaches);return ok.filter(function(c){return+c.cost>0;})[0]||ok[0]||null;}
 
 
 
@@ -126,7 +126,7 @@ var sd=g.sides&&g.sides[seat];if(!sd)return out;
 var mine=g.turnPlayer===seat,holder=J.waitingOn?J.waitingOn(g):g.priority;
 var pend=g.pending&&g.pending.seat===seat?g.pending:null;
 var mv=holder===seat?J.moves(g,seat):[];
-var cardOf=function(uid){var z=[sd.hand||[],sd.arsenal?[sd.arsenal]:[]];for(var i=0;i < z.length;i++){var c=z[i].find(function(x){return x&&x.uid===uid;});if(c)return c;}return null;};
+var cardOf=function(uid){var z=[sd.hand||[],sd.arsenal?[sd.arsenal]:[]];for(var i=0;i<z.length;i++){var c=z[i].find(function(x){return x&&x.uid===uid;});if(c)return c;}return null;};
 var plays=mv.filter(function(a){return a.t==="play";}).map(function(a){return cardOf(a.uid);}).filter(Boolean);
 
 if(sample(sd.hand))out.push("card");
@@ -142,25 +142,25 @@ out.push("defend");
 var gear={};(sd.gear||[]).forEach(function(c){if(c)gear[c.uid]=1;});
 
 if(mem.def==null)mem.def=g.turn;
-if(mem.def !==g.turn&&mv.some(function(a){return a.t==="defend"&&gear[a.uid];}))out.push("equip");
+if(mem.def!==g.turn&&mv.some(function(a){return a.t==="defend"&&gear[a.uid];}))out.push("equip");
 }
 
 if(T&&g.step==="reaction"&&plays.some(function(c){return T.isAR(c)||T.isDR(c);}))out.push("reaction");
-if(T&&!(mine&&g.phase==="action"&&g.step !=="reaction"&&!(g.chain&&g.chain.length))&&plays.some(function(c){return T.isInstant(c);}))out.push("instant");
+if(T&&!(mine&&g.phase==="action"&&g.step!=="reaction"&&!(g.chain&&g.chain.length))&&plays.some(function(c){return T.isInstant(c);}))out.push("instant");
 
 if(g.phase==="end"&&g.arsenalFor===seat&&(sd.hand||[]).length)out.push("arsenal");
 
 if(mv.some(function(a){return a.t==="activate"&&(a.from==="hero"||a.uid==="hpow");}))out.push("hero");
 
-if(!mine&&J.linkKwsNow&&g.pend&&g.pend.card)J.linkKwsNow(g,KWS).forEach(function(k){out.push("kw." + k);});
+if(!mine&&J.linkKwsNow&&g.pend&&g.pend.card)J.linkKwsNow(g,KWS).forEach(function(k){out.push("kw."+k);});
 
-if(mem.tp===seat&&g.turnPlayer !=null&&g.turnPlayer !==seat&&mem.turn !=null)out.push("intellect");
+if(mem.tp===seat&&g.turnPlayer!=null&&g.turnPlayer!==seat&&mem.turn!=null)out.push("intellect");
 mem.turn=g.turn;mem.tp=g.turnPlayer;
 return out;
 }
 
 
-var K_TIPS="dawnui.tips",K_TIP=function(k){return "dawnui.tip." + k;},K_TUT=function(h){return "dawnui.tut." + h;};
+var K_TIPS="dawnui.tips",K_TIP=function(k){return "dawnui.tip."+k;},K_TUT=function(h){return "dawnui.tut."+h;};
 function store(st){
 if(st)return st;
 try{var ls=root.localStorage;return{get:function(k){return ls.getItem(k);},set:function(k,v){ls.setItem(k,v);}};}
@@ -176,7 +176,7 @@ function seenBefore(key,st){return store(st).get(K_TIP(key))==="1";}
 function tutored(hero,st){return store(st).get(K_TUT(hero))==="1";}
 function markTutored(hero,st){store(st).set(K_TUT(hero),"1");}
 
-var CHOICE={ap:1,pitch:1,defend:1,equip:1,reaction:1,instant:1,arsenal:1};KWS.forEach(function(k){CHOICE["kw." + k]=1;});
+var CHOICE={ap:1,pitch:1,defend:1,equip:1,reaction:1,instant:1,arsenal:1};KWS.forEach(function(k){CHOICE["kw."+k]=1;});
 
 function queue(opts){
 opts=opts||{};
@@ -191,7 +191,7 @@ if(!ok){if(!crTable())return;ok={};shipping({hero:opts.hero}).forEach(function(k
 head:function(){return off?null:q[0]||null;},
 
 
-fresh:function(now){while(q.length&&CHOICE[q[0]]&&(now||[]).indexOf(q[0])< 0)delete shown[q.shift()];return off?null:q[0]||null;},
+fresh:function(now){while(q.length&&CHOICE[q[0]]&&(now||[]).indexOf(q[0])<0)delete shown[q.shift()];return off?null:q[0]||null;},
 done:function(){var k=q.shift();if(k)seen.push(k);return k||null;},
 off:function(){off=true;q=[];},
 isOff:function(){return off;},
@@ -208,7 +208,7 @@ function tip(key,o){var t=BY[key],q=quotes(key,o);return t&&q?{key:key,title:t.t
 
 
 var GOAL="Two heroes fight. Bring theirs to 0 life and you win.";
-function firstEver(st){return !seenBefore("card",st);}
+function firstEver(st){return!seenBefore("card",st);}
 var PRIMER_LEAD="Your opponent plays this same deck, and plays it well.";
 var PRIMER_GAP="Your deck and theirs are the same list. Watch what the Coach picks and why.";
 
@@ -350,9 +350,9 @@ if(t.short&&!fu[0]&&!open&&root.matchMedia&&root.matchMedia("(max-height:600px)"
 return html`<div class="tut-tip slim" data-b="tip" data-tip=${t.key} role="status" data-tap onClick=${function(){fu[1](true);}}>
       <div class="tx"><h3>${t.title}<span class="more" data-b="tip-more">more</span></h3><p data-b="tip-line">${t.short}</p></div>
       <button class="got" data-tap data-b="tip-got" onClick=${function(e){e.stopPropagation();p.onDone();}}>Got it</button></div>`;
-return html`<div class=${"tut-tip" +(open?" ruled":"")+(card?" wide":"")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
+return html`<div class=${"tut-tip"+(open?" ruled":"")+(card?" wide":"")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
     <div class="k">First time</div><h3>${t.title}</h3>${card?html`<${L.Corners} card=${card}/>`:null}<p data-b="tip-line">${t.line}</p>
-    ${open?html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){return html`<div class="rule" data-b="tip-rule">${r.card?r.n:"CR " + r.n}: ${r.t}</div>`;})}</div>`:null}
+    ${open?html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){return html`<div class="rule" data-b="tip-rule">${r.card?r.n:"CR "+r.n}: ${r.t}</div>`;})}</div>`:null}
     <div class="row">
       <button class="ln" data-tap data-b="tip-rule-open" onClick=${function(e){e.stopPropagation();setOpen(!open);}}>${open?"Hide rule":"Rule"}</button>
       <button class="ln" data-tap data-b="tip-off" onClick=${function(e){e.stopPropagation();p.onOff();}}>Tips off</button>

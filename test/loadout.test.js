@@ -259,6 +259,13 @@ test("the deal makes the OTHER phone's board legal too: no eight pieces, no deck
   const w = m.builds[1].gear.map(g => g.gi);
   assert.strictEqual(m.builds[1].deck.length, B.DECK_FLOOR); assert.ok(w.length < x.list.length && w.length <= 7, "wearing " + w.length + " of " + x.list.length);
   assert.strictEqual(legal(x, B.boardFor(x.h, x.d, DB, cheat)), null);
+  /* J528 (Gemini): a board that names no gear was dealt unchecked, 33 cards and eight pieces: it wears the default gear, and its cuts stop at the floor */
+  const k = of("kayo"), bare = { cuts: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => [i, 3])) };
+  for(const [b, n] of [[bare, B.DECK_FLOOR], [{ cuts: { 0: 1 } }, null], [{}, null], [null, null]]){
+    const s = B.buildMatch({ heroes: ["kayo", "azalea"], boards: [b, null], first: 0, seed: "s" }, { db: DB, heroes, decks }).builds[0], full = k.d.deck.reduce((a, e) => a + e.q, 0);
+    assert.strictEqual(s.deck.length, n || full - (b && b.cuts ? 1 : 0), JSON.stringify(b));
+    assert.deepStrictEqual(s.gear.map(g => g.gi).sort(), B.defaultBoard(k.h, k.d, DB).gearIdx.slice().sort(), JSON.stringify(b));
+  }
   /* and every legal board comes through as it was sent, in the lobby's sorted spelling */
   for(const h of env.HEROES.filter(h => env.DECKS[h.k])) for(const old of [false, true]){
     const b = B.defaultBoard(h, decks[h.k], DB, old), sent = { gearIdx: b.gearIdx.slice().sort((p, q) => p - q), cuts: {} };

@@ -48,7 +48,6 @@ const{slotOf,HANDS,handsUsed}=GM;
 
 
 const ARMOR_Z=["head","chest","arms","legs"];
-const HAND_Z=["1h","2h","off","qvr"];
 
 
 
@@ -82,7 +81,7 @@ const gearSlots=cards=>(cards||[]).map((c,i)=>({i,c,s:slotOf(c)}));
 
 
 function applyPick(list,sel,i){
-const item=idx=> list.find(x=>x.i===idx);
+const item=idx=>list.find(x=>x.i===idx);
 if(sel.includes(i)){
 let out=sel.filter(x=>x!==i);
 
@@ -113,7 +112,7 @@ let hands=out.filter(x=>["1h","off"].includes(item(x).s.z));
 hands.sort((a,b)=>(item(a).s.z==="off"?0:1)-(item(b).s.z==="off"?0:1));
 
 
-while(handsUsed(hands.map(x=>item(x).c))+ s.h > HANDS){out=out.filter(x=>x!==hands[0]);hands=hands.slice(1);}
+while(handsUsed(hands.map(x=>item(x).c))+s.h>HANDS){out=out.filter(x=>x!==hands[0]);hands=hands.slice(1);}
 return[...out,i];
 }
 
@@ -194,18 +193,18 @@ return sel;
 
 
 function agentsOf(db,cls){
-if(!db||db.status !=="ready"||!cls)return[];
+if(!db||db.status!=="ready"||!cls)return[];
 const want=String(cls).toLowerCase();
 const out=[];
 for(const k of Object.keys(db.byName||{}))
 for(const c of(db.byName[k]||[])){
-const ty=(c.ty||[]).map(t=> String(t).toLowerCase());
-if(ty.indexOf("demi-hero")< 0)continue;
-if(ty.indexOf(want)< 0)continue;
-if(out.some(x=> x.n===c.n))continue;
+const ty=(c.ty||[]).map(t=>String(t).toLowerCase());
+if(ty.indexOf("demi-hero")<0)continue;
+if(ty.indexOf(want)<0)continue;
+if(out.some(x=>x.n===c.n))continue;
 out.push(c);
 }
-return out.sort((a,b)=> String(a.n).localeCompare(String(b.n)));
+return out.sort((a,b)=>String(a.n).localeCompare(String(b.n)));
 }
 
 
@@ -600,34 +599,34 @@ const isBackImg=url=> /_BACK\.[a-z0-9]+$/i.test(String(url||""));
 
 const FLIP_SUBTYPE= /^(?:figment|invocation|construct)$/i;
 function flipBackOf(db,name){
-if(!db||db.status !=="ready"||!name)return null;
+if(!db||db.status!=="ready"||!name)return null;
 const all=[];
 for(const k of Object.keys(db.byName||{}))for(const c of(db.byName[k]||[]))all.push(c);
-const front=all.find(c=> c.n===name&&c.pr&&(c.ty||[]).some(t=> FLIP_SUBTYPE.test(String(t))));
+const front=all.find(c=>c.n===name&&c.pr&&(c.ty||[]).some(t=>FLIP_SUBTYPE.test(String(t))));
 if(!front)return null;
-const codes=Object.keys(front.pr).filter(id=> id !=="_first"&&!isBackImg(front.pr[id]));
+const codes=Object.keys(front.pr).filter(id=>id!=="_first"&&!isBackImg(front.pr[id]));
 const backs=[];
 for(const c of all){
-if(c===front||!c.pr||backs.some(x=> x.n===c.n))continue;
-if(codes.some(id=> Object.prototype.hasOwnProperty.call(c.pr,id)&&isBackImg(c.pr[id])))backs.push(c);
+if(c===front||!c.pr||backs.some(x=>x.n===c.n))continue;
+if(codes.some(id=>Object.prototype.hasOwnProperty.call(c.pr,id)&&isBackImg(c.pr[id])))backs.push(c);
 }
 return backs.length===1?backs[0]:null;
 }
 function facesOf(db,heroRec){
-if(!db||db.status !=="ready"||!heroRec||!heroRec.pr)return[];
+if(!db||db.status!=="ready"||!heroRec||!heroRec.pr)return[];
 const isHero=c=>(c.ty||[]).some(t=> /^hero$/i.test(String(t)));
 if(!isHero(heroRec))return[];
-const codes=Object.keys(heroRec.pr).filter(k=> k !=="_first");
+const codes=Object.keys(heroRec.pr).filter(k=>k!=="_first");
 const out=[];
 for(const k of Object.keys(db.byName||{}))
 for(const c of(db.byName[k]||[])){
 if(c.n===heroRec.n||!isHero(c)||!c.pr)continue;
-if(!codes.some(id=> Object.prototype.hasOwnProperty.call(c.pr,id)
+if(!codes.some(id=>Object.prototype.hasOwnProperty.call(c.pr,id)
 &&isBackImg(c.pr[id])!==isBackImg(heroRec.pr[id])))continue;
-if(out.some(x=> x.n===c.n))continue;
+if(out.some(x=>x.n===c.n))continue;
 out.push(c);
 }
-return out.sort((a,b)=> String(a.n).localeCompare(String(b.n)));
+return out.sort((a,b)=>String(a.n).localeCompare(String(b.n)));
 }
 
 
@@ -663,7 +662,7 @@ return out.sort((a,b)=> String(a.n).localeCompare(String(b.n)));
 
 
 function heroAbilityLine(heroRec,heroPow){
-const line=((heroRec&&heroRec.tx)||"").split(/\n+/).map(l=> clean(l))
+const line=((heroRec&&heroRec.tx)||"").split(/\n+/).map(l=>clean(l))
 .find(l=> /^(?:once per turn )?(?:action|instant|attack reaction|defense reaction)\s*[-—]/i.test(l))||"";
 return line.replace(/^[^:]*:\s*/,"")||(heroPow?heroPow.eff:"");
 }
@@ -705,13 +704,13 @@ return line.replace(/^[^:]*:\s*/,"")||(heroPow?heroPow.eff:"");
 function halveCard(c,on){
 if(!on||!c)return c;
 const out={...c};
-if(typeof c.power==="number"&&c.power > 0){
+if(typeof c.power==="number"&&c.power>0){
 const h=Math.ceil(c.power / 2);
-if(h !==c.power){out._printedPow=c.power;out.power=h;}
+if(h!==c.power){out._printedPow=c.power;out.power=h;}
 }
-if(typeof c.def==="number"&&c.def > 0){
+if(typeof c.def==="number"&&c.def>0){
 const h=Math.ceil(c.def / 2);
-if(h !==c.def){out._printedDef=c.def;out.def=h;}
+if(h!==c.def){out._printedDef=c.def;out.def=h;}
 }
 return out;
 }
@@ -761,8 +760,8 @@ return out;
 
 const _abLineRe= /^(?:once per turn )?(?:attack reaction|action|instant)\s*[-\u2014]/i;
 function allyAbilityLine(tx){
-return String(tx||"").split(/\n+/).map(l=> clean(l))
-.find(l=> _abLineRe.test(l)&&!/:\s*attack\b/i.test(l))||null;
+return String(tx||"").split(/\n+/).map(l=>clean(l))
+.find(l=>_abLineRe.test(l)&&!/:\s*attack\b/i.test(l))||null;
 }
 function boardPow(b){
 if(!b||!b.card||!b.card.tx)return null;
@@ -774,7 +773,7 @@ if(!pw)return null;
 
 
 
-return Object.assign({name:b.card.name + " — ability",pitch:0,cost:pw.cost,
+return Object.assign({name:b.card.name+" — ability",pitch:0,cost:pw.cost,
 power:null,def:null,tt:"Arena Ability",kw:pw.ga?["Go again"]:[],
 tx:pw.eff,sd:pw.sd,
 
@@ -786,7 +785,7 @@ tx:pw.eff,sd:pw.sd,
 
 
 _instant:pw.kind==="instant",_attackRx:pw.kind==="attackRx",
-img:b.card.img,dbImg:b.card.dbImg,_gearArt:true,uid:"bp" + b.uid},
+img:b.card.img,dbImg:b.card.dbImg,_gearArt:true,uid:"bp"+b.uid},
 _line?{_line,_oncePerTurn: /^once per turn\b/i.test(_line)}:{},
 
 
@@ -890,7 +889,7 @@ if(wc){if(gr.cost==null)gr.cost=wc.cost;gr.addRust=wc.addRust;gr.needSteam=wc.ne
 const _lines=(gr.tx||"").split(/\n+/).map(l=>clean(l));
 const _isAb=l=> /^(?:once per turn )?(?:attack reaction|action|instant)\s*[-—]/i.test(l);
 const _wLine=isWeapon(gr)&&gr.tx
-?(_lines.find(l=> _isAb(l)&&!/:\s*attack\b/i.test(l))||null):null;
+?(_lines.find(l=>_isAb(l)&&!/:\s*attack\b/i.test(l))||null):null;
 
 
 
@@ -980,9 +979,9 @@ function startOf(h,d,db,b){
 const saSet=(h.code||"").slice(0,3)||null,tx=clean((resolveHero(db,d.hero)||{}).tx||"").toLowerCase();
 const item= /start the game with a mechanologist item with cost 2 or less/.test(tx),sg=tx.match(/you may start the game with an? (.+?) in your graveyard/);
 if(!item&&!sg)return null;
-const all=d.deck.map((e,i)=> i).filter(i=>{const c=resolveEntry(db,d.deck[i],saSet)||{};
+const all=d.deck.map((e,i)=>i).filter(i=>{const c=resolveEntry(db,d.deck[i],saSet)||{};
 return item? /\bmechanologist\b/i.test(c.tt||"")&& /\bitem\b/i.test(c.tt||"")&&(c.cost||0)<=2:String(c.name||"").toLowerCase()===sg[1].trim();});
-const cuts=(b&&b.cuts)||{},picks=all.filter(i=> d.deck[i].q >(cuts[i]||0)),want=b?b.start:undefined;
+const cuts=(b&&b.cuts)||{},picks=all.filter(i=>d.deck[i].q>(cuts[i]||0)),want=b?b.start:undefined;
 return{zone:item?"arena":"grave",all,picks,ei:want===-1||!picks.length?-1:picks.indexOf(want)>=0?want:picks[0]};
 }
 
@@ -1008,7 +1007,7 @@ const cuts=o.cuts||{};
 
 const saSet=(h.code||"").slice(0,3)||null;
 const _flat=d.deck.flatMap((e,ei)=>{
-const q=Math.max(0,e.q -(cuts[ei]||0));
+const q=Math.max(0,e.q-(cuts[ei]||0));
 if(!q)return[];
 const c=halveCard(resolveEntry(db,e,saSet),_ab.halveBase);
 return Array.from({length:q},()=>({...c}));
@@ -1023,8 +1022,8 @@ return Array.from({length:q},()=>({...c}));
 
 let _si=null,_sgc=null;
 const _st=startOf(h,d,db,o);
-if(_st&&_st.ei >=0){
-const at=d.deck.slice(0,_st.ei).reduce((n,e,i)=> n + Math.max(0,e.q -(cuts[i]||0)),0),c=_flat.splice(at,1)[0];
+if(_st&&_st.ei>=0){
+const at=d.deck.slice(0,_st.ei).reduce((n,e,i)=>n+Math.max(0,e.q-(cuts[i]||0)),0),c=_flat.splice(at,1)[0];
 if(_st.zone==="arena")_si=c;else _sgc=c;
 }
 const _pd=RNG.shuffle(rng,_flat);
@@ -1101,7 +1100,7 @@ return buildSide(h,d,db,defaultBoard(h,d,db),rng,ctr);
 
 function defaultBoard(h,d,db,old){
 const saSet=(h.code||"").slice(0,3)||null;
-const slots=gearSlots(d.gear.map(e=> resolveEntry(db,e,saSet)));
+const slots=gearSlots(d.gear.map(e=>resolveEntry(db,e,saSet)));
 return{gearIdx:defaultPicks(slots,old)};
 }
 
@@ -1117,19 +1116,19 @@ return{gearIdx:defaultPicks(slots,old)};
 const DECK_FLOOR=40;
 function boardFor(h,d,db,b){
 const saSet=(h.code||"").slice(0,3)||null;
-const list=gearSlots(d.gear.map(e=> resolveEntry(db,e,saSet)));
-if(!b||typeof b !=="object"||!Array.isArray(b.gearIdx))return{gearIdx:defaultPicks(list),cuts:{}};
+const list=gearSlots(d.gear.map(e=>resolveEntry(db,e,saSet)));
+if(!b||typeof b!=="object")return{gearIdx:defaultPicks(list),cuts:{}};
 
 
-const ids=b.gearIdx.map(Number).filter(i=> Number.isInteger(i)&&list.some(y=> y.i===i));
-const isQ=i=> list.find(y=> y.i===i).s.z==="qvr";
+const ids=(Array.isArray(b.gearIdx)?b.gearIdx:defaultPicks(list)).map(Number).filter(i=>Number.isInteger(i)&&list.some(y=>y.i===i));
+const isQ=i=>list.find(y=>y.i===i).s.z==="qvr";
 let sel=[];
-for(const i of ids.filter(i=> !isQ(i)).concat(ids.filter(isQ)))if(sel.indexOf(i)< 0)sel=applyPick(list,sel,i);
-let size=d.deck.reduce((a,e)=> a + e.q,0);
+for(const i of ids.filter(i=>!isQ(i)).concat(ids.filter(isQ)))if(sel.indexOf(i)<0)sel=applyPick(list,sel,i);
+let size=d.deck.reduce((a,e)=>a+e.q,0);
 const cuts={},raw=b.cuts&&typeof b.cuts==="object"?b.cuts:{};
-Object.keys(raw).filter(k=> /^\d+$/.test(k)&&d.deck[+k]).sort((x,y)=> x - y).forEach(k=>{
-const take=Math.min(d.deck[+k].q,Math.max(0,Math.floor(Number(raw[k])||0)),size - DECK_FLOOR);
-if(take > 0){cuts[k]=take;size -=take;}
+Object.keys(raw).filter(k=> /^\d+$/.test(k)&&d.deck[+k]).sort((x,y)=>x-y).forEach(k=>{
+const take=Math.min(d.deck[+k].q,Math.max(0,Math.floor(Number(raw[k])||0)),size-DECK_FLOOR);
+if(take>0){cuts[k]=take;size-=take;}
 });
 
 const st=b.start===undefined?null:startOf(h,d,db,{cuts,start:b.start});
@@ -1143,8 +1142,8 @@ function namedCuts(d,cut){
 const out={};
 (Array.isArray(cut)?cut:[]).forEach(x=>{
 if(!Array.isArray(x))return;
-const i=d.deck.findIndex(e=> e.name===x[0]&&(x[1]==null||!e.p||e.p===x[1]));
-if(i >=0)out[i]=(out[i]||0)+ Math.max(0,Math.floor(Number(x[2])||0));
+const i=d.deck.findIndex(e=>e.name===x[0]&&(x[1]==null||!e.p||e.p===x[1]));
+if(i>=0)out[i]=(out[i]||0)+Math.max(0,Math.floor(Number(x[2])||0));
 });
 return out;
 }
@@ -1152,10 +1151,10 @@ return out;
 
 
 function namedGear(h,d,db,names){
-const list=gearSlots(d.gear.map(e=> resolveEntry(db,e,(h.code||"").slice(0,3)||null)));
+const list=gearSlots(d.gear.map(e=>resolveEntry(db,e,(h.code||"").slice(0,3)||null)));
 let sel=defaultPicks(list);
 (Array.isArray(names)?names:[]).forEach(n=>{
-const x=list.find(y=> y.c&&y.c.name===n&&sel.indexOf(y.i)< 0);
+const x=list.find(y=>y.c&&y.c.name===n&&sel.indexOf(y.i)<0);
 if(x)sel=applyPick(list,sel,x.i);
 });
 return sel;
@@ -1188,7 +1187,7 @@ return sel;
 
 
 
-const buildSeed=(code,i)=> String(code==null?0:code)+ ":build:" + i;
+const buildSeed=(code,i)=>String(code==null?0:code)+":build:"+i;
 
 
 
@@ -1216,20 +1215,20 @@ const buildSeed=(code,i)=> String(code==null?0:code)+ ":build:" + i;
 
 function buildVanilla(list,gearNames,db,rng,ctr,o){
 o=o||{};
-const gear=(gearNames||[]).map(nm=> Object.assign(
+const gear=(gearNames||[]).map(nm=>Object.assign(
 resolveEntry(db,{name:nm,p:0,code:null,q:1}),{uid:++ctr.n,used:false}));
 const flat=(list||[]).reduce((acc,e)=>{
 const[nm,p,q]=e;
-for(let i=0;i <(q||1);i++)
+for(let i=0;i<(q||1);i++)
 acc.push(resolveEntry(db,{name:nm,p,code:null,q:1}));
 return acc;
-},[]).filter(c=> c.resolved);
+},[]).filter(c=>c.resolved);
 const sh=RNG.shuffle(rng,flat);
 const b={
-deck:sh.arr.map(c=> Object.assign(c,{uid:++ctr.n})),gear,heroPow:null,HPOW:null,
+deck:sh.arr.map(c=>Object.assign(c,{uid:++ctr.n})),gear,heroPow:null,HPOW:null,
 HZOOM:null,heroRec:{},
-hp:o.hp !=null?o.hp:42,
-int:o.int !=null?o.int:4,
+hp:o.hp!=null?o.hp:42,
+int:o.int!=null?o.int:4,
 _dummy:true
 };
 
@@ -1263,7 +1262,7 @@ return{b,rng:sh.rng};
 
 
 function withShuf(b,seed,stranger){
-if(seed !=null&&seed !==false)b.shuf=RNG.make(RNG.seedFrom(String(seed)+ ":shuffle"));
+if(seed!=null&&seed!==false)b.shuf=RNG.make(RNG.seedFrom(String(seed)+":shuffle"));
 else if(stranger)b.shuf={seed:0,s:0,n:0,hidden:true};
 return b;
 }
@@ -1282,26 +1281,25 @@ const key=spec.heroes[i];
 
 
 const own=spec.seeds&&spec.seeds[i]!=null;
-const stranger=!!(spec.seeds&&spec.seeds.some(x=> x !=null));
-const rng=RNG.make(RNG.seedFrom(own?String(spec.seeds[i])+ ":deck":buildSeed(spec.seed,i)));
+const stranger=!!(spec.seeds&&spec.seeds.some(x=>x!=null));
+const rng=RNG.make(RNG.seedFrom(own?String(spec.seeds[i])+":deck":buildSeed(spec.seed,i)));
 if(key==null){
 const v=o.vanilla;
-if(!v)throw new Error("buildMatch: seat " + i + " is the dummy and no vanilla pile was given");
+if(!v)throw new Error("buildMatch: seat "+i+" is the dummy and no vanilla pile was given");
 return withShuf(buildVanilla(v.deck,v.gear,o.db,rng,ctr,v).b,own&&spec.seeds[i],!own&&stranger);
 }
 const h=o.heroes[key],d=o.decks[key];
-if(!h)throw new Error("buildMatch: no hero entry for " + key);
-if(!d)throw new Error("buildMatch: no deck for " + key);
+if(!h)throw new Error("buildMatch: no hero entry for "+key);
+if(!d)throw new Error("buildMatch: no deck for "+key);
 
 
 
-const sent=spec.boards[i]||{};
-const b=buildSide(h,d,o.db,spec.rules&&spec.rules.boards===false?defaultBoard(h,d,o.db):Array.isArray(sent.gearIdx)?boardFor(h,d,o.db,sent):sent,rng,ctr).b;
+const b=buildSide(h,d,o.db,spec.rules&&spec.rules.boards===false?defaultBoard(h,d,o.db):boardFor(h,d,o.db,spec.boards[i]),rng,ctr).b;
 return withShuf(spec.rules?{...b,hp:lifeAt(spec.rules,i,b.hp)}:b,own&&spec.seeds[i],!own&&stranger);
 });
 return{builds,first:spec.first,seed:spec.seed,
 heroKeys:spec.heroes.slice(),
-names:spec.heroes.map(k=> k==null
+names:spec.heroes.map(k=>k==null
 ?((o.vanilla&&o.vanilla.name)||"The Dummy")
 :((o.heroes[k]&&o.heroes[k].n)||k)),
 tokSeq:0,uidHigh:ctr.n};
@@ -1370,7 +1368,7 @@ earthOnFirstHeroDmg:"string",lightningOnSecondNonAtk:"string",
 startItem:"object",startGrave:"object"
 };
 
-return{ARMOR_Z,HAND_Z,gearSlots,applyPick,defaultPicks,equipPiece,boardPow,
+return{ARMOR_Z,gearSlots,applyPick,defaultPicks,equipPiece,boardPow,
 buildSide,buildSideDefault,
 halveCard,
 buildSeed,buildMatch,lifeAt,buildVanilla,defaultBoard,boardFor,startOf,namedCuts,namedGear,DECK_FLOOR,heroAbilityLine,heroAbilities,facesOf,flipBackOf,isBackImg,

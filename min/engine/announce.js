@@ -54,10 +54,10 @@ if(typeof module==="object"&&module.exports)module.exports=factory(require("./ty
 else root.DawnAnnounce=factory(root.DawnTypes,root.DawnView);
 })(typeof self!=="undefined"?self:this,function(T,V){
 
-const nameOf=c=> c?String(c.name||c.n||""):"";
+const nameOf=c=>c?String(c.name||c.n||""):"";
 
-const plain=s=> String(s||"").replace(/\s+[—-]\s+ability$/i,"");
-const uidKey=c=> c&&c.uid !=null?String(c.uid):null;
+const plain=s=>String(s||"").replace(/\s+[—-]\s+ability$/i,"");
+const uidKey=c=>c&&c.uid!=null?String(c.uid):null;
 
 
 
@@ -65,14 +65,14 @@ const SYM={p:"power",d:"defense",h:"life",i:"intellect",c:"chi",t:"tap",u:"untap
 function symWords(s,keep){
 let t=String(s==null?"":s);
 const k=String(keep||"");
-if(k.indexOf("r")< 0){
+if(k.indexOf("r")<0){
 
-t=t.replace(/((?:\{x\})+)((?:\{r\})*)/gi,(m,xs,rs)=>(xs.length > 3?xs.length / 3:"")+ "X" +(rs?" + " + rs.length / 3:"")+ " resource");
-t=t.replace(/(\b(?:\d+|N) ?)?((?:\{r\})+)/g,(m,cnt,run)=>(cnt?cnt.trim():run.length / 3)+ " resource");
+t=t.replace(/((?:\{x\})+)((?:\{r\})*)/gi,(m,xs,rs)=>(xs.length>3?xs.length / 3:"")+"X"+(rs?" + "+rs.length / 3:"")+" resource");
+t=t.replace(/(\b(?:\d+|N) ?)?((?:\{r\})+)/g,(m,cnt,run)=>(cnt?cnt.trim():run.length / 3)+" resource");
 }
 
-t=t.replace(/\{([a-z])\}(?:\{\1\})+/gi,(m,ch)=>{const w=SYM[ch.toLowerCase()],n=m.length / 3;return !w||k.indexOf(ch.toLowerCase())>=0?m:n +(w==="X"?"":" ")+ w;});
-return t.replace(/(\d|\b[NX])?\{([a-z])\}/gi,(m,dg,ch)=>{const w=SYM[ch.toLowerCase()];return !w||k.indexOf(ch.toLowerCase())>=0?m:(dg?dg + " ":"")+ w;});
+t=t.replace(/\{([a-z])\}(?:\{\1\})+/gi,(m,ch)=>{const w=SYM[ch.toLowerCase()],n=m.length / 3;return!w||k.indexOf(ch.toLowerCase())>=0?m:n+(w==="X"?"":" ")+w;});
+return t.replace(/(\d|\b[NX])?\{([a-z])\}/gi,(m,dg,ch)=>{const w=SYM[ch.toLowerCase()];return!w||k.indexOf(ch.toLowerCase())>=0?m:(dg?dg+" ":"")+w;});
 }
 const sideOf=(g,i)=>(g&&g.sides&&g.sides[i])||{};
 
@@ -96,7 +96,7 @@ return null;
 
 const fresh=(before,after)=>{
 const had=new Set((before||[]).map(uidKey));
-return(after||[]).filter(c=> c&&!had.has(uidKey(c)));
+return(after||[]).filter(c=>c&&!had.has(uidKey(c)));
 };
 
 
@@ -108,17 +108,17 @@ const SETTLES=new Set(["payConfirm","boost","addPay","xval","split","fuse","char
 const IN_ARENA=new Set(["weapon","ally","aura","board","hero"]);
 function playedBy(prev,a,seat,next){
 const np=next.pending,pp=prev.pending;
-const still=c=> np&&np.card&&c&&String(np.card.uid)===String(c.uid);
+const still=c=>np&&np.card&&c&&String(np.card.uid)===String(c.uid);
 if(a.t==="play"||a.t==="activate"){
 const src=String(a.uid||"");
 let card=null,how=a.t;
 
-if(a.t==="activate"&&np&&np !==pp&&np.seat===seat&&np.from !=="prompt")return null;
+if(a.t==="activate"&&np&&np!==pp&&np.seat===seat&&np.from!=="prompt")return null;
 if(a.t==="activate"&&src==="hpow")how="hero";
 else if(a.t==="activate"&& /^gp/.test(src))card=cardAt(prev,src.slice(2));
-if(!card&&how !=="hero")card=cardAt(prev,a.uid);
+if(!card&&how!=="hero")card=cardAt(prev,a.uid);
 if(how==="hero"){
-const top=(next.stack||[])[(next.stack||[]).length - 1];
+const top=(next.stack||[])[(next.stack||[]).length-1];
 card=top&&top.seat===seat?top.card:null;
 }
 if(card&&still(card))return null;
@@ -126,7 +126,7 @@ if(pp&&np&&pp===np)return null;
 return{card,how:how==="play"&&IN_ARENA.has(a.from)?"activate":how,from:a.from||null};
 }
 
-if(SETTLES.has(a.t)&&pp&&pp.card&&pp.from !=="prompt"&&!(np&&np.card&&String(np.card.uid)===String(pp.card.uid)))
+if(SETTLES.has(a.t)&&pp&&pp.card&&pp.from!=="prompt"&&!(np&&np.card&&String(np.card.uid)===String(pp.card.uid)))
 return{card:pp.card,how: / — hero power$/i.test(String(pp.card.name||""))?"hero":pp.kind==="activate"||IN_ARENA.has(pp.from)?"activate":"play",from:pp.from||null};
 return null;
 }
@@ -150,10 +150,10 @@ const np=next.pend,pp=prev.pend;
 if(!np||!np.card)return null;
 if(!pp||!pp.card)return np;
 if(String(pp.card.uid)!==String(np.card.uid))return np;
-return(pp._struck !=null||pp.dealt !=null)&&np._struck==null&&np.dealt==null?np:null;
+return(pp._struck!=null||pp.dealt!=null)&&np._struck==null&&np.dealt==null?np:null;
 }
 
-const swings=c=> T.isWeaponType(c);
+const swings=c=>T.isWeaponType(c);
 const atkWords=p=>(swings(p.card)?"swinging for ":"attacking for ")+(p.total|0);
 
 
@@ -188,7 +188,7 @@ const QUIET=[
 /^[^:]{2,40}: go again — action point kept\.?$/i,
 /^[^:—]{2,40} resolves for \d+ damage\b/i
 ];
-const quietLine=t=> QUIET.some(r=> r.test(t));
+const quietLine=t=>QUIET.some(r=>r.test(t));
 
 
 
@@ -208,29 +208,29 @@ return m;
 
 
 const EVENTS=[
-[/^(.+?) clashes — (.+?)\.?$/,m=> "clashes — " + m[2]],
-[/^(.+?) goes from the graveyard to the hand\.?$/,()=> "returns from the graveyard to the hand"],
-[/^(.+?) set face up in arsenal\.?$/,()=> "is set face up in the arsenal"],
-[/^(.+?) is marked — /,()=> "is marked"],
-[/^(.+?) is destroyed — it goes to .+ graveyard\.?$/,()=> "is destroyed"],
+[/^(.+?) clashes — (.+?)\.?$/,m=>"clashes — "+m[2]],
+[/^(.+?) goes from the graveyard to the hand\.?$/,()=>"returns from the graveyard to the hand"],
+[/^(.+?) set face up in arsenal\.?$/,()=>"is set face up in the arsenal"],
+[/^(.+?) is marked — /,()=>"is marked"],
+[/^(.+?) is destroyed — it goes to .+ graveyard\.?$/,()=>"is destroyed"],
 
 
-[/^(.+?) reveals (.+? \(pitch \d+\)) off the top — (.+?)\.?$/,m=> "reveals " + m[2]+ " off the top — " + m[3]],
+[/^(.+?) reveals (.+? \(pitch \d+\)) off the top — (.+?)\.?$/,m=>"reveals "+m[2]+" off the top — "+m[3]],
 
 
-[/^(.+?) enters play \((\w+)\)(?: with (\d+ suspense counters?))?/,m=> "enters play (" + m[2]+ ")" +(m[3]?" with " + m[3]:"")],
-[/^(.+?) enters with (\d+ [\w ]*?counters?)\.?$/,m=> "enters with " + m[2]],
-[/^(.+?) loses its (\d+ \S+ counters?) — /,m=> "loses its " + m[2]],
-[/^(.+?) burns bright — (.+?)\.?$/,m=> "burns bright — " + m[2]],
-[/^(.+?) has crush — it (gains .+?)\.?$/,m=> m[2]]
+[/^(.+?) enters play \((\w+)\)(?: with (\d+ suspense counters?))?/,m=>"enters play ("+m[2]+")"+(m[3]?" with "+m[3]:"")],
+[/^(.+?) enters with (\d+ [\w ]*?counters?)\.?$/,m=>"enters with "+m[2]],
+[/^(.+?) loses its (\d+ \S+ counters?) — /,m=>"loses its "+m[2]],
+[/^(.+?) burns bright — (.+?)\.?$/,m=>"burns bright — "+m[2]],
+[/^(.+?) has crush — it (gains .+?)\.?$/,m=>m[2]]
 ];
 const eventVoice=t=>{for(const[re,say]of EVENTS){const m=re.exec(String(t||""));if(m)return[m[1].trim(),say(m)];}return null;};
-const textOf=f=> typeof f==="string"?f:(f&&(f.t||f.text))||"";
+const textOf=f=>typeof f==="string"?f:(f&&(f.t||f.text))||"";
 function effectLines(prev,next,viewer,seen,actor){
 const pf=prev.feed||[],nf=next.feed||[];
-if(nf.length <=pf.length)return[];
+if(nf.length<=pf.length)return[];
 const to=next.feedTo||{},order=[],by=new Map();
-for(let i=pf.length;i < nf.length;i++){
+for(let i=pf.length;i<nf.length;i++){
 if(to[i]!=null&&to[i]!==viewer)continue;
 const m=effectVoice(textOf(nf[i])),e=m?null:eventVoice(textOf(nf[i]));
 if(!m&&!e)continue;
@@ -249,24 +249,24 @@ let owner=card?ownerOf(next,card):null;
 
 
 if(owner==null)owner=heroSeat(next,src);
-if(owner==null)owner=next.pend&&next.pend.by !=null?next.pend.by:next.turnPlayer !=null?next.turnPlayer:actor;
+if(owner==null)owner=next.pend&&next.pend.by!=null?next.pend.by:next.turnPlayer!=null?next.turnPlayer:actor;
 return{k:"effect",seat:owner,head:src,sub:by.get(src).join(" · "),lines:by.get(src),card:card||null};
 });
 }
 
 function heroSeat(g,src){
-for(let i=0;i < 2;i++){
+for(let i=0;i<2;i++){
 const nm=String(sideOf(g,i).name||""),first=nm.split(/[ ,]/)[0];
 if(!nm)continue;
-if(src===nm||src===first||src.indexOf(nm + " ")===0||src.indexOf(nm + "'s")===0||(first&&(src.indexOf(first + "'s ")===0||src.indexOf(first + " — ")===0)))return i;
+if(src===nm||src===first||src.indexOf(nm+" ")===0||src.indexOf(nm+"'s")===0||(first&&(src.indexOf(first+"'s ")===0||src.indexOf(first+" — ")===0)))return i;
 }
 return null;
 }
 
 
-const pubOf=g=>{const h=[0,1].map(v=> V.hiddenUids(g,v));return c=> !!c&&c.uid !=null&&!h[0].has(String(c.uid))&&!h[1].has(String(c.uid));};
+const pubOf=g=>{const h=[0,1].map(v=>V.hiddenUids(g,v));return c=>!!c&&c.uid!=null&&!h[0].has(String(c.uid))&&!h[1].has(String(c.uid));};
 function findSeen(g,name,seen){
-const hit=c=> c&&plain(nameOf(c))===name&&seen(c);
+const hit=c=>c&&plain(nameOf(c))===name&&seen(c);
 for(const sd of g.sides||[]){
 for(const z of["gear","grave","pitch","banish","soul","hand","intimidated"])for(const c of sd[z]||[])if(hit(c))return c;
 if(hit(sd.arsenal))return sd.arsenal;
@@ -279,39 +279,39 @@ return null;
 }
 function ownerOf(g,card){
 const k=String(card.uid);
-for(let i=0;i < 2;i++){
+for(let i=0;i<2;i++){
 const sd=sideOf(g,i);
-for(const z of["gear","grave","pitch","banish","soul","hand","intimidated"])if((sd[z]||[]).some(c=> c&&String(c.uid)===k))return i;
+for(const z of["gear","grave","pitch","banish","soul","hand","intimidated"])if((sd[z]||[]).some(c=>c&&String(c.uid)===k))return i;
 if(sd.arsenal&&String(sd.arsenal.uid)===k)return i;
-if((sd.board||[]).some(b=> b&&(String(b.uid)===k||(b.card&&String(b.card.uid)===k))))return i;
+if((sd.board||[]).some(b=>b&&(String(b.uid)===k||(b.card&&String(b.card.uid)===k))))return i;
 }
-if(g.pend&&g.pend.card&&String(g.pend.card.uid)===k&&g.pend.by !=null)return g.pend.by;
-for(const l of g.stack||[])if(l&&l.card&&String(l.card.uid)===k&&l.seat !=null)return l.seat;
-for(const e of g.chainCards||[])if(e&&e.card&&String(e.card.uid)===k&&e.by !=null)return e.by;
+if(g.pend&&g.pend.card&&String(g.pend.card.uid)===k&&g.pend.by!=null)return g.pend.by;
+for(const l of g.stack||[])if(l&&l.card&&String(l.card.uid)===k&&l.seat!=null)return l.seat;
+for(const e of g.chainCards||[])if(e&&e.card&&String(e.card.uid)===k&&e.by!=null)return e.by;
 return null;
 }
 
 
 function resolvedLayer(prev,next){
-const keep=new Set((next.stack||[]).map(l=> l&&l.card&&String(l.card.uid)));
-const gone=(prev.stack||[]).filter(l=> l&&l.card&&l.card.uid !=null&&!keep.has(String(l.card.uid)));
+const keep=new Set((next.stack||[]).map(l=>l&&l.card&&String(l.card.uid)));
+const gone=(prev.stack||[]).filter(l=>l&&l.card&&l.card.uid!=null&&!keep.has(String(l.card.uid)));
 return gone.length===1&&!T.isAttack(gone[0].card)?gone[0]:null;
 }
 
 
 
 const OUTCOMES=[
-[/^Next .+[+.]/,m=> m.input],
-[/^\+(\d+) (.+?) — \d+ on the board\.?$/,m=> "creates " + m[1]+ " " + m[2]],
-[/^.+? chooses a card to discard for /,()=> "chooses a card to discard"],
-[/^Drew (\d+)\.?$/,m=> "draws " + m[1]+(m[1]==="1"?" card":" cards")],
-[/^(Amp \d+ — next arcane \+\d+)\.?$/,m=> m[1]]
+[/^Next .+[+.]/,m=>m.input],
+[/^\+(\d+) (.+?) — \d+ on the board\.?$/,m=>"creates "+m[1]+" "+m[2]],
+[/^.+? chooses a card to discard for /,()=>"chooses a card to discard"],
+[/^Drew (\d+)\.?$/,m=>"draws "+m[1]+(m[1]==="1"?" card":" cards")],
+[/^(Amp \d+ — next arcane \+\d+)\.?$/,m=>m[1]]
 ];
 const outcomeOf=t=>{for(const[re,say]of OUTCOMES){const m=re.exec(t);if(m)return say(m);}return null;};
 
 function newShared(prev,next,viewer){
 const pf=prev.feed||[],nf=next.feed||[],to=next.feedTo||{},out=[];
-for(let i=pf.length;i < nf.length;i++)if(to[i]==null||to[i]===viewer)out.push(textOf(nf[i]));
+for(let i=pf.length;i<nf.length;i++)if(to[i]==null||to[i]===viewer)out.push(textOf(nf[i]));
 return out;
 }
 
@@ -320,9 +320,9 @@ function say(step,viewer){
 const{seat,action:a,prev,next}=step||{};
 if(!prev||!next||!a||!next.sides||!prev.sides)return[];
 const hid=V.hiddenUids(next,viewer);
-const seen=c=> !!c&&c.uid !=null&&!hid.has(String(c.uid))&&!(V.isPh&&V.isPh(c));
+const seen=c=>!!c&&c.uid!=null&&!hid.has(String(c.uid))&&!(V.isPh&&V.isPh(c));
 const out=[];
-const pitched=[0,1].map(i=> fresh(sideOf(prev,i).pitch,sideOf(next,i).pitch).filter(seen));
+const pitched=[0,1].map(i=>fresh(sideOf(prev,i).pitch,sideOf(next,i).pitch).filter(seen));
 const atk=newAttack(prev,next);
 let atkSaid=false;
 
@@ -336,7 +336,7 @@ atkSaid=true;
 }else if(pl.card&&seen(pl.card)){
 
 
-const waits=(pl.how !=="hero")&&(T.isAttack(pl.card)||(used&&(swings(pl.card)||pl.from==="ally"||pl.from==="aura")));
+const waits=(pl.how!=="hero")&&(T.isAttack(pl.card)||(used&&(swings(pl.card)||pl.from==="ally"||pl.from==="aura")));
 out.push({k:waits?"attack":pl.how==="hero"?"hero":pl.how==="activate"?"ability":"play",seat,
 head:plain(nameOf(pl.card)),card:pl.card,pitched:pitched[seat],
 sub:waits?(swings(pl.card)?"swing":"attack"):kindWords(pl.card,pl.how),used});
@@ -354,15 +354,15 @@ sub:atkWords(atk),n:atk.total|0,ga:!!atk.ga,pitched:[]});
 
 if(a.t==="defend"){
 const c=cardAt(next,a.uid);
-if(seen(c))out.push({k:"block",seat,head:"BLOCKING",sub:nameOf(c),card:c,cards:[c],n:c.defense !=null?c.defense:null});
+if(seen(c))out.push({k:"block",seat,head:"BLOCKING",sub:nameOf(c),card:c,cards:[c],n:c.defense!=null?c.defense:null});
 }
 
-if(a.t==="pass"&&prev.step==="defend"&&next.step !=="defend"&&seat !==prev.turnPlayer&&prev.pend){
+if(a.t==="pass"&&prev.step==="defend"&&next.step!=="defend"&&seat!==prev.turnPlayer&&prev.pend){
 const sd=sideOf(next,seat);
-if(!(sd.blockH||[]).length&&!(sd.blockG||[]).length&&!(prev.pend.target&&prev.pend.target.kind&&prev.pend.target.kind !=="hero"))
+if(!(sd.blockH||[]).length&&!(sd.blockG||[]).length&&!(prev.pend.target&&prev.pend.target.kind&&prev.pend.target.kind!=="hero"))
 out.push({k:"noblock",seat,head:"NO BLOCK",sub:"",card:null});
 }
-if(a.t==="arsenal"&&a.uid !=null){
+if(a.t==="arsenal"&&a.uid!=null){
 const c=sideOf(next,seat).arsenal;
 out.push({k:"arsenal",seat,head:"ARSENAL",sub:seen(c)?nameOf(c):"a card, face down",card:seen(c)?c:null});
 }
@@ -375,38 +375,38 @@ for(const l of fx)out.push(l);
 
 
 
-const outcomes=()=> newShared(prev,next,viewer).map(outcomeOf).filter(Boolean);
+const outcomes=()=>newShared(prev,next,viewer).map(outcomeOf).filter(Boolean);
 const gone=resolvedLayer(prev,next);
-if(gone&&seen(gone.card)&&!fx.some(l=> l.head===plain(nameOf(gone.card)))&&!(atk&&String(atk.card.uid)===String(gone.card.uid))){
+if(gone&&seen(gone.card)&&!fx.some(l=>l.head===plain(nameOf(gone.card)))&&!(atk&&String(atk.card.uid)===String(gone.card.uid))){
 const did=outcomes();
 
 
-if(did.length||!fx.length&&!(next.prompt&&!prev.prompt))out.push({k:"effect",seat:gone.seat !=null?gone.seat:seat,head:plain(nameOf(gone.card)),card:gone.card,
+if(did.length||!fx.length&&!(next.prompt&&!prev.prompt))out.push({k:"effect",seat:gone.seat!=null?gone.seat:seat,head:plain(nameOf(gone.card)),card:gone.card,
 sub:did.length?did.join(" · "):"resolves",lines:did.length?did:["resolves"]});
 }
 
 
-const at1=gone?null:out.find(l=> l.k==="play"&&l.card&&!fx.some(f=> f.head===l.head)
-&&!(next.stack||[]).some(l2=> l2&&l2.card&&String(l2.card.uid)===String(l.card.uid)));
+const at1=gone?null:out.find(l=>l.k==="play"&&l.card&&!fx.some(f=>f.head===l.head)
+&&!(next.stack||[]).some(l2=>l2&&l2.card&&String(l2.card.uid)===String(l.card.uid)));
 const did1=at1?outcomes():[];
 if(did1.length)out.push({k:"effect",seat:at1.seat,head:at1.head,card:at1.card,sub:did1.join(" · "),lines:did1});
 
 const pc=prev.chain||[],nc=next.chain||[];
-if(nc.length > pc.length){
-const L=nc[nc.length - 1];
+if(nc.length>pc.length){
+const L=nc[nc.length-1];
 if(L&&L.kind==="atk"){
-if((L.dmg|0)> 0)out.push({k:"hit",seat:L.by,head:"HIT",sub:plain(L.n),n:L.dmg|0,card:null});
-else out.push({k:"blocked",seat:1 -(L.by|0),head:L.out==="prevented"?"PREVENTED":"BLOCKED",sub:plain(L.n),n:0,card:null});
+if((L.dmg|0)>0)out.push({k:"hit",seat:L.by,head:"HIT",sub:plain(L.n),n:L.dmg|0,card:null});
+else out.push({k:"blocked",seat:1-(L.by|0),head:L.out==="prevented"?"PREVENTED":"BLOCKED",sub:plain(L.n),n:0,card:null});
 }
 }
 
-for(const m of marks(step))out.push({k:"life",seat:m.seat,head:(m.delta > 0?"+":"")+ m.delta,sub:m.source||"",n:m.delta,total:m.total,card:null});
+for(const m of marks(step))out.push({k:"life",seat:m.seat,head:(m.delta>0?"+":"")+m.delta,sub:m.source||"",n:m.delta,total:m.total,card:null});
 
 
 if((prev.chain||[]).length&&!(next.chain||[]).length&&!(next.over&&!prev.over))
-out.push({k:"close",seat:prev.turnPlayer !=null?prev.turnPlayer:seat,head:"CHAIN CLOSED",sub:"",card:null});
-if((next.turn|0)!==(prev.turn|0)&&next.turnPlayer !=null)
-out.push({k:"turn",seat:next.turnPlayer,head:"TURN " +(next.turn|0),sub:"",card:null,n:next.turn|0});
+out.push({k:"close",seat:prev.turnPlayer!=null?prev.turnPlayer:seat,head:"CHAIN CLOSED",sub:"",card:null});
+if((next.turn|0)!==(prev.turn|0)&&next.turnPlayer!=null)
+out.push({k:"turn",seat:next.turnPlayer,head:"TURN "+(next.turn|0),sub:"",card:null,n:next.turn|0});
 if(next.over&&!prev.over)
 out.push({k:"over",seat:next.over.winner,head:"GAME",sub:next.over.how||"",card:null});
 
@@ -423,11 +423,11 @@ function dealtBy(prev,next,seat,n,dead){
 const got=new Map();let sum=0;
 for(const t of newShared(prev,next,seat)){
 const m=DEALT.exec(t)||LANDED.exec(t);if(!m||!(m[2]|0))continue;
-const k=plain(m[1]);got.set(k,(got.get(k)||0)+(m[2]|0));sum +=m[2]|0;
+const k=plain(m[1]);got.set(k,(got.get(k)||0)+(m[2]|0));sum+=m[2]|0;
 }
 if(!got.size)return undefined;
-const o=1 - seat,foe=(sideOf(prev,o).hp|0)-(sideOf(next,o).hp|0);
-if(foe > 0&&!(sum===n&&got.size===1))return null;
+const o=1-seat,foe=(sideOf(prev,o).hp|0)-(sideOf(next,o).hp|0);
+if(foe>0&&!(sum===n&&got.size===1))return null;
 if(got.size===1)return[...got.keys()][0];
 return sum===n||dead?[...got.keys()].slice(0,2).join(" + "):null;
 }
@@ -440,21 +440,21 @@ const{action:a,prev,next,seat}=step||{};
 if(!prev||!next||!prev.sides||!next.sides)return[];
 const out=[];
 const pc=prev.chain||[],nc=next.chain||[];
-const link=nc.length > pc.length?nc[nc.length - 1]:null;
-const nk=new Set((next.stack||[]).map(l=> l&&l.card&&String(l.card.uid)));
-const gone=(prev.stack||[]).filter(l=> l&&l.card&&!nk.has(String(l.card.uid)));
+const link=nc.length>pc.length?nc[nc.length-1]:null;
+const nk=new Set((next.stack||[]).map(l=>l&&l.card&&String(l.card.uid)));
+const gone=(prev.stack||[]).filter(l=>l&&l.card&&!nk.has(String(l.card.uid)));
 for(const i of[0,1]){
 const before=sideOf(prev,i).hp,after=sideOf(next,i).hp;
 if(before==null||after==null||before===after)continue;
-const delta=after - before;
-const dealt=delta < 0?dealtBy(prev,next,i,-delta,after <=0):undefined;
+const delta=after-before;
+const dealt=delta<0?dealtBy(prev,next,i,-delta,after<=0):undefined;
 let source=null;
 if(dealt)source=dealt;
-else if(delta < 0&&link&&link.by !==i&&(link.dmg|0)===-delta)source=plain(link.n);
-else if(delta < 0&&next.pend&&next.pend.by !==i&&next.pend.dealt !=null&&!(prev.pend&&prev.pend.dealt !=null)
+else if(delta<0&&link&&link.by!==i&&(link.dmg|0)===-delta)source=plain(link.n);
+else if(delta<0&&next.pend&&next.pend.by!==i&&next.pend.dealt!=null&&!(prev.pend&&prev.pend.dealt!=null)
 &&(next.pend.dealt|0)===-delta)source=plain(next.pend.name||nameOf(next.pend.card));
 else if(dealt===undefined&&gone.length===1)source=plain(nameOf(gone[0].card));
-else if(delta > 0&&a&&(a.t==="defend"||a.t==="play")&&seat===i){
+else if(delta>0&&a&&(a.t==="defend"||a.t==="play")&&seat===i){
 const c=cardAt(next,a.uid);if(c)source=plain(nameOf(c));
 }
 out.push({seat:i,delta,total:after,source});
@@ -463,7 +463,7 @@ return out;
 }
 
 
-const spoken=l=> !l?"":[l.head,l.sub].filter(Boolean).join(", ").replace(/\bHIT\b/,"hit").toLowerCase();
+const spoken=l=>!l?"":[l.head,l.sub].filter(Boolean).join(", ").replace(/\bHIT\b/,"hit").toLowerCase();
 
 return{say,newShared,symWords,marks,spoken,cardAt,playedBy,quietLine,effectVoice,eventVoice,EVENTS,QUIET};
 });

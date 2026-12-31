@@ -10,8 +10,7 @@
    for initiative, and which side of that trade you want depends on the
    matchup — so it is modelled as a choice, not a consequence.
 
-   Pure and RNG-injectable so the drills are deterministic. Mirrored into
-   index.html under the lockstep rule; `test/sync.test.js` guards it.
+   Pure: the throws come from the two people.
    ============================================================ */
 (function(root, factory){
   if(typeof module==="object" && module.exports) module.exports = factory();
@@ -29,25 +28,6 @@ function rpsResolve(a,b){
   return RPS_BEATS[a] === b ? 1 : -1;
 }
 
-/* A series of throws. Ties are replayed rather than counted, so a series
-   only concludes when someone is actually ahead — `winner` is null while
-   it is still level and the caller throws again. */
-function rpsSeries(rounds){
-  let a = 0, b = 0, ties = 0;
-  for(const r of (rounds||[])){
-    const v = rpsResolve(r[0], r[1]);
-    if(v === null) continue;
-    if(v === 0) ties++; else if(v === 1) a++; else b++;
-  }
-  return {a, b, ties, rounds:(rounds||[]).length,
-    winner: a === b ? null : (a > b ? 0 : 1)};
-}
-
-function rpsThrow(rand){
-  const r = typeof rand === "function" ? rand() : Math.random();
-  return RPS_THROWS[Math.min(RPS_THROWS.length-1, Math.floor(r*RPS_THROWS.length))];
-}
-
 /* The winner's decision, turned into seating. `choice` is "first" or
    "second" and names what the WINNER takes; the return value is the index
    of whoever actually starts the game. */
@@ -57,5 +37,5 @@ function rpsSeat(winner, choice){
   return choice === "first" ? winner : (winner === 0 ? 1 : 0);
 }
 
-return {RPS_THROWS, RPS_BEATS, rpsResolve, rpsSeries, rpsThrow, rpsSeat};
+return {RPS_THROWS, RPS_BEATS, rpsResolve, rpsSeat};
 });

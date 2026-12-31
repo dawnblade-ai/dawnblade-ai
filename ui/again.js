@@ -91,7 +91,7 @@ function choices(rec, env){
   }
   return out;
 }
-function faceOf(c){ return {name: c.name, pitch: c.pitch | 0, img: c.img || null}; }
+function faceOf(c){ return Object.assign({name: c.name, pitch: c.pitch | 0, img: c.img || null}, c.hz ? {hz: true} : null); }
 /* the card a move is made with, wherever it stands on the player's side (hand, arsenal, gear, the board, a pile), or null: a pass, a choice */
 function cardOf(g, a){
   if(!g || !a || a.uid == null) return null;
@@ -195,13 +195,13 @@ var STRIP = ["", "red", "yellow", "blue"];
 function RvCard(p){
   var html = root.htmPreact.html, c = p.c, Ico = root.DawnUIFlow && root.DawnUIFlow.Ico;
   if(!c) return html`<span class="cd none" aria-hidden="true">${Ico ? html`<${Ico} n=${p.icon || "next"}/>` : null}</span>`;
-  return html`<button class=${"cd " + (STRIP[c.pitch | 0] || "") + (c.img ? "" : " word")} data-tap data-b="look-card" aria-label=${"Read " + c.name + colourWord(c)} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} decoding="async"/>` : c.name}<span class="strip"></span></button>`;
+  return html`<button class=${"cd " + (STRIP[c.pitch | 0] || "") + (!c.img ? " word" : c.hz ? " hz" : "")} data-tap data-b="look-card" aria-label=${"Read " + c.name + colourWord(c)} onClick=${function(){ p.onRead(c); }}>${c.img ? html`<img alt="" src=${c.img} decoding="async"/>` : c.name}<span class="strip"></span></button>`;
 }
 function colourWord(c){ return COLOURS[c.pitch | 0] ? ", " + COLOURS[c.pitch | 0] : ""; }
 /* a card, read: over the sheet, a tap anywhere puts it away */
 function RvRead(p){
   var html = root.htmPreact.html, c = p.c;
-  return c ? html`<div class="rvs-read" data-tap data-b="look-read" role="dialog" aria-modal="true" aria-label=${c.name} onClick=${p.onClose}><span class=${"cd" + (c.img ? "" : " word")}>${c.img ? html`<img alt=${c.name} src=${c.img}/>` : c.name}</span><span class="lab">Tap to close</span></div>` : null;
+  return c ? html`<div class="rvs-read" data-tap data-b="look-read" role="dialog" aria-modal="true" aria-label=${c.name} onClick=${p.onClose}><span class=${"cd" + (!c.img ? " word" : c.hz ? " hz" : "")}>${c.img ? html`<img alt=${c.name} src=${c.img}/>` : c.name}</span><span class="lab">Tap to close</span></div>` : null;
 }
 function Num(p){ return html`<b class=${p.a == null || p.a === p.b ? "" : (p.b > p.a) === p.good ? "up" : "down"}>${p.b}</b>`; }
 /* BOTH TRIES, SIDE BY SIDE: the choice, then where each one led by the end of the turn (`untilOf`) */

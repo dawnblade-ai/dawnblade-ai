@@ -23,7 +23,7 @@ const deal = (hero, foe, seed) => S.deal({ hero, foe: foe || "viserai", seed: se
 const modelOf = (st, owner, o) => M.model(env.DawnView.view(st, 0), owner, { viewer: 0, game: GAME, hero: null, name: "Foe", ...(o || {}) });
 /* a seat's side patched (a real deal moved on: cards taken from its own deck into a zone) */
 const withSide = (st, seat, f) => { const sides = st.sides.slice(); sides[seat] = f({ ...sides[seat] }); return { ...st, sides }; };
-const stock = (st, seat, zone, n) => withSide(st, seat, sd => { const take = sd.deck.slice(0, n); sd.deck = sd.deck.slice(n); sd[zone] = (sd[zone] || []).concat(take); return sd; });
+const stock = (st, seat, zone, n) => withSide(st, seat, sd => { const take = sd.deck.slice(0, n); sd.deck = sd.deck.slice(n); sd[zone] = zone === "pitch" ? (sd[zone] || []).concat(take) : take.reverse().concat(sd[zone] || []); return sd; });   /* as the engine files them */
 const cellsOf = m => Object.keys(m.cells).filter(k => m.cells[k]);
 
 /* ---------- the grid ---------- */
@@ -138,8 +138,24 @@ test("their deck is a back with a count, never a card; their hand is a count onl
 test("the graveyard shows its top card and a count; the pile lists newest first", () => {
   const st = stock(deal("iyslander", "viserai", "1"), 1, "grave", 7), g = st.sides[1].grave, m = modelOf(st, 1);
   assert.strictEqual(m.cells.gy.n, 7);
-  assert.strictEqual(m.cells.gy.card.uid, g[g.length - 1].uid, "the top card is the newest");
-  assert.deepStrictEqual(m.piles.gy.map(c => c.uid), g.slice().reverse().map(c => c.uid), "newest first");
+  assert.strictEqual(m.cells.gy.card.uid, g[0].uid, "the top card is the newest");
+  assert.deepStrictEqual(m.piles.gy.map(c => c.uid), g.map(c => c.uid), "newest first");
+});
+
+/* v9.79: the mat read the graveyard from its old end, so its first card stayed on top all game. The engine is asked here, not a made-up pile. */
+test("in real games the card that went in last is the one on top, in every pile", () => {
+  const env = require("../tools/reports.js").pageEnv(), J = env.DawnJudge, SP = env.DawnSparring, seen = {grave: 0, banish: 0, soul: 0, pitch: 0}; env.DawnUISession = require("../ui/session.js");
+  for(const hero of ["boltyn", "dash", "briar"]) for(const seed of ["top-1", "top-2"]){
+    let g = env.DawnUISession.deal({hero, foe: "briar", seed, first: 0, askPitch: true, board: null}, env).state;
+    for(let k = 0; k < 400 && !g.over; k++){
+      const s = J.waitingOn(g); if(s == null) break; const o = J.reduce(g, SP.act(g, s) || {t: "pass"}, s); if(o.error) break;
+      for(const z of Object.keys(seen)){ const had = new Set(g.sides[0][z].map(c => c.uid)), now = o.state.sides[0][z], fresh = now.filter(c => !had.has(c.uid));
+        if(!had.size || fresh.length !== 1 || now.length !== had.size + 1) continue;
+        const m = modelOf(o.state, 0), cell = m.cells[z === "grave" ? "gy" : z]; seen[z]++;
+        assert.strictEqual(m.piles[z === "grave" ? "gy" : z].filter(c => !c.back)[0].uid, fresh[0].uid, hero + " " + seed + ": the newest card of " + z + " is listed first");
+        if(cell) assert.strictEqual(cell.card.uid, fresh[0].uid, hero + " " + seed + ": the newest card of " + z + " lies on top"); }
+      g = o.state; } }
+  for(const z of Object.keys(seen)) assert.ok(seen[z] > 0, "no " + z + " grew by one: " + JSON.stringify(seen));
 });
 
 test("banished counts its intimidated cards as backs, and the pile lists them as backs, newest first", () => {
@@ -178,7 +194,7 @@ test("the soul is a public count under the hero: three cards, newest first, the 
   const st = stock(deal("boltyn", "viserai", "1"), 0, "soul", 3), s = st.sides[0].soul;
   const mine = modelOf(st, 0), theirs = M.model(env.DawnView.view(st, 1), 0, { viewer: 1, game: GAME, hero: null, name: "Boltyn" });
   assert.strictEqual(mine.hero.soulN, 3);
-  assert.deepStrictEqual(mine.piles.soul.map(c => c.uid), s.slice().reverse().map(c => c.uid));
+  assert.deepStrictEqual(mine.piles.soul.map(c => c.uid), s.map(c => c.uid));
   assert.strictEqual(theirs.hero.soulN, 3, "the soul is public (RULING 2026-11-07)");
   assert.strictEqual(theirs.piles.soul.length, 3);
   assert.strictEqual(modelOf(deal("boltyn", "viserai", "1"), 0).hero.soulN, 0, "no soul, no count");

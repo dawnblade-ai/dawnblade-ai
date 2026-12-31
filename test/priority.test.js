@@ -480,228 +480,6 @@ test("turn: endTurn tolerates a game with no sides yet", () => {
   assert.equal(P.endTurn(bare).turnPlayer, 1);
 });
 
-/* ===================================================================
-   THE TRAINER BRIDGE (v2.27) — priority derived from mode/bphase.
-
-   This mapping is carried in SHADOW: it describes the trainer's real
-   windows without driving them yet, so it has to be pinned before
-   anything is allowed to depend on it. Each drill states the CR rule it
-   encodes, because the counter-intuitive ones (who holds priority in the
-   defend step) are exactly where a plausible-looking mapping goes wrong.
-   =================================================================== */
-const T = (mode, extra) => Object.assign({mode}, extra || {});
-
-test("bridge — the action phase opens with the turn player holding priority (CR 4.3.3)", () => {
-  const p = P.fromTrainer(T("act"), false);
-  assert.equal(p.phase, "action");
-  assert.equal(p.step, "layer");
-  assert.equal(p.turnPlayer, 0);
-  assert.equal(p.priority, 0, "the turn player acts in their own action phase");
-  assert.equal(p.attacker, null, "nothing is attacking yet");
-});
-
-/* CHANGED DELIBERATELY — there is no link step. CR 7.0.1 lists Layer,
-   Attack, Defend, Reaction, Damage, Resolution; the link step was removed
-   and the go again check moved into the Resolution Step (CR 7.6.2). An
-   open chain is therefore `resolution`: the link has resolved, the
-   turn-player holds priority (CR 7.6.3), and playing another attack
-   starts a new link (CR 7.6.3a). */
-test("bridge — an open chain is the RESOLUTION step (CR 7.6.3), not the deleted link step", () => {
-  assert.equal(P.fromTrainer(T("act", {chainOpen:true}), false).step, "resolution");
-  assert.equal(P.fromTrainer(T("act", {chainOpen:false}), false).step, "layer");
-  assert.ok(P.STEPS.indexOf("link") < 0, "the link step must not come back");
-});
-
-test("bridge — the open-chain window still lets the player act (CR 7.6.3a)", () => {
-  /* The regression this guards: mapping an open chain to `close` would be
-     CR-shaped and would silently make every hand card unplayable mid-chain,
-     because nobody holds priority in the close step. */
-  const g = P.fromTrainer(T("act", {chainOpen:true}), false);
-  assert.equal(g.priority, 0);
-  assert.deepEqual(P.speedAllowed(g, 0), ["action","instant"],
-    "an open chain is where the second attack of a chain gets played");
-});
-
-test("bridge — the trainer's UI sub-modes are all still the action phase", () => {
-  /* `arsenal` LEFT THIS LIST in v2.35 — see the drill below. It is an end
-     phase step, not a UI sub-mode of the action phase. */
-  for(const m of ["act","pay","boostpick"]){
-    const p = P.fromTrainer(T(m), false);
-    assert.equal(p.phase, "action", m + " must stay in the action phase");
-    assert.equal(p.priority, 0, m + " must leave priority with the player");
-  }
-});
-
-test("bridge — the arsenal set is the END phase, and nobody holds priority", () => {
-  /* CR 4.4.3b puts the arsenal set inside the end-phase procedure, and
-     CR 4.4.1 says "Players do not get priority during the End Phase."
-     Mapping it to the action phase reported a player holding priority in a
-     closed phase — exactly what PRIORITY-IN-CLOSED-PHASE exists to catch,
-     which could never fire while the mapping itself said otherwise. */
-  const p = P.fromTrainer(T("arsenal"), false);
-  assert.equal(p.phase, "end");
-  assert.equal(p.priority, null, "no priority in the end phase (CR 4.4.1)");
-  assert.equal(P.canAct(p, 0), false, "and therefore nobody may act");
-});
-
-test("bridge — YOUR attack: the reaction step gives YOU priority first", () => {
-  const p = P.fromTrainer(T("stack"), false);
-  assert.equal(p.step, "reaction");
-  assert.equal(P.attackingPlayer(p), 0, "you are the attacker");
-  assert.equal(p.priority, 0, "CR: the attacking player receives priority first");
-  assert.ok(P.canAct(p, 0), "so you may react");
-});
-
-test("bridge — the DUMMY's swing is the dummy's turn, and it is the attacker", () => {
-  const p = P.fromTrainer(T("block", {bphase:"defend"}), false);
-  assert.equal(p.turnPlayer, 1, "the dummy swinging is the dummy's turn");
-  assert.equal(P.attackingPlayer(p), 1);
-  assert.equal(P.defendingPlayer(p), 0, "you are defending");
-  assert.equal(p.step, "defend");
-});
-
-/* ===================================================================
-   THE OPPONENT'S ACTION PHASE (v2.71) — the window that did not exist.
-
-   Until now the only window on the opponent's turn was the reaction step
-   of an incoming swing, which is a window that exists only if they
-   attack. Everything printed "during an opponent's turn" was therefore
-   unreachable on a turn they played a non-attack or had nothing to play,
-   and `parser.js` filed five separate mechanics `noop` with the reason
-   written out as a fact about the dummy rather than about the rules.
-   =================================================================== */
-test("bridge — foeturn is the OPPONENT's action phase, with the window yours", () => {
-  const p = P.fromTrainer(T("foeturn"), false);
-  assert.equal(p.phase, "action");
-  assert.equal(p.turnPlayer, 1, "it is their action phase, not yours");
-  assert.equal(p.priority, 0, "and they have passed, so the window is yours (CR 4.3.4)");
-  assert.equal(p.attacker, null, "nothing is on the chain — this is not a combat window");
-});
-
-test("bridge — the foeturn window is INSTANTS ONLY (CR 8.1.6)", () => {
-  const p = P.fromTrainer(T("foeturn"), false);
-  assert.deepEqual(P.speedAllowed(p, 0), ["instant"],
-    "an ACTION card is confined to its own controller's action phase — this is not yours");
-  assert.ok(P.canAct(p, 0), "but you can act, or the window would be a dead screen");
-  /* The other half of the same rule: the window is NOT closed, because
-     only one player has passed. A closed window opens nothing, so getting
-     this wrong would silently return [] above and read as "no plays". */
-  assert.ok(!P.windowClosed(p), "one pass is not two — CR 4.3.4 wants them IN SUCCESSION");
-});
-
-test("bridge — foeturn never lets you play at ACTION speed on their turn", () => {
-  /* Sev-3 if it did: "your action phase" is not `phase === "action"`, and
-     an action card played on their turn is an illegal play allowed. */
-  const p = P.fromTrainer(T("foeturn"), false);
-  assert.ok(!P.speedAllowed(p, 0).includes("action"),
-    "the combat chain lives inside the TURN PLAYER's action phase — this one is theirs");
-});
-
-test("bridge — CR 7.3: the DEFEND step gives priority to the TURN-PLAYER, not the defender", () => {
-  const p = P.fromTrainer(T("block", {bphase:"defend"}), false);
-  assert.equal(p.priority, 1,
-    "counter-intuitive but explicit: the attacking turn-player holds priority in the defend step");
-  /* ...and yet you may still declare blockers, because declaring is NOT a
-     priority action (CR 7.3.2). This pair is the whole reason
-     canDeclareDefenders exists separately from canAct. */
-  assert.ok(P.canDeclareDefenders(p, 0), "you may still declare defenders");
-  assert.ok(!P.canAct(p, 0), "but you hold no priority to PLAY anything");
-});
-
-test("bridge — defending, the reaction step slides priority to you once the dummy passes", () => {
-  const p = P.fromTrainer(T("block", {bphase:"react"}), false);
-  assert.equal(p.step, "reaction");
-  assert.equal(P.attackingPlayer(p), 1, "the dummy is still the attacker");
-  assert.equal(p.priority, 0, "it has no reactions, so it passes and the window is yours");
-  const speeds = P.speedAllowed(p, 0);
-  assert.ok(speeds.indexOf("defense-reaction") >= 0,
-    "defending, you may play DEFENSE reactions — got " + JSON.stringify(speeds));
-  assert.ok(speeds.indexOf("attack-reaction") < 0, "but not attack reactions");
-});
-
-test("bridge — attacking, your reaction window is ATTACK reactions", () => {
-  const speeds = P.speedAllowed(P.fromTrainer(T("stack"), false), 0);
-  assert.ok(speeds.indexOf("attack-reaction") >= 0, "got " + JSON.stringify(speeds));
-  assert.ok(speeds.indexOf("defense-reaction") < 0);
-});
-
-test("bridge — a finished game holds no priority (CR 4.4.1)", () => {
-  const p = P.fromTrainer(T("act", {over:{win:true}}), false);
-  assert.equal(p.phase, "end");
-  assert.equal(p.priority, null, "nobody may act once the game is over");
-});
-
-test("bridge — the pregame seating is carried through", () => {
-  assert.equal(P.fromTrainer(T("act"), true).firstPlayer, 1, "opponent-first");
-  assert.equal(P.fromTrainer(T("act"), false).firstPlayer, 0, "player-first");
-});
-
-test("bridge — the mapping is TOTAL and never yields an invalid state", () => {
-  /* Every combination the trainer can actually be in must produce a state
-     the invariant judge accepts, or turning those dormant checks on would
-     start reporting violations that are really mapping bugs. */
-  const I = require("../engine/invariants.js");
-  const modes = ["act","pay","arsenal","stack","block","boostpick"];
-  for(const mode of modes)
-    for(const bphase of ["defend","react"])
-      for(const chainOpen of [false,true])
-        for(const over of [null,{win:true}])
-          for(const foeFirst of [false,true]){
-            const p = P.fromTrainer({mode,bphase,chainOpen,over}, foeFirst);
-            const where = JSON.stringify({mode,bphase,chainOpen,over:!!over,foeFirst});
-            assert.ok(P.PHASES.indexOf(p.phase) >= 0, "bad phase for " + where);
-            assert.ok(P.STEPS.indexOf(p.step) >= 0, "bad step for " + where);
-            assert.ok(p.priority === null || p.priority === 0 || p.priority === 1,
-              "bad priority for " + where);
-            /* the exact rule the judge enforces */
-            if(p.phase === "start" || p.phase === "end")
-              assert.equal(p.priority, null, "priority in a closed phase for " + where);
-            /* THE TRAINER MUST NEVER DERIVE A CLOSED WINDOW. `speedAllowed`
-               now returns [] once everyone has passed on an empty stack,
-               and playRx reads it for every reaction — so if any trainer
-               state mapped to passed:[true,true], reactions would go dead
-               in the live game. fromTrainer only ever passes once (the
-               dummy sliding its reaction window over), and this pins it. */
-            assert.ok(!(p.passed[0] && p.passed[1]),
-              "fromTrainer derived a CLOSED priority window for " + where +
-              " — playRx would refuse every reaction");
-            /* and it must survive the real judge, wired to real sides */
-            const g = Object.assign(S.makeGame({seed:1}), p);
-            const bad = I.errors(g).filter(v => /PHASE|STEP|PRIORITY/.test(v.code));
-            assert.deepEqual(bad, [], "judge rejected " + where + ": " + JSON.stringify(bad));
-          }
-});
-
-test("bridge — PRI_FIELDS names exactly what fromTrainer returns", () => {
-  const p = P.fromTrainer(T("act"), false);
-  for(const k of P.PRI_FIELDS)
-    assert.ok(k in p, `PRI_FIELDS lists ${k} but fromTrainer does not return it`);
-  /* the trainer merges PRI_FIELDS and nothing else, so anything fromTrainer
-     invents beyond them would be silently dropped */
-  for(const k of ["phase","step","priority","passed","turnPlayer","firstPlayer","attacker"])
-    assert.ok(P.PRI_FIELDS.indexOf(k) >= 0, `${k} must be in PRI_FIELDS or it never reaches the trainer`);
-});
-
-/* ===================================================================
-   THE END PHASE PROCEDURE (CR 4.4.3) — order, and who it applies to.
-
-   These pin the SHAPE the trainer's endTurn/afterArsenal must follow.
-   The procedure is ordered and the order is load-bearing; before v2.35
-   the trainer ran e -> c -> b -> f, never did (a) or (d) in the end
-   phase at all, and lost only the turn-player's resources.
-   =================================================================== */
-const fs = require("node:fs");
-const path = require("node:path");
-
-
-/* ===================================================================
-   ACTIVATING A CARD IN THE ARENA (v2.35).
-
-   Gear has carried a `powCard` for a long time; a permanent on the
-   board never did, so an item reading "Action - Destroy this: …" was
-   decoration — the board's onClick only ever opened the zoom modal for
-   anything that was not an ally. Two pool cards were fully inert.
-   =================================================================== */
 test("arena — the two destroy-cost items parse as real activated abilities", () => {
   const P2 = require("../engine/parser.js");
   const ep = P2.parseHeroPower("Instant - Destroy this: Gain {r}{r}", true);
@@ -742,51 +520,6 @@ test("arena — a board ability is built off its printed line, and execute pays 
   assert.match(require("./helpers/extract.js").effects(), /if\(from==="board" && card\.sd\)\{/,
     "and execute must actually pay the destroy cost");
 });
-
-/* ===================================================================
-   THE FIRST CONSUMER MOVES OFF mode/bphase (v2.37).
-
-   `playRx` hand-rolled its window as `inAtk = s.mode==="stack"` plus an
-   inline reaction test. That cannot express the rule it stood in for —
-   the reaction split follows the ATTACKER, not the seat number — so it
-   was right only by accident, because one side ever attacks. These pin
-   the mapping playRx now depends on, per trainer state.
-   =================================================================== */
-test("playRx window — YOUR attack gives you the ATTACK-reaction window", () => {
-  const g = P.fromTrainer(T("stack"), false);
-  assert.deepEqual(P.speedAllowed(g, 0), ["attack-reaction","instant"]);
-});
-
-test("playRx window — the dummy's swing, reaction step, gives you DEFENSE reactions", () => {
-  const t = T("block"); t.bphase = "react";
-  const g = P.fromTrainer(t, false);
-  assert.deepEqual(P.speedAllowed(g, 0), ["defense-reaction","instant"]);
-});
-
-test("playRx window — the DEFEND step allows nothing to be played (CR 7.3.2)", () => {
-  const t = T("block"); t.bphase = "defend";
-  const g = P.fromTrainer(t, false);
-  assert.deepEqual(P.speedAllowed(g, 0), [], "declaring defenders is not a priority action");
-  assert.equal(g.step, "defend", "and playRx keys its refusal message off this");
-});
-
-test("playRx window — the action phase is not a reaction window", () => {
-  for(const m of ["act","pay","boostpick"]){
-    const w = P.speedAllowed(P.fromTrainer(T(m), false), 0);
-    assert.ok(!w.includes("attack-reaction") && !w.includes("defense-reaction"),
-      m + " must not open a reaction window");
-  }
-});
-
-test("playRx window — a finished game opens no window at all", () => {
-  /* A behaviour CHANGE, and a correct one: the old mode test would still
-     have let a reaction through with mode:"stack" after the game ended. */
-  const t = T("stack"); t.over = {win:true};
-  assert.deepEqual(P.speedAllowed(P.fromTrainer(t, false), 0), []);
-});
-
-
-
 
 test("action point — resolution charges an action, not an instant (CR 8.1.1)", () => {
   /* `execute` moved to engine/effects.js in v2.53. Reading it out of
@@ -879,4 +612,22 @@ test("action point — an attack still pays for itself", () => {
     "an attack costs an action point whether or not it is an instant-typed card");
 });
 
-
+/* CR 7.6.2 (verbatim, its second sentence): "If the attack has go again, its controller gains 1 action point." CR 7.6.3 (verbatim): "Second, the turn-player
+   gains priority." CR 7.6.3a (verbatim, its first sentence): "The turn-player may play or activate attacks or attack-layers during the Resolution Step of combat."
+   Asked of the judge in whole games. */
+test("resolution: an attack with go again leaves its controller an action point, the turn-player holds the window, and a second attack grows the chain (CR 7.6.2, 7.6.3, 7.6.3a)", () => {
+  const {match, J} = require("../tools/selfplay.js"), SP = require("../engine/sparring.js"), seen = {again: 0, spent: 0, grew: 0};
+  for(const [h, f, seed] of [["kayo", "fai", "res-1"], ["dorinthea", "azalea", "res-2"], ["fai", "bravo", "res-3"]]){
+    let g = match(h, f, seed, 0), at = null;
+    for(let k = 0; k < 900 && !g.over; k++){
+      const s = J.waitingOn(g); if(s == null) break; const a = SP.act(g, s, {search: false}) || {t: "pass"}, n = J.reduce(g, a, s); if(n.error) break; const was = g; g = n.state;
+      if(at !== null && was.step === "resolution" && g.pend && a.t !== "pass" && (g.chain || []).length + 1 > at){ seen.grew++; at = null; }
+      if(g.step !== "resolution" || was.step === "resolution"){ if(g.step !== "resolution") at = null; continue; }
+      const t = g.turnPlayer, ga = !!(g.pend && g.pend.ga);
+      assert.equal(J.waitingOn(g), t, "the turn-player holds it"); assert.equal(g.sides[1 - t].ap, 0, "and nobody else has an action");
+      if(ga){ seen.again++; assert.ok(g.sides[t].ap >= 1, g.pend.card.name + " has go again: an action point"); } else if(g.sides[t].ap === 0) seen.spent++;
+      at = (g.chain || []).length;
+    }
+  }
+  assert.ok(seen.again > 9 && seen.spent > 2 && seen.grew > 5, JSON.stringify(seen));
+});

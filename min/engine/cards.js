@@ -10,14 +10,14 @@
 
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./parser.js"));
-else root.DawnCards=factory(root.DawnParser||{norm:s=> root.DawnParser.norm(s)});
+else root.DawnCards=factory(root.DawnParser||{norm:s=>root.DawnParser.norm(s)});
 })(typeof self!=="undefined"?self:this,function(P){
 
 const{norm}=P;
 let CDN="";
 const setCDN=url=>{CDN=url||"";};
 
-const cdnImg=code=> code?(CDN + code + ".webp"):null;
+const cdnImg=code=>code?(CDN+code+".webp"):null;
 const toNum=v=>{const n=parseInt(v,10);return isNaN(n)?null:n;};
 
 
@@ -295,10 +295,10 @@ const key=name.toLowerCase();
 if(!key||seen.has(key)||DECKBUILD_KW.test(name))return;
 seen.add(key);
 const row=m.get(key)||{k:name,n:0};
-row.n +=q;m.set(key,row);
+row.n+=q;m.set(key,row);
 });
 });
-return[...m.values()].sort((a,b)=>(b.n - a.n)||(a.k.toLowerCase()< b.k.toLowerCase()?-1:1));
+return[...m.values()].sort((a,b)=>(b.n-a.n)||(a.k.toLowerCase()<b.k.toLowerCase()?-1:1));
 };
 
 
@@ -314,11 +314,11 @@ const key=String(name||"").trim().toLowerCase();
 if(!key)return null;
 let best=null,bl=0;
 (rows||[]).forEach(r=>{
-String(r&&r.n||"").split("/").map(x=> x.replace(/\[[^\]]*\]|\([^)]*\)/g,"").trim().toLowerCase())
+String(r&&r.n||"").split("/").map(x=>x.replace(/\[[^\]]*\]|\([^)]*\)/g,"").trim().toLowerCase())
 .filter(Boolean).forEach(n=>{
-const exact=n===key,tail=!exact&&key.endsWith(" " + n);
+const exact=n===key,tail=!exact&&key.endsWith(" "+n);
 const score=exact?1e6:tail?n.length:0;
-if(score > bl){best=r;bl=score;}
+if(score>bl){best=r;bl=score;}
 });
 });
 return best;
@@ -336,17 +336,17 @@ return best;
 
 const sameV=(a,b)=>{
 if(a===b)return true;
-if(a==null||b==null||typeof a !=="object"||typeof b !=="object")return a !==a&&b !==b;
+if(a==null||b==null||typeof a!=="object"||typeof b!=="object")return a!==a&&b!==b;
 if(Array.isArray(a)!==Array.isArray(b))return false;
 const ka=Object.keys(a),kb=Object.keys(b);
-return ka.length===kb.length&&ka.every(k=> Object.prototype.hasOwnProperty.call(b,k)&&sameV(a[k],b[k]));
+return ka.length===kb.length&&ka.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&sameV(a[k],b[k]));
 };
-const bareOf=(db,name,pitch)=> resolveEntry(db,{name:String(name),p:pitch||0,code:null,q:1});
+const bareOf=(db,name,pitch)=>resolveEntry(db,{name:String(name),p:pitch||0,code:null,q:1});
 function slimCard(c,db){
 if(!c||c.uid==null||c.name==null)return c;
 const base=bareOf(db,c.name,c.pitch),out={uid:c.uid,name:c.name,pitch:c.pitch};
 let x=null,d=null;
-for(const k of Object.keys(c))if(k !=="uid"&&k !=="name"&&k !=="pitch"&&!sameV(c[k],base[k]))(x=x||{})[k]=c[k];
+for(const k of Object.keys(c))if(k!=="uid"&&k!=="name"&&k!=="pitch"&&!sameV(c[k],base[k]))(x=x||{})[k]=c[k];
 for(const k of Object.keys(base))if(!(k in c))(d=d||[]).push(k);
 if(!("pitch" in c))(d=d||[]).push("pitch");
 if(x)out.x=x;

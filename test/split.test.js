@@ -527,10 +527,11 @@ test("a split card is drawn turned, and only a split card", () => {
   assert.equal(new Set(pool.filter(c => c.hz).map(c => c.n)).size, SPLITS.length);
   const ui = f => fs.readFileSync(path.join(__dirname, "..", "ui", f), "utf8");
   assert.match(ui("panels.js"), /c\.hz \? "cd hz"/, "the big card asks the card, never its name");
-  const css = ui("table.css").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(css, /\.cd\.hz[^{}]*\{[^}]*rotate\(-90deg\)/, "counter-clockwise: +90deg renders the card upside down");
+  assert.match(ui("card.js"), /!c\.hz \|\| p\.place === "hand"/, "and so does every small one, a hand's card excepted (J527)");
+  const css = ui("shell.css").replace(/\/\*[\s\S]*?\*\//g, ""), box = (css.match(/\n\.hz\{([^}]*)\}/) || [])[1] || "", art = (css.match(/\n\.hz>img\{([^}]*)\}/) || [])[1] || "";
+  assert.match(art, /rotate\(-90deg\)/, "counter-clockwise: +90deg renders the card upside down");
   /* THE ASPECT AND WHAT IS DRAWN FROM IT MUST AGREE, or the face is cropped: the image box is the frame's own dimensions swapped. */
-  const m = css.match(/--hzr:([\d.]+)/);
-  assert.ok(m && Math.abs(+m[1] - 763 / 546) < 0.005, "--hzr is the card's real aspect the other way up (546x763)");
-  assert.ok((css.match(/var\(--hzr\)/g) || []).length >= 2, "and both sides derive from it, or the two drift and the art crops");
+  const n = (s, re) => +(s.match(re) || [])[1], r = n(box, /aspect-ratio:([\d.]+)/);
+  assert.ok(Math.abs(r - 763 / 546) < 0.005, "the box has the card's real aspect the other way up (546x763): " + r);
+  assert.ok(Math.abs(n(art, /height:([\d.]+)%/) / 100 - r) < 0.005 && Math.abs(n(art, /width:([\d.]+)%/) / 100 - 1 / r) < 0.005, "and the art is that box, the other way round");
 });

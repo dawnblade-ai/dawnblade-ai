@@ -10,22 +10,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./rng.js"));
 else root.DawnSides=factory(root.DawnRNG);
@@ -225,36 +209,6 @@ askPitch:!!o.askPitch
 }
 
 
-
-
-
-
-
-
-
-
-const P_MAP={};
-
-
-
-
-const O_MAP={};
-
-
-
-
-
-
-
-
-
-
-
-
-
-const NATIVE={0:SIDE_FIELDS.slice(),1:SIDE_FIELDS.slice()};
-
-
 const GAME_KEYS=[
 "turn","mode","bphase","pending","incoming",
 "log","feed","flags","over","inspect",
@@ -336,36 +290,6 @@ const GAME_KEYS=[
 ];
 
 
-const META=["id","name","hero","heroKey","maxHp","baseInt"];
-
-
-
-
-
-
-
-
-
-
-function symmetryGap(){
-const skip=new Set(META);
-const owned=SIDE_FIELDS.filter(f=>!skip.has(f));
-const nat=i=> new Set(NATIVE[i].filter(f=>!skip.has(f)));
-const has=(map,i)=>{const s=nat(i);Object.values(map).forEach(f=>s.add(f));return s;};
-const pHas=has(P_MAP,0),oHas=has(O_MAP,1);
-return{
-fields:owned.length,
-player:owned.filter(f=>pHas.has(f)),
-opponent:owned.filter(f=>oHas.has(f)),
-missingForPlayer:owned.filter(f=>!pHas.has(f)),
-missingForOpponent:owned.filter(f=>!oHas.has(f)),
-nativeForPlayer:[...nat(0)],
-nativeForOpponent:[...nat(1)],
-flatRemaining:Object.keys(P_MAP).length + Object.keys(O_MAP).length
-};
-}
-
-
 function makeGame(o){
 o=o||{};
 const sides=o.sides||[makeSide({id:0}),makeSide({id:1})];
@@ -374,7 +298,7 @@ const sides=o.sides||[makeSide({id:0}),makeSide({id:1})];
 
 
 
-const seated=sides.map(sd=> sd&&sd.ap?{...sd,ap:0}:sd);
+const seated=sides.map(sd=>sd&&sd.ap?{...sd,ap:0}:sd);
 return{
 sides:seated,
 
@@ -405,19 +329,7 @@ prompt:null,promptQ:[],revealed:null,lastRoll:null,boostOn:true
 };
 }
 
-const other=i=> i===0?1:0;
-
-
-
-
-
-
-
-
-
-
-const activeSide=g=> g.sides[g.turnPlayer];
-
+const other=i=>i===0?1:0;
 
 
 function withSide(g,i,patch){
@@ -426,53 +338,7 @@ sides[i]=typeof patch==="function"?patch(sides[i]):{...sides[i],...patch};
 return{...g,sides};
 }
 
-
-function toSides(flat){
-const p=makeSide({id:0}),o=makeSide({id:1});
-const game=makeGame({sides:[p,o]});
-const unmapped=[];
-const seats=[p,o];
-for(const k of Object.keys(flat)){
-
-if(k==="sides"){
-const src=Array.isArray(flat.sides)?flat.sides:[];
-src.forEach((seat,i)=>{if(seats[i])Object.assign(seats[i],seat||{});});
-continue;
-}
-if(P_MAP[k]!==undefined)p[P_MAP[k]]=flat[k];
-else if(O_MAP[k]!==undefined)o[O_MAP[k]]=flat[k];
-else if(GAME_KEYS.indexOf(k)>=0)game[k]=flat[k];
-else unmapped.push(k);
-}
-game.sides=[p,o];
-game._unmapped=unmapped;
-return game;
-}
-
-
-
-
-
-
-function fromSides(game){
-const flat={};
-const[p,o]=game.sides;
-for(const k of Object.keys(P_MAP))flat[k]=p[P_MAP[k]];
-for(const k of Object.keys(O_MAP))flat[k]=o[O_MAP[k]];
-for(const k of GAME_KEYS)if(k in game)flat[k]=game[k];
-
-
-flat.sides=[p,o].map((seat,i)=>{
-const out={};
-for(const f of NATIVE[i])out[f]=seat[f];
-return out;
-});
-return flat;
-}
-
 return{
-SIDE_FIELDS,P_MAP,O_MAP,GAME_KEYS,NATIVE,META,
-makeSide,makeGame,freshHist,symmetryGap,
-toSides,fromSides,withSide,other,activeSide
+SIDE_FIELDS,GAME_KEYS,makeSide,makeGame,freshHist,withSide,other
 };
 });

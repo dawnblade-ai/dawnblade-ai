@@ -301,8 +301,10 @@ at once and your table comes off the list.
   hears nothing while all goes well, and when something goes wrong it knows by itself whose word is missing. `commit` brings both lists along: the heroes and the first player of a ranked game are now what the two
   phones' own words make them, never a phone's claim.
 - **The judge's clock is the game's own** (`engine/court.js`), with the same two minutes: what is spent before the deal is gone in the game. The seconds a word has (**CEO**): throw 30, who starts 15, call 15, ban and
-  pick 30, the secret choice 10. At their end the phone says the word itself. Ten seconds later the other phone calls the judge; whoever owes a word calls nobody; `left` buys a person's own seconds once a word, 45 at
+  pick 30, the secret choice 10, a Sideboard that stands open 30 (J530, v9.79). At their end the phone says the word itself. Ten seconds later the other phone calls the judge; whoever owes a word calls nobody; `left` buys a person's own seconds once a word, 45 at
   the most. As in a game, the CALLER's word that the other one spoke costs that one nothing.
+- **A Sideboard that stands open holds its own seal** (J530, v9.79; `ui/nettable.js` `siding`). A shut one is sent the moment the seats are known, as before. No word on the wire says so: the phone that has
+  sealed and hears nothing says "Waiting for X" from the lobby itself, and the one in the Sideboard reads "X is waiting". Friends have no limit there; at a ranked table the page taps Done at 0.
 - **Getting up is said at once** (`quit`), after a question; a page that is closed or dead loses by the silence. A page that is loaded again, or was away, comes back to the same word for an hour (`pre` in the
   ranked slot, written before anything is sent).
 - **No line:** the words go by the server and the draft goes on.

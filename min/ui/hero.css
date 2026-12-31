@@ -48,6 +48,7 @@ background:var(--mat-3);border-radius:var(--r-sheet);box-shadow:var(--e4),inset 
 .herosheet .hs-reader{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;background:rgba(5,8,10,.94);border-radius:var(--r-sheet);overflow-y:auto;overscroll-behavior:contain}
 .herosheet .hs-rcard{flex:0 1 auto;width:min(66%,260px);aspect-ratio:1/1.3966;border-radius:12px;overflow:hidden;box-shadow:var(--e4);background:var(--mat-2);display:grid;place-items:center;font:var(--t-title)}
 .herosheet .hs-rcard img{width:100%;height:100%}
+.herosheet .hs-rcard.hz{width:min(100%,363px)}
 .herosheet .hs-rtx{width:100%}
 .herosheet .hs-rtx h3{display:block;margin:0;font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-0)}
 .herosheet .hs-rtx .hs-ty{margin-top:3px}

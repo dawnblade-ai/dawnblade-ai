@@ -205,6 +205,15 @@ test("an honest ranked game says little to the server: each phone sits down, com
     } finally { T.end(); }
   }
 });
+test("a Sideboard left open at a ranked table has its seconds (30), and then the board goes as it was saved: the game is dealt and the judge is not asked (J530)", async () => {
+  const P = env0.DawnParley; assert.equal(P.most({...env0.DawnLobby.newLobby({lean: true}), builds: ["a", "b"]}), 0, "a word a phone says by itself has none");
+  const T = await ranked("side", {early: true, open: {manual: {throw: true, seat: true}, parley: {every: 10, scale: 20, auto: 60}}}), {A, B, world} = T;
+  try {
+    await until(() => A.s.awaiting() === "throw" && B.s.awaiting() === "throw", "at the throw"); B.s.siding(true); A.s.throwNow("rock"); B.s.throwNow("scissors"); await until(() => A.s.awaiting() === "seat", "called"); A.s.callSeating("first");
+    await until(() => B.s.awaiting() === "board", "the Sideboard is waited for"); assert.equal(P.most(B.s.lobby()), 30); await until(() => B.s.table().left() != null, "timed"); assert.ok(B.s.table().left() > 0, "and they are shown"); assert.equal(A.s.state(), null);
+    await until(() => A.s.phase() === "playing" && B.s.phase() === "playing", () => "dealt: " + A.s.fault() + "/" + B.s.fault()); const o = ops(world); assert.ok(!o.say && !o.call && !T.row().result, JSON.stringify(o));
+  } finally { T.end(); }
+});
 test("getting up from a ranked table after both have sat loses it, at the throw and in the draft; a page that is loaded again loses nothing", async () => {
   for(const [what, open] of [["throw", {manual: {throw: true}}], ["draft", {rules: DRAFTED, manual: {draft: true}}]]) for(const who of [0, 1]){
     const T = await ranked("up" + what + who, {early: true, open}), P = [T.A, T.B], X = P[who], Y = P[1 - who];

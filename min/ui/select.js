@@ -17,7 +17,7 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUISelect=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var P=root.htmPreact||{};
 var html=P.html,useState=P.useState,useRef=P.useRef;
@@ -27,11 +27,11 @@ var BK=function(){return root.DawnUIBackup;};
 var CC=function(){return root.DawnCircuit;};
 var CV=function(){return root.DawnUICircuitView;};
 function Ico(p){return F().Ico(p);}
-var bg=function(url){return url?"background-image:url(" + url + ")":"";};
+var bg=function(url){return url?"background-image:url("+url+")":"";};
 
 var second=function(h){var m= /, (Between Worlds)$/.exec(h.n||"");return m?m[1]:"";};
 function label(h){return h.k==="viseraibw"|| /Between Worlds/.test(h.n)?"Viserai BW":F().firstName(h.n);}
-function wl(c){return c.w + "–" + c.l +(c.d?"–" + c.d:"");}
+function wl(c){return c.w+"–"+c.l+(c.d?"–"+c.d:"");}
 
 
 
@@ -45,7 +45,7 @@ var done=function(){p.onSave(draft);p.onContinue();};
 var pickFile=function(e){
 var f=e.target.files&&e.target.files[0];if(!f)return;
 var rd=new root.FileReader();
-rd.onload=function(){var r=BK().importText(rd.result);if(!r.ok){setMsg(r.why);return;}var back=p.onImport(r),had=BK().contents(r.circuit&&CV()?CV().store():r.circuit,r.kept);setDraft(back.name||"");setMsg("Restored: you are " +(back.name||"player " + Id.fmtId(back.id))+ " again" +(had?", with " + had:"")+ ".");};
+rd.onload=function(){var r=BK().importText(rd.result);if(!r.ok){setMsg(r.why);return;}var back=p.onImport(r),had=BK().contents(r.circuit&&CV()?CV().store():r.circuit,r.kept);setDraft(back.name||"");setMsg("Restored: you are "+(back.name||"player "+Id.fmtId(back.id))+" again"+(had?", with "+had:"")+".");};
 rd.onerror=function(){setMsg("That file could not be read.");};
 rd.readAsText(f);e.target.value="";
 };
@@ -56,9 +56,9 @@ return html`<div class="scr who" data-b="who"><div class="frame">
       <label class="lab" for="who-name">Your name</label>
       <input id="who-name" class="ta" data-b="who-name" maxlength="48" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name"
         value=${draft} onInput=${function(e){setDraft(e.target.value);}} onKeyDown=${function(e){if(e.key==="Enter")done();}}/>
-      <div class="meta"><span class="lab" data-b="who-count">${count?count + " / " + Id.NAME_MAX:""}</span></div>
-      ${p.brief?null:html`<div class="bk"><button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-export" onClick=${function(){var had=p.onExport();setMsg(had===false?"The backup could not be saved here.":"Backup saved" +(had?", with " + had:"")+ ". Keep the file somewhere safe: it holds your key.");}}>Save a backup</button>
-        <button class=${"btn sec" + off} disabled=${!!off} data-tap data-b="who-import" onClick=${function(){if(file.current)file.current.click();}}>Restore a backup</button>
+      <div class="meta"><span class="lab" data-b="who-count">${count?count+" / "+Id.NAME_MAX:""}</span></div>
+      ${p.brief?null:html`<div class="bk"><button class=${"btn sec"+off} disabled=${!!off} data-tap data-b="who-export" onClick=${function(){var had=p.onExport();setMsg(had===false?"The backup could not be saved here.":"Backup saved"+(had?", with "+had:"")+". Keep the file somewhere safe: it holds your key.");}}>Save a backup</button>
+        <button class=${"btn sec"+off} disabled=${!!off} data-tap data-b="who-import" onClick=${function(){if(file.current)file.current.click();}}>Restore a backup</button>
         <input ref=${file} type="file" accept=".json,application/json" style="display:none" data-b="who-file" onChange=${pickFile}/></div>`}
       ${msg?html`<p class="msg" role="status" data-b="who-msg">${msg}</p>`:p.brief?null:html`<p class="bknote" data-b="who-note">A backup is one file: your ID, your key and everything you play.</p>`}
     </div>
@@ -71,39 +71,39 @@ return html`<div class="scr who" data-b="who"><div class="frame">
 function Select(p){
 var cat=F().catalog,heroes=cat.list(),keys=heroes.map(function(h){return h.k;});
 var has=function(k){return keys.indexOf(k)>=0;};
-var s0=useState(function(){return{step:p.step||"hero",hero:has(p.hero)?p.hero:keys[0],foe:has(p.foe)?p.foe:keys[1 % keys.length],first:p.first !==false};});
+var s0=useState(function(){return{step:p.step||"hero",hero:has(p.hero)?p.hero:keys[0],foe:has(p.foe)?p.foe:keys[1%keys.length],first:p.first!==false};});
 var s=s0[0],set=function(x){s0[1](function(o){return Object.assign({},o,x);});};
 var store=CV()&&CV().useStore?CV().useStore():(CC()?CC().load():null);
 var C=CC(),camp=C&&store?C.campaign(store,heroes):null,field=C&&store?C.field(store):{};
 var rec=C&&store?C.matchRecord(store,s.hero,s.foe,field):{first:{w:0,l:0,d:0},second:{w:0,l:0,d:0}};
 var begun=!!(camp&&camp.green)||!!(store&&store.games&&store.games.length);
-var cols=heroes.length > 12?5:4,rows=Math.ceil(heroes.length / cols);
+var cols=heroes.length>12?5:4,rows=Math.ceil(heroes.length / cols);
 var tap=function(k){if(s.step==="hero")set({hero:k,step:"foe"});else set({foe:k});};
-var cell=function(k,first){var c=field[C?C.cellKey(s.hero,k,first):""];return !!(c&&c.w > 0);};
+var cell=function(k,first){var c=field[C?C.cellKey(s.hero,k,first):""];return!!(c&&c.w>0);};
 var random=function(){var pk=C&&store?C.pickUnbeaten(store,heroes):null;if(pk)p.onFight(pk);};
 var nm=function(k){return label(cat.byKey(k)||{k:k,n:k});};
 var name=function(k){var h=cat.byKey(k)||{k:k,n:k};return second(h)?html`<b class="two">${F().firstName(h.n)}<small>${second(h)}</small></b>`:html`<b>${nm(k)}</b>`;};
 return html`<div class="scr sel" data-b="select" data-step=${s.step}><div class="frame">
     <div class="vs" data-b="vs">
-      <button class=${"side me" +(s.step==="hero"?" live":"")} data-tap data-b="vs-me" aria-label=${"Your hero: " + nm(s.hero)+ ". Tap to change"} onClick=${function(){set({step:"hero"});}}>
+      <button class=${"side me"+(s.step==="hero"?" live":"")} data-tap data-b="vs-me" aria-label=${"Your hero: "+nm(s.hero)+". Tap to change"} onClick=${function(){set({step:"hero"});}}>
         <span class="por hero" style=${bg(cat.art(s.hero))}></span><span class="nm"><span class="lab">You</span>${name(s.hero)}</span></button>
       <span class="v">vs</span>
-      <button class=${"side foe" +(s.step==="foe"?" live":"")} data-tap data-b="vs-foe" aria-label=${"Your opponent: " + nm(s.foe)+ ". Tap to change"} onClick=${function(){set({step:"foe"});}}>
+      <button class=${"side foe"+(s.step==="foe"?" live":"")} data-tap data-b="vs-foe" aria-label=${"Your opponent: "+nm(s.foe)+". Tap to change"} onClick=${function(){set({step:"foe"});}}>
         <span class="nm"><span class="lab">Foe</span>${name(s.foe)}</span><span class="por hero" style=${bg(cat.art(s.foe))}></span></button>
     </div>
     <div class="ask"><span class="lab" data-b="sel-ask">${s.step==="hero"?"Pick your hero":"Pick your opponent"}</span>
-      ${camp&&begun?html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"Matchups won: " + camp.green + " of " + camp.total + ", each pairing going first and going second. Opens the field"} onClick=${p.onField}>Matchups won ${camp.green} of ${camp.total} ›</button>`:null}</div>
-    <div class="grid" data-b="sel-grid" style=${"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));grid-template-rows:repeat(" + rows + ",minmax(0,148px))"}>
+      ${camp&&begun?html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"Matchups won: "+camp.green+" of "+camp.total+", each pairing going first and going second. Opens the field"} onClick=${p.onField}>Matchups won ${camp.green} of ${camp.total} ›</button>`:null}</div>
+    <div class="grid" data-b="sel-grid" style=${"grid-template-columns:repeat("+cols+",minmax(0,1fr));grid-template-rows:repeat("+rows+",minmax(0,148px))"}>
       ${heroes.map(function(h){
 var on=s.step==="hero"?h.k===s.hero:h.k===s.foe,mark=null;
 if(camp&&s.step==="hero"){
-var c=camp.hero[h.k]||{green:0,total:1},pct=Math.round(100 * c.green / Math.max(1,c.total));
-mark=html`<span class=${"bar" +(c.green===c.total?" full":"")} role="img" aria-label=${c.green + " of " + c.total + " matchups won"}><i style=${"width:" + pct + "%"}></i></span>`;
+var c=camp.hero[h.k]||{green:0,total:1},pct=Math.round(100*c.green / Math.max(1,c.total));
+mark=html`<span class=${"bar"+(c.green===c.total?" full":"")} role="img" aria-label=${c.green+" of "+c.total+" matchups won"}><i style=${"width:"+pct+"%"}></i></span>`;
 }else if(camp){
 var a=cell(h.k,true),b=cell(h.k,false);
-mark=html`<span class="halves" role="img" aria-label=${"Going first " +(a?"won":"not won")+ ", going second " +(b?"won":"not won")}><i class=${a?"g":""}></i><i class=${b?"g":""}></i></span>`;
+mark=html`<span class="halves" role="img" aria-label=${"Going first "+(a?"won":"not won")+", going second "+(b?"won":"not won")}><i class=${a?"g":""}></i><i class=${b?"g":""}></i></span>`;
 }
-return html`<button class=${"pt hero" +(on?" on " +(s.step==="hero"?"me":"foe"):"")} data-tap data-b=${"sel-" + h.k} aria-label=${h.n} aria-pressed=${on?"true":"false"}
+return html`<button class=${"pt hero"+(on?" on "+(s.step==="hero"?"me":"foe"):"")} data-tap data-b=${"sel-"+h.k} aria-label=${h.n} aria-pressed=${on?"true":"false"}
           style=${bg(cat.art(h.k))} onClick=${function(){tap(h.k);}}><span class="tn">${second(h)?html`${F().firstName(h.n)}<small>${second(h)}</small>`:label(h)}</span>${mark}</button>`;
 })}
     </div>
@@ -111,19 +111,19 @@ return html`<button class=${"pt hero" +(on?" on " +(s.step==="hero"?"me":"foe"):
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true,"Go first"],[false,"Go second"]].map(function(x){
 var on=s.first===x[0];
 return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${x[0]?"sel-first":"sel-second"} onClick=${function(){set({first:x[0]});}}>${x[1]}</button>`;})}</div>
-      ${begun?html`<div class="rec" data-b="sel-rec"><span class="lab" aria-label=${nm(s.hero)+ " against " + nm(s.foe)}>vs ${nm(s.foe)}</span>
-        <span class=${"r" +(s.first?" cur":"")+(rec.first.w?" g":"")} data-b="rec-first">First ${wl(rec.first)}</span>
-        <span class=${"r" +(!s.first?" cur":"")+(rec.second.w?" g":"")} data-b="rec-second">Second ${wl(rec.second)}</span></div>`:null}
+      ${begun?html`<div class="rec" data-b="sel-rec"><span class="lab" aria-label=${nm(s.hero)+" against "+nm(s.foe)}>vs ${nm(s.foe)}</span>
+        <span class=${"r"+(s.first?" cur":"")+(rec.first.w?" g":"")} data-b="rec-first">First ${wl(rec.first)}</span>
+        <span class=${"r"+(!s.first?" cur":"")+(rec.second.w?" g":"")} data-b="rec-second">Second ${wl(rec.second)}</span></div>`:null}
     </div>
     <div class="foot"><div class="tb" data-b="thumb"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>
-      <button class=${"btn sec" +(camp&&camp.open.length?"":" dis")} disabled=${!(camp&&camp.open.length)} data-tap data-b="sel-random" aria-label="A random matchup you have not won" onClick=${random}>Random</button>
+      <button class=${"btn sec"+(camp&&camp.open.length?"":" dis")} disabled=${!(camp&&camp.open.length)} data-tap data-b="sel-random" aria-label="A random matchup you have not won" onClick=${random}>Random</button>
       <button class="btn" data-tap data-b="sel-fight" onClick=${function(){p.onFight({me:s.hero,foe:s.foe,first:s.first});}}>Fight</button></div></div>
   </div></div>`;
 }
 
 
 function campSeating(first,foeName){
-return{label:"You chose",text:first?"You go first":foeName + " goes first",first:first?0:1,choices:null,ready:true,coin:true};
+return{label:"You chose",text:first?"You go first":foeName+" goes first",first:first?0:1,choices:null,ready:true,coin:true};
 }
 
 function download(text,name){
@@ -138,7 +138,7 @@ return true;
 
 function backup(who){
 var rec=who||I().ensure(null),store=CV()?CV().store():null,more=BK().kept(null);
-return download(BK().exportText(rec,store,more),"dawnblade-" + rec.id + ".json")&&BK().contents(store,more);
+return download(BK().exportText(rec,store,more),"dawnblade-"+rec.id+".json")&&BK().contents(store,more);
 }
 
 return{Who:Who,Select:Select,campSeating:campSeating,download:download,backup:backup};

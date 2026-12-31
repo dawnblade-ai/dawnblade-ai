@@ -19,7 +19,7 @@
 var api=factory(root);
 if(typeof module==="object"&&module.exports)module.exports=api;
 root.DawnUIIdentity=api;
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var KEY="dawnblade.id",V=1,NAME_MAX=24;
 var CROCK="0123456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -40,16 +40,16 @@ return Array.from(t).slice(0,NAME_MAX).join("").trim();
 }
 
 function publicId(secret){
-var hex=sha().sha256("dawnblade-public|" + secret),bits="";
-for(var i=0;i < 10;i++)bits +=parseInt(hex[i],16).toString(2).padStart(4,"0");
+var hex=sha().sha256("dawnblade-public|"+secret),bits="";
+for(var i=0;i<10;i++)bits+=parseInt(hex[i],16).toString(2).padStart(4,"0");
 var out="";
-for(var j=0;j < 40;j +=5)out +=CROCK[parseInt(bits.slice(j,j + 5),2)];
+for(var j=0;j<40;j+=5)out+=CROCK[parseInt(bits.slice(j,j+5),2)];
 return out;
 }
-function fmtId(id){return id?String(id).slice(0,4)+ "-" + String(id).slice(4):"";}
+function fmtId(id){return id?String(id).slice(0,4)+"-"+String(id).slice(4):"";}
 
 function cleanRec(raw){
-if(!raw||typeof raw !=="object"||raw.v !==V||!SECRET_RE.test(raw.secret))return null;
+if(!raw||typeof raw!=="object"||raw.v!==V||!SECRET_RE.test(raw.secret))return null;
 return{v:V,secret:raw.secret,name:cleanName(raw.name),created:typeof raw.created==="number"?raw.created:Date.now(),
 welcomed:raw.welcomed===true,id:publicId(raw.secret)};
 }

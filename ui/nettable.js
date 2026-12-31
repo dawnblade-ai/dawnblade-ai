@@ -98,7 +98,7 @@ function openNetworked(o0, env){
     if(tag || held){ if(x === "connected" && !dead && !(sess && sess.log().length)){ mine(); try { post(FRAME.LOBBY, {t: "more"}); } catch(e){} } }
     else if(friends && host && ch && !sess && !dead && !o.between){ if(x === "waiting" && lob){ empty = lob.builds[1] != null; lob = null; done(); setPhase("connecting"); } else if(x === "connected" && had !== "connected") lobby(); } if(hands && x === "connected" && had !== "connected") hands.tell(true); if(tb && x === "connected" && had !== "connected") tb.tell(); lks.forEach(fn => { try { fn(x); } catch(e){} }); if(o.onStatus) o.onStatus(x); };
   /* THE COIN'S SEAM (header): `manual` pauses the lobby at the person's own throw / seating call */
-  const manual = {...(o.manual || {})}, awaits = new Set(), rmFns = [];
+  const manual = {...(o.manual || {})}, awaits = new Set(), rmFns = []; let side = false;
   let waiting = null;
   const holdFor = x => { if(waiting === x) return; waiting = x; awaits.forEach(fn => fn(x)); };
   const done = () => { if(waiting != null){ waiting = null; awaits.forEach(fn => fn(null)); } };
@@ -131,7 +131,7 @@ function openNetworked(o0, env){
   const parley = saved => env.DawnUIParley.table({env, srv, seat, key, L, P: env.DawnParley, HD: env.DawnHeads, lob: () => lob, up: line.up, waiting: () => waiting, dealing: () => !!sess, wait: !front, saved, tune: o.parley,
     post: f => { if(ch) ch.send({ch: FRAME.LOBBY, ...f}); }, met, hear: signed, keep: () => keepDraft(), emit, fault: why => fault(why),
     seated(){ if(!held && !sess){ held = true; if(!saved) line.early(); keepDraft(); } step(); },
-    auto(){ if(waiting === "throw") surface.throwNow(THROWS[Math.floor((rand ? rand() : Math.random()) * 3) % 3]); else if(waiting === "seat") surface.callSeating("first"); else if(waiting === "draft") surface.draftSay(DR().defaultFor(lob.draft, seat, [o0.hero]), true); },
+    auto(){ if(waiting === "throw") surface.throwNow(THROWS[Math.floor((rand ? rand() : Math.random()) * 3) % 3]); else if(waiting === "seat") surface.callSeating("first"); else if(waiting === "board") surface.siding(false); else if(waiting === "draft") surface.draftSay(DR().defaultFor(lob.draft, seat, [o0.hero]), true); },
     /* the judge has ended it before a card was dealt */
     over(r){ if(settle) settle.stop(); line.drop(); done(); fault((r.result && r.result.winner === seat ? "won" : "lost") + " before the deal"); }});
   const hear = m => {
@@ -182,8 +182,10 @@ function openNetworked(o0, env){
     }
     if(st === "board" && lob.boards[me] == null){
       /* the player's saved sideboard (J7), made legal for this deck; the default when none is kept. SEALED first, opened
-         once both are sealed (RULING, user, 2026-12-10: no seat sees the foe's board before it has locked its own) */
+         once both are sealed (RULING, user, 2026-12-10: no seat sees the foe's board before it has locked its own). A Sideboard that stands
+         open is not saved yet: the seal waits for it (J530) */
       if(lob.boardCs[me] == null){
+        if(side && ruleOf("boards") !== false){ holdFor("board"); return; }
         const b = ruleOf("boards") === false ? env.DawnBuild.defaultBoard(heroes[o.hero], decks[o.hero], db) : env.DawnBuild.boardFor(heroes[o.hero], decks[o.hero], db, savedBoard(env, o.hero));
         const k = L.sideboard(me, b.gearIdx, b.cuts || {}, rand, b.start); boardK = k.open; return say(k.seal);
       }
@@ -473,6 +475,8 @@ function openNetworked(o0, env){
       if(THROWS.indexOf(pick) < 0) return "a throw is rock, paper or scissors";
       done(); const k = L.throwSeal(seat, lob.round, pick, rand); openK = k.open; say(k.seal); return null;
     },
+    /* the Sideboard is open in front of this player, or shut again */
+    siding(on){ side = !!on; if(!side && waiting === "board"){ done(); step(); } },
     callSeating(choice){
       if(waiting !== "seat") return "not waiting on the seating call";
       if(choice !== "first" && choice !== "second") return "first or second";

@@ -1,25 +1,9 @@
 /* ============================================================
-   Dawnblade engine — sides.js (Phase 2, roadmap item 1)
+   Dawnblade engine — sides.js
 
-   THE SHAPE A SECOND HUMAN CAN OCCUPY.
-
-   Today the trainer carries one flat state object where the player's
-   zones are bare names (`hand`, `grave`, `myHP`) and the dummy's are
-   `d`-prefixed stubs (`dHand`, `dGrave`, `dHP`). That split is the single
-   biggest thing standing between this sim and real multiplayer: the
-   player has 35 state fields, the dummy has 12, and every new per-side
-   feature widens the gap.
-
-   This module defines the shape both sides get — one `makeSide`, called
-   twice — and a **lossless bridge** to the flat state so the migration
-   can happen a function at a time instead of in one terrifying rewrite:
-
-       game = toSides(flat)      // flat trainer state -> sides[]
-       flat = fromSides(game)    // and back, byte-for-byte
-
-   `test/sides.test.js` round-trips the real initial state through both
-   directions and fails if any key is unclassified, so a new field cannot
-   quietly escape the migration.
+   THE SHAPE BOTH SEATS GET: one `makeSide`, called twice, and the game that holds the two (`makeGame`). A new per-side field goes in
+   SIDE_FIELDS, `wire.js` and `report.js`'s `seat()`; a new game key goes in GAME_KEYS; `test/sides.test.js` fails on a loose one.
+   (The bridge to the classic board's flat state stood here until v9.79.)
 
    Nothing here reads the DOM and nothing here invents a card effect.
    ============================================================ */
@@ -224,36 +208,6 @@ function makeSide(o){
   };
 }
 
-/* ---- the legacy bridge ----------------------------------------------
-   The migration ledger, stated as data rather than prose. Left column is
-   the flat trainer key that ships today; right column is the field it
-   becomes on its side. Anything not in one of these three tables is
-   unclassified, and the drills fail on it. */
-/* MIGRATION COMPLETE (v2.18). Both tables are empty: every field a hero
-   carries now lives on its own side. They stay as the ledger's shape — if a
-   flat per-side field is ever reintroduced it belongs here, and the drills
-   will hold it to that. */
-const P_MAP = {};
-
-/* What the opponent still carries as a flat d* stub. v2.14 moved its zones
-   and life OFF this table and onto sides[1] (see NATIVE below), so six are
-   left. This table shrinks to nothing as the migration completes. */
-const O_MAP = {};
-
-/* ---- what already lives on sides[] ----------------------------------
-   The exact key set each seat carries natively in the trainer's live state
-   literal. This is the other half of the ledger: O_MAP/P_MAP say "still
-   flat", NATIVE says "already moved". A field must appear in exactly one
-   of them, and `test/sides.test.js` checks NATIVE against the real literal
-   so this cannot drift from what actually ships.
-
-   As of v2.18 this is simply SIDE_FIELDS: both seats carry every field a
-   hero has, natively. The dummy's resources, action point, arsenal, pitch,
-   banish, soul and hist sit at their defaults because it pays no costs and
-   takes no action phase yet — inert-but-present is the point, and it is what
-   lets a second human occupy slot 1 without a single new field. */
-const NATIVE = { 0: SIDE_FIELDS.slice(), 1: SIDE_FIELDS.slice() };
-
 /* Genuinely shared: one board, one clock, one chain, one log. */
 const GAME_KEYS = [
   "turn","mode","bphase","pending","incoming",
@@ -335,36 +289,6 @@ const GAME_KEYS = [
   "_opening"
 ];
 
-/* Identity/bookkeeping rather than game state — not counted as coverage. */
-const META = ["id","name","hero","heroKey","maxHp","baseInt"];
-
-/* Two numbers, and they measure different things.
-
-   COVERAGE — how much of a hero each seat actually carries, flat or native.
-   This is the "is the opponent a real side yet" question, and it only moves
-   when a field the opponent never had gets wired up.
-
-   NATIVE vs FLAT — of what a seat does carry, how much has moved onto
-   sides[] already. This is the "is the migration done yet" question, and it
-   moves on every pass. `flatRemaining` is the one that should reach zero. */
-function symmetryGap(){
-  const skip = new Set(META);
-  const owned = SIDE_FIELDS.filter(f=>!skip.has(f));
-  const nat = i => new Set(NATIVE[i].filter(f=>!skip.has(f)));
-  const has = (map, i) => { const s = nat(i); Object.values(map).forEach(f=>s.add(f)); return s; };
-  const pHas = has(P_MAP, 0), oHas = has(O_MAP, 1);
-  return {
-    fields: owned.length,
-    player: owned.filter(f=>pHas.has(f)),
-    opponent: owned.filter(f=>oHas.has(f)),
-    missingForPlayer: owned.filter(f=>!pHas.has(f)),
-    missingForOpponent: owned.filter(f=>!oHas.has(f)),
-    nativeForPlayer: [...nat(0)],
-    nativeForOpponent: [...nat(1)],
-    flatRemaining: Object.keys(P_MAP).length + Object.keys(O_MAP).length
-  };
-}
-
 /* ---- the two-sided game --------------------------------------------- */
 function makeGame(o){
   o = o || {};
@@ -406,18 +330,6 @@ function makeGame(o){
 }
 
 const other = i => i === 0 ? 1 : 0;
-/* `you = g => g.sides[0]` and `foe = g => g.sides[1]` used to live here.
-   BOTH ARE DELETED (v2.24) and should not come back. They were exported,
-   called by nobody, and encoded the exact conflation ROADMAP-MULTIPLAYER.md
-   step 1 exists to undo: a seat index hardcoded into a rules-shaped name.
-   The trainer's act()/foe() read s.actor and are the actor-relative
-   replacements; `activeSide` below is the turn-player question, which is a
-   genuinely different one. Deleting them also retired two pinned entries in
-   test/sync.test.js's KNOWN_COLLISIONS — `you` was already colliding with the
-   trainer, and `foe` would have collided with DIFFERENT semantics, which is
-   the dangerous kind. */
-const activeSide = g => g.sides[g.turnPlayer];
-
 /* Replace one side immutably — the workhorse every migrated function
    will use in place of `{...s, dHand: …}`. */
 function withSide(g, i, patch){
@@ -426,53 +338,7 @@ function withSide(g, i, patch){
   return {...g, sides};
 }
 
-/* ---- flat  ->  sides ------------------------------------------------- */
-function toSides(flat){
-  const p = makeSide({id:0}), o = makeSide({id:1});
-  const game = makeGame({sides:[p,o]});
-  const unmapped = [];
-  const seats = [p, o];
-  for(const k of Object.keys(flat)){
-    /* already-native state comes across whole rather than field by field */
-    if(k === "sides"){
-      const src = Array.isArray(flat.sides) ? flat.sides : [];
-      src.forEach((seat, i) => { if(seats[i]) Object.assign(seats[i], seat || {}); });
-      continue;
-    }
-    if(P_MAP[k] !== undefined)      p[P_MAP[k]] = flat[k];
-    else if(O_MAP[k] !== undefined) o[O_MAP[k]] = flat[k];
-    else if(GAME_KEYS.indexOf(k) >= 0) game[k] = flat[k];
-    else unmapped.push(k);
-  }
-  game.sides = [p, o];
-  game._unmapped = unmapped;
-  return game;
-}
-
-/* ---- sides  ->  flat ------------------------------------------------
-   Writes back only the legacy-named fields, which is what the trainer
-   reads. A side field with no legacy name (the opponent's arsenal, its
-   resources, its hist …) has nowhere to go — that is the migration
-   surface, and `symmetryGap()` names every one of them. */
-function fromSides(game){
-  const flat = {};
-  const [p, o] = game.sides;
-  for(const k of Object.keys(P_MAP)) flat[k] = p[P_MAP[k]];
-  for(const k of Object.keys(O_MAP)) flat[k] = o[O_MAP[k]];
-  for(const k of GAME_KEYS) if(k in game) flat[k] = game[k];
-  /* the migrated half goes back as sides[], carrying exactly the keys the
-     trainer's live literal declares — NATIVE is what makes that exact */
-  flat.sides = [p, o].map((seat, i) => {
-    const out = {};
-    for(const f of NATIVE[i]) out[f] = seat[f];
-    return out;
-  });
-  return flat;
-}
-
 return {
-  SIDE_FIELDS, P_MAP, O_MAP, GAME_KEYS, NATIVE, META,
-  makeSide, makeGame, freshHist, symmetryGap,
-  toSides, fromSides, withSide, other, activeSide
+  SIDE_FIELDS, GAME_KEYS, makeSide, makeGame, freshHist, withSide, other
 };
 });

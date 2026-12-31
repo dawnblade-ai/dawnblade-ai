@@ -202,6 +202,8 @@ function App(){
 
   /* a ranked table is sat down at only by a page that stands before its player (B7c): a search behind another game costs nobody anything */
   useEffect(() => { if(s.net && s.net.show && s.screen !== "table") s.net.show(); }, [s.net, s.screen]);
+  /* the Sideboard stands open: the table waits for it (J530) */
+  useEffect(() => { if(s.net && s.net.siding) s.net.siding(s.screen === "lo"); }, [s.net, s.screen]);
   /* a networked surface in play: re-render on its phases and awaits, and every beat while it waits (the lobby has no event for "the friend arrived"); a parked one too */
   const listen = net => () => {
     if(!net) return;
@@ -453,8 +455,9 @@ function App(){
         }
         nav({screen: "f4"});
       };
+      const tb = s.net && s.net.table && s.net.table(), lob = s.net && s.net.lobby && s.net.lobby(), due = s.net && s.net.awaiting() ? {who: K.firstName((cat.byKey(lob && lob.heroes && lob.heroes[1 - s.net.seat]) || {}).n) || "The other player", n: tb ? tb.left() : null} : null;
       const own = t => { const b = st.get(S.MATCH_KEY(s.hero, foeK, t), null); return b && Array.isArray(b.gearIdx) ? b : S.savedBoard(root, s.hero); };
-      body = LO ? html`<${LO.Loadout} key=${s.hero + (foeK || "")} hero=${s.hero} foe=${mine ? foeK : null} first=${first} boards=${mine ? [own(0), own(1)] : null}
+      body = LO ? html`<${LO.Loadout} key=${s.hero + (foeK || "")} hero=${s.hero} foe=${mine ? foeK : null} first=${first} wait=${due} boards=${mine ? [own(0), own(1)] : null}
         board=${mine ? null : S.savedBoard(root, s.hero)} note=${mine ? S.guideNote(root, s.hero, foeK) : ""} onBack=${() => nav({screen: "f4"})} onDone=${done}/>`
         : html`<div class="scr"></div>`;
       break;

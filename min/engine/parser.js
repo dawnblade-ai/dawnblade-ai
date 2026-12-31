@@ -16,16 +16,16 @@ else root.DawnParser=factory();
 
 
 
-const strMemo=f=>{const m=new Map();return s=>{if(typeof s !=="string")return f(s);
-let r=m.get(s);if(r===undefined){r=f(s);if(m.size > 20000)m.clear();m.set(s,r);}return r;};};
-const norm=strMemo(s=> s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim());
+const strMemo=f=>{const m=new Map();return s=>{if(typeof s!=="string")return f(s);
+let r=m.get(s);if(r===undefined){r=f(s);if(m.size>20000)m.clear();m.set(s,r);}return r;};};
+const norm=strMemo(s=>s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim());
 
 
 
 
 
 
-const noopFeedText=why=> String(why==null?"":why)
+const noopFeedText=why=>String(why==null?"":why)
 .replace(/\s*\((?:[a-z]+[A-Z][\w]*|[A-Za-z_$][\w$]*\.[\w$.]+)(?:\s*[\/,]\s*(?:[a-z]+[A-Z][\w]*|[A-Za-z_$][\w$]*\.[\w$.]+|[a-z]+))*\)\s*$/,"");
 
 
@@ -68,7 +68,7 @@ const isArrow=c=> /arrow/i.test(c.tt);
 
 
 
-const isWeapon=c=> !!(c&& /weapon/i.test(c.tt||"")
+const isWeapon=c=>!!(c&& /weapon/i.test(c.tt||"")
 &&weaponCost(String(c.tx||"").replace(/"[^"]*"/g,"")));
 
 
@@ -118,12 +118,10 @@ const KW_PREFIX=new Set(["lightning flow","solflare"]);
 
 
 const COLOR_PITCH={red:1,yellow:2,blue:3};
-const KW_VOCAB=new RegExp("^(?:" + KW_VOCAB_SRC + ")$","i");
-const hasGA=c=>(c.kw||[]).some(k=>/go again/i.test(k))|| /\bgo again\b/i.test(c.tx||"");
-const arcaneDmg=c=>{const m=(c.tx||"").match(/deals? (\d+) arcane damage/i);return m?+m[1]:null;};
+const KW_VOCAB=new RegExp("^(?:"+KW_VOCAB_SRC+")$","i");
 
 const NWORD={a:1,an:1,one:1,two:2,three:3,four:4};
-const num=w=> NWORD[w]||parseInt(w,10)||1;
+const num=w=>NWORD[w]||parseInt(w,10)||1;
 
 
 
@@ -260,7 +258,7 @@ const SYNONYMS=[
 [/\b(?:gains|has)(?=\s*\+\d+\s*\{[pdhi]\})/g,"gets"],
 [/\b(?:gains|has) go again\b/g,"gets go again"]
 ];
-const levelIdiom=c=> SYNONYMS.reduce((s,[re,to])=> s.replace(re,to),c);
+const levelIdiom=c=>SYNONYMS.reduce((s,[re,to])=>s.replace(re,to),c);
 
 
 
@@ -459,8 +457,8 @@ if(q==null)return null;
 
 
 
-const parts=String(q).split(/\.\s+/).map(x=> x.trim().replace(/\.$/,"")).filter(Boolean);
-if(parts.length > 2)return null;
+const parts=String(q).split(/\.\s+/).map(x=>x.trim().replace(/\.$/,"")).filter(Boolean);
+if(parts.length>2)return null;
 if(parts.length===2){
 if(!/^if (?:you|they) do,\s*/i.test(parts[1]))return null;
 const head=classifyClause(parts[0]);
@@ -735,7 +733,7 @@ function classifyClause(raw){
 
 const c=levelIdiom(clean(raw).toLowerCase().replace(/\.$/,"").replace(/^-\s*/,""));
 if(!c)return null;
-const R=(ops,extra)=> Object.assign({status:"run",ops},extra||{});
+const R=(ops,extra)=>Object.assign({status:"run",ops},extra||{});
 const NOOP=why=>({status:"noop",ops:[["noop",why]]});
 
 
@@ -799,7 +797,7 @@ return Object.assign(sub,{cond});
 
 const CASED=clean(raw).replace(/\.$/,"").replace(/^-\s*/,"");
 const cased=(rx,gi,fallback)=>{
-const mm=CASED.match(new RegExp(rx.source,rx.flags.replace("i","")+ "i"));
+const mm=CASED.match(new RegExp(rx.source,rx.flags.replace("i","")+"i"));
 return(mm&&mm[gi]!=null)?mm[gi]:fallback;
 };
 let m;
@@ -1105,8 +1103,8 @@ return R([["wipePowIfIdle"]]);
 if((m=c.match(/^if this has no ([a-z+{}0-9-]+) counters?, put (a|an|one|two|three|four|five|six|\d+) ([a-z+{}0-9-]+) counters? on (?:it|this)$/))
 &&CTR_KINDS[m[1]]&&CTR_KINDS[m[3]]){
 const cn=CTR_WORDS[m[2]]!=null?CTR_WORDS[m[2]]:parseInt(m[2],10);
-if(cn > 0)return R([["ctrSrc",{kind:CTR_KINDS[m[3]],n:cn,label:m[3]}]],
-{cond:"noCtr:" + CTR_KINDS[m[1]]});
+if(cn>0)return R([["ctrSrc",{kind:CTR_KINDS[m[3]],n:cn,label:m[3]}]],
+{cond:"noCtr:"+CTR_KINDS[m[1]]});
 }
 
 
@@ -1144,7 +1142,7 @@ return R([["deckFlip",1]]);
 
 if(m=c.match(/^then (if [^,:]+[,:] ?.+)$/)){
 const inner=classifyClause(cased(/^then (if [^,:]+[,:] ?.+)$/,1,m[1]));
-if(!inner||inner.status !=="run"||inner.cond !=="fused"||inner.onHit)return null;
+if(!inner||inner.status!=="run"||inner.cond!=="fused"||inner.onHit)return null;
 return Object.assign({},inner,{cond:"way:fused"});
 }
 
@@ -1156,7 +1154,7 @@ return Object.assign({},inner,{cond:"way:fused"});
 
 if(m=c.match(/^deal arcane damage to (?:that hero|them) equal to the number of ([a-z][a-z' -]*?)s they control$/)){
 const nm=cased(/^deal arcane damage to (?:that hero|them) equal to the number of ([A-Za-z][A-Za-z' -]*?)s they control$/i,1,m[1]);
-return R([["arcaneCount",{name:nm.charAt(0).toUpperCase()+ nm.slice(1),side:"foe"}]]);
+return R([["arcaneCount",{name:nm.charAt(0).toUpperCase()+nm.slice(1),side:"foe"}]]);
 }
 
 
@@ -1442,7 +1440,7 @@ return Object.assign(rest,{cond:"discard6way"});
 
 if(/^damage is dealt this way$/.test(cond))return Object.assign(rest,{cond:"way:dealt"});
 if(m=cond.match(/^an? (yellow|blue|red) card is discarded this way$/))
-return Object.assign(rest,{cond:"way:discardPitch" + COLOR_PITCH[m[1]]});
+return Object.assign(rest,{cond:"way:discardPitch"+COLOR_PITCH[m[1]]});
 if(/6 or more \{p\}[^.]*discard/.test(cond))return Object.assign(rest,{cond:"discard6"});
 
 
@@ -1746,7 +1744,7 @@ return Object.assign(rest,{cond:"hit"+m[1]});
 
 if(/you'?(?:ve| have) charged this turn/.test(cond))return Object.assign(rest,{cond:"charged"});
 if(m=cond.match(/^an? (red|yellow|blue) card (?:is|was) charged this way$/))
-return Object.assign(rest,{cond:"chargedPitch" + COLOR_PITCH[m[1]]});
+return Object.assign(rest,{cond:"chargedPitch"+COLOR_PITCH[m[1]]});
 
 
 
@@ -2204,7 +2202,7 @@ if(m=c.match(/^crush\s*[-—]\s*when this deals (\d+) or more damage to a hero, 
 
 
 const sub=classifyClause(m[2]);
-if(!sub||sub.status !=="run"||!sub.ops.length)return null;
+if(!sub||sub.status!=="run"||!sub.ops.length)return null;
 return R([["crushRider",+m[1],sub.ops]]);
 }
 
@@ -2337,7 +2335,7 @@ if(m=c.match(/^you may turn a card in their arsenal face up, then destroy an? (.
 const kind=ARS_DESTROY_TYPES[m[1]];
 if(!kind)return null;
 return R([["mayOffer",{
-label:"Turn their arsenal card face up, then destroy a " + m[1],
+label:"Turn their arsenal card face up, then destroy a "+m[1],
 ops:[["foeArsUp",1],["foeArsDestroy",1,kind]]}]]);
 }
 
@@ -2513,7 +2511,7 @@ return R([["piercing",+m[1]]]);
 if(m=c.match(/^target (.*?\battack\b.*?) or (.*?\battack\b.*?) (?:gets?|gains?) go again$/)){
 const alt=s=>{const a=s.match(/^(.*?)\battack\b(.*)$/);return a?attackQual(a[1],a[2]):false;};
 const qs=[alt(m[1]),alt(m[2])];
-if(qs.some(q=> !q))return null;
+if(qs.some(q=>!q))return null;
 return R([["ga",1,{any:qs}]]);
 }
 
@@ -2718,7 +2716,7 @@ if(m=c.match(/^the next time ([^,]*\bhits?\b[^,]*) this turn, (.+)$/)){
 const heroOnly=HITNEXT_SUBJ[m[1]];
 if(heroOnly===undefined)return null;
 const sub=classifyClause(m[2]);
-if(!sub||sub.status !=="run"||!sub.ops||!sub.ops.length||sub.cond)return null;
+if(!sub||sub.status!=="run"||!sub.ops||!sub.ops.length||sub.cond)return null;
 return R([["hitNext",sub.ops,heroOnly]]);
 }
 
@@ -2742,7 +2740,7 @@ return R([["hitNext",sub.ops,heroOnly]]);
 
 
 if(m=c.match(/^ward (\d+)/))
-return NOOP("ward " + m[1]+ " — it destroys itself to prevent that much damage to its controller");
+return NOOP("ward "+m[1]+" — it destroys itself to prevent that much damage to its controller");
 
 
 
@@ -2817,7 +2815,7 @@ return R([["costOff",amt,q]]);
 if(m=c.match(/^at the (?:beginning|start) of your (action phase|turn|end phase), destroy (?:this|it) unless you remove (a|an|one|two|three|four|five|six|\d+) ([a-z+{}0-9-]+) counters? from (?:it|this)$/)){
 const kind=CTR_KINDS[m[3]];
 const cn=CTR_WORDS[m[2]]!=null?CTR_WORDS[m[2]]:parseInt(m[2],10);
-if(kind&&cn > 0)
+if(kind&&cn>0)
 return R([["selfDestruct",m[1]==="end phase"?"end":"turn",{kind,n:cn}]]);
 }
 
@@ -2922,7 +2920,7 @@ return R([["dmg",+m[2]]]);
 
 if(m=c.match(RX_PUT_BACK)){
 const k=num(m[1]);
-const one=k===1?"a card":k + " cards";
+const one=k===1?"a card":k+" cards";
 const pick=to=>["pickPrompt",{zone:"hand",to,filter:{},min:k,max:k,
 title:`Put ${one} from your hand on the ${to==="deckTop"?"top":"bottom"} of your deck`,
 hint:to==="deckTop"?"It is the next card you draw.":"It goes under everything else."}];
@@ -3056,8 +3054,8 @@ const tail=classifyClause(cased(RX_DRAW_THEN,2,m[2]));
 
 
 
-if(!tail||tail.status !=="run"||!(tail.ops||[]).length
-||Object.keys(tail).some(k=> k !=="status"&&k !=="ops"))return null;
+if(!tail||tail.status!=="run"||!(tail.ops||[]).length
+||Object.keys(tail).some(k=>k!=="status"&&k!=="ops"))return null;
 return R([["draw",num(m[1])],...tail.ops]);
 }
 if(m=c.match(/gains? (\d+)\s*(?:\{r\}|resource)/))return R([["res",+m[1]]]);
@@ -3579,8 +3577,8 @@ const top2=m[3]==="top";
 const where=top2?"top":"the bottom";
 return R([["pickPrompt",{zone:"grave",to:top2?"deckTop":"deckBottom",
 filters:[fA,fB],
-title:"Put two cards from your graveyard on " + where + " of your deck",
-hint:"One of each — " + subA + ", and " + subB + "."
+title:"Put two cards from your graveyard on "+where+" of your deck",
+hint:"One of each — "+subA+", and "+subB+"."
 +(top2?" The first you tap is the first you draw.":"")}]]);
 }
 if(m=c.match(RX_GY_DECK)){
@@ -3589,7 +3587,7 @@ if(!filter)return null;
 const top=m[2]==="top";
 return R([["pickPrompt",{zone:"grave",to:top?"deckTop":"deckBottom",
 filter,min:1,max:1,
-title:"Put a card from your graveyard on " +(top?"top":"the bottom")+ " of your deck"}]]);
+title:"Put a card from your graveyard on "+(top?"top":"the bottom")+" of your deck"}]]);
 }
 
 
@@ -3702,7 +3700,7 @@ if((m=c.match(/^this enters the arena with (a|an|one|two|three|four|five|six|\d+
 &&CTR_KINDS[m[2]]){
 const kind=CTR_KINDS[m[2]];
 const cn=CTR_WORDS[m[1]]!=null?CTR_WORDS[m[1]]:parseInt(m[1],10);
-if(cn > 0)return R([["ctrSelf",{kind,n:cn,label:m[2]}]]);
+if(cn>0)return R([["ctrSelf",{kind,n:cn,label:m[2]}]]);
 }
 
 
@@ -3779,7 +3777,7 @@ return R([["ctrPut",{kind:"pow",n:1,filter,label:"+1{p}",wipeEnd:true,
 if((m=c.match(RX_CTR_PUT))&&CTR_KINDS[m[2]]){
 const kind=CTR_KINDS[m[2]];
 const n=CTR_WORDS[m[1]]!=null?CTR_WORDS[m[1]]:parseInt(m[1],10);
-if(!(n > 0))return null;
+if(!(n>0))return null;
 
 
 
@@ -3833,7 +3831,7 @@ return R([["ctrPut",{kind,n,filter,label:m[2],
 if((m=c.match(RX_CTR_SPREAD))&&CTR_KINDS[m[2]]){
 const kind=CTR_KINDS[m[2]];
 const n=CTR_WORDS[m[1]]!=null?CTR_WORDS[m[1]]:parseInt(m[1],10);
-if(!(n > 0))return null;
+if(!(n>0))return null;
 const filter=ctrSubject(cased(RX_CTR_SPREAD,3,m[3]));
 if(!filter)return null;
 return R([["ctrPut",{kind,n,filter,label:m[2],spread:true}]]);
@@ -3907,7 +3905,7 @@ let filter=pickSubject(raw2);
 if(!filter){
 const sub=raw2.replace(/^(?:a|an|one)\s+/i,"");
 if(!/^[A-Za-z][A-Za-z-]*$/.test(sub))return null;
-filter={tt:"\\b" + sub.toLowerCase()+ "\\b"};
+filter={tt:"\\b"+sub.toLowerCase()+"\\b"};
 }
 return R([["pickPrompt",{zone:"grave",to:"gear",filter,
 min:may?0:1,max:1,
@@ -3993,7 +3991,7 @@ if(q===false)return null;
 return R([["noop","it applies to the first such attack each turn"]],{firstLoseKw:{q,kw:m[2]}});
 }
 if(m=c.match(/^the next (.+?) attack (action cards?) you play this turn loses and can't gain (phantasm)$/)){
-const q=attackQual(m[1],m[2]+ " you play this turn");
+const q=attackQual(m[1],m[2]+" you play this turn");
 if(q===false)return null;
 return R([["buffNext",0,q,{loseKw:m[3]}]]);
 }
@@ -4014,7 +4012,7 @@ return R([["foeAtkBuff",-m[1],{aac:true},"turn"]]);
 
 
 if(m=c.match(/^the first (.+?) attack (action cards?) you play each turn gets \+(\d+)\s*\{p\}$/)){
-const q=attackQual(m[1],m[2]+ " you play");
+const q=attackQual(m[1],m[2]+" you play");
 if(q===false)return null;
 return R([["noop","it applies to the first such card played each turn"]],{firstPlayBuff:{q,n:+m[3]}});
 }
@@ -4225,7 +4223,7 @@ return R([["noop","a restriction on this chain link — the defending hero canno
 
 if(m=c.match(RX_TOKEN_THEN_CTR)){
 const cn=CTR_WORDS[m[3]]!=null?CTR_WORDS[m[3]]:parseInt(m[3],10);
-if(!CTR_KINDS[m[4]]||!(cn > 0))return null;
+if(!CTR_KINDS[m[4]]||!(cn>0))return null;
 return R([["token",m[1].trim(),1,"self",
 {ctr:{kind:CTR_KINDS[m[4]],n:cn,label:m[4]},ctrIf:{noOther:m[2]}}]]);
 }
@@ -4326,10 +4324,10 @@ if(!names.length)return null;
 const cw=c.match(/tokens? with (a|an|one|two|three|four|five|six|\d+) ([a-z+{}0-9-]+) counters?\b/);
 if(/tokens? with\b/.test(c)&&!(cw&&CTR_KINDS[cw[2]]))return null;
 const cn=cw?(CTR_WORDS[cw[1]]!=null?CTR_WORDS[cw[1]]:parseInt(cw[1],10)):0;
-if(cw&&!(cn > 0))return null;
+if(cw&&!(cn>0))return null;
 const extra=(ez||cw)?Object.assign({},ez?{zone:"exposed"}:{},
 cw?{ctr:{kind:CTR_KINDS[cw[2]],n:cn,label:cw[2]}}:{}):null;
-return R(names.map(nm=> extra?["token",nm,qty,foe?"foe":"self",extra]
+return R(names.map(nm=>extra?["token",nm,qty,foe?"foe":"self",extra]
 :["token",nm,qty,foe?"foe":"self"]));
 }
 if(/inertia/.test(c))return NOOP("live — see the Inertia token; the wipe resolves in its controller's end phase");
@@ -4453,7 +4451,7 @@ const p=String(phrase||"").toLowerCase()
 .replace(/[^a-z ]+/g," ")
 .replace(/\b(a|an|the|your|this|turn|other|another)\b/g," ")
 .replace(/\s+/g," ").trim();
-const groups=p?p.split(/\s+or\s+/).map(g=> g.split(/\s+/).filter(Boolean)).filter(g=> g.length):[];
+const groups=p?p.split(/\s+or\s+/).map(g=>g.split(/\s+/).filter(Boolean)).filter(g=>g.length):[];
 const q=Object.assign({},t);
 if(groups.length)q.g=groups;
 return Object.keys(q).length?q:null;
@@ -4480,33 +4478,33 @@ const CLASS_TALENT_WORDS=new Set([
 "thief","warrior","wizard","generic",
 "chaos","draconic","earth","elemental","ice","light","lightning","mystic",
 "revered","reviled","royal","shadow"]);
-const qualWord=w=> CLASS_TALENT_WORDS.has(w)?w[0].toUpperCase()+ w.slice(1):w;
+const qualWord=w=>CLASS_TALENT_WORDS.has(w)?w[0].toUpperCase()+w.slice(1):w;
 
 
 
 
 
-const qualColour=qual=> !qual||qual.pitch==null?null
-:(Object.keys(COLOR_PITCH).find(k=> COLOR_PITCH[k]===qual.pitch)||("pitch " + qual.pitch));
+const qualColour=qual=>!qual||qual.pitch==null?null
+:(Object.keys(COLOR_PITCH).find(k=>COLOR_PITCH[k]===qual.pitch)||("pitch "+qual.pitch));
 function qualLabel(qual,o){
 if(!qual)return "an attack";
-if(Array.isArray(qual.any))return qual.any.map(q=> qualLabel(q,o)).join(" or ");
-const pre=qual.g?qual.g.map(g=> g.map(qualWord).join(" ")).join(" or ")+ " ":"";
+if(Array.isArray(qual.any))return qual.any.map(q=>qualLabel(q,o)).join(" or ");
+const pre=qual.g?qual.g.map(g=>g.map(qualWord).join(" ")).join(" or ")+" ":"";
 const post=[];
-if(qual.kw)post.push("with " + qual.kw);
-if(qual.named)post.push("with " + qual.named[0].toUpperCase()+ qual.named.slice(1)+ " in its name");
-if(qual.pitch !=null&&!(o&&o.colour===false))post.push("if it is " + qualColour(qual));
-if(qual.costLe !=null)post.push("with cost " + qual.costLe + " or less");
-if(qual.costGe !=null)post.push("with cost " + qual.costGe + " or more");
-if(qual.powLe !=null)post.push("with " + qual.powLe + " or less base {p}");
-if(qual.powGe !=null)post.push("with " + qual.powGe + " or more base {p}");
-if(qual.from)post.push("played from the " + qual.from);
+if(qual.kw)post.push("with "+qual.kw);
+if(qual.named)post.push("with "+qual.named[0].toUpperCase()+qual.named.slice(1)+" in its name");
+if(qual.pitch!=null&&!(o&&o.colour===false))post.push("if it is "+qualColour(qual));
+if(qual.costLe!=null)post.push("with cost "+qual.costLe+" or less");
+if(qual.costGe!=null)post.push("with cost "+qual.costGe+" or more");
+if(qual.powLe!=null)post.push("with "+qual.powLe+" or less base {p}");
+if(qual.powGe!=null)post.push("with "+qual.powGe+" or more base {p}");
+if(qual.from)post.push("played from the "+qual.from);
 if(qual.boosted)post.push("that is boosted");
 if(qual.pumped)post.push("with {p} above its base");
-const noun=pre +(qual.nonAtk?"non-attack action card"
+const noun=pre+(qual.nonAtk?"non-attack action card"
 :qual.aac?"attack action card":"attack")
-+(post.length?" " + post.join(" "):"");
-return(/^[aeiou]/.test(noun)?"an ":"a ")+ noun;
++(post.length?" "+post.join(" "):"");
+return(/^[aeiou]/.test(noun)?"an ":"a ")+noun;
 }
 
 
@@ -4523,13 +4521,13 @@ if(!qual)return true;
 if(Array.isArray(qual))return false;
 opts=opts||{};
 
-if(Array.isArray(qual.any))return qual.any.some(q=> !!q&&qualMatches(q,card,opts));
+if(Array.isArray(qual.any))return qual.any.some(q=>!!q&&qualMatches(q,card,opts));
 const c=card||{};
 if(qual.g){
 
 
 const tt=String(c.tt||"").toLowerCase()+(c._drac?" draconic":"");
-if(!qual.g.some(group=> group.every(word=> tt.indexOf(word)>=0)))return false;
+if(!qual.g.some(group=>group.every(word=>tt.indexOf(word)>=0)))return false;
 }
 if(qual.aac&&!isAtkActionCard(c))return false;
 if(qual.nonAtk&&!isNonAtkActionCard(c))return false;
@@ -4538,7 +4536,7 @@ if(qual.kw&&!printedKw(c,qual.kw))return false;
 
 
 
-if(qual.named&&!new RegExp("(?:^|[^a-z])" + qual.named.replace(/[^a-z'-]/g,"")+ "(?:$|[^a-z])")
+if(qual.named&&!new RegExp("(?:^|[^a-z])"+qual.named.replace(/[^a-z'-]/g,"")+"(?:$|[^a-z])")
 .test(String(c.name||"").toLowerCase()))return false;
 
 
@@ -4547,7 +4545,7 @@ if(qual.named&&!new RegExp("(?:^|[^a-z])" + qual.named.replace(/[^a-z'-]/g,"")+ 
 
 
 
-if(qual.pitch !=null&&!(c.pitch !=null&&+c.pitch===qual.pitch))return false;
+if(qual.pitch!=null&&!(c.pitch!=null&&+c.pitch===qual.pitch))return false;
 
 
 
@@ -4556,11 +4554,11 @@ if(qual.pitch !=null&&!(c.pitch !=null&&+c.pitch===qual.pitch))return false;
 
 
 
-if(qual.costLe !=null&&!(c.cost !=null&&+c.cost <=qual.costLe))return false;
-if(qual.costGe !=null&&!(c.cost !=null&&+c.cost >=qual.costGe))return false;
-if(qual.powLe !=null&&!(c.power !=null&&+c.power <=qual.powLe))return false;
-if(qual.powGe !=null&&!(c.power !=null&&+c.power >=qual.powGe))return false;
-if(qual.from&&opts.from !==qual.from)return false;
+if(qual.costLe!=null&&!(c.cost!=null&&+c.cost<=qual.costLe))return false;
+if(qual.costGe!=null&&!(c.cost!=null&&+c.cost>=qual.costGe))return false;
+if(qual.powLe!=null&&!(c.power!=null&&+c.power<=qual.powLe))return false;
+if(qual.powGe!=null&&!(c.power!=null&&+c.power>=qual.powGe))return false;
+if(qual.from&&opts.from!==qual.from)return false;
 if(qual.boosted&&!opts.boosted)return false;
 
 
@@ -4731,9 +4729,9 @@ if(notSelf)f.notSelf=true;
 
 
 const dm=rest.match(/\s*\bwith cost less than the number of draconic chain links you control\b/i);
-if(dm){f.costLtDrac=true;rest=(rest.slice(0,dm.index)+ " " + rest.slice(dm.index + dm[0].length)).trim();}
+if(dm){f.costLtDrac=true;rest=(rest.slice(0,dm.index)+" "+rest.slice(dm.index+dm[0].length)).trim();}
 const cm=rest.match(/\s*\bwith cost (\d+) or less\b/i);
-if(cm){f.costLe=+cm[1];rest=(rest.slice(0,cm.index)+ " " + rest.slice(cm.index + cm[0].length)).trim();}
+if(cm){f.costLe=+cm[1];rest=(rest.slice(0,cm.index)+" "+rest.slice(cm.index+cm[0].length)).trim();}
 
 
 
@@ -4741,7 +4739,7 @@ if(cm){f.costLe=+cm[1];rest=(rest.slice(0,cm.index)+ " " + rest.slice(cm.index +
 else{
 const ce=rest.match(/\s*\bwith cost (\d+)\b/i);
 if(ce){f.costLe=+ce[1];f.costGe=+ce[1];
-rest=(rest.slice(0,ce.index)+ " " + rest.slice(ce.index + ce[0].length)).trim();}
+rest=(rest.slice(0,ce.index)+" "+rest.slice(ce.index+ce[0].length)).trim();}
 }
 
 
@@ -4762,8 +4760,8 @@ rest=(rest.slice(0,ce.index)+ " " + rest.slice(ce.index + ce[0].length)).trim();
 
 
 
-const km=rest.match(new RegExp("\\s*\\bwith (" + KW_VOCAB_SRC + ")\\b","i"));
-if(km){f.kw=km[1].toLowerCase();rest=(rest.slice(0,km.index)+ " " + rest.slice(km.index + km[0].length)).trim();}
+const km=rest.match(new RegExp("\\s*\\bwith ("+KW_VOCAB_SRC+")\\b","i"));
+if(km){f.kw=km[1].toLowerCase();rest=(rest.slice(0,km.index)+" "+rest.slice(km.index+km[0].length)).trim();}
 
 
 
@@ -4874,7 +4872,7 @@ if(/^cards?$/.test(low)&&f.kw)return f;
 
 
 if(PROPER_NOUN.test(rest)&&!/^cards?$/i.test(rest)){
-f.name="^" + rest.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+ "$";
+f.name="^"+rest.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"$";
 return f;
 }
 return null;
@@ -4971,7 +4969,7 @@ const g={ifTt:m[1]?null:m[2],ifKw:m[1]?m[2]:null,pow:0,kw:[]};
 
 for(const part of m[3].split(/\s+and\s+/)){
 const pm=part.trim().match(/^\+(\d+)\s*\{p\}$/);
-if(pm){g.pow +=+pm[1];continue;}
+if(pm){g.pow+=+pm[1];continue;}
 if(ARS_GRANT_KW.test(part.trim())){g.kw.push(part.trim());continue;}
 return null;
 }
@@ -5015,7 +5013,7 @@ const ov=CARD_OVERRIDES[key];
 if(!ov)return;
 const live=clean(card.tx||"");
 const expect=clean(ov.text||"");
-if(live !==expect){
+if(live!==expect){
 fx.overrideRefused=key;
 return;
 }
@@ -5024,7 +5022,7 @@ if(!patch)return;
 if(patch.ops&&patch.ops.length)fx.ops.push(...patch.ops);
 if(patch.onHit&&patch.onHit.length)fx.onHit.push(...patch.onHit);
 if(patch.conds&&patch.conds.length)fx.conds.push(...patch.conds);
-if(patch.self)fx.self +=patch.self;
+if(patch.self)fx.self+=patch.self;
 if(patch.ga)fx.ga=true;
 if(patch.perm)fx.perm=patch.perm;
 ["arsenalPut","arsenalUp","addCost","addPay","playIf","activateIf","defLimit",
@@ -5138,7 +5136,7 @@ if(fx.dr)fx.perm=null;
 
 const splitSentences=seg=>{
 const out=[];let buf="",q=null;
-for(let i=0;i < seg.length;i++){
+for(let i=0;i<seg.length;i++){
 const ch=seg[i];
 if(q){if(ch===q)q=null;}
 else if(ch==='"'||ch==="\u201c"){q=ch==="\u201c"?"\u201d":ch;}
@@ -5147,7 +5145,7 @@ else if(ch==='"'||ch==="\u201c"){q=ch==="\u201c"?"\u201d":ch;}
 
 
 else if(ch==="."&&seg[i+1]!==undefined&& /\s/.test(seg[i+1])){out.push(buf);buf="";continue;}
-buf +=ch;
+buf+=ch;
 }
 if(buf.trim())out.push(buf);
 return out;
@@ -5167,16 +5165,16 @@ const esc=String(card.name).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 
 
 const selfRe=new RegExp("\\b"+esc+"(?:'s)?\\b","gi");
-clauses=clauses.map(s=> s.replace(selfRe,mm=> /'s$/i.test(mm)?"this's":"this"));
+clauses=clauses.map(s=>s.replace(selfRe,mm=> /'s$/i.test(mm)?"this's":"this"));
 
 
 
 
 const shortName=String(card.name).split(",")[0].trim();
-if(shortName&&shortName !==card.name){
+if(shortName&&shortName!==card.name){
 const escS=shortName.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const shortRe=new RegExp("\\b"+escS+"(?:'s)?\\b","gi");
-clauses=clauses.map(s=> s.replace(shortRe,mm=> /'s$/i.test(mm)?"this's":"this"));
+clauses=clauses.map(s=>s.replace(shortRe,mm=> /'s$/i.test(mm)?"this's":"this"));
 }
 }
 
@@ -5216,7 +5214,7 @@ const handled=new Set();
 
 
 
-for(let i=0;i < clauses.length - 1;i++){
+for(let i=0;i<clauses.length-1;i++){
 
 
 
@@ -5246,7 +5244,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 const dg=clauses[ci].match(
 /^(non-attack action cards) you control get \+(\d+)\{d\} while defending\.?$/i);
 if(!dg)continue;
@@ -5274,7 +5272,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 const lg=clauses[ci].match(
 /^defending action cards you control get \+(\d+)\{d\} this turn\.?$/i);
 if(!lg)continue;
@@ -5309,7 +5307,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 
 
 
@@ -5411,7 +5409,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 const cl=clauses[ci];
 let ds=null;
 
@@ -5541,7 +5539,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 const cl=clauses[ci];
 
 
@@ -5614,7 +5612,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 const cl=clauses[ci];
 const m=cl.match(
 /^(at the beginning of your action phase or )?when you (?:play an? (attack|non-attack) action card( or activate a weapon attack)?|activate a weapon attack), destroy (?:this|it)(?: and (.+?))?\.?$/i);
@@ -5633,7 +5631,7 @@ let ops=null;
 
 const subj=on[0]==="nonAtk"?"card":"attack";
 if(!tail)ops=[];
-else if(new RegExp("^the " + subj + " (?:gains?|gets?|has) go again$","i").test(tail))ops=[["ga"]];
+else if(new RegExp("^the "+subj+" (?:gains?|gets?|has) go again$","i").test(tail))ops=[["ga"]];
 else{
 const pm=tail.match(/^the attack (?:gains?|gets?|has) \+(\d+)\{p\}$/i);
 if(pm)ops=[["pump",+pm[1]]];
@@ -5709,7 +5707,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const m=clauses[ci].match(
 /^(once per turn, )?when you (play an attack action card|boost a card), remove (a|an|one|two|three|four|five|six|\d+) ([a-z+{}0-9-]+) counters? from (?:this|it)(?:[,.]? and (.+?))?\.?$/i);
@@ -5718,15 +5716,15 @@ const kind=CTR_KINDS[m[4].toLowerCase()];
 if(!kind)continue;
 const cn=CTR_WORDS[m[3].toLowerCase()]!=null?CTR_WORDS[m[3].toLowerCase()]
 :parseInt(m[3],10);
-if(!(cn > 0))continue;
+if(!(cn>0))continue;
 
 
 
 let tail=m[5]?m[5].trim():null,used=-1;
 if(!tail){
-const nx=clauses[ci + 1]||"";
+const nx=clauses[ci+1]||"";
 const im=nx.match(/^if you do,\s*(.+?)\.?$/i);
-if(im){tail=im[1].trim();used=ci + 1;}
+if(im){tail=im[1].trim();used=ci+1;}
 }
 if(!tail)continue;
 const pay=classifyClause(tail);
@@ -5738,11 +5736,11 @@ const pay=classifyClause(tail);
 
 
 
-if(!pay||pay.status !=="run"||!pay.ops.length)continue;
+if(!pay||pay.status!=="run"||!pay.ops.length)continue;
 fx.ctrTick={on:m[2].toLowerCase()==="boost a card"?"boost":"atkPlay",
 kind,n:cn,once:!!m[1],ops:pay.ops};
 handled.add(ci);
-if(used >=0)handled.add(used);
+if(used>=0)handled.add(used);
 break;
 }
 
@@ -5760,7 +5758,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const m=clauses[ci].match(/^when (?:it|this) has (?:none|no ([a-z+{}0-9-]+) counters?), destroy (?:it|this)\.?$/i);
 if(!m)continue;
@@ -5771,7 +5769,7 @@ if(!kind&&!m[1]){
 
 
 
-const en=clauses.map(x=> x.match(/enters the arena with (?:a|an|one|two|three|four|five|six|\d+) ([a-z+{}0-9-]+) counters?/i))
+const en=clauses.map(x=>x.match(/enters the arena with (?:a|an|one|two|three|four|five|six|\d+) ([a-z+{}0-9-]+) counters?/i))
 .find(Boolean);
 kind=(fx.ctrTick&&fx.ctrTick.kind)
 ||(en&&CTR_KINDS[en[1].toLowerCase()])||null;
@@ -5799,12 +5797,12 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const dm=clauses[ci].match(/^when this is destroyed, (.+)$/i);
 if(!dm)continue;
 const sub=classifyClause(dm[1]);
-if(!sub||sub.status !=="run"||!sub.ops||!sub.ops.length)continue;
+if(!sub||sub.status!=="run"||!sub.ops||!sub.ops.length)continue;
 
 
 
@@ -5816,12 +5814,12 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const am=clauses[ci].match(/^when this is awakened, (.+)$/i);
 if(!am)continue;
 const sub=classifyClause(am[1]);
-if(!sub||sub.status !=="run"||!sub.ops||!sub.ops.length||sub.cond)continue;
+if(!sub||sub.status!=="run"||!sub.ops||!sub.ops.length||sub.cond)continue;
 fx.onAwaken=sub.ops;
 handled.add(ci);
 break;
@@ -5842,7 +5840,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 
 
@@ -5863,7 +5861,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const um=clauses[ci].match(/^when an attack usurps this, (.+?)\.?$/i);
 if(!um)continue;
@@ -5872,7 +5870,7 @@ if(/^it (?:gains?|gets?) (?:\*\*)?go again(?:\*\*)?$/i.test(um[1].trim()))ops=[[
 else{
 const sub=classifyClause(um[1]);
 if(sub&&sub.status==="run"&&!sub.cond&&sub.ops&&sub.ops.length
-&&sub.ops.every(o=> o[0]==="rune"))ops=sub.ops;
+&&sub.ops.every(o=>o[0]==="rune"))ops=sub.ops;
 }
 if(!ops)continue;
 fx.onUsurp=ops;
@@ -5898,12 +5896,12 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const bm=clauses[ci].match(/^when this is banished from boosting, (.+)$/i);
 if(!bm)continue;
 const sub=classifyClause(bm[1]);
-if(!sub||sub.status !=="run"||!sub.ops||!sub.ops.length)continue;
+if(!sub||sub.status!=="run"||!sub.ops||!sub.ops.length)continue;
 
 
 if(sub.cond)continue;
@@ -5939,7 +5937,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 if(!/^at the beginning of your end phase, destroy this, then put all cards from your hand and arsenal on the bottom of your deck$/i
 .test(clauses[ci].replace(/\.$/,"").trim()))continue;
@@ -5979,12 +5977,12 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 if(!/^when this defends, clash with the attacking hero$/i.test(levelIdiom(clauses[ci]).trim().replace(/\.$/,"")))continue;
 const cl={token:null,defBuff:null};
 
-const nx=clauses[ci + 1]==null?"":String(clauses[ci + 1]).trim().replace(/\.$/,"");
+const nx=clauses[ci+1]==null?"":String(clauses[ci+1]).trim().replace(/\.$/,"");
 const tm=nx.match(/^the winner creates? (?:a|an|\d+) ([A-Za-z' -]+?) tokens?$/i);
 const dm=nx.match(/^if you win, this gets \+(\d+)\s*\{d\}( until end of turn)?$/i);
 if(tm)cl.token=tm[1].trim();
@@ -5993,7 +5991,7 @@ else if(dm)cl.defBuff={amt:+dm[1],until:dm[2]?"turn":"chain"};
 
 if(!cl.token&&!cl.defBuff)continue;
 fx.clash=cl;
-handled.add(ci);handled.add(ci + 1);
+handled.add(ci);handled.add(ci+1);
 break;
 }
 
@@ -6001,7 +5999,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const rm=String(clauses[ci]).trim().replace(/\.$/,"")
 .match(/^when you win a clash revealing this, deal (\d+) damage to the other hero$/i);
@@ -6025,7 +6023,7 @@ break;
 {const g=auraWeaponGrant(card);
 if(g){
 fx.auraWeapon=g;
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const t=clauses[ci].toLowerCase();
 if(/auras you control (?:with ward )?are weapons/.test(t)
@@ -6052,28 +6050,28 @@ handled.add(ci);
 
 
 
-for(let i=0;i < clauses.length - 1;i++){
+for(let i=0;i<clauses.length-1;i++){
 if(handled.has(i))continue;
 if(!/^when this attacks, you may banish a card from your hand\.?$/i.test(String(clauses[i]).trim()))continue;
 const riders=[],used=[];
 let ok=true;
-for(let j=i + 1;j < clauses.length&&!handled.has(j);j++){
+for(let j=i+1;j<clauses.length&&!handled.has(j);j++){
 const rm=levelIdiom(String(clauses[j]).toLowerCase().trim().replace(/\.$/,""))
 .match(/^if it is ([a-z]+), (.+)$/);
 if(!rm)break;
 const pay=RIDER_CLASSES.test(rm[1])?classifyClause(rm[2]):null;
-if(!pay||pay.status !=="run"||!(pay.ops||[]).length
-||Object.keys(pay).some(k=> k !=="status"&&k !=="ops")){ok=false;break;}
+if(!pay||pay.status!=="run"||!(pay.ops||[]).length
+||Object.keys(pay).some(k=>k!=="status"&&k!=="ops")){ok=false;break;}
 riders.push({cls:rm[1],ops:pay.ops});
 used.push(j);
 }
 if(!ok||!riders.length)continue;
 fx.optCost={trigger:"attacks",kind:"banish",zone:"hand",filter:{},ops:[],classRiders:riders};
-handled.add(i);used.forEach(j=> handled.add(j));
+handled.add(i);used.forEach(j=>handled.add(j));
 break;
 }
 
-for(let i=0;i < clauses.length - 1;i++){
+for(let i=0;i<clauses.length-1;i++){
 const rider=clauses[i+1];
 if(!/^if you do\b/i.test(rider))continue;
 const cm=clauses[i].match(
@@ -6109,7 +6107,7 @@ if(cm[2].toLowerCase()==="reveal")zone=zone||"hand";
 
 
 const zm=subject.match(/\s*\bfrom your (graveyard|hand)\b/i);
-if(zm){zone=zm[1].toLowerCase();subject=(subject.slice(0,zm.index)+ " " + subject.slice(zm.index + zm[0].length)).trim();}
+if(zm){zone=zm[1].toLowerCase();subject=(subject.slice(0,zm.index)+" "+subject.slice(zm.index+zm[0].length)).trim();}
 
 
 
@@ -6210,7 +6208,7 @@ break;
 
 
 if(!fx.optCost){
-for(let i=0;i < clauses.length - 1;i++){
+for(let i=0;i<clauses.length-1;i++){
 const bm=levelIdiom(clean(clauses[i]).toLowerCase().replace(/\.$/,""))
 .match(/^as an additional cost to play this, you may banish (.+) from your graveyard$/);
 if(!bm)continue;
@@ -6221,9 +6219,9 @@ const filter=pw?{powerGe:+pw[1],powerLe:+pw[1]}:optFilter(bm[1]);
 if(!filter)continue;
 const rr=classifyClause(rider.replace(/^if you do,?\s*/i,""));
 if(!rr||!rr.ops||!rr.ops.length||rr.cond)continue;
-if(rr.ops.some(o=> o[0]==="noop"))continue;
+if(rr.ops.some(o=>o[0]==="noop"))continue;
 fx.banCost={zone:"grave",filter};
-rr.ops.forEach(op=> fx.conds.push({cond:"banCostPaid",op,instead:false,atkHero:false}));
+rr.ops.forEach(op=>fx.conds.push({cond:"banCostPaid",op,instead:false,atkHero:false}));
 handled.add(i);handled.add(i+1);
 break;
 }
@@ -6237,7 +6235,7 @@ break;
 
 
 
-for(let i=0;i < clauses.length - 1;i++){
+for(let i=0;i<clauses.length-1;i++){
 if(handled.has(i)||handled.has(i+1))continue;
 const rider=clauses[i+1];
 if(!/^if you do\b/i.test(rider))continue;
@@ -6282,7 +6280,7 @@ const trig=payTrigger(dm[1]);
 
 
 
-if(!trig||OFFER_TRIGGERS.indexOf(trig.trigger)< 0)continue;
+if(!trig||OFFER_TRIGGERS.indexOf(trig.trigger)<0)continue;
 const rr2=classifyClause(rider.replace(/^if you do,?\s*/i,""));
 
 
@@ -6298,7 +6296,7 @@ const rr2=classifyClause(rider.replace(/^if you do,?\s*/i,""));
 
 
 
-if(!rr2||rr2.status !=="run"||!rr2.ops||!rr2.ops.length)continue;
+if(!rr2||rr2.status!=="run"||!rr2.ops||!rr2.ops.length)continue;
 fx.payCost=Object.assign({cost:0,taps:false,destroySelf:true,ops:rr2.ops},trig);
 handled.add(i);handled.add(i+1);
 break;
@@ -6352,7 +6350,7 @@ if(sd1){selfDestroy=true;tail=sd1[1].trim();}
 
 
 const rr=classifyClause(tail);
-if(!rr||rr.status !=="run"||!rr.ops||!rr.ops.length)continue;
+if(!rr||rr.status!=="run"||!rr.ops||!rr.ops.length)continue;
 const cost= /^\d+$/.test(cm[3])?+cm[3]:(cm[3].match(/\{r\}/g)||[]).length;
 fx.payCost=Object.assign({cost,taps:!!cm[2],ops:rr.ops},trigP);
 if(selfDestroy)fx.payCost.selfDestroy=true;
@@ -6398,14 +6396,14 @@ break;
 
 
 
-if(!fx.payCost)for(let i=0;i < clauses.length;i++){
+if(!fx.payCost)for(let i=0;i<clauses.length;i++){
 if(handled.has(i))continue;
 const dm1=clauses[i].match(/^when(?:ever)? (.+?), you may (?:choose to )?destroy this and (.+?)\.?$/i);
 if(!dm1)continue;
 const trig1=payTrigger(dm1[1]);
-if(!trig1||OFFER_TRIGGERS.indexOf(trig1.trigger)< 0)continue;
+if(!trig1||OFFER_TRIGGERS.indexOf(trig1.trigger)<0)continue;
 const rr1=classifyClause(dm1[2].trim());
-if(!rr1||rr1.status !=="run"||!rr1.ops||!rr1.ops.length)continue;
+if(!rr1||rr1.status!=="run"||!rr1.ops||!rr1.ops.length)continue;
 
 
 
@@ -6459,7 +6457,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const m=clauses[ci].match(/^when (?:a|an) ([^.,]*?)\battack\b([^.,]*?) you control hits( a hero)?, (.+?)\.?$/i);
 if(!m)continue;
@@ -6486,7 +6484,7 @@ const pay=classifyClause(tail);
 
 
 
-if(!pay||pay.status !=="run"||!pay.ops.length)continue;
+if(!pay||pay.status!=="run"||!pay.ops.length)continue;
 fx.hitWatch={q,heroOnly:!!m[3],selfDestroy,ops:pay.ops};
 handled.add(ci);
 break;
@@ -6523,7 +6521,7 @@ const modal= /\bchoose \d/i.test(clean(card.tx||"").toLowerCase());
 
 
 
-for(let ci=0;ci < clauses.length - 1;ci++){
+for(let ci=0;ci<clauses.length-1;ci++){
 if(handled.has(ci)||handled.has(ci+1))continue;
 if(!/^if this deals damage, you may \{t\} your hero$/i.test(clauses[ci].trim().replace(/\.$/,"")))continue;
 const tr=clauses[ci+1].match(/^if you do,?\s*(.+?)\.?$/i);
@@ -6531,7 +6529,7 @@ if(!tr)continue;
 const rr3=classifyClause(tr[1]);
 
 
-if(!rr3||rr3.status !=="run"||!rr3.ops||!rr3.ops.length)continue;
+if(!rr3||rr3.status!=="run"||!rr3.ops||!rr3.ops.length)continue;
 fx.tapCost={when:"dealt",ops:rr3.ops};
 handled.add(ci);handled.add(ci+1);
 break;
@@ -6568,7 +6566,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length - 1;ci++){
+for(let ci=0;ci<clauses.length-1;ci++){
 if(handled.has(ci)||handled.has(ci+1))continue;
 const mc=clauses[ci].match(
 /^when(?:ever)? this (attacks|defends|hits), you may discard a card or destroy the top card of your deck$/i);
@@ -6579,7 +6577,7 @@ const rr2=classifyClause(mr[2]);
 
 
 
-if(!rr2||rr2.status !=="run"||!rr2.ops||!rr2.ops.length)continue;
+if(!rr2||rr2.status!=="run"||!rr2.ops||!rr2.ops.length)continue;
 fx.millCost={trigger:mc[1].toLowerCase(),kw:mr[1].trim().toLowerCase(),ops:rr2.ops};
 handled.add(ci);handled.add(ci+1);
 break;
@@ -6607,7 +6605,7 @@ break;
 
 
 
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 
 
 
@@ -6659,11 +6657,11 @@ const ci=clauses.findIndex(c=>
 const wi=clauses.findIndex(c=>
 /^if (\d+) or more cards are put into arsenals this way, this gets go again\.?$/i
 .test(levelIdiom(c.trim())));
-if(ci >=0&&wi >=0&&!handled.has(ci)&&!handled.has(wi)){
+if(ci>=0&&wi>=0&&!handled.has(ci)&&!handled.has(wi)){
 const nm=levelIdiom(clauses[wi].trim())
 .match(/^if (\d+) or more cards are put into arsenals this way/i);
 fx.ops.push(["eachArsPut"]);
-fx.conds.push({cond:"way:arsPut" +(+nm[1]),op:["ga"],instead:false,atkHero:false});
+fx.conds.push({cond:"way:arsPut"+(+nm[1]),op:["ga"],instead:false,atkHero:false});
 handled.add(ci);handled.add(wi);
 }
 }
@@ -6710,7 +6708,7 @@ const ladderBad=new Set();
 
 
 {
-for(let ci=0;ci < clauses.length;ci++){
+for(let ci=0;ci<clauses.length;ci++){
 if(handled.has(ci))continue;
 const lc=levelIdiom(clauses[ci].toLowerCase().trim()).replace(/\.$/,"");
 const hm=lc.match(/^(?:when this attacks, )?if ([^,]+), (.+)$/);
@@ -6723,13 +6721,13 @@ if(!/,\s*\d+ or more,/.test(tail))continue;
 if(!/\b\d+\b/.test(head))continue;
 const parts=tail.split(/,\s*(\d+) or more,\s*/);
 const rungs=[[head,parts[0]]];
-for(let k=1;k < parts.length;k +=2)
-rungs.push([head.replace(/\b\d+\b/,parts[k]),parts[k + 1]]);
+for(let k=1;k<parts.length;k+=2)
+rungs.push([head.replace(/\b\d+\b/,parts[k]),parts[k+1]]);
 const got=[];
-let ok=rungs.length > 1;
+let ok=rungs.length>1;
 for(const[cnd,pay]of rungs){
-const r=pay==null?null:classifyClause("if " + cnd + ", " + pay);
-if(!r||r.status !=="run"||!r.cond||!(r.ops||[]).length){ok=false;break;}
+const r=pay==null?null:classifyClause("if "+cnd+", "+pay);
+if(!r||r.status!=="run"||!r.cond||!(r.ops||[]).length){ok=false;break;}
 for(const op of r.ops)got.push({cond:r.cond,op,instead:!!r.instead,atkHero:!!r.atkHero});
 }
 
@@ -6791,8 +6789,8 @@ handled.add(ci);
 {
 const hi=clauses.findIndex(c=>
 /^your next attack this turn gets go again\.?$/i.test(levelIdiom(c.trim())));
-if(hi >=0&&!handled.has(hi)){
-for(let ri=0;ri < clauses.length;ri++){
+if(hi>=0&&!handled.has(hi)){
+for(let ri=0;ri<clauses.length;ri++){
 if(ri===hi||handled.has(ri))continue;
 const rm=levelIdiom(clauses[ri].toLowerCase().trim())
 .match(/^if it is (red|yellow|blue), it (?:gets|gains) \+(\d+)\{p\}\.?$/);
@@ -6856,8 +6854,8 @@ break;
 const hi=clauses.findIndex(c=>
 /^prevent the next \d+ damage that would be dealt to target hero this turn/i
 .test(levelIdiom(c.trim())));
-if(hi >=0&&!handled.has(hi)){
-for(let ri=0;ri < clauses.length;ri++){
+if(hi>=0&&!handled.has(hi)){
+for(let ri=0;ri<clauses.length;ri++){
 if(ri===hi||handled.has(ri))continue;
 const rm=levelIdiom(clauses[ri].toLowerCase().trim())
 .match(/^if they have less \{h\} than each other hero, they may gain (\d+)\s*\{h\}\.?$/);
@@ -6918,7 +6916,7 @@ break;
 
 
 const HEAD= /^if you have the same \{h\} as (?:a|another) hero, it also counts as (.+?)\.?$/;
-for(let ri=0;ri < clauses.length;ri++){
+for(let ri=0;ri<clauses.length;ri++){
 if(handled.has(ri))continue;
 const m=levelIdiom(clauses[ri].toLowerCase().trim()).match(HEAD);
 if(!m)continue;
@@ -6949,29 +6947,29 @@ break;
 
 
 {
-const strip=c=> levelIdiom(String(c).toLowerCase().trim())
+const strip=c=>levelIdiom(String(c).toLowerCase().trim())
 .replace(/^(?:once per turn )?attack reaction\s*[-—]\s*[^:]*:\s*/i,"")
 .replace(/\.$/,"").trim();
 let hi=-1,hm=null;
-for(let i=0;i < clauses.length&&hi < 0;i++){
+for(let i=0;i<clauses.length&&hi<0;i++){
 if(handled.has(i))continue;
 const m0=strip(clauses[i]).match(JAB_HEAD);
 if(m0){hi=i;hm=m0;}
 }
-if(hi >=0){
+if(hi>=0){
 const sub=hm[1].trim(),filt=optFilter(sub);
 let hit=-1,kill=-1;
-for(let i=0;i < clauses.length;i++){
+for(let i=0;i<clauses.length;i++){
 if(i===hi||handled.has(i))continue;
 const c0=strip(clauses[i]);
 const mh=c0.match(JAB_HIT),mk=c0.match(JAB_KILL);
 
 
 
-if(hit < 0&&mh&&mh[1].trim()===sub)hit=i;
-else if(kill < 0&&mk&&mk[1].trim()===sub)kill=i;
+if(hit<0&&mh&&mh[1].trim()===sub)hit=i;
+else if(kill<0&&mk&&mk[1].trim()===sub)kill=i;
 }
-if(filt&&hit >=0&&kill >=0){
+if(filt&&hit>=0&&kill>=0){
 fx.daggerJab={sub,amt:+hm[2],filter:filt};
 handled.add(hit);handled.add(kill);
 }
@@ -7005,11 +7003,11 @@ if(r.unpreventable)fx.unpreventable=true;
 if(r.fromBan)fx.fromBan=true;
 
 
-if(r.firstAtk)fx.firstAtk=(fx.firstAtk||0)+ r.firstAtk;
+if(r.firstAtk)fx.firstAtk=(fx.firstAtk||0)+r.firstAtk;
 
 if(r.firstLoseKw)fx.firstLoseKw=[...(fx.firstLoseKw||[]),r.firstLoseKw];
 if(r.firstPlayBuff)fx.firstPlayBuff=[...(fx.firstPlayBuff||[]),r.firstPlayBuff];
-if(r.defAtkPow)fx.defAtkPow=(fx.defAtkPow||0)+ r.defAtkPow;
+if(r.defAtkPow)fx.defAtkPow=(fx.defAtkPow||0)+r.defAtkPow;
 
 
 
@@ -7062,13 +7060,13 @@ fx.clauses.push({t:raw,st:r.status});
 
 
 if(modal&& /^-\s/.test(raw)){
-const pump=(r.ops||[]).find(op=> op[0]==="self");
+const pump=(r.ops||[]).find(op=>op[0]==="self");
 fx.modes=[...(fx.modes||[]),{
 label:raw.replace(/^-\s*/,"").replace(/\.$/,""),
 self:pump?pump[1]:0,
 q:pump?(pump[2]||null):null,
 riderOnHit:r.riderOnHit||null,
-ops:(r.ops||[]).filter(op=> op[0]!=="self")
+ops:(r.ops||[]).filter(op=>op[0]!=="self")
 }];
 return;
 }
@@ -7206,7 +7204,7 @@ r.alsoDef?{alsoDef:true}:{}));
 
 
 
-else if(r.onDef&&((card.ty||[]).length?(card.ty||[]).some(t=> t==="Block"||t==="Equipment")
+else if(r.onDef&&((card.ty||[]).length?(card.ty||[]).some(t=>t==="Block"||t==="Equipment")
 : /\b(?:block|equipment)\b/.test(tt))){
 fx.onDef=[...(fx.onDef||[]),op];return;}
 else if(r.atkHero){fx.onAtkHero.push(op);return;}
@@ -7276,7 +7274,7 @@ else fx.onAtkHero.push(rop);
 
 
 
-const op=(fx.ops||[]).find(o=> o[0]==="buffNext");
+const op=(fx.ops||[]).find(o=>o[0]==="buffNext");
 
 
 
@@ -7291,7 +7289,7 @@ const op=(fx.ops||[]).find(o=> o[0]==="buffNext");
 
 
 
-if(op)for(let ri=0;ri <(fx.clauses||[]).length;ri++){
+if(op)for(let ri=0;ri<(fx.clauses||[]).length;ri++){
 if(!/^if it is fused, it (?:gets|gains) go again\.?$/i
 .test(levelIdiom(String(fx.clauses[ri].t||"").toLowerCase().trim())))continue;
 op[3]=Object.assign({},op[3]||{},{gaIf:"fused"});
@@ -7319,16 +7317,16 @@ break;
 
 
 {
-const bop=[...(fx.onHitHero||[]),...(fx.onHit||[])].find(o=> o[0]==="foeBanishTop"&&!o[2]);
-if(bop)for(let ri=0;ri <(fx.clauses||[]).length;ri++){
+const bop=[...(fx.onHitHero||[]),...(fx.onHit||[])].find(o=>o[0]==="foeBanishTop"&&!o[2]);
+if(bop)for(let ri=0;ri<(fx.clauses||[]).length;ri++){
 const bm=levelIdiom(String(fx.clauses[ri].t||"").toLowerCase().trim().replace(/\.$/,""))
 .match(/^whenever this banishes an? (red|yellow|blue) card, (.+)$/);
 if(!bm)continue;
 const pay=classifyClause(bm[2]);
 
 
-if(!pay||pay.status !=="run"||!(pay.ops||[]).length
-||Object.keys(pay).some(k=> k !=="status"&&k !=="ops"))break;
+if(!pay||pay.status!=="run"||!(pay.ops||[]).length
+||Object.keys(pay).some(k=>k!=="status"&&k!=="ops"))break;
 bop[2]={pitch:COLOR_PITCH[bm[1]],word:bm[1],ops:pay.ops};
 fx.clauses[ri].st="run";
 break;
@@ -7356,22 +7354,22 @@ break;
 {
 const bi=(fx.clauses||[]).findIndex(c=>
 /^banish the top card of your deck\.?$/i.test(String(c.t||"").trim()));
-const bop=bi >=0?(fx.ops||[]).find(o=> o[0]==="banTop"&&!o[2]):null;
+const bop=bi>=0?(fx.ops||[]).find(o=>o[0]==="banTop"&&!o[2]):null;
 if(bop){
-const nx=fx.clauses[bi + 1];
+const nx=fx.clauses[bi+1];
 const bm=nx?levelIdiom(String(nx.t||"").toLowerCase().trim().replace(/\.$/,""))
 .match(/^if it is (red|yellow|blue), (.+)$/):null;
 if(bm&&nx.st==="skip"){
 const pay=classifyClause(bm[2]);
 if(pay&&pay.status==="run"&&(pay.ops||[]).length
-&&!Object.keys(pay).some(k=> k !=="status"&&k !=="ops")){
+&&!Object.keys(pay).some(k=>k!=="status"&&k!=="ops")){
 bop[2]={pitch:COLOR_PITCH[bm[1]],word:bm[1],ops:pay.ops};
 nx.st="run";
 }
 }
-const oi=fx.ops.findIndex(o=> o[0]==="opt"&&typeof o[1]==="number"&&!o[2]);
+const oi=fx.ops.findIndex(o=>o[0]==="opt"&&typeof o[1]==="number"&&!o[2]);
 const at=fx.ops.indexOf(bop);
-if(oi >=0&&oi < at){
+if(oi>=0&&oi<at){
 fx.ops[oi]=[fx.ops[oi][0],fx.ops[oi][1],{then:[bop]}];
 fx.ops.splice(at,1);
 }
@@ -7413,14 +7411,14 @@ fx.ops.splice(at,1);
 
 
 
-if(fx.selfQ&&(fx.clauses||[]).length > 1){
-for(let ci=1;ci < fx.clauses.length;ci++){
+if(fx.selfQ&&(fx.clauses||[]).length>1){
+for(let ci=1;ci<fx.clauses.length;ci++){
 const raw2=String((fx.clauses[ci]||{}).t||"");
 const km=levelIdiom(raw2.toLowerCase().trim())
 .match(/^if it has ([a-z ]+?), it (?:gets|gains) (.+?)\.?$/);
 if(!km)continue;
 const kw=km[1].trim();
-if(!new RegExp("^(?:" + KW_VOCAB_SRC + ")$").test(kw))continue;
+if(!new RegExp("^(?:"+KW_VOCAB_SRC+")$").test(kw))continue;
 
 
 
@@ -7430,7 +7428,7 @@ if(!new RegExp("^(?:" + KW_VOCAB_SRC + ")$").test(kw))continue;
 
 
 
-const pay=classifyClause("it gets " + km[2]);
+const pay=classifyClause("it gets "+km[2]);
 if(!pay)continue;
 const q=Object.assign({},fx.selfQ,{kw});
 let took=false;
@@ -7472,10 +7470,10 @@ if(took)fx.clauses[ci].st="run";
 
 
 {
-const gi=fx.ops.findIndex(o=> o[0]==="instantNext");
-if(gi >=0){
-const ai=fx.ops.findIndex(o=> o[0]==="amp");
-if(ai >=0){
+const gi=fx.ops.findIndex(o=>o[0]==="instantNext");
+if(gi>=0){
+const ai=fx.ops.findIndex(o=>o[0]==="amp");
+if(ai>=0){
 
 
 
@@ -7514,14 +7512,14 @@ fx.ops.splice(ai,1);
 
 
 {
-const wi=fx.ops.findIndex(o=> o[0]==="ward");
-if(wi >=0){
-for(let k=0;k < clauses.length;k++){
+const wi=fx.ops.findIndex(o=>o[0]==="ward");
+if(wi>=0){
+for(let k=0;k<clauses.length;k++){
 if(handled.has(k))continue;
 const pm=clauses[k].match(/^if you prevent damage this way, (.+)$/i);
 if(!pm)continue;
 const sub=classifyClause(pm[1]);
-if(!sub||sub.status !=="run"||!sub.ops||!sub.ops.length||sub.cond)continue;
+if(!sub||sub.status!=="run"||!sub.ops||!sub.ops.length||sub.cond)continue;
 
 
 
@@ -7556,9 +7554,9 @@ break;
 
 
 {
-const ci=fx.ops.findIndex(o=> o[0]==="ctrPut"&&o[1]&&o[1].wipeEnd);
-if(ci >=0){
-for(let k=0;k < clauses.length;k++){
+const ci=fx.ops.findIndex(o=>o[0]==="ctrPut"&&o[1]&&o[1].wipeEnd);
+if(ci>=0){
+for(let k=0;k<clauses.length;k++){
 if(handled.has(k))continue;
 const rm=clauses[k].match(
 /^if it has (\d+) or more \+1\{p\} counters?, (.+)$/i);
@@ -7566,7 +7564,7 @@ if(!rm)continue;
 const sub=classifyClause(rm[2]);
 
 
-if(!sub||sub.status !=="run"||!sub.ops||!sub.ops.length||sub.cond)continue;
+if(!sub||sub.status!=="run"||!sub.ops||!sub.ops.length||sub.cond)continue;
 fx.ops[ci]=["ctrPut",Object.assign({},fx.ops[ci][1],
 {then:{min:+rm[1],ops:sub.ops}})];
 
@@ -7597,10 +7595,10 @@ break;
 
 
 {
-const ui=fx.ops.findIndex(o=> o[0]==="untapAlly");
-if(ui >=0){
-const di=fx.ops.findIndex(o=> o[0]==="selfDestruct"&&o[1]==="end");
-if(di >=0){
+const ui=fx.ops.findIndex(o=>o[0]==="untapAlly");
+if(ui>=0){
+const di=fx.ops.findIndex(o=>o[0]==="selfDestruct"&&o[1]==="end");
+if(di>=0){
 fx.ops[ui]=["untapAlly",fx.ops[ui][1],{sd:"end"}];
 fx.ops.splice(di,1);
 }
@@ -7630,7 +7628,7 @@ fx.ops.splice(di,1);
 
 
 fx.clauses.forEach(cl=>{
-if(cl.st !=="run")return;
+if(cl.st!=="run")return;
 const low=levelIdiom(clean(cl.t).toLowerCase().replace(/\.$/,"").replace(/^-\s*/,""));
 const q=quotedText(low);
 if(q==null||quotedOnHit(low)||quotedStatic(low)||quotedAtkHero(low))return;
@@ -7647,7 +7645,7 @@ if(q==null||quotedOnHit(low)||quotedStatic(low)||quotedAtkHero(low))return;
 if(fx.auraWeapon&& /are weapons with (?:\d+ )?base/.test(low))return;
 
 if(/^when the combat chain closes, destroy this\.?$/.test(q)
-&&[fx.payCost,fx.optCost].some(x=> x&&(x.ops||[]).some(o=> o[0]==="breakAtClose")))return;
+&&[fx.payCost,fx.optCost].some(x=>x&&(x.ops||[]).some(o=>o[0]==="breakAtClose")))return;
 fx.quotedUnread=[...(fx.quotedUnread||[]),q];
 });
 applyOverride(card,fx);
@@ -7798,13 +7796,13 @@ if(/can'?t be defended by equipment/.test(tl))fx.noEquipDefend=true;
 
 let ag;
 const ACT_ONLY="activate this(?: ability)? only ";
-const A=re=> new RegExp(ACT_ONLY + re);
+const A=re=>new RegExp(ACT_ONLY+re);
 const YOUVE="you'?(?:ve| have) ";
-if(ag=tl.match(A("if " + YOUVE + "attacked with a ([a-z' -]+) this turn")))
+if(ag=tl.match(A("if "+YOUVE+"attacked with a ([a-z' -]+) this turn")))
 fx.activateIf={kind:"atkNamed",name:ag[1].trim(),why:`you haven't attacked with a ${ag[1].trim()} this turn`};
-else if(ag=tl.match(A("if " + YOUVE + "hit (\\d+) or more times this combat chain")))
+else if(ag=tl.match(A("if "+YOUVE+"hit (\\d+) or more times this combat chain")))
 fx.activateIf={kind:"hits",n:+ag[1],why:`you haven't hit ${ag[1]} or more times on this chain`};
-else if(tl.match(A("if " + YOUVE + "boosted this turn")))
+else if(tl.match(A("if "+YOUVE+"boosted this turn")))
 fx.activateIf={kind:"boosted",why:"you haven't boosted this turn"};
 else if(ag=tl.match(A("if you control a card with (\\d+) or more \\{p\\}")))
 fx.activateIf={kind:"controlPow",n:+ag[1],why:`you control nothing with ${ag[1]} or more power`};
@@ -7820,15 +7818,15 @@ fx.activateIf={kind:"foeTurn",why:"it's your turn, not your opponent's"};
 
 
 
-else if(tl.match(A("if " + YOUVE + "played a card from (?:a|your) banished zone this turn")))
+else if(tl.match(A("if "+YOUVE+"played a card from (?:a|your) banished zone this turn")))
 fx.activateIf={kind:"banPlayed",why:"you haven't played a card from a banished zone this turn"};
-else if(ag=tl.match(A("if " + YOUVE + "played an? ([a-z' -]+) this turn")))
+else if(ag=tl.match(A("if "+YOUVE+"played an? ([a-z' -]+) this turn")))
 {
 
 
 
 const nm=ag[1].trim(),at=tl.indexOf(nm);
-const shown=at >=0?clean(card.tx||"").substr(at,nm.length):nm;
+const shown=at>=0?clean(card.tx||"").substr(at,nm.length):nm;
 fx.activateIf={kind:"playedNamed",name:nm,why:`you haven't played a ${shown} this turn`};
 }
 
@@ -7855,7 +7853,7 @@ fx.activateIf={kind:"auraOf",kw:ag[1],why:`you control no aura of ${ag[1]}`};
 
 else if(ag=tl.match(A("if you control an? ([a-z]+) attack\\b"))){
 const at=tl.indexOf(ag[1],tl.indexOf("only if you control"));
-const shown=at >=0?clean(card.tx||"").substr(at,ag[1].length):ag[1];
+const shown=at>=0?clean(card.tx||"").substr(at,ag[1].length):ag[1];
 fx.activateIf={kind:"ctrlAtkOf",cls:ag[1],why:`you control no ${shown} attack on the combat chain`};
 }
 
@@ -7919,15 +7917,15 @@ if(/\b(?:play|played)\b[^.]{0,20}\bthis\b[^.]{0,30}?\bfrom (?:your |the |its own
 
 
 {
-const ti=fx.clauses.findIndex(c=> ARS_TURN.test(c.t.trim()));
-if(ti >=0){
+const ti=fx.clauses.findIndex(c=>ARS_TURN.test(c.t.trim()));
+if(ti>=0){
 let grant=null,gi=-1;
 fx.clauses.forEach((c,i)=>{
 const g2=arsGrant(c.t);
 if(g2&&!grant){grant=g2;gi=i;}
 });
 fx.ops=[...fx.ops,["arsTurn",grant]];
-[ti,gi].forEach(i=>{if(i >=0&&fx.clauses[i].st==="skip")fx.clauses[i].st="run";});
+[ti,gi].forEach(i=>{if(i>=0&&fx.clauses[i].st==="skip")fx.clauses[i].st="run";});
 }
 }
 
@@ -7951,21 +7949,21 @@ fx.ops=[...fx.ops,["arsTurn",grant]];
 
 
 {
-const tm=fx.clauses.map(c=> c.t.toLowerCase().match(
+const tm=fx.clauses.map(c=>c.t.toLowerCase().match(
 /^whenever an? ([a-z]+) is put face.?up into your arsenal from your deck, you may pay ((?:\{r\})+)$/));
 const ti=tm.findIndex(Boolean);
-if(ti >=0){
+if(ti>=0){
 const ri=fx.clauses.findIndex(c=> /^if you do,/i.test(c.t));
-const rc=ri >=0?classifyClause(fx.clauses[ri].t.toLowerCase().replace(/^if you do,\s*/,"")):null;
+const rc=ri>=0?classifyClause(fx.clauses[ri].t.toLowerCase().replace(/^if you do,\s*/,"")):null;
 
 
 if(rc&&rc.status==="run"&&rc.ops&&rc.ops.length&&!rc.cond){
 fx.arsUpDeck={
 tt:tm[ti][1],
 pay:(tm[ti][2].match(/\{r\}/g)||[]).length,
-ops:rc.ops.map(op=> op[0]==="aim"?["aim",op[1],"arsenal"]:op)
+ops:rc.ops.map(op=>op[0]==="aim"?["aim",op[1],"arsenal"]:op)
 };
-[ti,ri].forEach(i=>{if(i >=0&&fx.clauses[i].st==="skip")fx.clauses[i].st="run";});
+[ti,ri].forEach(i=>{if(i>=0&&fx.clauses[i].st==="skip")fx.clauses[i].st="run";});
 }
 }
 }
@@ -8008,15 +8006,15 @@ ops:rc.ops.map(op=> op[0]==="aim"?["aim",op[1],"arsenal"]:op)
 const soulPut=t=> /^put (?:a|an|one) card from your hand into your (?:hero'?s? )?soul\.?$/i.test(t)
 ||(/:\s*put (?:a|an|one) card from your hand into your (?:hero'?s? )?soul\.?$/i.test(t)
 &&!!parseHeroPower(card.tx||"",true));
-const pi=fx.clauses.findIndex(c=> soulPut(clean(c.t)));
-if(pi >=0){
+const pi=fx.clauses.findIndex(c=>soulPut(clean(c.t)));
+if(pi>=0){
 const ri=fx.clauses.findIndex(c=>
 /^if it(?:'|\u2019)?s? (?:is )?[a-z]+, /i.test(clean(c.t)));
-const rm=ri >=0?clean(fx.clauses[ri].t)
+const rm=ri>=0?clean(fx.clauses[ri].t)
 .match(/^if it(?:'|\u2019)?s? (?:is )?([a-z]+),\s*(.+?)\.?$/i):null;
 const rc=rm?classifyClause(rm[2].toLowerCase()):null;
 if(rc&&rc.status==="run"&&rc.ops&&rc.ops.length&&!rc.cond&&!rc.onHit){
-const put=(fx.ops||[]).find(o=> o[0]==="pickPrompt"&&o[1]&&o[1].to==="soul");
+const put=(fx.ops||[]).find(o=>o[0]==="pickPrompt"&&o[1]&&o[1].to==="soul");
 
 
 
@@ -8049,9 +8047,9 @@ if(fx.clauses[ri].st==="skip")fx.clauses[ri].st="run";
 
 
 {
-const ci=fx.clauses.findIndex(c=> CYC_BOTTOM.test(c.t));
-const pi=fx.clauses.findIndex(c=> CYC_PUT.test(c.t));
-if(ci >=0&&pi >=0){
+const ci=fx.clauses.findIndex(c=>CYC_BOTTOM.test(c.t));
+const pi=fx.clauses.findIndex(c=>CYC_PUT.test(c.t));
+if(ci>=0&&pi>=0){
 
 
 
@@ -8067,7 +8065,7 @@ if(g2&&!grant){grant=g2;gi=i;}
 
 
 fx.ops=[...fx.ops,["arsCycle",grant]];
-[ci,pi,gi].forEach(i=>{if(i >=0&&fx.clauses[i].st==="skip")fx.clauses[i].st="run";});
+[ci,pi,gi].forEach(i=>{if(i>=0&&fx.clauses[i].st==="skip")fx.clauses[i].st="run";});
 }
 }
 const apm=tl.match(/you may put an? ([a-z ]+?) (?:card )?from your hand face.?up into your arsenal/)
@@ -8091,7 +8089,7 @@ fx.arsenalPut={filter:{tt:"arrow"}};
 
 
 
-const pc=fx.clauses.find(c=> c.st==="skip"&&ARS_PUT.test(c.t));
+const pc=fx.clauses.find(c=>c.st==="skip"&&ARS_PUT.test(c.t));
 if(pc)pc.st="run";
 
 
@@ -8118,7 +8116,7 @@ fx.arsenalPut.ops=rc.ops;
 
 
 
-const ic=fx.clauses.find(c=> c.st==="skip"&& /if you do/i.test(c.t));
+const ic=fx.clauses.find(c=>c.st==="skip"&& /if you do/i.test(c.t));
 if(ic)ic.st="run";
 }
 }
@@ -8252,13 +8250,13 @@ const sd=allowDestroy&& /\bdestroy\b/i.test(costStr);
 const ctrM=costStr.match(/^remove (x|\d+) ([a-z]+) counters? from /i);
 if(ctrM){
 const eff0=classifyClause(m[4]);
-if(!eff0||eff0.status !=="run")return null;
-const after0=t.slice(m.index + m[0].length);
+if(!eff0||eff0.status!=="run")return null;
+const after0=t.slice(m.index+m[0].length);
 return{cost:0,ga: /^\.?\s*go again/i.test(after0),sd:false,
 kind,
 ctr:{kind:ctrM[2].toLowerCase(),x: /^x$/i.test(ctrM[1])?"x":+ctrM[1]},
 eff:m[4].trim(),
-label:(m[1]?"once/turn: ":"")+ m[4].trim()};
+label:(m[1]?"once/turn: ":"")+m[4].trim()};
 }
 
 
@@ -8314,15 +8312,15 @@ if(soulM){
 
 if(/^attack\b/i.test(String(m[4]||"").trim()))return null;
 const eff1=classifyClause(m[4]);
-if(!eff1||eff1.status !=="run"||eff1.cond||eff1.onHit)return null;
-const after1=t.slice(m.index + m[0].length);
+if(!eff1||eff1.status!=="run"||eff1.cond||eff1.onHit)return null;
+const after1=t.slice(m.index+m[0].length);
 const nSoul={a:1,an:1,one:1,two:2,three:3}[soulM[2].toLowerCase()]||+soulM[2];
 const selfB=!!soulM[1];
 return{cost:pips,ga: /^\.?\s*go again/i.test(after1),sd:false,kind,
 soul:nSoul,selfBanish:selfB,eff:m[4].trim(),
-label:(m[1]?"once/turn: ":"")+(pips?"{r}".repeat(pips)+ ", ":"")+ "banish "
-+(selfB?"this and ":"")+ nSoul
-+ " from your soul: " + m[4].trim()};
+label:(m[1]?"once/turn: ":"")+(pips?"{r}".repeat(pips)+", ":"")+"banish "
++(selfB?"this and ":"")+nSoul
++" from your soul: "+m[4].trim()};
 }
 
 
@@ -8408,13 +8406,13 @@ const destM=costStr.match(/^(?:\{t\},? )?[Dd]estroy (this and )?(?:a|an|one) ([A
 if(destM&&destM[1]&&!allowDestroy)return null;
 if(destM){
 const eff2=classifyClause(m[4]);
-if(!eff2||eff2.status !=="run"||eff2.cond||eff2.onHit)return null;
-const after2=t.slice(m.index + m[0].length);
+if(!eff2||eff2.status!=="run"||eff2.cond||eff2.onHit)return null;
+const after2=t.slice(m.index+m[0].length);
 return{cost:0,ga: /^\.?\s*go again/i.test(after2),sd:!!destM[1],kind,
 destroyBoard:destM[2].trim(),eff:m[4].trim(),
-label:(m[1]?"once/turn: ":"")+ "destroy "
-+(destM[1]?"this and ":"")+ "a " + destM[2].trim()
-+ ": " + m[4].trim()};
+label:(m[1]?"once/turn: ":"")+"destroy "
++(destM[1]?"this and ":"")+"a "+destM[2].trim()
++": "+m[4].trim()};
 }
 
 
@@ -8445,11 +8443,11 @@ label:(m[1]?"once/turn: ":"")+ "destroy "
 const flipM=costStr.match(/^((?:\{r\})*)\s*,?\s*turn this face-?up$/i);
 if(flipM){
 const eff3=classifyClause(m[4]);
-if(!eff3||eff3.status !=="run"||eff3.cond||eff3.onHit)return null;
-const after3=t.slice(m.index + m[0].length);
+if(!eff3||eff3.status!=="run"||eff3.cond||eff3.onHit)return null;
+const after3=t.slice(m.index+m[0].length);
 return{cost:(flipM[1].match(/\{r\}/gi)||[]).length,ga: /^\.?\s*go again/i.test(after3),
 sd:false,kind,flipUp:true,eff:m[4].trim(),
-label:(m[1]?"once/turn: ":"")+ "turn face-up: " + m[4].trim()};
+label:(m[1]?"once/turn: ":"")+"turn face-up: "+m[4].trim()};
 }
 
 
@@ -8503,15 +8501,15 @@ if(kind==="attackRx"&& /^(?:this|it)\b/i.test((m[4]||"").trim()))return null;
 {
 const dcm=costStr.match(/^discard (an?|another) ([a-z][a-z -]*?)(, destroy this)?$/i);
 if(dcm&&(!dcm[3]||allowDestroy)){
-const filt=dcm[2]&&optFilter(dcm[1]+ " " + dcm[2]);
+const filt=dcm[2]&&optFilter(dcm[1]+" "+dcm[2]);
 if(!filt)return null;
 const eff2=classifyClause(m[4]);
-if(!eff2||eff2.status !=="run")return null;
-return{cost:0,ga: /^\.?\s*go again/i.test(t.slice(m.index + m[0].length)),
+if(!eff2||eff2.status!=="run")return null;
+return{cost:0,ga: /^\.?\s*go again/i.test(t.slice(m.index+m[0].length)),
 sd:!!dcm[3],kind,discardCost:{filter:filt,subject:dcm[2].trim()},
 eff:m[4].trim(),
-label:(m[1]?"once/turn: ":"")+ "discard " + dcm[2].trim()
-+(dcm[3]?", destroy this":"")+ ": " + m[4].trim()};
+label:(m[1]?"once/turn: ":"")+"discard "+dcm[2].trim()
++(dcm[3]?", destroy this":"")+": "+m[4].trim()};
 }
 }
 if(!sd&& /(discard|banish|remove|destroy|sacrifice|put |reveal|soul|life|\{h\})/i.test(costStr))return null;
@@ -8555,7 +8553,7 @@ const rsym=(costStr.match(/\{r\}/gi)||[]).length;
 
 
 const csym=(costStr.match(/\{c\}/gi)||[]).length;
-const cost=dm?+dm[1]:rsym + csym;
+const cost=dm?+dm[1]:rsym+csym;
 const eff=classifyClause(m[4]);
 
 
@@ -8570,8 +8568,8 @@ const eff=classifyClause(m[4]);
 
 const xsym=(costStr.match(/\{x\}/gi)||[]).length;
 const xPick=!!(eff&&eff.status==="run"
-&&(eff.ops||[]).some(o=> o[0]==="pickPrompt"&&o[1]&&o[1].xOf));
-if(!!xsym !==xPick)return null;
+&&(eff.ops||[]).some(o=>o[0]==="pickPrompt"&&o[1]&&o[1].xOf));
+if(!!xsym!==xPick)return null;
 
 
 
@@ -8625,15 +8623,15 @@ const _jabM=m[4].trim().match(JAB_HEAD);
 
 
 
-const ctrFill=!!(eff&&eff.status==="run"&&eff.ops.every(o=> o[0]==="ctrSrc"));
+const ctrFill=!!(eff&&eff.status==="run"&&eff.ops.every(o=>o[0]==="ctrSrc"));
 const arsPut=ARS_PUT.test(m[4])||CYC_BOTTOM.test(m[4].trim())||ARS_TURN.test(m[4].trim())
 ||!!(_jabM&&optFilter(_jabM[1].trim()))||ctrFill;
 if(!arsPut&&(!eff||eff.status!=="run"||eff.cond||eff.onHit))return null;
-const after=t.slice(m.index + m[0].length);
+const after=t.slice(m.index+m[0].length);
 const ga= /^\.?\s*go again/i.test(after);
 return Object.assign({cost,ga,sd:!!sd,kind,eff:m[4].trim(),
 label:(sd?"destroy: ":(m[1]?"once/turn: ":""))+m[4].trim()
-+(xsym?" [" + "X".repeat(xsym)+(cost?"+" + cost + "r":"")+ "]"
++(xsym?" ["+"X".repeat(xsym)+(cost?"+"+cost+"r":"")+"]"
 :cost?" ["+cost+(csym?"c":"r")+"]":"")+(ga?" · go again":"")},
 
 
@@ -8668,7 +8666,7 @@ if(!m)return null;
 const eff=classifyClause(m[3]);
 
 
-if(!eff||eff.status !=="run"||eff.cond||eff.onHit)return null;
+if(!eff||eff.status!=="run"||eff.cond||eff.onHit)return null;
 return{oncePerTurn:!!m[1],cost: /this/i.test(m[2])?"self":"card",
 kind:"instant",eff:m[3].trim(),ops:eff.ops};
 }
@@ -8690,7 +8688,7 @@ function boardRed(c,sd){
 const m=clean(c.tx||"").toLowerCase().match(/if you control (?:a|an) ([a-z' -]+), this costs \{r\} less to play/);
 if(!m||!sd||!sd.board)return 0;
 const want=norm(m[1]);
-return sd.board.some(b=> norm(((b&&b.card&&b.card.name)||""))===want)?1:0;
+return sd.board.some(b=>norm(((b&&b.card&&b.card.name)||""))===want)?1:0;
 }
 
 
@@ -8717,11 +8715,11 @@ return sd.board.some(b=> norm(((b&&b.card&&b.card.name)||""))===want)?1:0;
 
 
 
-const isRunechantCard=c=> !!c&&(norm(c.name)==="runechant"||fxParse(c).countsAs==="runechant");
-const isRunechant=b=> !!(b&&b.card&&isRunechantCard(b.card));
+const isRunechantCard=c=>!!c&&(norm(c.name)==="runechant"||fxParse(c).countsAs==="runechant");
+const isRunechant=b=>!!(b&&b.card&&isRunechantCard(b.card));
 const runeCount=sd=>(sd&&sd.board)?sd.board.filter(isRunechant).length:0;
 
-const isAura=b=> !!(b&&(b.kind==="aura"||(b.card&& /\baura\b/i.test(b.card.tt||""))));
+const isAura=b=>!!(b&&(b.kind==="aura"||(b.card&& /\baura\b/i.test(b.card.tt||""))));
 const auraCount=sd=>(sd&&sd.board)?sd.board.filter(isAura).length:0;
 
 
@@ -8755,7 +8753,7 @@ const auraCount=sd=>(sd&&sd.board)?sd.board.filter(isAura).length:0;
 
 const rCost=s=> /^\d+$/.test(String(s||""))?+s:(String(s||"").match(/\{r\}/g)||[]).length;
 
-const isFrostbite=b=> !!(b&&b.card&&norm(b.card.name)==="frostbite");
+const isFrostbite=b=>!!(b&&b.card&&norm(b.card.name)==="frostbite");
 
 
 
@@ -8767,7 +8765,7 @@ const frostCount=sd=>(sd&&sd.board)?sd.board.filter(isFrostbite).length:0;
 
 
 
-const isFrailty=b=> !!(b&&b.card&&norm(b.card.name)==="frailty");
+const isFrailty=b=>!!(b&&b.card&&norm(b.card.name)==="frailty");
 const frailtyCount=sd=>(sd&&sd.board)?sd.board.filter(isFrailty).length:0;
 
 
@@ -8823,8 +8821,8 @@ const CHI_TYPE="Chi";
 const PITCH_CEIL=3;
 let LEAN=0;
 function leanScope(fn){LEAN++;try{return fn();}finally{LEAN--;}}
-const leanPh=c=> LEAN > 0&&!!c&&c.hidden===true&& /^\?/.test(String(c.uid));
-const pitchOf=c=> leanPh(c)?PITCH_CEIL:((c&&c.pitch)||0);
+const leanPh=c=>LEAN>0&&!!c&&c.hidden===true&& /^\?/.test(String(c.uid));
+const pitchOf=c=>leanPh(c)?PITCH_CEIL:((c&&c.pitch)||0);
 
 
 
@@ -8835,11 +8833,11 @@ const pitchOf=c=> leanPh(c)?PITCH_CEIL:((c&&c.pitch)||0);
 
 
 
-const chiValue=c=> leanPh(c)?PITCH_CEIL:(c&&(c.ty||[]).indexOf(CHI_TYPE)>=0)?(c.pitch||0):0;
+const chiValue=c=>leanPh(c)?PITCH_CEIL:(c&&(c.ty||[]).indexOf(CHI_TYPE)>=0)?(c.pitch||0):0;
 
 
 
-const chiSum=cards=>(cards||[]).reduce((t,c)=> t + chiValue(c),0);
+const chiSum=cards=>(cards||[]).reduce((t,c)=>t+chiValue(c),0);
 
 
 
@@ -8847,7 +8845,7 @@ const chiSum=cards=>(cards||[]).reduce((t,c)=> t + chiValue(c),0);
 
 
 
-const chiFloating=sd=> !sd?0:Math.min(sd.res||0,chiSum(sd.pitch||[]));
+const chiFloating=sd=>!sd?0:Math.min(sd.res||0,chiSum(sd.pitch||[]));
 
 
 
@@ -8881,9 +8879,9 @@ const pitchExcessWhy=(sd,sel,need,chiCost)=>{
 sel=(sel||[]).filter(Boolean);
 if(!sel.length)return null;
 const res=(sd&&sd.res)||0,chi0=chiFloating(sd);
-const unmet=T=> res + T.reduce((t,c)=> t +((c&&c.pitch)||0),0)<(need||0)
-||((chiCost||0)> 0&&chi0 + chiSum(T)< chiCost);
-if(sel.some((_,i)=> unmet(sel.filter((__,j)=> j !==i))))return null;
+const unmet=T=>res+T.reduce((t,c)=>t+((c&&c.pitch)||0),0)<(need||0)
+||((chiCost||0)>0&&chi0+chiSum(T)<chiCost);
+if(sel.some((_,i)=>unmet(sel.filter((__,j)=>j!==i))))return null;
 return "that is more than the cost needs — a card is pitched only while the cost is unpaid, so take one back";
 };
 
@@ -8914,9 +8912,9 @@ return "that is more than the cost needs — a card is pitched only while the co
 
 
 
-const handFree=(sd,self)=> !sd?[]:(sd.hand||[])
-.filter(c=> c&&!(self&&c.uid===self.uid)&&(sd.blockH||[]).indexOf(c.uid)< 0);
-const isDeclaredDefender=(sd,uid)=> !!sd&&(sd.blockH||[]).indexOf(uid)>=0;
+const handFree=(sd,self)=>!sd?[]:(sd.hand||[])
+.filter(c=>c&&!(self&&c.uid===self.uid)&&(sd.blockH||[]).indexOf(c.uid)<0);
+const isDeclaredDefender=(sd,uid)=>!!sd&&(sd.blockH||[]).indexOf(uid)>=0;
 
 
 
@@ -8930,11 +8928,11 @@ const isDeclaredDefender=(sd,uid)=> !!sd&&(sd.blockH||[]).indexOf(uid)>=0;
 
 const rxDefenders=sd=>{
 const ls=(sd&&sd.blockRx)||[];
-return{all:ls.length,fromHand:ls.filter(l=> l&&l.from==="hand").length};
+return{all:ls.length,fromHand:ls.filter(l=>l&&l.from==="hand").length};
 };
-const payCeiling=(sd,self)=> handFree(sd,self)
-.reduce((t,c)=> t + pitchOf(c),0);
-const chiCeiling=(sd,self)=> !sd?0:chiFloating(sd)+ chiSum(handFree(sd,self));
+const payCeiling=(sd,self)=>handFree(sd,self)
+.reduce((t,c)=>t+pitchOf(c),0);
+const chiCeiling=(sd,self)=>!sd?0:chiFloating(sd)+chiSum(handFree(sd,self));
 
 
 
@@ -8974,15 +8972,15 @@ const chiCeiling=(sd,self)=> !sd?0:chiFloating(sd)+ chiSum(handFree(sd,self));
 const kwAmount=(c,kw)=>{
 const list=(c&&c.kw)||[];
 for(const raw of list){
-const m=String(raw).trim().match(new RegExp("^" + kw + "\\s*(\\d+|x)?$","i"));
+const m=String(raw).trim().match(new RegExp("^"+kw+"\\s*(\\d+|x)?$","i"));
 if(!m)continue;
 if(!m[1]||String(m[1]).toLowerCase()==="x")return null;
-return +m[1];
+return+m[1];
 }
 return 0;
 };
-const arcaneBarrier=c=> kwAmount(c,"arcane barrier");
-const spellvoid=c=> kwAmount(c,"spellvoid");
+const arcaneBarrier=c=>kwAmount(c,"arcane barrier");
+const spellvoid=c=>kwAmount(c,"spellvoid");
 
 
 
@@ -8990,7 +8988,7 @@ const spellvoid=c=> kwAmount(c,"spellvoid");
 const SPELLVOID_X= /^spellvoid x, where x is the number of chain links you control$/;
 function spellvoidX(c){
 if(!c||kwAmount(c,"spellvoid")!==null)return false;
-return String(c.tx||"").split(/\n+/).some(l=> SPELLVOID_X.test(clean(l).toLowerCase().replace(/\.\s*$/,"")));
+return String(c.tx||"").split(/\n+/).some(l=>SPELLVOID_X.test(clean(l).toLowerCase().replace(/\.\s*$/,"")));
 }
 
 
@@ -9003,7 +9001,7 @@ if(!g)return 0;
 const p=g.pend;
 const mine=p?(p.by==null?g.turnPlayer===seat:p.by===seat):g.turnPlayer===seat;
 if(!mine)return 0;
-return(g.chain||[]).filter(l=> l&&l.kind==="atk").length +(p?1:0);
+return(g.chain||[]).filter(l=>l&&l.kind==="atk").length+(p?1:0);
 }
 
 
@@ -9032,7 +9030,7 @@ if(sv)out.push({uid:p.uid,name:p.name,kind:"spellvoid",amount:sv,cost:0});
 }
 
 
-return out.sort((a,b)=> b.amount - a.amount||String(a.uid).localeCompare(String(b.uid)));
+return out.sort((a,b)=>b.amount-a.amount||String(a.uid).localeCompare(String(b.uid)));
 }
 
 
@@ -9054,8 +9052,8 @@ return out.sort((a,b)=> b.amount - a.amount||String(a.uid).localeCompare(String(
 
 const arsCap=sd=>(sd&&sd.arsCap)||1;
 const arsCount=sd=>(sd&&sd.arsenal)?1:0;
-const arsFree=sd=> arsCap(sd)- arsCount(sd);
-const arsEmpty=sd=> arsCount(sd)===0;
+const arsFree=sd=>arsCap(sd)-arsCount(sd);
+const arsEmpty=sd=>arsCount(sd)===0;
 
 
 
@@ -9077,8 +9075,8 @@ const arsEmpty=sd=> arsCount(sd)===0;
 
 function nextTurnTax(sd){
 return((sd&&sd.nextTurn)||[])
-.filter(e=> e&&e.ready&&!e.spent&&e.kind==="firstActionTax")
-.reduce((a,e)=> a +(e.amt||0),0);
+.filter(e=>e&&e.ready&&!e.spent&&e.kind==="firstActionTax")
+.reduce((a,e)=>a+(e.amt||0),0);
 }
 
 
@@ -9086,7 +9084,7 @@ return((sd&&sd.nextTurn)||[])
 
 function nextTurnHas(sd,kind){
 return((sd&&sd.nextTurn)||[])
-.some(e=> e&&e.ready&&!e.spent&&e.kind===kind);
+.some(e=>e&&e.ready&&!e.spent&&e.kind===kind);
 }
 
 
@@ -9111,21 +9109,21 @@ if(!card)return null;
 
 
 
-if(from==="banish"&&((sd&&sd.nextTurn)||[]).some(e=> e&&!e.spent&&e.kind==="noBanPlay"))
+if(from==="banish"&&((sd&&sd.nextTurn)||[]).some(e=>e&&!e.spent&&e.kind==="noBanPlay"))
 return "cards can't be played from the banished zone until the end of this hero's next turn";
 if(!isAtkActionCard(card))return null;
 for(const e of((sd&&sd.nextTurn)||[])){
-if(!e||!e.ready||e.spent||e.kind !=="noSmallAtk")continue;
+if(!e||!e.ready||e.spent||e.kind!=="noSmallAtk")continue;
 if((card.power||0)<=(e.amt||0))
 return "the crush still holds — attack action cards with "
-+ e.amt + " or less base power can't be played this phase";
++e.amt+" or less base power can't be played this phase";
 }
 return null;
 }
 function nextTurnDebuff(sd,kind){
 return((sd&&sd.nextTurn)||[])
-.filter(e=> e&&e.ready&&!e.spent&&e.kind===kind)
-.reduce((a,e)=> a +(e.amt||0),0);
+.filter(e=>e&&e.ready&&!e.spent&&e.kind===kind)
+.reduce((a,e)=>a+(e.amt||0),0);
 }
 
 
@@ -9171,7 +9169,7 @@ return null;
 }
 
 function costOffFor(c,sd){
-const e=((sd&&sd.costOff)||[]).find(x=> x&&qualMatches(x.q,c));
+const e=((sd&&sd.costOff)||[]).find(x=>x&&qualMatches(x.q,c));
 return e?(e.amt||0):0;
 }
 
@@ -9238,7 +9236,7 @@ return /^\d+$/.test(m[1])?+m[1]:(m[1].match(/\{r\}/g)||[]).length;
 
 function isActivation(c,route){
 if(route==="ally"||route==="aura"||route==="handAbility")return true;
-return !!c&&(/\b(?:Hero|Equipment|Arena) Ability$/.test(c.tt||"")
+return!!c&&(/\b(?:Hero|Equipment|Arena) Ability$/.test(c.tt||"")
 ||(c.ty||[]).indexOf("Weapon")>=0);
 }
 
@@ -9252,10 +9250,10 @@ if(route==="ally"||route==="aura")return true;
 
 if(route==="handAbility"){
 const ha=c&&fxParse(c).handAbility;
-return !!ha&&ha.kind !=="instant";
+return!!ha&&ha.kind!=="instant";
 }
 if(!c)return false;
-if(isActivation(c))return !c._instant&&!c._attackRx;
+if(isActivation(c))return!c._instant&&!c._attackRx;
 return(c.ty||[]).indexOf("Action")>=0;
 }
 
@@ -9294,7 +9292,7 @@ o=o||{};
 const stamp=(c&&c._banCostOff)||0;
 
 const mk=o.foeMarked?markRed(c):0;
-const dyn=((c&&c._dracDiscount)?c._dracDiscount *(o.dracLinks||0):0)+ stamp + mk;
+const dyn=((c&&c._dracDiscount)?c._dracDiscount*(o.dracLinks||0):0)+stamp+mk;
 
 
 
@@ -9310,7 +9308,7 @@ const dyn=((c&&c._dracDiscount)?c._dracDiscount *(o.dracLinks||0):0)+ stamp + mk
 
 const xPart=(c&&(c.cx||c._xPips))?(c.cx||c._xPips)*(o.x||0):0;
 return Math.max(0,(c.cost||0)+xPart-runeRed(c)*runeCount(sd)-boardRed(c,sd)-costOffFor(c,sd)-dyn)
-+ costTaxes(c,sd,o);
++costTaxes(c,sd,o);
 }
 
 
@@ -9345,7 +9343,7 @@ costTax:+(g.costTax||0),
 
 
 x:+(g._x||0),
-foeMarked:!!(g.pend&&(((g.sides||[])[1 - i])||{}).marked)};
+foeMarked:!!(g.pend&&(((g.sides||[])[1-i])||{}).marked)};
 }
 
 
@@ -9356,7 +9354,7 @@ foeMarked:!!(g.pend&&(((g.sides||[])[1 - i])||{}).marked)};
 
 
 function dracLinks(chain,seat){
-return(chain||[]).filter(l=> l&&l.drac&&l.kind==="atk"
+return(chain||[]).filter(l=>l&&l.drac&&l.kind==="atk"
 &&(seat==null||l.by==null||l.by===seat)).length;
 }
 
@@ -9377,13 +9375,13 @@ return(chain||[]).filter(l=> l&&l.drac&&l.kind==="atk"
 
 
 
-const dracNow=(card,sd)=> !!card&&(/draconic/i.test(card.tt||"")||!!card._drac
+const dracNow=(card,sd)=>!!card&&(/draconic/i.test(card.tt||"")||!!card._drac
 ||!!(sd&&(sd.dracNext||sd.dracChain)));
 function dracLinksNow(g,seat){
 g=g||{};
 const p=g.pend;
 const open=!!(p&&p.card&&!p.linked&&(seat==null||p.by==null||p.by===seat)
-&&dracNow(p.card,(g.sides||[])[p.by !=null?p.by:(g.actor||0)]));
+&&dracNow(p.card,(g.sides||[])[p.by!=null?p.by:(g.actor||0)]));
 return dracLinks(g.chain,seat)+(open?1:0);
 }
 
@@ -9409,7 +9407,7 @@ return dracLinks(g.chain,seat)+(open?1:0);
 
 
 function chainHits(chain){
-return(chain||[]).filter(l=> l&&l.kind==="atk"&&(l.dmg||0)> 0).length;
+return(chain||[]).filter(l=>l&&l.kind==="atk"&&(l.dmg||0)>0).length;
 }
 function weaponCost(tx){
 
@@ -9518,7 +9516,7 @@ function allyAttack(c){
 if(!c)return null;
 const wc=weaponCost(c.tx||"");
 if(!wc)return null;
-if(!(c.power !=null&&c.power !==""&&+c.power > 0))return null;
+if(!(c.power!=null&&c.power!==""&&+c.power>0))return null;
 return{cost:wc.cost,taps:wc.taps,oncePerTurn:wc.oncePerTurn,ga:attackLineGa(c)};
 }
 
@@ -9592,7 +9590,7 @@ ga: /:\s*attack\.?\s*go again\b/.test(m[1])};
 
 function wardValue(c){
 if(!c)return 0;
-const line=String(c.tx||"").split(/\n+/).map(l=> clean(l).trim().toLowerCase())
+const line=String(c.tx||"").split(/\n+/).map(l=>clean(l).trim().toLowerCase())
 .find(l=> /^ward\s+\d+$/.test(l));
 return line?+line.split(/\s+/)[1]:0;
 }
@@ -9636,26 +9634,26 @@ const out=[];
 for(const b of(sd.board||[])){
 if(!b||!b.card)continue;
 const w=wardValue(b.card);
-if(w > 0)out.push({where:"board",uid:b.uid,card:b.card,ward:w,ent:b});
+if(w>0)out.push({where:"board",uid:b.uid,card:b.card,ward:w,ent:b});
 }
 for(const gp of(sd.gear||[])){
 if(!abilitiesLive(gp))continue;
 const w=wardValue(gp);
-if(w > 0)out.push({where:"gear",uid:gp.uid,card:gp,ward:w,ent:gp});
+if(w>0)out.push({where:"gear",uid:gp.uid,card:gp,ward:w,ent:gp});
 }
-const zone=x=> x.where==="board"?0:1;
-const held=x=> Object.values((sd.counters||{})[x.uid]||{}).reduce((n,v)=> n +(typeof v==="number"?v:0),0);
+const zone=x=>x.where==="board"?0:1;
+const held=x=>Object.values((sd.counters||{})[x.uid]||{}).reduce((n,v)=>n+(typeof v==="number"?v:0),0);
 return out.sort((a,b)=>
-a.ward - b.ward||zone(a)- zone(b)||held(a)- held(b)
-||(String(a.uid)< String(b.uid)?-1:String(a.uid)> String(b.uid)?1:0));
+a.ward-b.ward||zone(a)-zone(b)||held(a)-held(b)
+||(String(a.uid)<String(b.uid)?-1:String(a.uid)>String(b.uid)?1:0));
 }
 
 
 
 function wardDefault(bearers,left){
 if(!bearers||!bearers.length)return null;
-const most=bearers[bearers.length - 1].ward;
-return bearers.find(x=> x.ward >=left)||bearers.find(x=> x.ward===most);
+const most=bearers[bearers.length-1].ward;
+return bearers.find(x=>x.ward>=left)||bearers.find(x=>x.ward===most);
 }
 
 
@@ -9664,19 +9662,19 @@ return bearers.find(x=> x.ward >=left)||bearers.find(x=> x.ward===most);
 
 
 function wardAsk(sd,left,only){
-if(!sd||!(left > 0))return null;
+if(!sd||!(left>0))return null;
 const ok=only?new Set(only.map(String)):null;
-const list=wardBearers(sd).filter(x=> !ok||ok.has(String(x.uid)));
-if(list.length < 2||list.reduce((a,x)=> a + x.ward,0)<=left)return null;
+const list=wardBearers(sd).filter(x=>!ok||ok.has(String(x.uid)));
+if(list.length<2||list.reduce((a,x)=>a+x.ward,0)<=left)return null;
 const used=sd.weaponUsed||{},ctr=x=>(sd.counters||{})[x.uid]||{};
-const face=x=>[x.where,x.card.name,x.ward,!!x.ent.spent,x.ent.susp||0,!!used["aura" + x.uid],
-Object.keys(ctr(x)).filter(k=> ctr(x)[k]).sort().map(k=> k + ":" + ctr(x)[k]).join(",")].join("|");
+const face=x=>[x.where,x.card.name,x.ward,!!x.ent.spent,x.ent.susp||0,!!used["aura"+x.uid],
+Object.keys(ctr(x)).filter(k=>ctr(x)[k]).sort().map(k=>k+":"+ctr(x)[k]).join(",")].join("|");
 const kinds=new Map();
 for(const x of list)kinds.set(face(x),[...(kinds.get(face(x))||[]),x]);
-if(kinds.size < 2)return null;
+if(kinds.size<2)return null;
 const first=wardDefault(list,left);
 const shown=[...kinds.values()].map(k=>({...k[0],ctr:ctr(k[0]),same:k.length}));
-return[...shown.filter(x=> x.uid===first.uid),...shown.filter(x=> x.uid !==first.uid)];
+return[...shown.filter(x=>x.uid===first.uid),...shown.filter(x=>x.uid!==first.uid)];
 }
 
 
@@ -9693,8 +9691,8 @@ return[...shown.filter(x=> x.uid===first.uid),...shown.filter(x=> x.uid !==first
 function wardTotal(sd){
 if(!sd)return 0;
 
-return(sd.ward||0)+(sd.wardNext||[]).reduce((a,x)=> a +((x&&x.n)||0),0)
-+ wardBearers(sd).reduce((a,x)=> a + x.ward,0);
+return(sd.ward||0)+(sd.wardNext||[]).reduce((a,x)=>a+((x&&x.n)||0),0)
++wardBearers(sd).reduce((a,x)=>a+x.ward,0);
 }
 
 
@@ -9718,16 +9716,16 @@ function auraAttackOf(card,sd,o){
 o=o||{};
 if(!card||!sd)return null;
 const w=wardValue(card);
-if(o.yourTurn !==true)return null;
+if(o.yourTurn!==true)return null;
 
 
 
 
 
-const tys=(card.ty||[]).map(x=> String(x).toLowerCase());
+const tys=(card.ty||[]).map(x=>String(x).toLowerCase());
 const g=(sd.gear||[])
-.map(x=> abilitiesLive(x)?auraWeaponGrant(x):null)
-.find(gr=> gr&&(gr.cls?(tys.indexOf("aura")>=0&&tys.indexOf(gr.cls)>=0):w > 0));
+.map(x=>abilitiesLive(x)?auraWeaponGrant(x):null)
+.find(gr=>gr&&(gr.cls?(tys.indexOf("aura")>=0&&tys.indexOf(gr.cls)>=0):w>0));
 if(!g)return null;
 
 
@@ -9745,10 +9743,10 @@ const d=o.discount;
 if(d&&d.amt&&d.name
 &&String(card.name||"").toLowerCase()===String(d.name).toLowerCase()
 &&!((sd.hist||{}).auraAtkNames||[])
-.some(n=> String(n).toLowerCase()===String(d.name).toLowerCase()))
-cost=Math.max(0,cost - d.amt);
+.some(n=>String(n).toLowerCase()===String(d.name).toLowerCase()))
+cost=Math.max(0,cost-d.amt);
 return{cost,taps:g.taps,oncePerTurn:g.oncePerTurn,
-power:g.basePow !=null?g.basePow:w,gaWithCounters:!!g.gaWithCounters,ga:!!g.ga};
+power:g.basePow!=null?g.basePow:w,gaWithCounters:!!g.gaWithCounters,ga:!!g.ga};
 }
 
 
@@ -9812,7 +9810,7 @@ function tapsToActivate(tx){
 
 
 
-const line=String(tx||"").split(/\n+/).map(l=> clean(l))
+const line=String(tx||"").split(/\n+/).map(l=>clean(l))
 .find(l=> /^(?:once per turn )?(?:action|instant)\s*[-—]/i.test(l))||"";
 const cost=(line.split(":")[0]||"");
 return /\{t\}/i.test(cost);
@@ -9836,7 +9834,7 @@ function instantAbilityReady(gr,sd){
 if(!gr||!gr.pow||gr.destroyed)return false;
 if(!gr.powCard||!gr.powCard._instant)return false;
 const used=(sd&&sd.weaponUsed)||{};
-return !used["gp" + gr.uid];
+return!used["gp"+gr.uid];
 }
 function perTurnCleared(sd){
 const used=(sd&&sd.weaponUsed)||{};
@@ -9856,7 +9854,7 @@ const bare=String(uid).replace(/^(?:gp|bp)/,"");
 
 
 const piece=((sd&&sd.gear)||[])
-.find(x=> x&&(String(x.uid)===String(uid)||String(x.uid)===bare));
+.find(x=>x&&(String(x.uid)===String(uid)||String(x.uid)===bare));
 if(!piece)continue;
 const wc=weaponCost(piece.tx||"");
 if((wc&&wc.taps)||tapsToActivate(piece.tx||""))
@@ -9913,21 +9911,21 @@ const hasKw=(c,k)=>(c.kw||[]).some(x=>String(x).toLowerCase().includes(k))||new 
 
 
 
-const isSplit=c=> !!(c&&(c.hz|| /\/\//.test(String(c.tt||""))));
+const isSplit=c=>!!(c&&(c.hz|| /\/\//.test(String(c.tt||""))));
 
 
 
 function splitHalves(c){
 if(!isSplit(c))return null;
-const tts=String(c.tt||"").split("//").map(x=> x.trim());
-const nms=String(c.name||"").split("//").map(x=> x.trim());
+const tts=String(c.tt||"").split("//").map(x=>x.trim());
+const nms=String(c.name||"").split("//").map(x=>x.trim());
 
 
 const lines=String(c.tx||"").split(/\n/);
-const at=lines.findIndex(l=> l.trim()==="//");
-const txs=at < 0?[c.tx||"",""]
-:[lines.slice(0,at).join("\n"),lines.slice(at + 1).join("\n")];
-if(tts.length < 2)return null;
+const at=lines.findIndex(l=>l.trim()==="//");
+const txs=at<0?[c.tx||"",""]
+:[lines.slice(0,at).join("\n"),lines.slice(at+1).join("\n")];
+if(tts.length<2)return null;
 return tts.slice(0,2).map((tt,i)=>({
 
 
@@ -10008,10 +10006,10 @@ if(half==="both")return costsAP(hs[0],window)||costsAP(hs[1],window);
 return costsAP(hs[0],window)&&costsAP(hs[1],window);
 }
 
-const frontFace=c=> String((c&&c.tt)||"").split("//")[0];
+const frontFace=c=>String((c&&c.tt)||"").split("//")[0];
 const isAR=c=> /attack reaction/i.test(frontFace(c));
 const isDR=c=> /defense reaction/i.test(frontFace(c));
-const isRx=c=> isAR(c)||isDR(c);
+const isRx=c=>isAR(c)||isDR(c);
 const isInstantT=c=> /\binstant\b/i.test(frontFace(c))&&!/reaction/i.test(frontFace(c));
 
 
@@ -10141,9 +10139,9 @@ return /mechanologist/i.test(String(c.tt||""));
 
 const phantasmPops=c=>{
 if(!c)return false;
-if((c.power||0)< 6)return false;
+if((c.power||0)<6)return false;
 if(!isAtkActionCard(c))return false;
-return !((c.ty||[]).some(t=> /^illusionist$/i.test(String(t))));
+return!((c.ty||[]).some(t=> /^illusionist$/i.test(String(t))));
 };
 
 
@@ -10157,11 +10155,11 @@ return !((c.ty||[]).some(t=> /^illusionist$/i.test(String(t))));
 
 
 
-const arcAmount=c=> !c?0:(fxParse(c).ops||[])
-.filter(o=> o&&o[0]==="arcane"&&typeof o[1]==="number")
-.reduce((a,o)=> a + o[1],0);
+const arcAmount=c=>!c?0:(fxParse(c).ops||[])
+.filter(o=>o&&o[0]==="arcane"&&typeof o[1]==="number")
+.reduce((a,o)=>a+o[1],0);
 
-const zonePow=(c,b)=>(c&&c.power !=null?+c.power:0)
+const zonePow=(c,b)=>(c&&c.power!=null?+c.power:0)
 +((b&&b.atkPowOffChain&&isAtkActionCard(c))?b.atkPowOffChain:0);
 
 
@@ -10285,7 +10283,7 @@ return{trigger:"allyDiesOrPhantasm"};
 return null;
 }
 
-const pow6=(c,b)=> zonePow(c,b)>=6;
+const pow6=(c,b)=>zonePow(c,b)>=6;
 
 
 
@@ -10317,7 +10315,7 @@ const raw=String(c.tx||"");
 const tx=clean(raw);
 if(!tx)return false;
 const kw=String(k).toLowerCase();
-const rx=new RegExp("\\b" + kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+ "\\b","i");
+const rx=new RegExp("\\b"+kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
 if(!rx.test(tx))return false;
 
 
@@ -10328,9 +10326,9 @@ if(!rx.test(tx))return false;
 
 
 
-if(raw.split(/\n+/).some(l=> new RegExp("^\\**" + kw + "\\**\\.?$","i").test(l.trim())))return false;
+if(raw.split(/\n+/).some(l=>new RegExp("^\\**"+kw+"\\**\\.?$","i").test(l.trim())))return false;
 
-const sentences=tx.split(/(?<=\.)\s+|\n+/).filter(s=> rx.test(s));
+const sentences=tx.split(/(?<=\.)\s+|\n+/).filter(s=>rx.test(s));
 if(!sentences.length)return false;
 return sentences.every(s=>{
 const before=s.slice(0,s.search(rx)).toLowerCase();
@@ -10339,7 +10337,7 @@ return false;
 });
 };
 
-const hasKwNow=(c,k)=> hasKw(c,k)&&!kwGated(c,k);
+const hasKwNow=(c,k)=>hasKw(c,k)&&!kwGated(c,k);
 
 
 
@@ -10389,20 +10387,20 @@ const esc=kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 
 
 
-if(raw.split(/\n+/).some(l=> new RegExp(
-"^\\**" + esc + "(?:\\s*\\d+)?\\**\\.?(?:\\s*[-\u2014]\\s|$)","i").test(l.trim())))
+if(raw.split(/\n+/).some(l=>new RegExp(
+"^\\**"+esc+"(?:\\s*\\d+)?\\**\\.?(?:\\s*[-\u2014]\\s|$)","i").test(l.trim())))
 return true;
-if(!new RegExp("\\b" + esc + "\\b","i").test(raw))
-return(c.kw||[]).some(x=> String(x).toLowerCase().includes(kw));
+if(!new RegExp("\\b"+esc+"\\b","i").test(raw))
+return(c.kw||[]).some(x=>String(x).toLowerCase().includes(kw));
 return false;
 };
 
 
 
 
-const arsGrantMet=(c,grant)=> !!c&&!!grant
+const arsGrantMet=(c,grant)=>!!c&&!!grant
 &&(grant.ifKw?printedKw(c,grant.ifKw)
-:grant.ifTt?new RegExp("\\b" + grant.ifTt + "\\b","i").test(c.tt||"")
+:grant.ifTt?new RegExp("\\b"+grant.ifTt+"\\b","i").test(c.tt||"")
 :true);
 
 
@@ -10438,7 +10436,7 @@ const arsGrantMet=(c,grant)=> !!c&&!!grant
 
 
 
-const usurps=c=> !!c&&printedKw(c,"usurp");
+const usurps=c=>!!c&&printedKw(c,"usurp");
 const usurpTargets=sd=>((sd&&sd.board)||[]).filter(isRunechant);
 function usurpOffer(card,sd){
 if(!usurps(card))return null;
@@ -10448,11 +10446,11 @@ const k=norm(b.card.name);
 if(seen.has(k))continue;
 seen.add(k);uids.push(b.uid);
 }
-return uids.length > 1?{uids}:null;
+return uids.length>1?{uids}:null;
 }
 function usurpTarget(sd,uid){
 const all=usurpTargets(sd);
-return(uid !=null&&all.find(b=> b.uid===uid))||all[0]||null;
+return(uid!=null&&all.find(b=>b.uid===uid))||all[0]||null;
 }
 
 
@@ -10472,7 +10470,7 @@ return(uid !=null&&all.find(b=> b.uid===uid))||all[0]||null;
 
 
 function bloodDebt(banish){
-return(banish||[]).filter(c=> c&&printedKw(c,"blood debt"));
+return(banish||[]).filter(c=>c&&printedKw(c,"blood debt"));
 }
 
 
@@ -10542,20 +10540,20 @@ return(banish||[]).filter(c=> c&&printedKw(c,"blood debt"));
 
 
 
-const handVeiled=(sd,except)=>((sd&&sd.hand)||[]).some(c=> c&&(except==null||c.uid !==except)&&!c._kh);
+const handVeiled=(sd,except)=>((sd&&sd.hand)||[]).some(c=>c&&(except==null||c.uid!==except)&&!c._kh);
 function fusionOffer(card,sd,uid){
 const fx=fxParse(card);
 if(!fx.fusionCost||!sd)return null;
 const types=fx.fusionCost.types;
 
 const uids=(sd.hand||[])
-.filter(c=> c&&c.uid !==(uid !=null?uid:(card&&card.uid)))
-.filter(c=> leanPh(c)||types.some(t=>(c.ty||[]).some(x=> String(x).toLowerCase()===t)))
-.map(c=> c.uid);
+.filter(c=>c&&c.uid!==(uid!=null?uid:(card&&card.uid)))
+.filter(c=>leanPh(c)||types.some(t=>(c.ty||[]).some(x=>String(x).toLowerCase()===t)))
+.map(c=>c.uid);
 return uids.length?{types,uids}:null;
 }
 
-const crankCost=c=> printedKw(c,"crank")
+const crankCost=c=>printedKw(c,"crank")
 ?{kind:"steam",n:1,ops:[["ap",1]]}:null;
 
 
@@ -10612,8 +10610,8 @@ if(!fx.chargeCost||!sd)return null;
 
 
 
-const skip=new Set([uid !=null?uid:(card&&card.uid),...(taken||[])]);
-const uids=(sd.hand||[]).filter(c=> c&&!skip.has(c.uid)).map(c=> c.uid);
+const skip=new Set([uid!=null?uid:(card&&card.uid),...(taken||[])]);
+const uids=(sd.hand||[]).filter(c=>c&&!skip.has(c.uid)).map(c=>c.uid);
 
 
 
@@ -10672,8 +10670,8 @@ return uids.length?{uids,multi:!!fx.chargeCost.multi}:null;
 
 
 
-const blueToGraveThisTurn=o=>(o.blueGY||0)> 0||
-(o.grave||[]).some(g=> g&&g._gy !=null&&g._gy===o.turn&&Number(g.pitch)===3);
+const blueToGraveThisTurn=o=>(o.blueGY||0)>0||
+(o.grave||[]).some(g=>g&&g._gy!=null&&g._gy===o.turn&&Number(g.pitch)===3);
 const playZoneWhy=(c,zone,o)=>{
 o=o||{};
 if(!c)return "there is no such card";
@@ -10683,11 +10681,11 @@ if(!c)return "there is no such card";
 
 
 
-if(c._frozenBy !=null)return "it is frozen until the start of its freezer's next turn";
+if(c._frozenBy!=null)return "it is frozen until the start of its freezer's next turn";
 
 
 
-if(isArrowCard(c)&&zone !=="arsenal")
+if(isArrowCard(c)&&zone!=="arsenal")
 return "an arrow is played only from the arsenal; set it there at the end of your turn";
 
 if(zone==="hand"||zone==="arsenal"||zone==="weapon"||zone==="hero")return null;
@@ -10703,12 +10701,12 @@ return(o.wateryGrave&&blueToGraveThisTurn(o)&&printedKw(c,"watery grave"))?null
 }
 if(zone==="banish"){
 if(fxParse(c).fromBan)return null;
-return(c._playTurn !=null&&c._playTurn===o.turn)?null
+return(c._playTurn!=null&&c._playTurn===o.turn)?null
 :"nothing lets it be played from banishment this turn";
 }
 return "cards are not played from there";
 };
-const playableFromZone=(c,zone,o)=> !!c&&!playZoneWhy(c,zone,o);
+const playableFromZone=(c,zone,o)=>!!c&&!playZoneWhy(c,zone,o);
 
 
 
@@ -10724,7 +10722,7 @@ const playableFromZone=(c,zone,o)=> !!c&&!playZoneWhy(c,zone,o);
 
 const PLAY_GRANT_STAMPS=["_playTurn","_asInstant","_banPow","_banCostOff","_drac"];
 const spendPlayGrant=c=>{
-if(!c||!PLAY_GRANT_STAMPS.some(k=> k in c))return c;
+if(!c||!PLAY_GRANT_STAMPS.some(k=>k in c))return c;
 const out={...c};
 PLAY_GRANT_STAMPS.forEach(k=>{delete out[k];});
 return out;
@@ -10747,7 +10745,7 @@ return out;
 
 
 const PLAY_ROUTES=["hand","arsenal","grave","banish"];
-const isCardPlay=from=> PLAY_ROUTES.indexOf(from)>=0;
+const isCardPlay=from=>PLAY_ROUTES.indexOf(from)>=0;
 const isNonAtkActionPlay=(c,from,half)=>{
 if(!c||!isCardPlay(from))return false;
 if(isSplit(c)&&(half===0||half===1)){
@@ -10788,16 +10786,16 @@ return isNonAtkActionCard(c);
 const addCostWhy=(sd,c,cost)=>{
 const ac=c&&fxParse(c).addCost;
 if(!ac||!ac.discard)return null;
-const others=((sd&&sd.hand)||[]).filter(x=> !(x&&c&&x.uid===c.uid));
+const others=((sd&&sd.hand)||[]).filter(x=>!(x&&c&&x.uid===c.uid));
 let need=Math.max(0,(cost||0)-((sd&&sd.res)||0));
-const ps=others.map(pitchOf).sort((a,b)=> b - a);
+const ps=others.map(pitchOf).sort((a,b)=>b-a);
 let spent=0;
-while(need > 0&&spent < ps.length){need -=ps[spent];spent++;}
-const left=others.length - spent;
-if(left >=ac.discard)return null;
-return "its additional cost discards " + ac.discard +(ac.random?" at random":"")
-+ ", and " +(spent?"after paying for it ":"")+ "you would hold "
-+(left > 0?left:"no")+ " card" +(left===1?"":"s")+ " to discard";
+while(need>0&&spent<ps.length){need-=ps[spent];spent++;}
+const left=others.length-spent;
+if(left>=ac.discard)return null;
+return "its additional cost discards "+ac.discard+(ac.random?" at random":"")
++", and "+(spent?"after paying for it ":"")+"you would hold "
++(left>0?left:"no")+" card"+(left===1?"":"s")+" to discard";
 };
 
 
@@ -10849,12 +10847,12 @@ if(!g)return false;
 o=o||{};
 switch(g.when){
 case "always":return true;
-case "notYourTurn":return !!o.notYourTurn;
+case "notYourTurn":return!!o.notYourTurn;
 
 
 
 case "controls":
-return(o.board||[]).some(b=> b&&b.card
+return(o.board||[]).some(b=>b&&b.card
 &&String(b.card.name||"").toLowerCase()===g.name);
 
 
@@ -10862,7 +10860,7 @@ return(o.board||[]).some(b=> b&&b.card
 
 case "playedAnotherCls":
 return((o.hist||{}).playTy||[]).some(ty=>
-ty.indexOf(g.cls)>=0&&ty.indexOf("action")>=0&&ty.indexOf("attack")< 0);
+ty.indexOf(g.cls)>=0&&ty.indexOf("action")>=0&&ty.indexOf("attack")<0);
 }
 
 
@@ -10906,7 +10904,7 @@ if(o.arsenalInstant&&o.zone==="arsenal"&&o.notYourTurn
 
 
 
-if((o.grants||[]).some(gq=> qualMatches(gq&&gq.q,c,o)))return true;
+if((o.grants||[]).some(gq=>qualMatches(gq&&gq.q,c,o)))return true;
 return asInstantMet(fxParse(c).asInstant,o);
 };
 
@@ -10933,7 +10931,7 @@ return asInstantMet(fxParse(c).asInstant,o);
 
 function rxAllowed(c,win){
 if(!c)return false;
-const inst=isInstantT(c)&&fxParse(c).ops.length > 0;
+const inst=isInstantT(c)&&fxParse(c).ops.length>0;
 if(win==="attack-reaction")return isAR(c)||inst;
 if(win==="defense-reaction")return isDR(c)||inst;
 return inst;
@@ -11008,18 +11006,18 @@ return null;
 
 function noEquipDefendWhy(atk){
 if(!atk||!atk.name||!fxParse(atk).noEquipDefend)return null;
-return atk.name + " can't be defended by equipment";
+return atk.name+" can't be defended by equipment";
 }
 function drxBarWhy(link,c,from){
 if(!c||!isDR(c))return null;
 const bar=drxBarred(link,from);
 if(!bar)return null;
-const onto=link.card&&bar.src !==link.card.name?" on " + link.card.name:"";
+const onto=link.card&&bar.src!==link.card.name?" on "+link.card.name:"";
 return bar.from
-?c.name + " is in an arsenal, and " + bar.src + onto
-+ " says no defence reaction can be played from arsenal to this chain link."
-:c.name + " is a defence reaction, and " + bar.src + onto
-+ " says none can be played to this chain link.";
+?c.name+" is in an arsenal, and "+bar.src+onto
++" says no defence reaction can be played from arsenal to this chain link."
+:c.name+" is a defence reaction, and "+bar.src+onto
++" says none can be played to this chain link.";
 }
 
 
@@ -11062,7 +11060,7 @@ return bar.from
 
 
 
-const abWindow=ab=> ab&&ab._attackRx?"attack-reaction"
+const abWindow=ab=>ab&&ab._attackRx?"attack-reaction"
 :ab&&ab._instant?"instant":"action";
 
 
@@ -11123,7 +11121,7 @@ const abWindow=ab=> ab&&ab._attackRx?"attack-reaction"
 
 
 
-const isHandWipe=c=> !!(c&&fxParse(c).handWipe);
+const isHandWipe=c=>!!(c&&fxParse(c).handWipe);
 
 
 
@@ -11132,7 +11130,7 @@ const isHandWipe=c=> !!(c&&fxParse(c).handWipe);
 
 
 
-const isEphemeral=c=> printedKw(c,"ephemeral");
+const isEphemeral=c=>printedKw(c,"ephemeral");
 
 
 
@@ -11215,12 +11213,12 @@ const abSoulCost=ab=>(ab&&ab._soulCost)||0;
 
 
 const soulPutNote=(hist,cards)=>({...(hist||{}),
-soulPut:[...((hist&&hist.soulPut)||[]),...(cards||[]).map(c=> +(c&&c.pitch)||0)]});
+soulPut:[...((hist&&hist.soulPut)||[]),...(cards||[]).map(c=>+(c&&c.pitch)||0)]});
 const soulPutThisTurn=(sd,pitch)=>((sd&&sd.hist&&sd.hist.soulPut)||[]).indexOf(pitch)>=0;
 
 
 
-const abSelfBanish=ab=> !!(ab&&ab._selfBanish);
+const abSelfBanish=ab=>!!(ab&&ab._selfBanish);
 
 
 
@@ -11249,7 +11247,7 @@ const abDiscardCost=ab=>(ab&&ab._discardCost)||null;
 function gyFirstGaSource(sd){
 if(!sd)return null;
 const carriers=[...(sd.gear||[]).filter(abilitiesLive),
-...(sd.board||[]).map(b=> b&&b.card).filter(Boolean)];
+...(sd.board||[]).map(b=>b&&b.card).filter(Boolean)];
 for(const c of carriers){
 const f=fxParse(c);
 if(f&&f.gyFirstGa)return c;
@@ -11260,7 +11258,7 @@ function gyFirstGaKw(sd){
 const c=gyFirstGaSource(sd);
 return c?fxParse(c).gyFirstGa:null;
 }
-const abFlipUp=ab=> !!(ab&&ab._flipUp);
+const abFlipUp=ab=>!!(ab&&ab._flipUp);
 
 
 
@@ -11299,14 +11297,14 @@ const abFlipUp=ab=> !!(ab&&ab._flipUp);
 
 
 
-const handPitch=sd=>((sd&&sd.hand)||[]).reduce((t,c)=> t +((c&&c.pitch)||0),0);
+const handPitch=sd=>((sd&&sd.hand)||[]).reduce((t,c)=>t+((c&&c.pitch)||0),0);
 function abPickBound(sd,ab,ctx){
 const spec=abPickSpec(ab);
 if(!spec||!spec.xOf)return spec;
 const per=(ab&&ab._xPips)||0;
 const fixed=effCost(ab,sd||{},Object.assign({},ctx,{x:0}));
-const avail=((sd&&sd.res)||0)+ handPitch(sd)- fixed;
-const bound=per > 0?Math.floor(Math.max(0,avail) / per):-1;
+const avail=((sd&&sd.res)||0)+handPitch(sd)-fixed;
+const bound=per>0?Math.floor(Math.max(0,avail) / per):-1;
 return Object.assign({},spec,{filter:Object.assign({},spec.filter||{},{costLe:bound})});
 }
 
@@ -11338,16 +11336,16 @@ if(!piece)return null;
 const wc=weaponCost(piece.tx||"");
 if(!wc||!(wc.oncePerTurn||wc.taps))return null;
 if(!((sd&&sd.weaponUsed)||{})[piece.uid])return null;
-return piece.name +(wc.taps?" is tapped until your end phase":" has already swung this turn");
+return piece.name+(wc.taps?" is tapped until your end phase":" has already swung this turn");
 }
 function abPickSpec(ab){
 
 
 
 
-if(!ab||typeof ab.name !=="string")return null;
+if(!ab||typeof ab.name!=="string")return null;
 const fx=fxParse(ab);
-const op=(fx.ops||[]).find(o=> o[0]==="pickPrompt"&&o[1]);
+const op=(fx.ops||[]).find(o=>o[0]==="pickPrompt"&&o[1]);
 return op?op[1]:null;
 }
 
@@ -11384,11 +11382,11 @@ function abSourceUid(sd,card){
 if(!card)return null;
 const u=card.uid;
 if(typeof u==="string"&& /^gp/.test(u)){
-const e=((sd&&sd.gear)||[]).find(x=> x&&("gp" + x.uid)===u);
+const e=((sd&&sd.gear)||[]).find(x=>x&&("gp"+x.uid)===u);
 return e?e.uid:null;
 }
 if(typeof u==="string"&& /^bp/.test(u)){
-const e=((sd&&sd.board)||[]).find(x=> x&&("bp" + x.uid)===u);
+const e=((sd&&sd.board)||[]).find(x=>x&&("bp"+x.uid)===u);
 return e?e.uid:null;
 }
 return u==null?null:u;
@@ -11416,7 +11414,7 @@ return u==null?null:u;
 
 
 function abCtrGateFails(sd,ab){
-if(!ab||typeof ab.name !=="string")return null;
+if(!ab||typeof ab.name!=="string")return null;
 const fx=fxParse(ab);
 const cs=fx.conds||[];
 if((fx.ops||[]).length||!cs.length)return null;
@@ -11424,14 +11422,14 @@ if(!cs.every(x=> /^noCtr:/.test(x.cond)&&x.op&&x.op[0]==="ctrSrc"))return null;
 const u=abSourceUid(sd,ab);
 if(u==null)return null;
 const bag=((sd&&sd.counters)||{})[u]||{};
-const held=cs.filter(x=>(bag[x.cond.slice(6)]||0)> 0);
-if(held.length !==cs.length)return null;
+const held=cs.filter(x=>(bag[x.cond.slice(6)]||0)>0);
+if(held.length!==cs.length)return null;
 return ctrLabel(held[0].cond.slice(6));
 }
 
 
 
-const ctrLabel=k=> Object.keys(CTR_KINDS).find(w=> CTR_KINDS[w]===k)||k;
+const ctrLabel=k=>Object.keys(CTR_KINDS).find(w=>CTR_KINDS[w]===k)||k;
 
 
 
@@ -11446,7 +11444,7 @@ const abChiCost=ab=>(ab&&ab._chiCost)||0;
 
 
 
-const isCloaked=c=> printedKw(c,"cloaked");
+const isCloaked=c=>printedKw(c,"cloaked");
 
 
 
@@ -11471,7 +11469,7 @@ const isCloaked=c=> printedKw(c,"cloaked");
 const abilitiesLive=c=>{
 if(!c)return false;
 const p=c.card&&!c.name?c.card:c;
-return !c.destroyed&&!p.destroyed&&!c._faceDown&&!p._faceDown;
+return!c.destroyed&&!p.destroyed&&!c._faceDown&&!p._faceDown;
 };
 
 
@@ -11492,16 +11490,16 @@ function boardEntryNamed(sd,name,uid){
 
 
 const all=boardCostTargets(sd,name);
-return(uid !=null&&all.find(b=> b.uid===uid))||all[0]||null;
+return(uid!=null&&all.find(b=>b.uid===uid))||all[0]||null;
 }
 
 
 function boardCostTargets(sd,name){
 if(!sd||!name)return[];
 const want=String(name).toLowerCase();
-const board=(sd.board||[]).filter(b=> b&&b.card);
-return[...board.filter(b=> String(b.card.name||"").toLowerCase()===want),
-...board.filter(b=> String(b.card.name||"").toLowerCase()!==want&&fxParse(b.card).countsAs===want)];
+const board=(sd.board||[]).filter(b=>b&&b.card);
+return[...board.filter(b=>String(b.card.name||"").toLowerCase()===want),
+...board.filter(b=>String(b.card.name||"").toLowerCase()!==want&&fxParse(b.card).countsAs===want)];
 }
 
 
@@ -11521,7 +11519,7 @@ const k=norm(b.card.name);
 if(seen.has(k))continue;
 seen.add(k);uids.push(b.uid);
 }
-return uids.length > 1?{uids,name}:null;
+return uids.length>1?{uids,name}:null;
 }
 
 function defCap(card,held,opts){
@@ -11558,11 +11556,11 @@ if(granted||(card&&hasKwNow(card,"dominate")))caps.push({n:1,count:"hand"});
 
 const over=((opts&&opts.kwGrant)||[]).indexOf("overpower")>=0;
 if(over||(card&&hasKwNow(card,"overpower")))caps.push({n:1,count:"action"});
-if(held&&held.n !=null)caps.push({n:held.n,count:held.count||"hand"});
+if(held&&held.n!=null)caps.push({n:held.n,count:held.count||"hand"});
 if(!caps.length)return null;
 
 
-return caps.reduce((a,b)=> b.n < a.n?b:a);
+return caps.reduce((a,b)=>b.n<a.n?b:a);
 }
 
 
@@ -11574,7 +11572,7 @@ return caps.reduce((a,b)=> b.n < a.n?b:a);
 const isBlockCard=c=> /\bblock\b/i.test((c&&c.tt)||"");
 function defCounts(cap,card,fromGear){
 if(!cap)return false;
-if(cap.count==="hand")return !fromGear;
+if(cap.count==="hand")return!fromGear;
 
 
 
@@ -11582,7 +11580,7 @@ if(cap.count==="hand")return !fromGear;
 
 
 if(cap.count==="action")return isActionCard(card);
-return !isBlockCard(card);
+return!isBlockCard(card);
 }
 
 
@@ -11604,11 +11602,11 @@ return !isBlockCard(card);
 function defCapWhy(pend,declared,card,fromGear){
 const cap=defCap(pend&&pend.card,pend&&pend.defCap);
 if(!cap||!defCounts(cap,card,fromGear))return null;
-const n=(declared||[]).filter(d=> d&&d.card&&defCounts(cap,d.card,!!d.gear)).length;
-if(n < cap.n)return null;
-return(((pend&&pend.card)||{}).name||"that attack")+ " can't be defended by more than "
-+ cap.n +(cap.count==="nonBlock"?" non-block"
-:cap.count==="action"?" action":"")+ " card"
+const n=(declared||[]).filter(d=>d&&d.card&&defCounts(cap,d.card,!!d.gear)).length;
+if(n<cap.n)return null;
+return(((pend&&pend.card)||{}).name||"that attack")+" can't be defended by more than "
++cap.n+(cap.count==="nonBlock"?" non-block"
+:cap.count==="action"?" action":"")+" card"
 +(cap.n===1?"":"s")
 +(cap.count==="hand"?" from hand":"");
 }
@@ -11636,14 +11634,14 @@ if(!cap)return null;
 const ds=declared||[],r=rx||{all:0,fromHand:0};
 let n;
 if(cap.count==="hand"){
-if(zone !=="hand")return null;
-n=ds.filter(d=> d&&!d.gear).length +(r.fromHand||0);
+if(zone!=="hand")return null;
+n=ds.filter(d=>d&&!d.gear).length+(r.fromHand||0);
 }else{
 if(!defCounts(cap,card,false))return null;
-n=ds.filter(d=> d&&(d.card?defCounts(cap,d.card,!!d.gear):!!d.gear)).length
+n=ds.filter(d=>d&&(d.card?defCounts(cap,d.card,!!d.gear):!!d.gear)).length
 +(cap.count==="nonBlock"?(r.all||0):0);
 }
-if(n < cap.n)return null;
+if(n<cap.n)return null;
 return defCapWhy(pend,Array.from({length:n},()=>({card,gear:false})),card,false);
 }
 
@@ -11654,8 +11652,8 @@ const costsAP=(c,window)=>{
 
 if(c&&c._attackRx)return false;
 if(c&&c._instant)return false;
-if(window&&window !=="action")return false;
-return !isInstantT(c);
+if(window&&window!=="action")return false;
+return!isInstantT(c);
 };
 
 
@@ -11707,13 +11705,13 @@ const on=new Set(fired||[]);
 let cond=0,replaced=false;
 (fx.conds||[]).forEach(c=>{
 if(!on.has(c.cond)||c.op[0]!=="self")return;
-cond +=c.op[1];
+cond+=c.op[1];
 
 
 if(c.instead)replaced=true;
 });
 const base=replaced?0:(fx.self||0);
-return{pump:base + cond,base,cond,replaced};
+return{pump:base+cond,base,cond,replaced};
 }
 
 
@@ -11739,10 +11737,10 @@ return{pump:base + cond,base,cond,replaced};
 
 function idleCounterWipes(gear,counters,hits){
 return(gear||[])
-.filter(gr=> abilitiesLive(gr)&&((counters||{})[gr.uid]||{}).pow > 0
+.filter(gr=>abilitiesLive(gr)&&((counters||{})[gr.uid]||{}).pow>0
 &&fxParse(gr).wipePowIfIdle
-&&!(((hits||{})[gr.uid]||0)> 0))
-.map(gr=> gr.uid);
+&&!(((hits||{})[gr.uid]||0)>0))
+.map(gr=>gr.uid);
 }
 
 
@@ -11754,23 +11752,23 @@ return(gear||[])
 .filter(gr=>{
 if(!abilitiesLive(gr))return false;
 const n=fxParse(gr).rustDestroy;
-return n !=null&&(((counters||{})[gr.uid]||{}).rust||0)>=n;
+return n!=null&&(((counters||{})[gr.uid]||{}).rust||0)>=n;
 })
-.map(gr=> gr.uid);
+.map(gr=>gr.uid);
 }
 
 
-const fxReset=()=> FXMEMO.clear();
+const fxReset=()=>FXMEMO.clear();
 
 
 
 
 function arcAnyTarget(c){
 if(!c||!c.name||isAttack(c))return false;
-try{return(fxParse(c).ops||[]).some(o=> o&&o[0]==="arcane"&&o[2]==="any");}catch(e){return false;}
+try{return(fxParse(c).ops||[]).some(o=>o&&o[0]==="arcane"&&o[2]==="any");}catch(e){return false;}
 }
 
-return{norm,noopFeedText,noopIsQuiet,isAttack,arcAnyTarget,isArrow,isWeapon,hasGA,arcaneDmg,num,clean,optFilter,
+return{norm,noopFeedText,noopIsQuiet,isAttack,arcAnyTarget,isArrow,isWeapon,num,clean,optFilter,
 PER_COUNT,DEF_PER,perCountKey,chainHits,pickSubject,attackQual,markRed,costCtx,qualMatches,abWindow,defCap,defCounts,defCapWhy,defCapRxWhy,isBlockCard,
 nextTurnTax,nextTurnDebuff,nextTurnHas,nextTurnBars,qualLabel,qualColour,CLASS_TALENT_WORDS,attackTail,isSplit,splitHalves,splitFx,splitCostsAP,isNonAtkActionCard,isActionCard,costOffFor,heaveOf,
 classifyClause,fxParse,fxReset,playableFromZone,playZoneWhy,addCostWhy,isArrowCard,boostPays,playsAsInstant,asInstantCond,asInstantMet,arcAmount,parseHeroPower,parseHandAbility,runeRed,boardRed,effCost,isActivation,isActionPaid,costTaxes,handAbilityTax,

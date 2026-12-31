@@ -450,7 +450,7 @@ const NON_CARD_SIDE_FIELDS=[
 
 
 
-const isInstanceKey=k=> k==="uid"||k.charCodeAt(0)===95;
+const isInstanceKey=k=>k==="uid"||k.charCodeAt(0)===95;
 
 
 const VOLATILE_GAME=["log","feed","feedTo","inspect","boostOn","_unmapped"];
@@ -471,28 +471,28 @@ if(v===undefined)return emit("u");
 if(v===null)return emit("z");
 const t=typeof v;
 if(t==="number"){
-if(v !==v)return emit("#N");
+if(v!==v)return emit("#N");
 if(v===Infinity)return emit("#+");
 if(v===-Infinity)return emit("#-");
 
-return emit("#" +(v===0?0:v));
+return emit("#"+(v===0?0:v));
 }
 if(t==="boolean")return emit(v?"T":"F");
-if(t==="string")return emit("s" + v.length + ":" + v);
+if(t==="string")return emit("s"+v.length+":"+v);
 
 
 
-if(t==="function"||t==="symbol")throw new Error("wire: non-serializable " + t + " in game state");
+if(t==="function"||t==="symbol")throw new Error("wire: non-serializable "+t+" in game state");
 if(Array.isArray(v)){
 emit("[");
-for(let i=0;i < v.length;i++){if(i)emit(",");emitCanon(v[i],emit,skip);}
+for(let i=0;i<v.length;i++){if(i)emit(",");emitCanon(v[i],emit,skip);}
 return emit("]");
 }
-const keys=Object.keys(v).filter(k=> !skip.has(k)&&v[k]!==undefined).sort();
+const keys=Object.keys(v).filter(k=>!skip.has(k)&&v[k]!==undefined).sort();
 emit("{");
-for(let i=0;i < keys.length;i++){
+for(let i=0;i<keys.length;i++){
 if(i)emit(";");
-emit("s" + keys[i].length + ":" + keys[i]);
+emit("s"+keys[i].length+":"+keys[i]);
 emit("=");
 emitCanon(v[keys[i]],emit,skip);
 }
@@ -504,7 +504,7 @@ return emit("}");
 
 function canon(v,skip){
 const out=[];
-emitCanon(v,s=> out.push(s),skip||VOLATILE);
+emitCanon(v,s=>out.push(s),skip||VOLATILE);
 return out.join("");
 }
 
@@ -522,16 +522,16 @@ return out.join("");
 function hash(value,skip){
 let a=0x811c9dc5,b=0x01000193;
 const feed=s=>{
-for(let i=0;i < s.length;i++){
+for(let i=0;i<s.length;i++){
 const c=s.charCodeAt(i);
 a=Math.imul(a ^ c,0x01000193);
 b=Math.imul(b ^ c,0x85ebca6b);
-b=(b ^(b >>> 13))>>> 0;
+b=(b ^(b>>>13))>>>0;
 }
 };
 emitCanon(value,feed,skip||VOLATILE);
-const hx=n=>((n >>> 0).toString(16).padStart(8,"0"));
-return hx(a)+ hx(b);
+const hx=n=>((n>>>0).toString(16).padStart(8,"0"));
+return hx(a)+hx(b);
 }
 
 
@@ -549,7 +549,7 @@ const cap=limit==null?24:limit;
 const sk=skip||VOLATILE;
 const out=[];
 (function walk(x,y,path){
-if(out.length >=cap)return;
+if(out.length>=cap)return;
 const cx=canon(x,sk),cy=canon(y,sk);
 if(cx===cy)return;
 const bothObj=x&&y&&typeof x==="object"&&typeof y==="object"&&
@@ -559,12 +559,12 @@ if(Array.isArray(x)){
 const n=Math.max(x.length,y.length);
 
 
-if(x.length !==y.length){out.push(path + "/#length " + x.length + " vs " + y.length);}
-for(let i=0;i < n&&out.length < cap;i++)walk(x[i],y[i],path + "/" + i);
+if(x.length!==y.length){out.push(path+"/#length "+x.length+" vs "+y.length);}
+for(let i=0;i<n&&out.length<cap;i++)walk(x[i],y[i],path+"/"+i);
 return;
 }
-const keys=[...new Set([...Object.keys(x),...Object.keys(y)])].filter(k=> !sk.has(k)).sort();
-for(const k of keys){if(out.length >=cap)return;walk(x[k],y[k],path + "/" + k);}
+const keys=[...new Set([...Object.keys(x),...Object.keys(y)])].filter(k=>!sk.has(k)).sort();
+for(const k of keys){if(out.length>=cap)return;walk(x[k],y[k],path+"/"+k);}
 })(a,b,"");
 return out;
 }
@@ -574,7 +574,7 @@ return out;
 
 
 
-const cardKey=c=> String((c&&c.name)||"")+ "|" +((c&&c.pitch)||0);
+const cardKey=c=>String((c&&c.name)||"")+"|"+((c&&c.pitch)||0);
 
 
 
@@ -644,7 +644,7 @@ if(!ov)return[slot.i];
 return ov.del.length?[slot.i,ov.set,ov.del]:[slot.i,ov.set];
 };
 
-const out={...game,sides:(game.sides||[]).map(sd=> mapZones(sd,encCard))};
+const out={...game,sides:(game.sides||[]).map(sd=>mapZones(sd,encCard))};
 if(opts.log===false){delete out.log;delete out.feed;delete out.feedTo;}
 
 return{
@@ -668,19 +668,19 @@ dict,game:out
 
 function decode(w,opts){
 opts=opts||{};
-if(!w||typeof w !=="object")throw new Error("WIRE-EMPTY: nothing to decode");
-if(w.v !==WIRE_V)throw new Error("WIRE-VERSION: payload v" + w.v + ", this build speaks v" + WIRE_V);
+if(!w||typeof w!=="object")throw new Error("WIRE-EMPTY: nothing to decode");
+if(w.v!==WIRE_V)throw new Error("WIRE-VERSION: payload v"+w.v+", this build speaks v"+WIRE_V);
 const catalog=opts.catalog||null;
-if(w.cat !=null&&catalogHash(catalog)!==w.cat)
+if(w.cat!=null&&catalogHash(catalog)!==w.cat)
 throw new Error("WIRE-CATALOG: peers hold different card data — check DATA_VER on both clients");
 
 const shape=ok=>{if(!ok)throw new Error("WIRE-SHAPE: this payload is damaged");};
-const listOr=x=> x==null||Array.isArray(x),thing=x=> !!x&&typeof x==="object"&&!Array.isArray(x);
+const listOr=x=>x==null||Array.isArray(x),thing=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
 shape(listOr(w.dict)&&thing(w.game)&&listOr(w.game.sides));
 const bases=(w.dict||[]).map(e=>{
 shape(thing(e));
 const base=(catalog&&catalog[e.k])?stripInstance(catalog[e.k]):e.d;
-if(!base)throw new Error("WIRE-NO-DEF: no definition for " + e.k + " and no catalog to rehydrate it");
+if(!base)throw new Error("WIRE-NO-DEF: no definition for "+e.k+" and no catalog to rehydrate it");
 return base;
 });
 
@@ -693,12 +693,12 @@ if(enc[2])for(const k of enc[2])delete card[k];
 return card;
 };
 
-const game={...w.game,sides:(w.game.sides||[]).map(sd=> mapZones(sd,decCard))};
+const game={...w.game,sides:(w.game.sides||[]).map(sd=>mapZones(sd,decCard))};
 
 
 
 
-if(w.h !=null&&hash(game)!==w.h)
+if(w.h!=null&&hash(game)!==w.h)
 throw new Error("WIRE-HASH: rebuilt state does not match the sender's fingerprint");
 return game;
 }
@@ -727,7 +727,7 @@ return out;
 
 
 
-const sizeOf=w=> JSON.stringify(w).length;
+const sizeOf=w=>JSON.stringify(w).length;
 
 return{
 WIRE_V,PROTO,

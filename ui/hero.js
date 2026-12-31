@@ -109,7 +109,7 @@ function Section(p){
 function Reader(p){
   const c = p.card, tx = plain(c.tx).split("\n").filter(Boolean);
   return html`<div class="hs-reader" data-b="hs-reader" data-tap onClick=${p.onClose}>
-    <div class="hs-rcard">${c.img ? html`<img alt=${c.name} src=${c.img} decoding="async"/>` : html`<span>${c.name}</span>`}</div>
+    <div class=${"hs-rcard" + (c.hz ? " hz" : "")}>${c.img ? html`<img alt=${c.name} src=${c.img} decoding="async"/>` : html`<span>${c.name}</span>`}</div>
     <div class="hs-rtx"><h3>${c.name}</h3><div class="hs-ty">${(c.ty || []).join(" · ")}</div>
       ${tx.length ? html`<div class="hs-p"><${Lines} lines=${tx}/></div>` : null}</div>
   </div>`;

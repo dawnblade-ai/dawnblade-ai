@@ -10,7 +10,7 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUILearn=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
 var P=root.htmPreact||{},html=P.html;
 
@@ -21,10 +21,10 @@ try{var F=root.DawnUIFlow,C=F.catalog,h=(F.readLast()||{}).hero,k=C.byKey(h)?h:C
 }
 function Corners(p){
 var K=root.DawnUICard,T=root.DawnUITips,c=p.card;if(!T.teaches(c))return null;
-var st=function(x){return html`<span class=${"st " + x.cls} aria-hidden="true">${c[x.k]}</span>`;};
+var st=function(x){return html`<span class=${"st "+x.cls} aria-hidden="true">${c[x.k]}</span>`;};
 return html`<div class="cnr" data-b="corners">
-    <${K.Face} card=${c} cls="cnr-cd" place="none" muid=${"cnr-" +(c.uid||c.name)} b="corners-card">${T.CORNERS.map(st)}</${K.Face}>
-    <ul>${T.CORNERS.map(function(x){return html`<li class=${K.pitchClass(c)} data-b=${"corner-" + x.k}>${st(x)}<span><b>${x.t}</b><i>${x.at}</i><em>${x.s}</em></span></li>`;})}</ul></div>`;
+    <${K.Face} card=${c} cls="cnr-cd" place="none" muid=${"cnr-"+(c.uid||c.name)} b="corners-card">${T.CORNERS.map(st)}</${K.Face}>
+    <ul>${T.CORNERS.map(function(x){return html`<li class=${K.pitchClass(c)} data-b=${"corner-"+x.k}>${st(x)}<span><b>${x.t}</b><i>${x.at}</i><em>${x.s}</em></span></li>`;})}</ul></div>`;
 }
 
 
@@ -106,15 +106,15 @@ var st=P.useState("play"),tab=st[0],setTab=st[1],list=P.useRef(null);
 P.useEffect(function(){var k=function(e){if(e.key==="Escape"){e.preventDefault();p.onClose();}};root.addEventListener("keydown",k);return function(){root.removeEventListener("keydown",k);};},[]);
 var go=function(t){return function(){setTab(t);if(list.current)list.current.scrollTop=0;};};
 var card=tab==="play"?sampleOf():null,by={};((T&&T.TIPS)||[]).forEach(function(t){by[t.key]=t;});
-var here=rows.filter(function(r){return GLOSS[r.n];}).sort(function(a,b){return a.n < b.n?-1:1;}),rest=rows.filter(function(r){return !GLOSS[r.n];});
+var here=rows.filter(function(r){return GLOSS[r.n];}).sort(function(a,b){return a.n<b.n?-1:1;}),rest=rows.filter(function(r){return!GLOSS[r.n];});
 var sheet=html`<div class="sheet mn" data-b="rules-sheet" role="dialog" aria-modal="true" aria-label="How to play" ref=${(root.DawnUIMenu||{}).dlg}>
       <div class="mh"><h2>The rules</h2><button class="ib dk" aria-label="Close" data-tap data-b="rules-close" onClick=${p.onClose}><${F.Ico} n="x"/></button></div>
-      <div class="seg rltabs" role="tablist" aria-label="The rules" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${[["play","How to play"],["words","Keywords"]].map(function(x){return html`<button role="tab" class=${tab===x[0]?"on":""} aria-selected=${tab===x[0]?"true":"false"} data-tap data-b=${"rules-" + x[0]} onClick=${go(x[0])}>${x[1]}</button>`;})}</div>
+      <div class="seg rltabs" role="tablist" aria-label="The rules" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${[["play","How to play"],["words","Keywords"]].map(function(x){return html`<button role="tab" class=${tab===x[0]?"on":""} aria-selected=${tab===x[0]?"true":"false"} data-tap data-b=${"rules-"+x[0]} onClick=${go(x[0])}>${x[1]}</button>`;})}</div>
       <div class="mb rl-list" data-b="rules-list" ref=${list}>
         ${tab==="play"?html`
           <p class="rl-goal">${T?T.GOAL:""}</p>
           ${card?html`<h3>A card</h3><${Corners} card=${card}/>`:null}
-          <h3>A turn</h3><ol class="rl-turn">${TURN.map(function(k){var t=by[k];return t?html`<li data-b=${"turn-" + k}><b>${t.title}</b><p>${t.line}</p></li>`:null;})}</ol>
+          <h3>A turn</h3><ol class="rl-turn">${TURN.map(function(k){var t=by[k];return t?html`<li data-b=${"turn-"+k}><b>${t.title}</b><p>${t.line}</p></li>`:null;})}</ol>
           <h3>The signs</h3><ul class="rl-signs" data-b="signs">${signs().map(function(s){return html`<li><span class="sg" aria-hidden="true">${s[0]}</span><span>${s[1]}</span></li>`;})}</ul>`
 :html`<p class="rl-intro">First the ${here.length} the decks here print, in plain words with the rule under them. Then the rest, as the Comprehensive Rules write them.</p>
           ${here.map(function(r){return html`<${Row} r=${r}/>`;})}<h3>The rest</h3>${rest.map(function(r){return html`<${Row} r=${r}/>`;})}

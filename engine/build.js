@@ -48,7 +48,6 @@ const {slotOf, HANDS, handsUsed} = GM;
    Four armour slots and two hands. A quiver is free but needs a bow in
    those hands to hang arrows on. */
 const ARMOR_Z = ["head","chest","arms","legs"];
-const HAND_Z  = ["1h","2h","off","qvr"];
 
 /* `list` is [{i, c, s}] — an index, the resolved card, and its slot.
    `gearSlots` builds it so no caller has to remember the shape. */
@@ -1096,7 +1095,7 @@ function buildSideDefault(h, d, db, rng, ctr){
 
 /* THE LOADOUT AN AI SEAT WEARS (v5.35). The same legal default the
    self-play ladder equips, as a `boards[i]` entry for `buildMatch`. One
-   body, because a board of `{}` is NOT a default: `buildSide` reads a
+   body: `buildSide` itself, asked for a side with `{}`, reads a
    missing `gearIdx` as EVERY printed piece, which is v2.41's eight-gear
    bug (Azalea in all eight pieces where the slot rules allow about five). */
 function defaultBoard(h, d, db, old){
@@ -1113,15 +1112,15 @@ function defaultBoard(h, d, db, old){
            bow), so an index the deck does not hold, a repeat or an illegal pair cannot survive;
      cuts  whole copies of a deck entry this list holds, never more than it prints, and never below the 40-card floor;
      start the card the hero may start the game with (`startOf`), kept only when it is a choice: not what an untouched board starts with.
-   No board (null) is the default board. */
+   No board (null) is the default board; a board that names no gear (no `gearIdx` list) wears the default gear, and its cuts count (J528). */
 const DECK_FLOOR = 40;
 function boardFor(h, d, db, b){
   const saSet = (h.code||"").slice(0,3) || null;
   const list = gearSlots(d.gear.map(e => resolveEntry(db, e, saSet)));
-  if(!b || typeof b !== "object" || !Array.isArray(b.gearIdx)) return {gearIdx: defaultPicks(list), cuts: {}};
+  if(!b || typeof b !== "object") return {gearIdx: defaultPicks(list), cuts: {}};
   /* QUIVERS LAST: engine/lobby.js sorts a sent board's indices, and a quiver listed before its bow would be refused (Azalea's
      Crow's Nest sits before Death Dealer in her list) */
-  const ids = b.gearIdx.map(Number).filter(i => Number.isInteger(i) && list.some(y => y.i === i));
+  const ids = (Array.isArray(b.gearIdx) ? b.gearIdx : defaultPicks(list)).map(Number).filter(i => Number.isInteger(i) && list.some(y => y.i === i));
   const isQ = i => list.find(y => y.i === i).s.z === "qvr";
   let sel = [];
   for(const i of ids.filter(i => !isQ(i)).concat(ids.filter(isQ))) if(sel.indexOf(i) < 0) sel = applyPick(list, sel, i);
@@ -1295,8 +1294,7 @@ function buildMatch(spec, o){
     /* a table without sideboards deals the default, whatever board a phone sent. EVERY OTHER BOARD IS MADE LEGAL HERE (v9.77): the other
        phone's comes off a wire, and until now only the page that sent it had checked it (eight pieces worn, or a deck cut under 40, was dealt).
        Both phones, their replay and the server's all deal through this line, so all of them deal the same legal board. */
-    const sent = spec.boards[i] || {};
-    const b = buildSide(h, d, o.db, spec.rules && spec.rules.boards === false ? defaultBoard(h, d, o.db) : Array.isArray(sent.gearIdx) ? boardFor(h, d, o.db, sent) : sent, rng, ctr).b;
+    const b = buildSide(h, d, o.db, spec.rules && spec.rules.boards === false ? defaultBoard(h, d, o.db) : boardFor(h, d, o.db, spec.boards[i]), rng, ctr).b;
     return withShuf(spec.rules ? {...b, hp: lifeAt(spec.rules, i, b.hp)} : b, own && spec.seeds[i], !own && stranger);
   });
   return {builds, first: spec.first, seed: spec.seed,
@@ -1370,7 +1368,7 @@ const PASSIVE_TYPE = {
   startItem: "object", startGrave: "object"
 };
 
-return {ARMOR_Z, HAND_Z, gearSlots, applyPick, defaultPicks, equipPiece, boardPow,
+return {ARMOR_Z, gearSlots, applyPick, defaultPicks, equipPiece, boardPow,
   buildSide, buildSideDefault,
   halveCard,
         buildSeed, buildMatch, lifeAt, buildVanilla, defaultBoard, boardFor, startOf, namedCuts, namedGear, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,

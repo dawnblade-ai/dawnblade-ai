@@ -1923,8 +1923,6 @@ probe("attack-ops-at-resolution", () => {
 /* EVERY GAME CARRIES `bphase` (makeGame seeds it, v2.83) AND THE CR MACHINE NEVER WRITES IT: a field that is present, plausible and
    never updated reads as an answer, so what is asserted is that it stays frozen. */
 test("the table never writes the frozen `bphase`: one rules vocabulary is live", () => {
-  assert.deepEqual(P.PRI_FIELDS.filter(f => /^(mode|bphase)$/.test(f)), [],
-    "priority.js's merged field list now carries a trainer field — the split is gone");
   let t0 = table();
   const seeded = t0.bphase;
   while(t0.arsenalFor != null) t0 = J.reduce(t0, {t:"arsenal", uid:null}, t0.arsenalFor).state;

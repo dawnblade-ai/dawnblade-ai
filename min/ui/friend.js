@@ -18,32 +18,32 @@
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIFriend=factory(root);
-})(typeof self !=="undefined"?self:this,function(root){
+})(typeof self!=="undefined"?self:this,function(root){
 
-var KEY="dawnblade.crescendo.friend",KEY_RK="dawnblade.crescendo.friend.ranked",MARK="dawnui.attable",V=1,MAX_AGE=3 * 24 * 3600 * 1000,BETWEEN_AGE=3600 * 1000;
+var KEY="dawnblade.crescendo.friend",KEY_RK="dawnblade.crescendo.friend.ranked",MARK="dawnui.attable",V=1,MAX_AGE=3*24*3600*1000,BETWEEN_AGE=3600*1000;
 var keyOf=function(ranked){return ranked?KEY_RK:KEY;};
 function kept(env,ranked,now){
 try{
 var o=JSON.parse((env||root).localStorage.getItem(keyOf(ranked))||"null");
-if(o&&ranked&&o.v===V&&o.pre)return /^[A-Z0-9]{6}$/.test(o.code||"")&&(o.seat===0||o.seat===1)&&o.srv&&typeof o.srv.key==="string"&&o.srv.seat===o.seat&&o.key&&o.pre.lob&&o.pre.words&&(now||Date.now())- o.at < BETWEEN_AGE?o:null;
-if(o&&o.v===V&&(o.between===true||(o.pre&&o.pre.lob&&o.pre.lob.draft&&Array.isArray(o.pre.said)))&&!ranked)return /^[A-Z0-9]{4}$/.test(o.code||"")&&(o.seat===0||o.seat===1)&&o.pair&&o.pair.keys&&o.rules&&(now||Date.now())- o.at < BETWEEN_AGE?o:null;
+if(o&&ranked&&o.v===V&&o.pre)return /^[A-Z0-9]{6}$/.test(o.code||"")&&(o.seat===0||o.seat===1)&&o.srv&&typeof o.srv.key==="string"&&o.srv.seat===o.seat&&o.key&&o.pre.lob&&o.pre.words&&(now||Date.now())-o.at<BETWEEN_AGE?o:null;
+if(o&&o.v===V&&(o.between===true||(o.pre&&o.pre.lob&&o.pre.lob.draft&&Array.isArray(o.pre.said)))&&!ranked)return /^[A-Z0-9]{4}$/.test(o.code||"")&&(o.seat===0||o.seat===1)&&o.pair&&o.pair.keys&&o.rules&&(now||Date.now())-o.at<BETWEEN_AGE?o:null;
 return o&&o.v===V&&(ranked? /^[A-Z0-9]{6}$/.test(o.code||"")&&o.srv&&typeof o.srv.key==="string"&&o.srv.seat===o.seat: /^[A-Z0-9]{4}$/.test(o.code||""))&&(o.seat===0||o.seat===1)&&o.lob&&o.deckSeed&&o.net&&Array.isArray(o.net.log)
-&&(now||Date.now())- o.at < MAX_AGE?o:null;
+&&(now||Date.now())-o.at<MAX_AGE?o:null;
 }catch(e){return null;}
 }
 
 function read(env,now){return kept(env,true,now)||kept(env,false,now);}
 
-function ahead(o,save){return !!(o&&o.between&&save&&save.at > o.at);}
+function ahead(o,save){return!!(o&&o.between&&save&&save.at>o.at);}
 function clear(env,ranked){try{(env||root).localStorage.removeItem(keyOf(ranked));}catch(e){}mark(env,null);}
 
 function keeper(env,head){
 var n=0,text="",top=null,KEY=keyOf(!!head.srv);
 return function(k){
 if(top==null)top=JSON.stringify(Object.assign({v:V},head)).slice(0,-1);
-if(k.log.length < n){n=0;text="";}
-for(;n < k.log.length;n++)text +=(n?",":"")+ JSON.stringify(k.log[n]);
-try{(env||root).localStorage.setItem(KEY,top + ',"at":' + Date.now()+ ',"net":{"log":[' + text + '],"out":' + JSON.stringify(k.out)+ ',"next":' + k.next + ',"began":' + JSON.stringify(k.began||null)+ ',"head":' + JSON.stringify(k.head||null)+(k.asked&&k.asked.length?',"asked":' + JSON.stringify(k.asked):"")+ "}}");return true;}catch(e){return false;}
+if(k.log.length<n){n=0;text="";}
+for(;n<k.log.length;n++)text+=(n?",":"")+JSON.stringify(k.log[n]);
+try{(env||root).localStorage.setItem(KEY,top+',"at":'+Date.now()+',"net":{"log":['+text+'],"out":'+JSON.stringify(k.out)+',"next":'+k.next+',"began":'+JSON.stringify(k.began||null)+',"head":'+JSON.stringify(k.head||null)+(k.asked&&k.asked.length?',"asked":'+JSON.stringify(k.asked):"")+"}}");return true;}catch(e){return false;}
 };
 }
 
@@ -60,22 +60,22 @@ function words(name,why){
 if(why==="old")return{title:"Two different versions",text:"One of you has an older page. Both close Dawnblade and open it again. The game is kept on both phones.",busy:false};
 if(why==="elsewhere")return{title:"This game is open in another window",text:"Play it there, or close that window and come back from the title.",busy:false};
 if(why==="parted")return{title:"This game cannot go on",text:"The two phones no longer agree on what happened, so nothing more can be played here. Start a new table together.",busy:false,gone:true};
-return{title:"Waiting for " + name + "\u2019s phone",text:"The connection dropped. The game is kept on both phones and goes on by itself when they are back. They may need to open Dawnblade again.",busy:true};
+return{title:"Waiting for "+name+"\u2019s phone",text:"The connection dropped. The game is kept on both phones and goes on by itself when they are back. They may need to open Dawnblade again.",busy:true};
 }
 
 
 function ended(o){
 var why=String(o.why||""),again={id:"again",label:o.online?"Look again":"Try again"},calm=o.ranked?" Nobody gains or loses anything.":"";
 if(/not ready/.test(why))return{title:"Your friend is not ready right now",text:"They closed the table before you both sat down. Ask them for a new link when they are.",go:null};
-if(/different build/.test(why))return{title:"Two different versions",text:"One of you has an older page. Both load Dawnblade again, then " +(o.online?"look again.":"send a new link."),go:{id:"reload",label:"Load the page again"}};
+if(/different build/.test(why))return{title:"Two different versions",text:"One of you has an older page. Both load Dawnblade again, then "+(o.online?"look again.":"send a new link."),go:{id:"reload",label:"Load the page again"}};
 if(/is taken/.test(why))return{title:"That table is taken",text:"Somebody is sitting there already. If that place is yours, ask your friend for a new link.",go:null};
 
-if(/^(won|lost) before the deal/.test(why)){var c=o.change&& /^\d+$/.test(o.change.from)?" Your rating: " + o.change.from + " \u2192 " + o.change.to + ".":"",won= /^won/.test(why);
-return won?{title:"They left, so you win",text:"The other player got up or went silent before the first card. It counts like any win." + c,go:again,won:true}
-:{title:"This game is lost",text:"You both sat down, and then your phone was silent for too long or you got up. The judge gave the game to the other player." + c,go:again};}
-if(/left before the deal/.test(why))return{title:"The other player is gone",text:"They left, or the connection dropped, before the first card." + calm,go:again};
+if(/^(won|lost) before the deal/.test(why)){var c=o.change&& /^\d+$/.test(o.change.from)?" Your rating: "+o.change.from+" \u2192 "+o.change.to+".":"",won= /^won/.test(why);
+return won?{title:"They left, so you win",text:"The other player got up or went silent before the first card. It counts like any win."+c,go:again,won:true}
+:{title:"This game is lost",text:"You both sat down, and then your phone was silent for too long or you got up. The judge gave the game to the other player."+c,go:again};}
+if(/left before the deal/.test(why))return{title:"The other player is gone",text:"They left, or the connection dropped, before the first card."+calm,go:again};
 if(/cannot sign/.test(why))return{title:"This browser cannot play ranked",text:"Each phone signs a ranked game, and this browser has no way to. Open Dawnblade in Safari or Chrome.",go:null};
-if(/server never saw|without the clock/.test(why))return{title:"This game cannot be played",text:"The other phone did not offer the game the judge knows." + calm,go:again};
+if(/server never saw|without the clock/.test(why))return{title:"This game cannot be played",text:"The other phone did not offer the game the judge knows."+calm,go:again};
 if(o.guest)return{title:"Could not reach the other phone",text:"It may be asleep: ask your friend to open Dawnblade, then try again. If they closed the page, ask for a new link.",go:again};
 return{title:o.peer?"Could not reach the other phone":"The server did not answer",text:"Check your connection, then try again. Nothing is lost, and the computer is always at the table.",go:again};
 }
@@ -84,7 +84,7 @@ function refused(why,code,ranked){
 if(ranked&& /^(no-table|auth|taken)$/.test(why||""))return rejoinWords(why,code);
 if(ranked&&why==="old-save")return{title:"That game cannot be picked up",text:"Dawnblade was updated while you were away and this ranked game no longer plays the same. The judge gives it to the player who is still there.",dim:true};
 if(why==="old-save")return{title:"That game cannot be picked up",text:"Dawnblade was updated while you were away and this game no longer plays the same. Start a new table together.",dim:true};
-return{title:"No connection",text:"Your game at table " + code + " is kept on this phone. Check your connection, then try again.",dim:true,again:true};
+return{title:"No connection",text:"Your game at table "+code+" is kept on this phone. Check your connection, then try again.",dim:true,again:true};
 }
 
 
@@ -125,21 +125,21 @@ return html`<${root.DawnUIFlow.Waiting} v="quiet" title=${w.title} text=${w.text
 
 
 
-const SEAT_MAX_AGE=3 * 24 * 3600 * 1000;
+const SEAT_MAX_AGE=3*24*3600*1000;
 function savedSeat(r){
 try{
 const ST=r.DawnServerTable,ls=r.localStorage,names=[];
 if(!ST||!ST.savedSeats||!ls)return null;
-for(let i=0;i < ls.length;i++){const k=ls.key(i);if(/^dawnblade\.srv\.[A-Z0-9]+$/.test(k||""))names.push(k.slice("dawnblade.".length));}
+for(let i=0;i<ls.length;i++){const k=ls.key(i);if(/^dawnblade\.srv\.[A-Z0-9]+$/.test(k||""))names.push(k.slice("dawnblade.".length));}
 return ST.savedSeats(r.DawnUISession.pageStore(r),names,Date.now(),SEAT_MAX_AGE)[0]||null;
 }catch(e){return null;}
 }
 
 function rejoinWords(why,code){
-if(why==="no-table")return{title:"That table is gone",text:"Table " + code + " closed while you were away. It is not coming back.",dim:true};
-if(why==="taken")return{title:"Your seat was taken",text:"Another phone has claimed your seat at table " + code + ".",dim:true};
-if(why==="auth")return{title:"That seat is not yours now",text:"Table " + code + " no longer knows this phone's seat.",dim:true};
-return{title:"The server did not answer",text:"Your seat at table " + code + " is kept. Check your connection, then try again.",dim:true,again:true};
+if(why==="no-table")return{title:"That table is gone",text:"Table "+code+" closed while you were away. It is not coming back.",dim:true};
+if(why==="taken")return{title:"Your seat was taken",text:"Another phone has claimed your seat at table "+code+".",dim:true};
+if(why==="auth")return{title:"That seat is not yours now",text:"Table "+code+" no longer knows this phone's seat.",dim:true};
+return{title:"The server did not answer",text:"Your seat at table "+code+" is kept. Check your connection, then try again.",dim:true,again:true};
 }
 return{ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
 });

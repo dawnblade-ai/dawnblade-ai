@@ -102,11 +102,10 @@ function model(v, owner, ctx){
   });
   const grave = sd.grave || [], banish = sd.banish || [], pitch = sd.pitch || [], soul = sd.soul || [], deck = sd.deck || [];
   const inti = (sd.intimidated || []).map((c, i) => backOf(owner, "i", i));
-  const top = a => a.length ? a[a.length - 1] : null;
   if(deck.length) cells.deck = {card: null, back: true, n: deck.length, spent: false, face: false, fan: []};
-  if(grave.length) cells.gy = {card: top(grave), back: false, n: grave.length, spent: false, face: true, fan: []};
-  if(banish.length || inti.length) cells.banish = {card: top(banish), back: !banish.length, n: banish.length + inti.length, spent: false, face: !!banish.length, fan: []};
-  if(pitch.length) cells.pitch = {card: top(pitch), back: false, n: pitch.length, spent: false, face: true, fan: pitch.slice(-3)};
+  if(grave.length) cells.gy = {card: grave[0], back: false, n: grave.length, spent: false, face: true, fan: []};
+  if(banish.length || inti.length) cells.banish = {card: banish[0] || null, back: !banish.length, n: banish.length + inti.length, spent: false, face: !!banish.length, fan: []};
+  if(pitch.length) cells.pitch = {card: pitch[pitch.length - 1], back: false, n: pitch.length, spent: false, face: true, fan: pitch.slice(-3)};
   /* their arsenal is ALWAYS a back (SCREENS-MAT.md open question 3: a face-up one too, the user's call); yours shows its face, because
      you know it, marked "Face down" only while it IS (J49: Death Dealer puts an arrow face-up, and the mat said "Face down" over it) */
   const arsUp = !!(sd.arsenal && sd.arsenal._faceUp), arsSeen = !!(sd.arsenal && !sd.arsenal.hidden && mine);
@@ -127,8 +126,8 @@ function model(v, owner, ctx){
     mark: sd.marked && ctx.markCard ? {...ctx.markCard, uid: "mark" + owner} : null,
     brood: br ? {cls: br.cls, cards: agents, now: nowA ? nowA.name : null} : null,
     cells,
-    /* newest first; an intimidated card is a back in the banished zone */
-    piles: {gy: grave.slice().reverse(), banish: inti.concat(banish.slice().reverse()), pitch: pitch.slice().reverse(), soul: soul.slice().reverse()}
+    /* newest first, as the engine files every pile but the pitch zone; an intimidated card is a back in the banished zone */
+    piles: {gy: grave.slice(), banish: inti.concat(banish), pitch: pitch.slice().reverse(), soul: soul.slice()}
   };
 }
 

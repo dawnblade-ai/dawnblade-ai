@@ -78,10 +78,10 @@ const STEP_LIMIT=400;
 
 function createLocal(o){
 o=o||{};
-const seat=o.seat !=null?o.seat:0;
-const other=1 - seat;
+const seat=o.seat!=null?o.seat:0;
+const other=1-seat;
 const reduce=o.reduce,legal=o.legal;
-if(typeof reduce !=="function")throw new Error("local.js: no reduce");
+if(typeof reduce!=="function")throw new Error("local.js: no reduce");
 
 let state=o.state||null;
 let seq=0;
@@ -95,15 +95,15 @@ const heard=(who,a,prev)=>{if(o.onStep)o.onStep({seat:who,action:a,prev,next:sta
 
 
 const paced=!!o.pace;
-const later=o.later||((fn,ms)=> setTimeout(fn,ms));
-const cancel=o.cancel||(h=> clearTimeout(h));
+const later=o.later||((fn,ms)=>setTimeout(fn,ms));
+const cancel=o.cancel||(h=>clearTimeout(h));
 let tick=null,run=0;
 const paceOf=(prev,a,next)=>{
 const ms=typeof o.pace==="function"?o.pace(prev,a,next):+o.pace;
-return ms > 0?ms:0;
+return ms>0?ms:0;
 };
 const schedule=ms=>{
-if(tick !=null)cancel(tick);
+if(tick!=null)cancel(tick);
 tick=later(()=>{tick=null;policyTick();},ms);
 };
 
@@ -112,9 +112,9 @@ tick=later(()=>{tick=null;policyTick();},ms);
 
 function policyStep(){
 if(!state||state.over)return false;
-if(run >=STEP_LIMIT){
+if(run>=STEP_LIMIT){
 stats.stalls++;
-emit({t:"stalled",reason:"the other seat took " + STEP_LIMIT + " actions without stopping"});
+emit({t:"stalled",reason:"the other seat took "+STEP_LIMIT+" actions without stopping"});
 return false;
 }
 const a=o.policy(state,other);
@@ -183,24 +183,24 @@ else{runPolicy();push();}
 
 return{
 submit,start,
-state:()=> state,
-seq:()=> seq,
-seat:()=> seat,
-isHost:()=> true,
-status:()=> status,
+state:()=>state,
+seq:()=>seq,
+seat:()=>seat,
+isHost:()=>true,
+status:()=>status,
 stats:()=>({...stats}),
 
 
 
 
 
-hash:()=> o.hash?o.hash(state):null,
+hash:()=>o.hash?o.hash(state):null,
 
 
 
-busy:()=> tick !=null,
-nudge:()=>{if(tick !=null){cancel(tick);tick=null;policyTick();}},
-dispose:()=>{if(tick !=null){cancel(tick);tick=null;}},
+busy:()=>tick!=null,
+nudge:()=>{if(tick!=null){cancel(tick);tick=null;policyTick();}},
+dispose:()=>{if(tick!=null){cancel(tick);tick=null;}},
 
 
 
@@ -211,7 +211,7 @@ receive(){},tick(){},resync(){},join(){}
 
 
 function outcomeOf(over,mySeat){
-if(!over||typeof over !=="object")return null;
+if(!over||typeof over!=="object")return null;
 if(over.winner===null||over.winner===undefined)return over.how?"d":null;
 return over.winner===mySeat?"w":"l";
 }

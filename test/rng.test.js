@@ -142,19 +142,9 @@ test("makeGame seeds deterministically and carries the rng", () => {
 test("rng is shared game state, never per-side", () => {
   const S = require("../engine/sides.js");
   assert.ok(S.GAME_KEYS.includes("rng"),
-    "rng must be in GAME_KEYS or toSides/fromSides drops it and replay dies");
+    "rng must be in GAME_KEYS: a registered game key");
   assert.ok(!S.SIDE_FIELDS.includes("rng"),
     "there is ONE stream for the match — a per-side rng would desync by construction");
-});
-
-test("the rng survives the flat <-> sides round trip", () => {
-  const S = require("../engine/sides.js");
-  let g = S.makeGame({seed: 4242});
-  for(let i = 0; i < 7; i++) g = Object.assign({}, g, {rng: R.next(g.rng).rng});
-  const back = S.toSides(S.fromSides(g));
-  assert.deepEqual(back.rng, g.rng,
-    "a round trip must not reset the stream — position AND seed both matter");
-  assert.equal(back.rng.n, 7, "the draw count must survive too; it is the desync canary");
 });
 
 /* ---- seeding ------------------------------------------------------- */

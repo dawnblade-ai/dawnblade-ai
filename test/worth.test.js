@@ -1,6 +1,6 @@
 /* test/worth.test.js — tools/worth.js plays the move Sharp made and the one a report asks for, both to the end of the game (J513, v9.78). */
 const test = require("node:test"), assert = require("node:assert/strict");
-const {match, J} = require("../tools/selfplay.js"), {fork, worth} = require("../tools/worth.js"), LA = require("../engine/sparring.js").LA;
+const {match, J} = require("../tools/selfplay.js"), {fork, worth, head, verdict} = require("../tools/worth.js"), LA = require("../engine/sparring.js").LA;
 
 test("the fork is a state where the named move is legal and Sharp made another; both arms run to the end, the same way twice", () => {
   const was = LA.seats.slice();
@@ -13,4 +13,14 @@ test("the fork is a state where the named move is legal and Sharp made another; 
     assert.ok(r.own.wins + r.own.dies <= 3 && r.other.wins + r.other.dies <= 3);
     assert.equal(fork(g, 1, 1, "defend", "No Such Card"), null);
   } finally { LA.seats.splice(0, LA.seats.length, ...was); }
+});
+test("the first line says who plays the rollouts, what the attack is and how many cards each holds; the last one, whether the deals settle it (J532)", () => {
+  const was = LA.seats.slice();
+  try {
+    const g = match("dorinthea", "fai", "worth-1", 0); let f = null; for(const c of g.sides[1].hand){ f = fork(g, 1, 1, "defend", c.name); if(f) break; }
+    const a = J.linkNow(f.g).power, say = head(f, 1, false); assert.match(say, new RegExp("^fai at " + f.g.sides[1].hp + " life with " + f.g.sides[1].hand.length + " in hand, dorinthea at " + f.g.sides[0].hp + " with " + f.g.sides[0].hand.length + " in hand, defend step, " + a + " coming in"));
+    assert.match(say, /rollouts: steady$/); assert.match(head(f, 1, true), /rollouts: Sharp$/i);
+  } finally { LA.seats.splice(0, LA.seats.length, ...was); }
+  const r = (own, other, n) => ({own: {wins: own, dies: n - own}, other: {wins: other, dies: n - other}, deals: n});
+  assert.match(verdict(r(29, 23, 60), true), /^too close to call/); assert.match(verdict(r(14, 41, 200), false), /named move wins more.*ask again with `sharp`/); assert.match(verdict(r(41, 14, 200), true), /^Sharp's move wins more/);
 });

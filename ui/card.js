@@ -147,10 +147,13 @@ const ICE = html && html`<span class="ice" aria-label="Frozen"><b>Frozen</b></sp
 /* a face-up card. `cls` carries the place and state classes (cd hand ready ...); `b` is its box name (tests).
    `muid` (the mat pages and the pile browser, ui/mat.js): a COPY of a card that is drawn elsewhere carries `data-muid`
    and never `data-uid`, because the director resolves `[data-uid=...]` with querySelector and a copy would steal its flights. */
+/* A CARD PRINTED SIDEWAYS (`hz`, a split card) lies on its side everywhere but in a hand (J527, a player's wish; the box and the turn: ui/shell.css .hz).
+   On a mat page every card is turned already: there it only has to lie the right way up (`side`, ui/mat.css) */
+const lies = (c, p) => !c.hz || p.place === "hand" || /\bhb\b/.test(p.cls) ? "" : /\bmm\b/.test(p.cls) ? " hzt" : " hz";
 function Face(p){
   if(isAbility(p.card)) return AbilityFace(p);
   const c = p.card, st = stamps(c, p.place, p.def, p.pow, p.live), colour = pitchClass(c), ice = c._frozenBy != null;
-  return html`<div class=${"cd " + p.cls + (ice ? " iced" : "") + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
+  return html`<div class=${"cd " + p.cls + lies(c, p) + (ice ? " iced" : "") + (colour ? " " + colour : "")} data-tap=${p.tap ? "" : undefined} data-b=${p.b}
       aria-label=${c.name} data-uid=${p.muid != null ? undefined : c.uid} data-muid=${p.muid != null ? p.muid : undefined} style=${p.style} ...${p.on || {}}>
     ${c.img ? html`<img alt=${c.name} src=${c.img} width=${p.w} height=${p.h} decoding="async" onError=${e => artFailed(e, c)}/>` : null}
     <span class="cname">${c.name}</span>

@@ -29,7 +29,7 @@ tools to figure things out on their own."
 | your own note on a matchup, the life pad, your thinking time | stay: they are the player's own | |
 | recommended boards on the sideboard | stay (**CEO**): a measured list you may ignore, not a voice in your game | |
 
-The engine keeps `DawnSparring.explain` and `costOf`: the tutorial and the AI's own tests use them.
+The engine keeps `DawnSparring.explain`: the tutorial and the AI's own tests use it. (`costOf`, the price of a choice, went in v9.79: nothing asked it.)
 
 ## 2. Stats
 

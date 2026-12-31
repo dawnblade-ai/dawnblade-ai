@@ -68,7 +68,7 @@ var signed = function(n){ return (n < 0 ? "−" : "+") + Math.abs(n); };
 function Plate(p){
   var a = p.act, img = a.card && (a.card.img || a.card.dbImg), tap = p.on ? p.on(a.card) : null;
   return html`<div class=${"lastact " + (a.seat === p.me ? "you" : "opp") + (a.fx ? " fx" : "")} data-b="last" data-tap=${tap ? "" : undefined} role=${tap ? "button" : undefined} aria-label=${"The last play: " + a.label + ", " + a.line} ...${tap || {}}>
-    ${img ? html`<img class="lp" src=${img} alt="" decoding="async"/>` : null}
+    ${!img ? null : a.card.hz ? html`<span class="lp hz"><img src=${img} alt=""/></span>` : html`<img class="lp" src=${img} alt="" decoding="async"/>`}
     <div class="lt"><small data-b="last-who">${a.label}</small><b data-b="last-what" class=${a.line.length > 22 ? "long" : ""} style=${"--len:" + Math.max(1, a.line.length)}>${a.line}</b>
       ${a.out.length ? html`<span class="lr" data-b="last-out">${a.out.map(function(o, i){ return html`<i key=${i} class=${o.n == null ? "w" : o.n < 0 ? "bad" : "good"}>${o.n == null ? o.word : o.who + " " + signed(o.n)}</i>`; })}</span>`
         : a.note ? html`<span class="ln" data-b="last-note">${a.note}</span>` : null}</div>

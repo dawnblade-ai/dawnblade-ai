@@ -138,7 +138,7 @@ function create(o){
   function node(n, ms){
     var e = doc.createElement("div"); e.className = "an-n an-slab " + (n.seat === viewer ? "you" : "opp") + (n.fx ? " fx" : "") + (isLong(n) ? " long" : "") + (n.bad ? " bad" : "");
     var b = doc.createElement("div"); b.className = "an-nb"; e.appendChild(b);
-    if(n.card && n.card.img){ var im = doc.createElement("img"); im.className = "an-th"; im.alt = ""; im.decoding = "async"; im.src = n.card.img; b.appendChild(im); }
+    if(n.card && n.card.img){ var im = doc.createElement("img"); im.className = "an-th" + (n.card.hz ? " hzt" : ""); im.alt = ""; im.decoding = "async"; im.src = n.card.img; b.appendChild(im); }
     var t = doc.createElement("div"); t.className = "an-tx"; b.appendChild(t);
     var s = doc.createElement("small"); s.textContent = n.label; t.appendChild(s);
     var w = doc.createElement("b"); w.textContent = n.line; e.style.setProperty("--len", String(Math.max(1, n.line.length + (n.n ? 4 : 0)))); t.appendChild(w);

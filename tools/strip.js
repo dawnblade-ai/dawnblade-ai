@@ -27,9 +27,10 @@ const WORD = /[\w$\\\u0080-\uffff]/;
 /* a word a regex can follow (an operator, or the head of a statement) */
 const BEFORE_RE = new Set("return typeof instanceof in of new delete void throw case do else yield await".split(" "));
 const HEADS = new Set(["if", "while", "for", "with"]);
-/* a space between two characters that may go: one side is punctuation that joins with nothing */
-const FREE = /[{}()[\];,:=?&|]/;
-const needSpace = (a, b) => a === "/" || b === "/" || !(FREE.test(a) || FREE.test(b));
+/* a space between two characters that may go: one side is punctuation or an operator, and the two do not join into something else (v9.79:
+   a slash, `+ +`, `- -`, and the two halves of an HTML comment, `<!--` and `-->`, which a classic script still reads) */
+const FREE = /[{}()[\];,:=?&|*%<>!+-]/, JOINS = /\/|[+-]{2}|<!|->/;
+const needSpace = (a, b) => JOINS.test(a + b) || !(FREE.test(a) || FREE.test(b));
 
 /* the writer both languages share: code goes through put(), blanks through gap(), and only what lies between two pieces of code counts */
 function writer(need){

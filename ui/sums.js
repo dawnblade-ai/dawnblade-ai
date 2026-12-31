@@ -128,7 +128,7 @@ function picture(){
   try { db = F && F.catalog && F.catalog.db ? F.catalog.db() : null; } catch(e){}
   return function(r){
     var k = r.name + "|" + r.pitch, c;
-    if(!by[k]){ try { c = db && C.resolveEntry(db, {name: r.name, p: r.pitch, code: null, q: 1}); } catch(e){ c = null; } by[k] = {name: r.name, pitch: r.pitch, img: c && c.resolved && c.img || null}; }
+    if(!by[k]){ try { c = db && C.resolveEntry(db, {name: r.name, p: r.pitch, code: null, q: 1}); } catch(e){ c = null; } by[k] = {name: r.name, pitch: r.pitch, img: c && c.resolved && c.img || null, hz: !!(c && c.hz)}; }
     return by[k];
   };
 }

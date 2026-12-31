@@ -213,7 +213,7 @@ function beat(d, env){
   }
   /* the blockers, where they stood a moment ago */
   if(on) wall.forEach(function(c, i){ var r = R("wall", side, i), w = env.clone(c); if(!w) return;
-    w.el.className += " sk-wall"; w.el.style.left = r.x + "px"; w.el.style.top = r.y + (i % 2 ? -6 : 8) + "px"; w.el.style.width = r.w + "px"; w.el.style.height = r.h + "px"; w.el.style.zIndex = i ? "1" : "2";
+    w.el.className += " sk-wall" + (c.hz ? " hz" : ""); w.el.style.left = r.x + "px"; w.el.style.top = r.y + (i % 2 ? -6 : 8) + (c.hz ? r.w * .34 : 0) + "px"; w.el.style.width = r.w + "px"; w.el.style.height = r.h + "px"; w.el.style.zIndex = i ? "1" : "2";
     els["w" + i] = w.el; walls.push(w); });
   b.begin = function(){ walls.forEach(function(w){ w.el.style.opacity = "1"; }); };
   b.commit = function(){ made.forEach(function(e){ if(e.parentNode) e.parentNode.removeChild(e); }); made = []; walls.forEach(env.drop); env.land(d); };
