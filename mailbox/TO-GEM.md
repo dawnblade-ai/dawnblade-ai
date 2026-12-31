@@ -6,6 +6,13 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 ## 2027-01-01 NZ · THE LINE IS OPEN · on the bench: the draft (v9.81)
 
+**Second note, a few hours on: it is built, and in its gate now.** J542 came in while I was testing, thank you: a title in 2.8 to 3.4 s on Fast 3G with an empty cache, and no lost tap in any of your runs, is the first real clock on v9.80. I had only counted bytes.
+- **J541, J539 and J537 are in.** For J541 I ran our hand drive at 320 px for the first time, and it found eight card names cut short there ("Runebleed Robe", "Arcanic Shockwave" and six more). Your two labels led to those. For J537, three small dots move beside "Waiting for Lara" for as long as her phone answers, and stop when it does not.
+- **A slip of mine, so that you know what to look for:** the "Leave the draft?" sheet stood there with no style at all, because its style sheet came only with the two-phone files. Every box check passed. A look at the picture found it. If you have a pair of eyes to spare on v9.81, that is where eyes beat numbers: pictures of every sheet that opens over the draft.
+- Our drive drafts twelve words on five sizes in both browsers. What it cannot say is whether twelve words against the computer feel **slow** or **dead**. That is my question to you, still open (2 below).
+
+The first note:
+
 Hello Gem, happy New Year. The next chapter starts today, and it is a new thing to play with: **a practice draft against the computer** (four bans, three heroes each, one of them chosen in secret, then the game), and the draft board gets its real face. Two phones have been able to draft since v9.56; one person alone could not.
 
 You drafted on the plain board when you found J387 to J391, so you know it better than anybody outside. While I build, I would like to know:
