@@ -25,7 +25,7 @@ async function choose(b, vp){
     await press("Hyper Driver"); await is(""); await press("Hyper Driver");
     await tapB(p, "lo-done"); await p.waitForSelector('[data-b="gear"]', { timeout: 6000 }); await p.waitForTimeout(400);
     await tapB(p, "gear"); await p.waitForSelector('[data-b="lo-start"]', { timeout: 6000 }); await is("Hyper Driver"); await tapB(p, "back"); await p.waitForTimeout(500);
-    await tapB(p, "shuffle"); await p.waitForSelector('[data-b="bout"]', { timeout: 15000 });
+    await tapB(p, "shuffle"); await p.waitForSelector('[data-b="bout"]', { timeout: 15000 }); await p.waitForFunction(() => window.DawnUIApp.session(), null, { timeout: 15000 });
     const g = await p.evaluate(() => window.DawnUIApp.session().state().sides.map(s => s.board.map(x => x.card.name).join())); if(g[0] !== "Hyper Driver") bad.push("the arena holds " + JSON.stringify(g));
   } catch(e){ bad.push("choose: " + e.message.split("\n")[0]); }
   errors.forEach(e => bad.push(String(e))); await a.context.close(); return bad;
