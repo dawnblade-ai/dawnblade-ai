@@ -1,3 +1,10 @@
+## v9.89 — Your record behind each door, the daily among the heroes, and tokens that fan
+
+- **The Circuit's button is gone** (J563). *Single player* and *Multiplayer* each open "Your record": the games, the bests and the numbers of that side alone. Nothing that was kept is lost, only sorted.
+- **The daily challenge is a tile among the heroes** in Single player: the two faces of today's match. Once it is played the tile wears how it went.
+- **Runechants, and every other token that comes in numbers, fan out** as one group with a number on it (J564, J565). They overlap only as far as the board asks: while there is room, each of them shows, and only a full board lays them close.
+- **A gavel stands on a tournament's game that its host may settle** when a player is gone for good. Until now one had to know that the game could be tapped.
+
 ## v9.88 — The tournament with friends
 
 - **Tournament, with your friends** (Multiplayer, in the Pub). Choose 4 or 8 players, send the link, and start when you like: the computer takes every chair that is still empty. Everybody drafts together on their own phone with 30 seconds a word, and then the bracket stands on every phone at once.

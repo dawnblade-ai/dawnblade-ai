@@ -416,7 +416,7 @@ Drills: `test/cup.test.js`, `test/ui-cup.test.js`, `tools/ui-cup-drive.js`. On s
 - **What a phone keeps** is its chair (`dawnblade.cup.room`: a key, so it is in no backup, no report and no log). A page that is loaded again is back at the same board, and an end that was not heard is said again.
 - **My word is on the board at once** and is repeated until the room has heard it. A word that was marked and not said is said when the time is up. The computers' picks are shown one by one, as in the solo tournament.
 - **The table:** both press Play. Whoever begins opens it, the other phone calls once it stands, and it is a friends' table like any other: Standard rules, no clock of the judge, a phone call costs nothing. Back leads to the bracket, and "Go on" to the game.
-- **Nobody comes:** after three minutes alone at the table "Go through". Somebody vanished in the middle of a game, or against a computer: whoever leads taps that game, "Who goes through?".
+- **Nobody comes:** after three minutes alone at the table "Go through". Somebody vanished in the middle of a game, or against a computer: whoever leads taps that game, "Who goes through?". A gavel stands on every game that may be settled so (v9.89), and on their screen alone.
 - **The games between two computers** are told by whichever phone has nothing left to play this round, and can be watched. A game between two people is theirs alone.
 - **Next (ranked):** seats by sign-in, the judge's word for a result, the ready check and byes.
 

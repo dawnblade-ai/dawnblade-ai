@@ -1237,7 +1237,7 @@ async function selectFor(pw, browser, engine, vp){
         bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-record"]').textContent,
         /* J563: today's challenge is the last tile, in the grid's own band */
         day: (() => { const e = document.querySelector('[data-b="sel-daily"]'); if(!e) return null; const r = e.getBoundingClientRect(), c = document.querySelector('[data-b="sel-cup"]').getBoundingClientRect(), ps = [...document.querySelectorAll(".sel .pt")].map(p => p.getBoundingClientRect());
-          return {w: r.width, h: r.height, in: r.top >= vs.bottom - 0.5 && r.bottom <= ord.top + 0.5 && r.right <= W + 0.5, clear: [c, ...ps].every(p => p.right <= r.left + 0.5 || p.left >= r.right - 0.5 || p.bottom <= r.top + 0.5 || p.top >= r.bottom - 0.5), faces: e.querySelectorAll("i.hero").length}; })(),
+          return {w: r.width, h: r.height, in: r.top >= vs.bottom - 0.5 && r.bottom <= ord.top + 0.5 && r.right <= W + 0.5, clear: [c, ...ps].every(p => p.right <= r.left + 0.5 || p.left >= r.right - 0.5 || p.bottom <= r.top + 0.5 || p.top >= r.bottom - 0.5), row: Math.abs(c.top - r.top) < 1, faces: e.querySelectorAll("i.hero").length}; })(),
         /* the word is on one line, clear of the ask beside it */
         campBox: (() => { const c = document.querySelector('[data-b="sel-record"]').getBoundingClientRect(), a = document.querySelector('[data-b="sel-ask"]').getBoundingClientRect(); return {right: c.right, left: c.left, h: c.height, askRight: a.right, askH: a.height, W}; })() }; });
     if(g.n !== n) bad.push(`${g.n} portraits for ${n} heroes`);
@@ -1249,7 +1249,7 @@ async function selectFor(pw, browser, engine, vp){
     if(g.scroll) bad.push("the select scrolls");
     if(!/^[1-9]/.test(g.bar)) bad.push(`Iyslander's campaign bar shows no won half (${g.bar})`);
     if(g.camp.trim() !== "Your record ›") bad.push(`the record's word reads "${g.camp}"`);
-    if(!g.day || g.day.w < 44 || g.day.h < 44 || !g.day.in || !g.day.clear || g.day.faces !== 2) bad.push("today's challenge among the portraits: " + JSON.stringify(g.day));
+    if(!g.day || g.day.w < 44 || g.day.h < 44 || !g.day.in || !g.day.clear || !g.day.row || g.day.faces !== 2) bad.push("today's challenge among the portraits: " + JSON.stringify(g.day));
     if(g.campBox.right > g.campBox.W + 0.5 || g.campBox.left < g.campBox.askRight - 0.5 || g.campBox.h > g.campBox.askH * 1.6 + 4) bad.push("the record's word wraps, leaves the screen or runs into the ask " + JSON.stringify(g.campBox));
     /* J235 (v9.21): the word is 15 px of type with a thumb's worth of hit area round it, and the portraits under it keep theirs */
     const hitH = await q(() => { const r = document.querySelector('[data-b="sel-record"]').getBoundingClientRect(), x = (r.left + r.right) / 2; let n = 0; for(let y = Math.round(r.top) - 40; y < r.bottom + 40; y++){ const e = document.elementFromPoint(x, y); if(e && e.closest('[data-b="sel-record"]')) n++; } return n; });
