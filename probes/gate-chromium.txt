@@ -1,0 +1,41 @@
+flow-c-back|node tools/ui-flow-drive.js --chromium-only --only back
+flow-c-boxes|node tools/ui-flow-drive.js --chromium-only --only boxes
+flow-c-dead|node tools/ui-flow-drive.js --chromium-only --only dead
+flow-c-first5|node tools/ui-flow-drive.js --chromium-only --only first5
+flow-c-journey|node tools/ui-flow-drive.js --chromium-only --only journey
+flow-c-modes|node tools/ui-flow-drive.js --chromium-only --only modes
+flow-c-press|node tools/ui-flow-drive.js --chromium-only --only press
+flow-c-select|node tools/ui-flow-drive.js --chromium-only --only select
+flow-c-sideboard|node tools/ui-flow-drive.js --chromium-only --only sideboard
+flow-c-thumb|node tools/ui-flow-drive.js --chromium-only --only thumb
+circuit-c|node tools/ui-circuit-drive.js --chromium-only
+friends-c-320x568|node tools/ui-friends-drive.js --vp 320x568
+friends-c-375x548|node tools/ui-friends-drive.js --vp 375x548
+friends-c-393x852|node tools/ui-friends-drive.js --vp 393x852
+friends-c-430x932|node tools/ui-friends-drive.js --vp 430x932
+friends-c-1366x650|node tools/ui-friends-drive.js --vp 1366x650
+friends-pipe|node tools/ui-friends-drive.js --pipe --part main --vp 393x852
+cup-c|node tools/ui-cup-drive.js --engine chromium
+hero-c|node tools/ui-hero-drive.js --chromium-only
+draft-c|node tools/ui-draft-drive.js --engine chromium
+mat-c|node tools/ui-mat-drive.js --engine chromium
+practice-c|node tools/ui-practice-drive.js --engine chromium
+replay-c|node tools/ui-replay-drive.js --engine chromium
+result-c|node tools/ui-result-drive.js --engine chromium
+again-c|node tools/ui-again-drive.js --engine chromium
+front-c|node tools/ui-front-drive.js --engine chromium
+start-c|node tools/ui-start-drive.js --engine chromium
+small-c|node tools/ui-small-drive.js --engine chromium
+sideways-c|node tools/ui-sideways-drive.js --engine chromium
+desktop-c|node tools/ui-desktop-drive.js
+early-c|node tools/ui-early-drive.js --engine chromium
+lastact-c|node tools/ui-lastact-drive.js --engine chromium
+sound-c|node tools/ui-sound-drive.js --engine chromium
+split-c|node tools/ui-split-drive.js --engine chromium
+door-c|node tools/ui-door-drive.js --engine chromium
+link-c|node tools/ui-link-drive.js --engine chromium
+round-c|node tools/ui-round-drive.js --engine chromium
+ends-c|node tools/ui-ends-drive.js --engine chromium
+middle-c|node tools/ui-middle-drive.js --engine chromium
+send-c|node tools/ui-send-drive.js --engine chromium
+ranked1|node tools/ui-ranked-drive.js --engine chromium --part 1 --vp 393x852

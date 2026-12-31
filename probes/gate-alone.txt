@@ -1,0 +1,9 @@
+autosave-c|node tools/ui-autosave-drive.js chromium
+autosave-w|node tools/ui-autosave-drive.js webkit
+pub-c|node tools/ui-pub-drive.js --engine chromium
+pub-w|node tools/ui-pub-drive.js --engine webkit
+draft-w|node tools/ui-draft-drive.js --engine webkit
+link-w|node tools/ui-link-drive.js --engine webkit
+round-w|node tools/ui-round-drive.js --engine webkit
+middle-w|node tools/ui-middle-drive.js --engine webkit
+send-w|node tools/ui-send-drive.js --engine webkit

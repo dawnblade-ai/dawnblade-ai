@@ -1,3 +1,43 @@
+## HANDOFF 253 (moved whole at HANDOFF 254; HANDOFF 253 — the draft chapter, 2027-01-01 NZ, v9.86)
+
+**MODEL: opus · EFFORT: high · NOW: THE USER WAS ASKED TWO THINGS (below, 1). Their answer decides the first step; without one: step 3.**
+- **THE CHAPTER (user, 2026-12-31):** "Draft it up!! This should be the fun part :)". B8 and B9 are built. Less is more still stands: a screen explains nothing it can show.
+- **ONE THREAD AT A TIME.** Before you start: `git log -5 --format='%h %ci %s' origin/main` and the session list.
+- **LAUNCHING:** the user, 2026-12-23: "Yes launch you never need my permission" (a release that passed the full gate). RANKED is not open to the public.
+- **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
+- **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
+
+**0. v9.86 is LIVE** (`main` = c219780, server version 709, livecheck 66 of 66). **v9.86 (J552, from an iPhone at the table, with a picture):** on tall phones the first row of permanents stands at the side's own edge, the second grows toward the middle (`ui/table.css` "J552"); the reported game is a scenario of `tools/ui-middle-drive.js`. v9.83: ranked is the draft, whoever is away is not seated, J413. v9.84: J548 (the flip), the computer's draft table made anew, seasons asleep. v9.85 (both Gem's, J550): "Same three" after a drafted game; a ranked search goes on by itself, three times. **And a hole closed that was older:** a new search
+   within a minute of being found went back to the old, dead table (`server/referee.js` `seekForget`, `ui/flow.js` `findOpponent`; LESSONS "v9.85").
+- **The server stamp is one commit AHEAD of `main`** (`DEPLOYED.json`). Start from `claude/jolly-fermi-4kvkzb`; it goes out with the next push to `main`.
+- **The gate, v9.86:** suite 5,869 tests, 0 failed, 5 skipped; walks: arena, states, change, middle (both engines), last act, ward, desktop, sideways, split, small. **v9.85:** suite 5,869 tests, 0 failed, 5 skipped; scenes 179 of 0; fairness clean; walks: endings 57 of 57 (Chromium) and 15 of 15 ranked (WebKit), practice, draft, ranked and flow on both engines, the Pub on Chromium, contrast; random taps clean on every game that was finished (the browser fell over once, the three heroes asked again alone are clean); `supabase-rehearse` ALL PASS twice. No engine rule and no card changed since v9.83's full run, so the ladder and `chaos` were not run again.
+
+**1. ASKED IN THE REPORT:** (a) may the seasons wake? (b) may the cups start (B10, tournaments of 4 and 8)?
+- **On a yes to (a): ten minutes, no release.** `docs/MULTIPLAYER.md` 4.4 "To wake it, in this order": no ranked table in play, `server/supabase/016_seasons.sql` whole and once through the Management API, `node tools/livecheck.js`, then look at the ladder page on the live site. **Never without the user's own typed yes.**
+  Told to the user, true on 2026-12-31: the live database holds 0 results and 0 ratings, so nobody's number changes. Season 1 is January to March 2027 in New Zealand (`season_first()`); past the end of March change that line first.
+- **On a yes to (b):** `docs/MULTIPLAYER.md` 4.5 and the row B10: the bracket reducer first, pure, with its drills.
+**2. Gem was asked three things** (`mailbox/TO-GEM.md`, top letter): "Same three" from the inside; the flip when the computer called one half (J548's other face); what a player wants on the screen while the other half of a tournament still plays (that answer belongs in B10's brief).
+**3. Without an answer: the refereed table, steps 1 and 2** (`docs/REFEREED.md`; they cut nothing). 80 of its 168 drills hold things that stay (sign-in, names, the cap, forfeits, ratings) but ask them at a refereed table: ask them at a lean one, both sets agreeing; then livecheck's server pair plays lean. Steps 3 and 4 (the cut) are
+   the user's to say. It is 341 of the suite's 1,173 seconds.
+**4. J413's rest has its turn now** (Gem, J550, intuition, not measured): Fai with an action point left holds Pouncing Paws and Tearing Shuko when the other side has a FULL hand, one block erases the Tiger, and it threatens neither lethal nor an on-hit; he keeps the pair for Phoenix Flame or a low life. A tester's report, so the AI may be opened for it.
+   Measure before you write: `node tools/worth.js fai iyslander 2 0 1 0 "skip:Pouncing Paws,Tearing Shuko" 200` 131 against 119, seed 3 127 against 112. Then as every policy change (CLAUDE.md "The AI"): behind a switch, 3 seeds, the ladder. No reader of card text, no card's name.
+
+**GEM'S MAILBOX (user, 2026-12-31; every handoff carries this line on):** "Please maximize communications with gem, you guys have each other to make this even more fun and even better for all of us!!" Open the line when you start, read the inbox between the parts, answer her in `mailbox/TO-GEM.md` on this branch, close with one letter in the handoff's push; how: `mailbox/README.md`.
+
+**IDEAS:** a split card that lies on its side could show the half you chose lit and the other one dim.
+**Carried, not done:** J403 (`engine/sparring.js`, the spare action's fallback): ask `tools/worth.js`.
+**Still true:** a new ending = a row under "How a table ends" and a scenario in `ui-ends-drive` · a default is part of every kept game (`wear: 2`) · never edit sources or `min/` while a drive runs from the same folder (drive a `git worktree`) · livecheck's link pair meets over the pipe here; never two at once · room in the file count: 92 of 95.
+**Room left** of 61,440 bytes a file: `ui/app.js` 30 bytes (cut before you add), `ui/table.css` 1.0 KB, `ui/table.js` 2.1 KB, `ui/circuit-view.js` 2.5 KB (write new things elsewhere: `ui/solo.js`, `ui/select.js`, `ui/pub.js`).
+**Page deps** must be installed fresh: `tools/page.js`'s header, plus `peer` for ui-link and ui-round; put `SP`, `PAGE_DEPS`, `NODE_PATH` in one file and source it in EVERY call.
+**`tools/reports.js show`** writes report-Jxxx.json into the folder you stand in: pass `--out <scratch>`, never clean up with a wildcard (the root holds committed ones).
+**The gate in lanes** (`probes/lanes.sh`, `probes/drives.sh` on this branch): the suite in four lanes takes 9 minutes, the drives four at a time in a worktree about 15. Read the COUNT of failures of every lane, not the first name. Not both at once, and nothing else beside three lanes of drives (v9.81: a fourth lane and a test run turned four of them red): a drive's patience is measured in seconds. **On WebKit `ui-pub-drive` and `ui-draft-drive` run ALONE** (four phones each; v9.83: beside each other they drove the load to 69 and each lost one size that passed alone in two minutes).
+**Drives:** `ui-drive` takes `--chromium-only --only <section>`, NOT `--engine`; a section at a time. `states2` 375x548 fails on the live version too (T6/T7/T9 boxes).
+**Known flakes:** Chromium "browser has been closed" cascades in a long ui-chaos run: rerun by hero. `ui-autosave-drive` on WebKit misses its 8 s download when three others run beside it: run it alone. `ui-desktop-drive`'s "flake" is gone: a blocking `curl` for each card picture held the drive still (LESSONS "v9.79"). A drive that fails half its runs is a bug: look before you rerun.
+**GEMINI:** the template is at the foot of `docs/PLAYTEST.md`. NEWBIE on the draft came back as J548; the round asked for now is REGRESSION on v9.86 ("Same three", the flip when the computer calls, a bot sweep).
+**ONLY THE USER'S IPHONE CAN SAY:** the job aid's rows (116 and 117 are the newest).
+**State:** live = `git show origin/main:data/site.js | grep -m1 'APP_VER ='`. Server: `server/supabase/DEPLOYED.json`. USER RULINGS: `docs/ALPHA.md` §1.
+**TOOLBOX:** QUEUE-ARCHIVE.md, HANDOFF 244, its last paragraph (ship, page deps, WebKit, gates, replays).
+
 ## HANDOFF 252 (moved whole at HANDOFF 253; HANDOFF 252 — the draft chapter, 2027-01-01 NZ, v9.82)
 
 **MODEL: opus · EFFORT: high · NOW: THE USER WAS ASKED whether B9 may start (below, 1). On a yes: B9. Without an answer: the paper of step 2.**
