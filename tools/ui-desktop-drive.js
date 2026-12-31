@@ -78,7 +78,7 @@ async function wide(b, vp){
   ok(T.every(t => t.h >= t.w * 1.15), "wide " + n + ": a portrait is taller than it is wide (" + Math.round(T[0].w) + " by " + Math.round(T[0].h) + ")");
   if(two) ok(F.fight.w <= 640 && F.order.w <= 640, "wide " + n + ": Fight is a button, not a bar (" + Math.round(F.fight.w) + " px)");
   await click("sel-fight"); await page.waitForSelector('[data-b="shuffle"]'); await page.waitForTimeout(1800);
-  await page.waitForFunction(() => { const e = document.querySelector(".f4 .slab"), y = e ? e.getBoundingClientRect().top : 0, w = window; w.__y = w.__y === y ? w.__y : (w.__n = 0, y); return ++w.__n > 20; }, null, { timeout: 8000 });   /* the slab slides in: judged where it lands */
+  await page.waitForFunction(() => { const e = document.querySelector(".f4 .slab"), y = e ? e.getBoundingClientRect().top : 0, w = window, t = performance.now(); if(w.__y !== y){ w.__y = y; w.__n = 0; w.__t = t; } return !!e && ++w.__n > 3 && t - w.__t > 500; }, null, { timeout: 20000 });   /* the slab slides in: judged where it lands, by the clock (20 frames took over 8 s on a slow machine) */
   R = await box(page, { me: ".f4 .namey", foe: ".f4 .nameo", mine: ".f4 .half.y", theirs: ".f4 .half.o", coin: ".f4 .coin", slab: ".f4 .slab", swap: ".f4 .swap:not(.low)", change: ".f4 .swap.low", go: '[data-b="shuffle"]' });
   apart(R, ["me", "foe", "coin", "slab", "swap", "change", "go"], vp, "wide " + n + ": the sit-down's names, coin and buttons stand apart");
   if(two) ok(R.mine.x <= 0 && R.theirs.r >= vp[0] && R.mine.h >= vp[1] - 1 && R.theirs.h >= vp[1] - 1 && R.me.r < vp[0] / 2 && R.foe.x > vp[0] / 2, "wide " + n + ": you sit on the left and they on the right, top to bottom");

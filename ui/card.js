@@ -148,7 +148,7 @@ const ICE = html && html`<span class="ice" aria-label="Frozen"><b>Frozen</b></sp
    `muid` (the mat pages and the pile browser, ui/mat.js): a COPY of a card that is drawn elsewhere carries `data-muid`
    and never `data-uid`, because the director resolves `[data-uid=...]` with querySelector and a copy would steal its flights. */
 /* A CARD PRINTED SIDEWAYS (`hz`, a split card) lies on its side everywhere but in a hand (J527, a player's wish; the box and the turn: ui/shell.css .hz).
-   On a mat page every card is turned already: there it only has to lie the right way up (`side`, ui/mat.css) */
+   On a mat page every card is turned already: there it only has to lie the right way up (`hzt`, ui/mat.css) */
 const lies = (c, p) => !c.hz || p.place === "hand" || /\bhb\b/.test(p.cls) ? "" : /\bmm\b/.test(p.cls) ? " hzt" : " hz";
 function Face(p){
   if(isAbility(p.card)) return AbilityFace(p);

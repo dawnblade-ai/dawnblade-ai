@@ -64,7 +64,7 @@ function positions(){
       await p.locator('[data-b="resume"]').first().click({timeout: 20000});
       await p.waitForFunction(() => window.DawnUIApp.session && window.DawnUIApp.session() && window.DawnUIApp.session().state() && document.querySelector(".handrow"), null, {timeout: 20000}); await p.waitForTimeout(500);
       const look = async tag => { const l = await p.evaluate(scan); for(const x of l){ if(!seen[x.at]){ seen[x.at] = x.w + "x" + x.h; if(SHOTS) await p.screenshot({path: path.join(SHOTS, "split-" + id + "-" + x.at.replace(/\W+/g, "_") + ".png")}); } x.bad.forEach(m => bad.push(G.id + ", " + tag + ": " + x.name + " (" + x.at + ", " + x.w + "x" + x.h + ") " + m)); } return l; };
-      const rest = async () => { await p.waitForTimeout(80); await p.waitForFunction(() => !document.querySelector(".an-card"), null, {timeout: 6000}).catch(() => {}); await p.waitForTimeout(80); };
+      const rest = async () => { await p.waitForTimeout(80); await p.waitForFunction(() => !document.querySelector(".an-card"), null, {timeout: 15000}).catch(() => {}); await p.waitForTimeout(80); };
       /* where the flying copy is bound: the end of the last leg its animation is given, measured on a stand-in (sampled frames miss it in a slow browser) */
       await p.evaluate(() => { const was = Element.prototype.animate; Element.prototype.animate = function(k, o){ const i = this.classList.contains("an-card") && this.querySelector("img"), to = i && / \/\/ /.test(i.alt) && k.slice(-1)[0].transform;
         if(to){ const x = this.cloneNode(false); x.style.visibility = "hidden"; x.style.transform = to; this.parentNode.appendChild(x); const r = x.getBoundingClientRect(); x.remove(); window.__fly = {x: r.left, y: r.top, w: r.width, h: r.height, name: i.alt}; } return was.call(this, k, o); }; });
@@ -76,14 +76,14 @@ function positions(){
         if(c && f && G.id === "play"){ landed++; if(Math.abs(f.x + f.w / 2 - c.x - c.w / 2) > 3 || Math.abs(f.y + f.h / 2 - c.y - c.h / 2) > 3) bad.push("the flight ends at " + [f.x, f.y, f.w, f.h].map(Math.round) + ", the card stands at " + [c.x, c.y, c.w, c.h].map(Math.round)); } }
       else {
         await p.evaluate(() => window.DawnUIApp.pager().go("you", "dot")); await p.waitForTimeout(700); await look("your board");
-        const z = p.locator(".mat-page.you .z-gy, .pg-you .z-gy").first(); await z.click({timeout: 4000}); await p.waitForTimeout(400); await look("the graveyard");
-        await p.locator('.pilelayer .cd[aria-label*=" // "]').first().click({timeout: 4000}); await p.waitForTimeout(400); await look("read");
+        const z = p.locator(".mat-page.you .z-gy, .pg-you .z-gy").first(); await z.click({timeout: 15000}); await p.waitForTimeout(400); await look("the graveyard");
+        await p.locator('.pilelayer .cd[aria-label*=" // "]').first().click({timeout: 15000}); await p.waitForTimeout(400); await look("read");
         await p.evaluate(() => window.DawnUIHero.show("briar")); await p.waitForTimeout(500);
         await p.evaluate(() => { const c = [...document.querySelectorAll(".herosheet img")].find(i => / \/\/ /.test(i.alt)); if(c) c.scrollIntoView({block: "center", inline: "center"}); }); await p.waitForTimeout(250); await look("the hero page"); }
       await p.close(); }
     /* before a game: the deck as the hero grid shows it, and a card of it held up; the same reader stands over the Sideboard */
     { const {page: p} = await D.openPage(pw, b, ENG, vp, "file://" + path.join(__dirname, "..", "play.html") + "?screen=f3", errors, !!SHOTS, ""), look = async tag => (await p.evaluate(scan)).forEach(x => { seen[x.at] = seen[x.at] || x.w + "x" + x.h; x.bad.forEach(m => bad.push(tag + ": " + x.name + " (" + x.at + ", " + x.w + "x" + x.h + ") " + m)); });
-      await p.locator('[data-b="tile-briar"]').first().click({timeout: 20000}); const c = p.locator('.pk .dc[aria-label*=" // "]').first(); await c.scrollIntoViewIfNeeded({timeout: 6000}); await p.waitForTimeout(300); await look("the grid"); if(SHOTS) await p.screenshot({path: path.join(SHOTS, "split-" + id + "-strip.png")});
+      await p.locator('[data-b="tile-briar"]').first().click({timeout: 20000}); const c = p.locator('.pk .dc[aria-label*=" // "]').first(); await c.scrollIntoViewIfNeeded({timeout: 15000}); await p.waitForTimeout(300); await look("the grid"); if(SHOTS) await p.screenshot({path: path.join(SHOTS, "split-" + id + "-strip.png")});
       await c.click(); await p.waitForTimeout(300); await look("the grid's reader"); if(SHOTS) await p.screenshot({path: path.join(SHOTS, "split-" + id + "-held.png")}); await p.close(); }
     for(const w of WANT) if(!seen[w]) bad.push("no split card was seen in " + w);
     if(!landed) bad.push("no flight was measured");
