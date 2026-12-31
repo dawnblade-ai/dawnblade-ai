@@ -460,7 +460,7 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 | L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | ✅ v9.63 |
 | — | player and tester reports, v9.64 to v9.78 | opus | ✅ (CHANGELOG) |
 | — | J527 (a player, 2026-12-31: "ensure split cards are presented horizontally (unless they are in the hand)"), with J528 to J530 and J532 to J534 | opus · medium | ✅ v9.79 |
-| L5 | what the page still carries: exports nobody reads, a margin under the weight limits | opus · medium | NOW (HANDOFF 250) |
+| L5 | what the page still carries: exports nobody reads, a margin under the weight limits | opus · medium | ✅ v9.80 (612 KB to 564 on a first visit, 141 to 124 before the title). **PART 12 is done**; B8 waits for the user's yes |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
