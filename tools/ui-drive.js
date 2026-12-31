@@ -922,8 +922,9 @@ async function runFeel(pw, browser, engine, vp, opts){
   return res;
 }
 
-/* THE ARENA'S FIT (R33, J190): identical tokens stand one card each while the row holds them at full width, and group only past that;
-   nothing shrinks, overlaps or moves the stage; a resized screen is measured again. The tokens are put on both boards by hand. */
+/* THE ARENA'S FANS (J190, J564): copies of a card stand as one fan with their number on it, closer when the row is crowded, one card x N only when
+   that has no room either; a fan is whole, on the screen, over no other kind, and moves neither the stage nor what stood there first; a resized
+   screen is measured again. The tokens are put on both boards by hand. */
 async function runArena(pw, browser, engine, vp, opts){
   const errors = [], res = { engine, vp, bad: [], notes: [], diffs: [] };
   const ask = (ok, msg) => { if(!ok) res.bad.push(msg); };
@@ -933,33 +934,39 @@ async function runArena(pw, browser, engine, vp, opts){
     const measure = () => P.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
       return { cw: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cw-mat")), W: innerWidth,
         boxes: ["stage", "you-arena", "tray"].map(b => R(document.querySelector('[data-b="' + b + '"]'))),
-        hits: ["you", "opp"].map(s => [...document.querySelectorAll('[data-b="' + s + '-arena"] .arenahit')].map(h => ({ box: R(h), card: R(h.querySelector(".cd")), n: (h.querySelector(".xn") || {}).textContent || "" }))) }; });
+        fans: ["you", "opp"].map(s => [...document.querySelectorAll('[data-b="' + s + '-arena"] .fan')].map(f => { const b = f.querySelector(".badge.xn"), hits = [...f.querySelectorAll(".arenahit")], top = hits[hits.length - 1].querySelector(".cd");
+          const B = R(f), t0 = R(top); B[2] = Math.max(B[0] + B[2], t0[0] + t0[2]) - B[0];   /* to the edge of the card that lies on top, whatever the group says of itself */
+          return { box: B, n: b ? +b.textContent.slice(1) : 1, bad: b ? R(b) : null, top: R(top), thin: f.classList.contains("thin"), cells: hits.map(R),
+            /* every copy can be touched where it shows, and the number hides none of them whole */
+            blind: hits.filter(h => { const r = h.getBoundingClientRect(), t = document.elementFromPoint(r.left + 3, r.top + r.height / 2); return !(t && t.closest(".fan") === f); }).map(h => { const r = h.getBoundingClientRect(), t = document.elementFromPoint(r.left + 3, r.top + r.height / 2); return t ? t.tagName + "." + String(t.className) : "nothing"; }) }; })) }; });
     /* a tap on a hand card is what rebuilds the model over the edited state */
-    const fill = async n => { await P.evaluate(n => { DawnUIApp.session().state().sides.forEach((sd, i) => { sd.board = Array.from({ length: n }, (_, k) => ({ uid: "zz" + i + "-" + k,
-        card: { name: "Spectral Shield", uid: "zz" + i + "-" + k, tt: "Illusionist Token - Aura", ty: ["Token", "Aura"] } })); }); }, n);
-      await P.locator('[data-b="hand-0"]').click({ force: true }); await P.waitForTimeout(300); };
-    const base = await measure();
-    let fit = 0, full = null, over = null, one = null;
-    for(let n = 1; n <= 20 && !over; n++){ await fill(n); const m = await measure(); if(m.hits[0].length === n){ full = m; fit = n; if(n === 1) one = m; } else over = m; }
-    /* two rows (the tall band): the first stands at the side's own edge, the second grows toward the middle, and nothing that stood there moves (J552) */
-    if(full && vp[1] >= 800) full.hits.forEach((hs, i) => { const a = hs[0].box, z = hs[hs.length - 1].box; ask(JSON.stringify(a) === JSON.stringify(one.hits[i][0].box), "arena: the first card moved " + JSON.stringify([one.hits[i][0].box, a])); ask(i ? z[1] > a[1] + 20 : z[1] < a[1] - 20, "arena: " + (i ? "their" : "your") + " second row is not the one by the middle " + JSON.stringify([a, z])); });
-    ask(fit >= 4 && !!over, "arena: no threshold (fit " + fit + ")");
-    if(full && over){
-      full.hits.forEach(hs => hs.forEach((h, k) => {
-        ask(h.box[2] >= full.cw - 1 && h.card[2] >= full.cw - 1, "arena: card " + k + " shrank " + h.box);
-        ask(h.box[0] >= 0 && h.box[0] + h.box[2] <= full.W, "arena: card " + k + " is off the screen " + h.box);
-        ask(!hs.slice(0, k).some(o => o.box[0] < h.box[0] + h.box[2] - 1 && h.box[0] < o.box[0] + o.box[2] - 1 && o.box[1] < h.box[1] + h.box[3] - 1 && h.box[1] < o.box[1] + o.box[3] - 1), "arena: card " + k + " overlaps another"); }));
-      ask(over.hits.every(h => h.length === 1 && h[0].n === "\u00d7" + (fit + 1)), "arena: one past the row does not group " + JSON.stringify(over.hits));
-      ask(JSON.stringify(base.boxes) === JSON.stringify(full.boxes), "arena: a full row moved the stage, arena or tray " + JSON.stringify([base.boxes, full.boxes]));
-      /* the screen changes with no tap (a turned phone): measured again. Short phones widen a grouped row apart; the tall one, whose
-         framed stage barely grows, narrows a full row into a group */
-      const tall = vp[1] >= 800, n = tall ? fit : fit + 1, want = tall ? 1 : n;
-      await fill(n); await P.setViewportSize({ width: tall ? 330 : vp[0] + 120, height: vp[1] }); await P.waitForTimeout(600);
-      let after = await measure(); for(let k = 0; k < 10 && after.hits[0].length !== want; k++){ await P.waitForTimeout(200); after = await measure(); }   /* WebKit tells the page of a resize when it can */
-      ask(after.hits[0].length === want, "arena: a resized screen keeps " + after.hits[0].length + " cards for " + n + " tokens at " + after.W);
-    }
+    const fill = async (...ns) => { await P.evaluate(ns => { DawnUIApp.session().state().sides.forEach((sd, i) => { sd.board = ns.flatMap((n, j) => Array.from({ length: n }, (_, k) => { const uid = "zz" + i + "-" + j + "-" + k, name = ["Spectral Shield", "Runechant", "Ash", "Ponder", "Quicken", "Seismic Surge", "Copper", "Silver", "Gold", "Might", "Vigor", "Agility", "Confidence", "Toughness"][j];
+        return { uid, card: { name, uid, tt: "Token - Aura", ty: ["Token", "Aura"] } }; })); }); }, ns);
+      await P.locator('[data-b="hand-0"]').click({ force: true }); await P.waitForTimeout(260);
+      return measure(); };
+    const kind = m => m.fans[0].every(f => f.cells.length === f.n) ? m.fans[0].some(f => f.thin) ? "thin" : "fan" : "stack";
+    const sound = (m, ns, say) => m.fans.forEach((fs, i) => { ask(fs.length === ns.length && fs.every((f, k) => f.n === ns[k]), `arena ${say}: ${fs.map(f => f.n)} for ${ns}`);
+      fs.forEach((f, k) => { ask(f.box[0] >= 0 && f.box[0] + f.box[2] <= m.W, `arena ${say}: fan ${k} is off the screen ${f.box}`); ask(f.top[2] >= m.cw - 1, `arena ${say}: the top card of fan ${k} shrank ${f.top}`); ask(!f.blind.length, `arena ${say}: ${f.blind.length} copies of fan ${k} cannot be touched, there is ${[...new Set(f.blind)]}`);
+        ask(f.cells.every(c => Math.abs(c[1] - f.cells[0][1]) < 2), `arena ${say}: fan ${k} broke over two rows`); ask(!f.bad || (f.bad[0] >= 0 && f.bad[0] + f.bad[2] <= m.W), `arena ${say}: the number of fan ${k} is off the screen ${f.bad}`);
+        ask(!fs.slice(0, k).some(o => o.box[0] < f.box[0] + f.box[2] - 1 && f.box[0] < o.box[0] + o.box[2] - 1 && o.box[1] < f.box[1] + f.box[3] - 1 && f.box[1] < o.box[1] + o.box[3] - 1), `arena ${say}: fan ${k} lies on another kind`); }); });
+    await P.addStyleTag({ content: ".ord{display:none!important}" });   /* the raised card's own plate stands over the row: not what is asked here */
+    const base = await measure(), one = await fill(1), seen = {}, was = {}; sound(one, [1], "one");
+    /* one kind grows, a second one beside it: the three ways it stands come in their order and never go back */
+    let last = "fan"; const ORDER = ["fan", "thin", "stack"];
+    for(const n of [2, 3, 5, 8, 12, 16, 22, 30, 44, 60, 90]){ const m = await fill(n, 2), k = kind(m); if(k !== "stack" || !seen.stack) sound(m, [n, 2], n + "+2 " + k); ask(ORDER.indexOf(k) >= ORDER.indexOf(last), `arena: ${n} copies went back from ${last} to ${k}`); last = k; seen[k] = seen[k] || n; was[k] = n;
+      ask(JSON.stringify(m.boxes) === JSON.stringify(base.boxes), `arena: ${n}+2 moved the stage, arena or tray ${JSON.stringify([base.boxes, m.boxes])}`);
+      m.fans.forEach((fs, i) => ask(fs[0].box[0] === one.fans[i][0].box[0] && fs[0].box[1] === one.fans[i][0].box[1], `arena: the first fan moved ${JSON.stringify([one.fans[i][0].box, fs[0].box])}`)); }
+    ask(ORDER.every(k => seen[k]), "arena: not every way was seen " + JSON.stringify(seen));
+    /* two rows (the tall band): the first stands at the side's own edge, the second grows toward the middle (J552) */
+    if(vp[1] >= 800){ const ns = [8, 6, 5, 4], m = await fill(...ns); sound(m, ns, "two rows"); m.fans.forEach((fs, i) => { const a = fs[0].box, z = fs[fs.length - 1].box; ask(i ? z[1] > a[1] + 20 : z[1] < a[1] - 20, "arena: " + (i ? "their" : "your") + " second row is not the one by the middle " + JSON.stringify([a, z])); }); }
+    /* more kinds than places: they overlap and shrink as they always did, all on the screen */
+    { const m = await fill(...Array(10).fill(2)); m.fans.forEach(fs => ask(fs.length === 10 && fs.every(f => f.box[0] >= 0 && f.box[0] + f.box[2] <= m.W + 1), "arena: ten kinds leave the screen " + JSON.stringify(fs.map(f => f.box)))); }
+    /* the screen changes with no tap (a turned phone): measured again. Short phones open a stack into a fan; the tall one, whose framed stage barely grows, closes a fan */
+    { const tall = vp[1] >= 800, n = tall ? was.thin || was.fan : seen.stack, want = tall ? "stack" : null, m0 = kind(await fill(n, 2)); await P.setViewportSize({ width: tall ? 300 : vp[0] + 160, height: vp[1] }); await P.waitForTimeout(600);
+      let k = kind(await measure()); for(let t = 0; t < 10 && k === m0; t++){ await P.waitForTimeout(200); k = kind(await measure()); }   /* WebKit tells the page of a resize when it can */
+      ask(want ? k === want : k !== "stack", `arena: ${n} copies stood as a ${m0}, and as a ${k} on the resized screen`); }
     if(opts.shots) await P.screenshot({ path: path.join(opts.shots, `arena-${engine}-${vp[0]}x${vp[1]}.png`) });
-    res.notes.push(fit + " tokens stand apart, " + (fit + 1) + " group");
+    res.notes.push(`a fan to ${was.fan}, close to ${was.thin}, one card from ${seen.stack}`);
     await a.context.close();
   } catch(e){ res.bad.push("arena drive error: " + String(e && e.message || e).split("\n")[0]); }
   errors.forEach(e => res.bad.push(e));

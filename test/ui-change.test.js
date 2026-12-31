@@ -160,6 +160,15 @@ test("a card that arrived waits for its beat, one that left keeps its place unti
   const css = require("fs").readFileSync(require("path").join(__dirname, "../ui/change.css"), "utf8");
   assert.match(css, /\.arenahit\.coming\{opacity:0;animation:comeIn 200ms 6s linear forwards\}/, "a waiting card shows by itself if its beat never comes");
 });
+test("a card that left waits at the head of its own fan; the only one of its kind waits where it stood (J564)", () => {
+  const x = (uid, name, at, ally) => ({uid, k: ally ? "ally:" + uid : name, at, ally: !!ally, n: 1, card: {name}}), gone = (uid, name, slot) => ({uid, slot, card: {name}});
+  const say = (perms, g) => AR.groupsOf(perms, g).map(q => [...q.gone.map(o => "-" + o.uid), ...q.xs.map(p => p.uid)].join(" "));
+  const row = [x(1, "Runechant", 0), x(4, "Runechant", 3), x(2, "Sigil", 1), x(3, "Swabbie", 2, true)];
+  assert.deepEqual(say(row, []), ["1 4", "2", "3"]); assert.deepEqual(say(row, [gone(9, "Runechant", 0)]), ["-9 1 4", "2", "3"]);
+  assert.deepEqual(say(row, [gone(9, "Malefic Incantation", 1)]), ["1 4", "-9", "2", "3"]); assert.deepEqual(say(row, [gone(9, "Malefic Incantation", 4)]), ["1 4", "2", "3", "-9"]);
+  assert.deepEqual(say(row, [gone(9, "Swabbie", 2)]), ["1 4", "2", "-9", "3"], "an ally never joins another"); assert.deepEqual(say([], [gone(9, "Sigil", 0)]), ["-9"]);
+  assert.deepEqual(AR.groupsOf(row, []).flatMap(q => q.xs.map(p => p.i)), [0, 1, 2, 3], "each keeps its number in the row");
+});
 test("a frozen card wears ice in the hand rail and on both boards", () => {
   const src = f => require("fs").readFileSync(require("path").join(__dirname, "../ui", f), "utf8");
   assert.match(src("card.js"), /ice = c\._frozenBy != null/); assert.match(src("mat.js"), /ice: sd\.arsenal\._frozenBy != null/); assert.match(src("mat.js"), /ice=\$\{c\.ice\}/);

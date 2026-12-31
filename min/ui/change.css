@@ -5,7 +5,18 @@
 @keyframes comeIn{to{opacity:1}}
 .arenahit.gone{pointer-events:none;cursor:default}
 
-.arenahit.gone.thin{margin-right:calc(0px - var(--cw-mat) - 10px);z-index:2}
+.fan{position:relative;display:flex;flex:0 1 auto;min-width:22px;--st:calc((var(--cw-mat) + 10px)*.26)}
+.fan.thin{--st:calc((var(--cw-mat) + 10px)*.13)}
+.arena>.fan:nth-last-child(2){flex-shrink:0}
+.fan>.arenahit{flex:0 1 auto;width:var(--cw-mat)}
+.fan>.arenahit:not(.top){flex:none;width:var(--st);min-width:0}
+.fan>.arenahit>.cd{rotate:var(--r,0deg);transform-origin:50% 100%}
+.fan>.badge.xn{left:auto;right:calc(var(--cw-mat)/2);transform:translateX(50%);pointer-events:none}
+.half.opp .fan>.badge.xn{bottom:auto;top:-9px}
+
+.arenahit.gone{z-index:2}
+.fan>.arenahit.gone.thin:not(.top){margin-right:calc(0px - var(--st))}
+.fan.off{margin-right:calc(0px - var(--cw-mat) - 10px);z-index:2}
 .arenahit.gone>div{position:absolute;left:0;top:0;width:var(--cw-mat);height:var(--ch-mat)}
 
 .half-a{clip-path:polygon(-20% -20%,64% -20%,58% 0,44% 24%,62% 46%,36% 70%,50% 100%,46% 120%,-20% 120%)}

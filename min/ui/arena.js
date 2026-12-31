@@ -37,8 +37,6 @@ waits:uids=>coming.length>0&&uids.every(u=>coming.some(c=>String(c.uid)===String
 }
 
 
-
-
 let markRec=null;
 function markedCard(){
 if(markRec)return markRec;
@@ -46,11 +44,14 @@ const F=root.DawnUIFlow,C=root.DawnCards,db=F&&F.catalog&&F.catalog.db?F.catalog
 const rec=db&&C?C.resolveEntry(db,{name:"Marked",p:0,code:null,q:1}):null;
 return rec&&rec.resolved?(markRec=rec):null;
 }
+
+
+const arenaRows=el=>root.getComputedStyle(el).flexWrap==="nowrap"?1:2;
 function arenaFit(el){
 if(!el||!el.clientWidth)return null;
 const cs=root.getComputedStyle(el),px=v=>parseFloat(v)||0;
 const w=el.clientWidth-px(cs.paddingLeft)-px(cs.paddingRight),cw=px(cs.getPropertyValue("--cw-mat")),gap=px(cs.columnGap);
-return cw>0?(cs.flexWrap==="nowrap"?1:2)*Math.floor((w+gap) / (cw+gap)):null;
+return cw>0?arenaRows(el)*Math.floor((w+gap) / (cw+gap)):null;
 }
 
 
@@ -101,23 +102,37 @@ return c?html`<div class=${"arenahit markhit"+(out?" out":"")} data-tap data-b=$
 }
 
 const ctrChips=(cs,b)=>(cs||[]).length?html`<span class="pctrs" data-b=${b}>${cs.map(q=>html`<span key=${q.k} class=${"pctr"+(q.k==="pow"?" pow":"")} aria-label=${q.k==="pow"?q.n+" +1 power counter"+(q.n>1?"s":""):q.t}>${q.t}</span>`)}</span>`:null;
-function Arena(p){
-const{h,who,on}=p,F=K.Face,H=p.held;
 
-const cells=h.perms.map((x,i)=>({x,i})),gone=H?H.gone(who):[],us=x=>x.uids||[x.uid];
-gone.forEach(g=>cells.splice(Math.min(g.slot,cells.length),0,{g}));
+
+function groupsOf(perms,gone){
+const gs=[],by={};
+perms.forEach((x,i)=>{const k=x.k||String(x.uid);if(!by[k])gs.push(by[k]={k,xs:[],gone:[]});by[k].xs.push({...x,i});});
+(gone||[]).forEach(g=>{
+const own=gs.find(q=>q.xs.length&&!q.xs[0].ally&&g.card&&q.xs[0].card.name===g.card.name);
+if(own)return own.gone.push(g);
+const at=gs.findIndex(q=>q.xs.length&&q.xs[0].at>=g.slot);gs.splice(at<0?gs.length:at,0,{k:"gone-"+g.uid,xs:[],gone:[g]});});
+return gs;
+}
+const tilt=f=>f?"--r:"+((f[0]-(f[1]-1) / 2)*Math.min(3,12 / (f[1]-1))).toFixed(2)+"deg":"";
+function Arena(p){
+const{h,who,on}=p,F=K.Face,H=p.held,us=x=>x.uids||[x.uid];
+
+const gs=groupsOf(h.perms,H?H.gone(who):[]),M=root.DawnUIModel,thin=h.perms.some(x=>x.thin),step=M?M.STRIP[thin?1:0]:0;
+
+const over=h.full||!!M&&p.fit!=null&&M.rowsFor([...(h.mark?[1]:[]),...gs.map(g=>1+(g.xs.length+g.gone.length-1)*step)],p.fit / (p.rows||1))>(p.rows||1);
 return html`<div class="arena" data-b=${who+"-arena"}>
     <${MarkCard} card=${h.mark} who=${who} on=${on}/>
-    ${cells.map(({x,i,g})=>g?html`<div class=${"arenahit gone"+(p.fit!=null&&cells.length>p.fit?" thin":"")} key=${"gone-"+g.uid} data-gone=${g.uid} aria-hidden="true">
-        ${["a","b"].map(s=>html`<div class=${"half-"+s} key=${s}><${F} card=${g.card} cls="mat" place="mat" muid=${"gone-"+g.uid} w=${W_MAT[0]} h=${W_MAT[1]}/></div>`)}<i class=${"pfx "+(g.to==="banish"?"burn":"")}></i></div>`
-:html`<div class=${"arenahit"+(H&&H.waits(us(x))?" coming":"")} key=${x.uid} data-perm=${us(x).join(" ")} data-tap data-b=${who+"-perm-"+i}>
-      <${F} card=${x.card} cls=${"mat"+(x.ready?" ready":"")+(x.sel?" sel":"")+(x.spent?" spent":"")+(p.point!=null&&who==="you"&&String(x.card.uid)===p.point?" coachpt":"")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who+"-perm-card-"+i} on=${on.perm(who,x)}>
-        ${x.n>1?html`<span class="badge xn">×${x.n}</span>`:null}
+    ${gs.map(g=>{const n=g.xs.reduce((a,x)=>a+x.n,0);return html`<div class=${"fan"+(thin?" thin":"")+(over&&!g.xs.length?" off":"")} key=${g.k}>
+      ${g.gone.map(o=>html`<div class=${"arenahit gone"+(over?" thin":"")+(g.xs.length?"":" top")} key=${"gone-"+o.uid} data-gone=${o.uid} aria-hidden="true">
+        ${["a","b"].map(s=>html`<div class=${"half-"+s} key=${s}><${F} card=${o.card} cls="mat" place="mat" muid=${"gone-"+o.uid} w=${W_MAT[0]} h=${W_MAT[1]}/></div>`)}<i class=${"pfx "+(o.to==="banish"?"burn":"")}></i></div>`)}
+      ${g.xs.map((x,j)=>html`<div class=${"arenahit"+(H&&H.waits(us(x))?" coming":"")+(j===g.xs.length-1?" top":"")} style=${tilt(x.fan)} key=${x.uid} data-perm=${us(x).join(" ")} data-tap data-b=${who+"-perm-"+x.i}>
+      <${F} card=${x.card} cls=${"mat"+(x.ready?" ready":"")+(x.sel?" sel":"")+(x.spent?" spent":"")+(p.point!=null&&who==="you"&&String(x.card.uid)===p.point?" coachpt":"")} place="mat" w=${W_MAT[0]} h=${W_MAT[1]} b=${who+"-perm-card-"+x.i} on=${on.perm(who,x)}>
         ${x.life!=null?html`<span class="badge alife" aria-label=${x.life+" life"}>${x.life}</span>`:null}
-        ${ctrChips(x.ctrs,who+"-ctrs-"+i)}<//><i class="pfx"></i></div>`)}
+        ${ctrChips(x.ctrs,who+"-ctrs-"+x.i)}<//><i class="pfx"></i></div>`)}
+      ${n>1?html`<span class="badge xn" role="img" aria-label=${n+" in play"}>×${n}</span>`:null}</div>`;})}
     <div class="anchor zones" data-anchor=${who+"-zones"} aria-hidden="true"></div>
   </div>`;
 }
 
-return{Arena,Bout,Marks,ctrChips,MarkCard,held,arenaFit,markedCard};
+return{Arena,Bout,Marks,ctrChips,MarkCard,held,arenaFit,arenaRows,markedCard,groupsOf};
 });

@@ -42,6 +42,8 @@ return{start:"Start phase",action:"Action phase",end:"End phase"}[v.phase]||"";
 
 
 
+
+
 function countersOf(sd,uid,b){
 const bag=Object.assign({},uid!=null&&sd&&sd.counters?sd.counters[uid]:null);if(b&&b.susp>0)bag.suspense=b.susp;
 return Object.keys(bag).filter(k=>+bag[k]>0).sort().map(k=>({k,n:+bag[k],t:k==="pow"?"+"+bag[k]:cap(k)+" "+bag[k]}));
@@ -50,20 +52,26 @@ return Object.keys(bag).filter(k=>+bag[k]>0).sort().map(k=>({k,n:+bag[k],t:k==="
 
 function formOf(state,i){const b=((state&&state.builds)||[])[i],sd=((state&&state.sides)||[])[i];return b&&b.heroRec&&(b._brood||b._face&&!(sd&&sd.name===b.heroRec.n))?b.heroRec:null;}
 
-function permsOf(sd,fit){
-const by=new Map(),each=[];
-(sd.board||[]).forEach(b=>{const c=b&&(b.card||b);if(!c||!c.name)return;
+
+const STRIP=[.26,.13];
+
+function rowsFor(units,per){let rows=1,at=0;if(units.some(u=>u>per+1e-6))return Infinity;units.forEach(u=>{if(at>0&&at+u>per+1e-6){rows++;at=0;}at+=u;});return rows;}
+function arenaOf(sd,fit,o){
+const by=new Map(),rows=(o&&o.rows)||1,lead=(o&&o.lead)||0;
+(sd.board||[]).forEach((b,at)=>{const c=b&&(b.card||b);if(!c||!c.name)return;
 const ctrs=countersOf(sd,b.uid!=null?b.uid:c.uid,b);
 
 const ally=b.kind==="ally"||b.life!=null,k=ally?"ally:"+b.uid:c.name+(b.spent?"|spent":"")+ctrs.map(x=>"|"+x.t).join("");
 
 const G=root.DawnGame,life=ally?(G&&G.allyLife?G.allyLife(b):b.life):null;
-const u=b.uid!=null?b.uid:c.uid;
-each.push({card:c,n:1,uid:u,uids:[u],life:life!=null?life:null,spent:!!b.spent,ally,ctrs});
-if(by.has(k)){const x=by.get(k);x.n++;x.uids.push(u);}
-else by.set(k,{card:c,n:1,uid:u,uids:[u],life:life!=null?life:null,spent:!!b.spent,ally,ctrs});});
-return fit!=null&&each.length<=fit?each:[...by.values()];
+const u=b.uid!=null?b.uid:c.uid,x={card:c,n:1,uid:u,uids:[u],life:life!=null?life:null,spent:!!b.spent,ally,ctrs,k,at};
+if(by.has(k))by.get(k).push(x);else by.set(k,[x]);});
+const groups=[...by.values()],per=fit!=null?Math.max(1,fit / rows):0,room=t=>rowsFor([...Array(lead).fill(1),...groups.map(g=>1+(g.length-1)*t)],per);
+if(fit!=null)for(let t=0;t<STRIP.length;t++){const r=room(STRIP[t]);if(r>rows)continue;
+return{perms:groups.flatMap(g=>g.length<2?g:g.map((x,i)=>({...x,fan:[i,g.length],thin:t>0}))),rows:r,full:false};}
+return{perms:groups.map(g=>g.length<2?g[0]:{...g[0],n:g.length,uids:g.map(x=>x.uid)}),rows,full:true};
 }
+const permsOf=(sd,fit,o)=>arenaOf(sd,fit,o).perms;
 
 
 
@@ -212,7 +220,7 @@ const have=isYou&&pay?(sd.res||0)+ctx.paySum(sd):(sd.res||0);
 
 
 const mark=sd.marked&&ctx.markCard?ctx.markCard:null;
-const perms=permsOf(sd,mark&&ctx.fit!=null?Math.max(0,ctx.fit-1):ctx.fit).map(x=>{
+const row=arenaOf(sd,ctx.fit,{rows:ctx.rows,lead:mark?1:0}),perms=row.perms.map(x=>{
 if(!isYou||!open)return x;
 
 const u=(x.uids||[x.uid]).find(id=>!!boardLive(id)),a=(u!=null&&boardLive(u))||boardAct(x.uid);
@@ -227,7 +235,7 @@ const sp=new Set(sd.blockH||[]);
 if(v.pending&&v.pending.kind==="pay"&&v.pending.seat===(isYou?me:1-me))[...(sd.paySel||[]),v.pending.card&&v.pending.card.uid].forEach(u=>sp.add(u));
 
 const cards=(sd.hand||[]).filter(c=>!(c&&sp.has(c.uid)));
-return{ctrs:countersOf(sd,"hero"),ap:sd.ap||0,coins:have,cards,handN:cards.length,deckN:(sd.deck||[]).length,perms,mark};
+return{ctrs:countersOf(sd,"hero"),ap:sd.ap||0,coins:have,cards,handN:cards.length,deckN:(sd.deck||[]).length,perms,rows:row.rows,full:row.full,mark};
 };
 
 const handState=c=>{
@@ -414,5 +422,5 @@ insp:ui.insp||null,ref:ui.ref||null,sl:ui.sl||0
 
 const markLine=you=>you?"Your hero is marked: some of their cards do more against you until one hits":"Their hero is marked: some cards do more against them until you hit";
 
-return{model,markLine,excessNow,pillOf,permsOf,countersOf,formOf,firstName,heroName,cap,seenCard};
+return{model,markLine,excessNow,pillOf,permsOf,arenaOf,rowsFor,STRIP,countersOf,formOf,firstName,heroName,cap,seenCard};
 });

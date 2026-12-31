@@ -36,10 +36,12 @@ function pillOf(v){
 }
 
 /* THE ARENA (user, 2026-11-29: "tokens and allies DO show up on the center screen"): the permanents a side holds (auras, tokens,
-   allies, items). Every copy is its own card while the row has room (J190, user 2026-12-22: "wait until the board is full to stack
-   tokens"); only past `fit` (the cards that sit side by side at full width, ui/table.js measures it) do identical tokens and auras
-   group by name and by spent/ready, so three Runechants are one card x3. An ALLY always stands alone (it has its own life and can be
-   attacked). `uid` is the first of the group (the tap's). With no `fit` (not measured yet) they group. */
+   allies, items). Copies of one card stand together as a FAN (J564, J565: "group together and fan out", "not fully stack until the board is
+   full"): each lies over the one before it and shows a strip of it, the wide strip first, a narrow one when the row is crowded, and only when
+   even that has no room do they lie on one another as one card x N. An ALLY always stands alone (it has its own life and can be attacked).
+   `fit` = the cards that stand side by side at full width over `o.rows` rows (ui/arena.js measures it); `o.lead` = places taken before the first
+   (the Marked card). With no `fit` (not measured yet) they stack. Answers {perms, rows: rows used, full: do they lie on one another}; a fanned
+   copy carries `fan` = [which, of how many], a stack `n` and the uids of all (the first is the tap's). */
 /* THE COUNTERS ON A PERMANENT (J195, user, 2026-12-22: "We need visuals for +1 counters on auras"): [{k, n, t}], the engine's own bag for
    the card (`sd.counters[uid]`; the hero's own, Blaze's energy, lie under "hero": J233), plus a suspense count kept on the board entry); `t` is what the chip says: "+2" for power, else "Verse 2" */
 function countersOf(sd, uid, b){
@@ -50,20 +52,26 @@ function countersOf(sd, uid, b){
    (J557, `_face` = the side it left). The record, or null at home */
 function formOf(state, i){ const b = ((state && state.builds) || [])[i], sd = ((state && state.sides) || [])[i]; return b && b.heroRec && (b._brood || b._face && !(sd && sd.name === b.heroRec.n)) ? b.heroRec : null; }
 
-function permsOf(sd, fit){
-  const by = new Map(), each = [];
-  (sd.board || []).forEach(b => { const c = b && (b.card || b); if(!c || !c.name) return;
+/* a further copy's share of a card's place in the row: the strip it shows (ui/table.css `.fan` draws the same two) */
+const STRIP = [.26, .13];
+/* cards laid row by row, a group never broken: how many rows of `per` places they take (a group wider than a row fits none) */
+function rowsFor(units, per){ let rows = 1, at = 0; if(units.some(u => u > per + 1e-6)) return Infinity; units.forEach(u => { if(at > 0 && at + u > per + 1e-6){ rows++; at = 0; } at += u; }); return rows; }
+function arenaOf(sd, fit, o){
+  const by = new Map(), rows = (o && o.rows) || 1, lead = (o && o.lead) || 0;
+  (sd.board || []).forEach((b, at) => { const c = b && (b.card || b); if(!c || !c.name) return;
     const ctrs = countersOf(sd, b.uid != null ? b.uid : c.uid, b);
     /* two of a kind with different counters are not alike: they never share one card */
     const ally = b.kind === "ally" || b.life != null, k = ally ? "ally:" + b.uid : c.name + (b.spent ? "|spent" : "") + ctrs.map(x => "|" + x.t).join("");
     /* an ally's CURRENT life is the engine's reader (game.allyLife: damage taken this turn, else the printed life) */
     const G = root.DawnGame, life = ally ? (G && G.allyLife ? G.allyLife(b) : b.life) : null;
-    const u = b.uid != null ? b.uid : c.uid;
-    each.push({card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally, ctrs});
-    if(by.has(k)){ const x = by.get(k); x.n++; x.uids.push(u); }
-    else by.set(k, {card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally, ctrs}); });
-  return fit != null && each.length <= fit ? each : [...by.values()];
+    const u = b.uid != null ? b.uid : c.uid, x = {card: c, n: 1, uid: u, uids: [u], life: life != null ? life : null, spent: !!b.spent, ally, ctrs, k, at};
+    if(by.has(k)) by.get(k).push(x); else by.set(k, [x]); });
+  const groups = [...by.values()], per = fit != null ? Math.max(1, fit / rows) : 0, room = t => rowsFor([...Array(lead).fill(1), ...groups.map(g => 1 + (g.length - 1) * t)], per);
+  if(fit != null) for(let t = 0; t < STRIP.length; t++){ const r = room(STRIP[t]); if(r > rows) continue;
+    return {perms: groups.flatMap(g => g.length < 2 ? g : g.map((x, i) => ({...x, fan: [i, g.length], thin: t > 0}))), rows: r, full: false}; }
+  return {perms: groups.map(g => g.length < 2 ? g[0] : {...g[0], n: g.length, uids: g.map(x => x.uid)}), rows, full: true};
 }
+const permsOf = (sd, fit, o) => arenaOf(sd, fit, o).perms;
 
 /* J45 (user, 2026-12-11: "add descriptions as to what phase will be next"): what a pass leads to once BOTH seats pass in a row, in the
    judge's own order (measured on a game's trace: a layer on the stack resolves; with an attack on the chain attack -> defend ->
@@ -210,9 +218,9 @@ function model(v, ctx){
   const half = (sd, isYou) => {
     const have = isYou && pay ? (sd.res || 0) + ctx.paySum(sd) : (sd.res || 0);
     /* J200: a marked hero wears the real Marked card at the head of the row. CR 9.3.1: marked is a CONDITION of the hero, so it is drawn beside
-       the permanents and is never one of them; it takes one card's room, so the row holds one fewer at full size */
+       the permanents and is never one of them; it takes one card's room at the head of the row */
     const mark = sd.marked && ctx.markCard ? ctx.markCard : null;
-    const perms = permsOf(sd, mark && ctx.fit != null ? Math.max(0, ctx.fit - 1) : ctx.fit).map(x => {
+    const row = arenaOf(sd, ctx.fit, {rows: ctx.rows, lead: mark ? 1 : 0}), perms = row.perms.map(x => {
       if(!isYou || !open) return x;
       /* M6 J19 row: a group's tap is the first of its copies the judge lets act (a token made this turn, or one already used, is not) */
       const u = (x.uids || [x.uid]).find(id => !!boardLive(id)), a = (u != null && boardLive(u)) || boardAct(x.uid);
@@ -227,7 +235,7 @@ function model(v, ctx){
     if(v.pending && v.pending.kind === "pay" && v.pending.seat === (isYou ? me : 1 - me)) [...(sd.paySel || []), v.pending.card && v.pending.card.uid].forEach(u => sp.add(u));
     /* J233: what the HERO holds (Blaze's energy) stands with the action points and resources: it is a third thing to spend */
     const cards = (sd.hand || []).filter(c => !(c && sp.has(c.uid)));
-    return {ctrs: countersOf(sd, "hero"), ap: sd.ap || 0, coins: have, cards, handN: cards.length, deckN: (sd.deck || []).length, perms, mark};
+    return {ctrs: countersOf(sd, "hero"), ap: sd.ap || 0, coins: have, cards, handN: cards.length, deckN: (sd.deck || []).length, perms, rows: row.rows, full: row.full, mark};
   };
 
   const handState = c => {
@@ -414,5 +422,5 @@ function model(v, ctx){
    ("attacking a marked hero", CR 9.3) */
 const markLine = you => you ? "Your hero is marked: some of their cards do more against you until one hits" : "Their hero is marked: some cards do more against them until you hit";
 
-return {model, markLine, excessNow, pillOf, permsOf, countersOf, formOf, firstName, heroName, cap, seenCard};
+return {model, markLine, excessNow, pillOf, permsOf, arenaOf, rowsFor, STRIP, countersOf, formOf, firstName, heroName, cap, seenCard};
 });

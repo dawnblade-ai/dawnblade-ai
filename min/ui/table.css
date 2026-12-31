@@ -87,7 +87,6 @@
 .arena{position:relative;z-index:1;display:flex;gap:10px;align-items:flex-start;height:var(--ch-mat);padding:0 var(--gut);flex:none;box-sizing:content-box;width:calc(100% - var(--gut)*2)}
 
 .arenahit{position:relative;flex:0 1 var(--cw-mat);min-width:22px;height:var(--ch-mat);cursor:pointer}
-.arenahit:nth-last-child(2){flex-shrink:0}
 .arenahit .cd{position:absolute;left:0;top:0}
 
 .markhit{animation:markIn 260ms linear both}

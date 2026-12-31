@@ -1,11 +1,22 @@
-/* ui/change.css — NOTHING CHANGES SILENTLY (V4; ui/change.js, ui/arena.js): the slots that wait, the crack, the word under a card, ice. At rest
+/* ui/change.css — NOTHING CHANGES SILENTLY (V4; ui/change.js, ui/arena.js): the slots that wait, the fan of like cards, the crack, the word under a card, ice. At rest
    only: every move is a director beat (transform and opacity). */
 /* a permanent that has arrived but not been told yet. It shows by itself after 6 s, whatever became of its beat */
 .arenahit.coming{opacity:0;animation:comeIn 200ms 6s linear forwards}
 @keyframes comeIn{to{opacity:1}}
 .arenahit.gone{pointer-events:none;cursor:default}
-/* a full row: the one that goes lies over its neighbour, and what arrives lands where it will stay */
-.arenahit.gone.thin{margin-right:calc(0px - var(--cw-mat) - 10px);z-index:2}
+/* THE FAN (J564): copies of one card, each over the one before it; the strip each shows is ui/model.js `STRIP` of a card's place */
+.fan{position:relative;display:flex;flex:0 1 auto;min-width:22px;--st:calc((var(--cw-mat) + 10px)*.26)}
+.fan.thin{--st:calc((var(--cw-mat) + 10px)*.13)}
+.arena>.fan:nth-last-child(2){flex-shrink:0}
+.fan>.arenahit{flex:0 1 auto;width:var(--cw-mat)}   /* a real width: the group is as wide as its cells say */
+.fan>.arenahit:not(.top){flex:none;width:var(--st);min-width:0}
+.fan>.arenahit>.cd{rotate:var(--r,0deg);transform-origin:50% 100%}
+.fan>.badge.xn{left:auto;right:calc(var(--cw-mat)/2);transform:translateX(50%);pointer-events:none}
+.half.opp .fan>.badge.xn{bottom:auto;top:-9px}
+/* what goes is seen going, over the fan it stood in; in a full row it takes no room, so what arrives lands where it will stay */
+.arenahit.gone{z-index:2}
+.fan>.arenahit.gone.thin:not(.top){margin-right:calc(0px - var(--st))}
+.fan.off{margin-right:calc(0px - var(--cw-mat) - 10px);z-index:2}
 .arenahit.gone>div{position:absolute;left:0;top:0;width:var(--cw-mat);height:var(--ch-mat)}
 /* one card in two pieces along the same break: whole until it is thrown apart */
 .half-a{clip-path:polygon(-20% -20%,64% -20%,58% 0,44% 24%,62% 46%,36% 70%,50% 100%,46% 120%,-20% 120%)}

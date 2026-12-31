@@ -85,9 +85,8 @@
    stage and every other box keep their place). The zone anchor (invisible, mat-card sized, at the right edge) is where a card flies
    to or from the side's piles. */
 .arena{position:relative;z-index:1;display:flex;gap:10px;align-items:flex-start;height:var(--ch-mat);padding:0 var(--gut);flex:none;box-sizing:content-box;width:calc(100% - var(--gut)*2)}
-/* past the width the cards overlap like a fanned hand (each hit box shrinks; the card keeps its size), never a scroller that clips the badges */
+/* past the width the cards overlap (each hit box shrinks; the card keeps its size), never a scroller that clips the badges */
 .arenahit{position:relative;flex:0 1 var(--cw-mat);min-width:22px;height:var(--ch-mat);cursor:pointer}
-.arenahit:nth-last-child(2){flex-shrink:0}
 .arenahit .cd{position:absolute;left:0;top:0}
 /* J200: the Marked card, first in the marked hero's row; opacity only, in as the mark lands, out as the hit takes it */
 .markhit{animation:markIn 260ms linear both}

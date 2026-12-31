@@ -192,11 +192,26 @@ test("the arena: tokens group by name with a count, an ally stands alone with it
   assert.strictEqual(g[0].uid, "t1", "a group's tap is its first uid");
 });
 
-test("J190: every copy is its own card while the row holds them all; one past that and they group", () => {
+/* J190 + J564, J565 (a player at a table with Viserai): copies of one card stand together as a fan with their number, close up when the row is
+   crowded, and lie on one another only when even that has no room */
+test("J564: copies of a card are a fan while the row has room, a closer one when it is crowded, and one card x N only when it is full", () => {
   const sd = { board: ["t1", "t2", "t3"].map(uid => ({ uid, card: { name: "Runechant" } })).concat([{ uid: 7, kind: "ally", life: 3, card: { name: "Swabbie" } }]) };
   const own = T.permsOf(sd, 4);
-  assert.deepStrictEqual(own.map(x => [x.uid, x.n, x.uids]), [["t1", 1, ["t1"]], ["t2", 1, ["t2"]], ["t3", 1, ["t3"]], [7, 1, [7]]]);
-  assert.deepStrictEqual(T.permsOf(sd, 3).map(x => [x.card.name, x.n]), [["Runechant", 3], ["Swabbie", 1]]);
+  assert.deepStrictEqual(own.map(x => [x.uid, x.n, x.uids, x.fan]), [["t1", 1, ["t1"], [0, 3]], ["t2", 1, ["t2"], [1, 3]], ["t3", 1, ["t3"], [2, 3]], [7, 1, [7], undefined]]);
+  const M = require("../ui/model.js"), look = (board, fit, o) => { const r = M.arenaOf({board}, fit, o); return [r.full ? "stack" : r.perms.some(x => x.thin) ? "thin" : "fan", r.rows, r.perms.length]; };
+  const of = (...ns) => ns.flatMap((n, i) => Array.from({length: n}, (_, k) => ({uid: i + "-" + k, card: {name: "Kind " + i}})));
+  assert.deepStrictEqual(look(of(3, 1), 3), ["fan", 1, 4], "three places hold a fan of three and a card");
+  assert.deepStrictEqual(look(of(6, 1), 3), ["thin", 1, 7], "crowded: closer, still every one of them");
+  assert.deepStrictEqual(look(of(9, 1), 3), ["stack", 1, 2], "full: one card each");
+  assert.deepStrictEqual(look(of(9, 1), null), ["stack", 1, 2], "not measured yet");
+  assert.deepStrictEqual(look(of(14, 3, 3, 4), 10, {rows: 2}), ["fan", 2, 24]); assert.deepStrictEqual(look(of(1, 1, 1), 10, {rows: 2}), ["fan", 1, 3], "one row used: the Coach may stand in the other");
+  assert.deepStrictEqual(look(of(40, 1), 10, {rows: 2}), ["stack", 2, 2], "a fan wider than a row never breaks over two");
+  /* a kind keeps together wherever its copies entered, spent ones and other counters apart */
+  const mix = [["a", "R"], ["b", "S"], ["c", "R"], ["d", "R", true]].map(([uid, name, spent]) => ({uid, spent, card: {name}}));
+  assert.deepStrictEqual(M.arenaOf({board: mix}, 9).perms.map(x => x.uid), ["a", "c", "b", "d"]);
+  /* what the sheet draws is what the model counted */
+  const css = require("fs").readFileSync(path.join(__dirname, "..", "ui", "change.css"), "utf8"), w = sel => +(css.match(new RegExp("^\\" + sel + "\\{[^}]*--st:calc\\(\\(var\\(--cw-mat\\) \\+ 10px\\)\\*(\\.\\d+)\\)", "m")) || [])[1];
+  assert.deepStrictEqual([w(".fan"), w(".fan\\.thin")], M.STRIP);
 });
 
 test("the rail's extra playables: the arsenal and the weapon join the hand, each lit exactly when the judge allows its route", () => {
@@ -640,7 +655,7 @@ test("J200: a marked hero wears the pinned Marked card; it is no permanent and t
   const m = at(st, 4);
   assert.strictEqual(m.opp.mark, card); assert.strictEqual(m.you.mark, null, "the unmarked hero wears none");
   assert.strictEqual(m.opp.perms.length, 3, "three Shields and the mark fit four places");
-  assert.strictEqual(at(st, 3).opp.perms.length, 1, "three places: the mark takes one, so the Shields stack");
+  assert.strictEqual(at(st, 2).opp.perms.length, 1, "two places: the mark takes one, so the Shields stack"); assert.strictEqual(at(st, 2).opp.perms[0].n, 3);
   assert.ok(!m.opp.perms.some(x => x.card.name === "Marked"), "never a permanent");
   assert.strictEqual(at(st0, 3).opp.mark, null);
 });

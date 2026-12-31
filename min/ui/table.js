@@ -20,7 +20,7 @@ const P=root.htmPreact||{};
 const html=P.html,useState=P.useState,useEffect=P.useEffect,useRef=P.useRef;
 const K=root.DawnUICard||{};
 const SH=root.DawnUIPanels||{};
-const{Arena,Bout,Marks,ctrChips,arenaFit,markedCard,held}=root.DawnUIArena||(typeof require==="function"?require("./arena.js"):{});
+const{Arena,Bout,Marks,ctrChips,arenaFit,arenaRows,markedCard,held}=root.DawnUIArena||(typeof require==="function"?require("./arena.js"):{});
 const CO=root.DawnUICoach||{};
 const CHAN=root.DawnUIChannel||{};
 
@@ -157,11 +157,11 @@ const duel=html`<div class="duel" aria-hidden="true" data-b="duel">${[1,0].map(i
 const tablePage=html`<main class="world" data-b="world">${duel}
       <section class=${"half opp"+(m.lit===1-m.seat?" lit":"")} data-b="opp-half">${m.clk&&m.clk.two?html`<${root.DawnUIRope.Cord} k=${m.clk} foe/><${root.DawnUIPair.Foe} k=${m.clk}/>`:null}
         <div class="mkrow"><${Marks} h=${m.opp} b="opp-ap" cb="opp-coins" eb="opp-hctrs" on=${on}/>${m.open?html`<${root.DawnUIOpenHand.Row} o=${m.open} onOpen=${on.openHand}/>`:html`<div class=${"hf"+(m.faces?" faces":"")} data-b="their-hand">${m.faces?m.faces.map((x,i)=>html`<${F} key=${x.card.uid} card=${x.card} cls=${"hb"+(x.ars?" ars":"")} place="none" tap b=${"their-"+i} on=${on.foe(x.card,x.ars?"In their arsenal":"In their hand")}/>`):Array.from({length:m.opp.handN},()=>html`<${B} cls="hb"/>`)}</div>`}</div>
-        <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit}/>
+        <${Arena} h=${m.opp} who="opp" on=${on} held=${on.held} fit=${on.fit} rows=${on.rows}/>
       </section>
       <${Stage} m=${m} on=${on}/>
       <section class=${"half you"+(m.lit===m.seat?" lit":"")} data-b="you-half">${m.clk?html`<${root.DawnUIRope.Cord} k=${m.clk}/>`:null}
-        <${Arena} h=${m.you} who="you" on=${on} point=${m.point} held=${on.held} fit=${on.fit}/>
+        <${Arena} h=${m.you} who="you" on=${on} point=${m.point} held=${on.held} fit=${on.fit} rows=${on.rows}/>
         <div class="mkrow"><${Marks} h=${m.you} b="ap" cb="coins" eb="you-hctrs" on=${on}/></div>
         ${m.coachAt==="hand"||m.coachAt==="line"?coachCard(m):null}
       </section>
@@ -287,7 +287,7 @@ const sayQuickPay=()=>{const F=root.DawnUIFlow;if(!F||!F.store||F.store(F.K_PAY_
 F.store(F.K_PAY_SAID,"1");setUi(u=>({...u,note:"Quick pay played it for you. Turn it off in the Menu."}));};
 
 useEffect(()=>{const el=root.document.querySelector('[data-b="you-arena"]');if(!el)return;
-const read=()=>{const f=arenaFit(el);if(f!==null&&f!==RT.fit){RT.fit=f;bump();}};
+const read=()=>{const f=arenaFit(el);if(f!==null&&f!==RT.fit){RT.fit=f;RT.rows=arenaRows(el);bump();}};
 read();
 if(!root.ResizeObserver)return;
 const ro=new root.ResizeObserver(read);ro.observe(el);return()=>ro.disconnect();},[s]);
@@ -314,7 +314,7 @@ return{spec:J.targetSpec(t),kind,name:kind==="hero"?heroName(s.names[1-me]):firs
 const faceNamed=(n,i)=>{const h=s.heroCard?s.heroCard(i):null;if(h&&h.name===n)return h;return[].concat((J.agentsNow(state,i)||{}).agents||[],(J.facesNow(state,i)||{}).cards||[]).find(c=>c.name===n)||null;};
 const heroNow=i=>{const f=MD.formOf(state,i);return(f&&faceNamed(f.n,i))||(s.heroCard?s.heroCard(i):null);};
 const ctx={
-seat:me,holder:J.waitingOn(state),legal:L,ui,tip:RT.tipOn&&!W,fit:RT.fit,
+seat:me,holder:J.waitingOn(state),legal:L,ui,tip:RT.tipOn&&!W,fit:RT.fit,rows:RT.rows,
 
 quickPay:!W&&(()=>{const F=root.DawnUIFlow;try{return!(F&&F.store(F.K_PAY)==="0");}catch(e){return true;}})(),
 defending:root.DawnPriority.canDeclareDefenders(state,me),
@@ -492,7 +492,7 @@ if(W){on.bar=W.bar;W.hands(on,(c,w,then)=>{const f=()=>{then();open(c,w);};retur
 if(W.open)m.faces=m.opp.cards.map(card=>({card})).concat(v.sides[1-me].arsenal?[{card:v.sides[1-me].arsenal,ars:true}]:[]).filter(x=>x.card.name&&!x.card.hidden);}
 const release=d=>{const q=RT.holds[d.side];const i=q.findIndex(h=>h.d===d);if(i>=0){q.splice(i,1);bump();}};
 const dom=root.document;
-on.held=RT.held;on.fit=RT.fit;
+on.held=RT.held;on.fit=RT.fit;on.rows=RT.rows;
 on.anc=RT.dir&&root.DawnUIAnnounce&&RT.layout?{
 face:faceNamed,
 director:RT.dir,viewer:me,view:{names:s.names.map(heroName),me:W&&W.me},layout:RT.layout,api:RT.api,size:{w:393,h:660},tune:root.DawnUITune,
@@ -537,7 +537,7 @@ m.prompted=!!on.prompt;
 const told=!RT.rest||RT.rest.now(),n0=m.you.perms.length+(m.you.mark?1:0),band=root.document.documentElement.getAttribute("data-band"),tall=band==="tall";
 m.coach=told&&!m.over&&p.coach&&CO.wordsOf?CO.wordsOf(p.coach.call,m.primary.next||m.primary.sub):null;m.coachLog=p.coach&&p.coach.log;
 m.coachAt=m.coach?CO.placeOf({sheet:!!(on.prompt||m.sheet),near:m.selUid!=null||!!ui.ref||!!m.targets||!!m.routes||!!ui.note||m.pitchStep,
-busy:!!(m.chain||m.staged||m.rail||m.links.length||m.wall.length),roomy:tall&&n0<=(RT.fit||0) / 2,perms:n0,tip:band==="compact"&&!!(m.hit&&m.hit.tip)}):null;
+busy:!!(m.chain||m.staged||m.rail||m.links.length||m.wall.length),roomy:tall&&!!RT.fit&&m.you.rows<2,perms:n0,tip:band==="compact"&&!!(m.hit&&m.hit.tip)}):null;
 const back=told&&ctx.holder===me&&!m.over;
 useEffect(()=>{const q=RT.api.current&&RT.api.current.pile;if(q&&q.rest)q.rest(back);});
 
