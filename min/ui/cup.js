@@ -55,7 +55,7 @@ return html`<div class=${"cu-time"+(s<=10?" low":"")} data-b="cup-time" role="ti
 
 function Quit(p){
 return html`<div class="bellwrap" data-b=${p.b}><div class="scrim full" data-b="scrim" onClick=${p.onNo}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label=${p.title} ref=${(root.DawnUIMenu||{}).dlg}><span class="grab"></span><h2>${p.title}</h2><p>${p.text}</p>
-    <div class="brow">${p.btns.map(function(b,i){return html`<button class=${"btn"+(i<p.btns.length-1?" sec":"")} data-tap data-b=${b[0]} onClick=${b[2]}>${b[1]}</button>`;})}</div></div></div>`;
+    <div class="brow">${p.btns.map(function(b,i){return html`<button class=${"btn"+(p.even||i<p.btns.length-1?" sec":"")} data-tap data-b=${b[0]} onClick=${b[2]}>${b[1]}</button>`;})}</div></div></div>`;
 }
 
 
@@ -125,10 +125,10 @@ var g=p.g,d=p.desk,me=d.me,on=g.seats.indexOf(me)>=0,end=g.how!=null,both=g.seat
 var body=html`${[0,1].map(function(j){return html`<${Player} seat=${g.seats[j]} me=${me} hero=${g.heroes[j]} name=${g.seats[j]==null?"":d.name(g.seats[j])} end=${end} won=${g.win===g.seats[j]} here=${!!(p.near&&p.near[g.i]&&p.near[g.i][j])}/>`;})}`;
 var words=C.roundName(d.n,g.round)+": "+who(g.seats[0])+" against "+who(g.seats[1])+(end?". "+(g.win===me?"You":d.name(g.win))+" won"+(g.life?", "+g.life[g.seats.indexOf(g.win)]+" life to "+g.life[1-g.seats.indexOf(g.win)]:""):"");
 
-var rule=both&&!on&&g.live&&p.onRule&&d.watches&&!d.watches(g.i);
-var act=!both?null:on&&!end?p.onPlay:rule?function(){p.onRule(g);}:d.watches&&!d.watches(g.i)?null:on&&!d.record(g.i)?null:g.how==="walkover"?null:function(){p.onWatch(g.i);};
+var rule=both&&g.live&&p.onRule&&(on?p.left:d.watches&&!d.watches(g.i));
+var act=!both?null:rule?function(){p.onRule(g);}:on&&!end?p.onPlay:d.watches&&!d.watches(g.i)?null:on&&!d.record(g.i)?null:g.how==="walkover"?null:function(){p.onWatch(g.i);};
 var cls="cu-g"+(on&&g.live?" mine":"")+(g.live?" live":"")+(p.busy===g.i?" busy":"");
-return html`<div class="cu-cell" style=${"--r:"+g.round}>${act?html`<button class=${cls} data-tap data-b=${"game-"+g.i} aria-label=${words+(on&&!end?". Play":rule?". Settle":". Watch")} onClick=${act}>${body}${on&&!end||rule?null:html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>`:html`<div class=${cls} data-b=${"game-"+g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
+return html`<div class="cu-cell" style=${"--r:"+g.round}>${act?html`<button class=${cls} data-tap data-b=${"game-"+g.i} aria-label=${words+(rule?". Settle":on&&!end?". Play":". Watch")} onClick=${act}>${body}${on&&!end||rule?null:html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>`:html`<div class=${cls} data-b=${"game-"+g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
 }
 function Tree(p){
 var d=p.desk,s=d.state(),me=d.me,gs=C.bracket(s),R=C.rounds(s.n),champ=C.champion(s),m=d.match(),lost=d.solo?C.beaten(s,me):null,due=d.due(),sat=!!(m&&m.near&&m.near[1]),st=C.stepOf(s),bz=useState(null),ask2=useState(false),no=useState(""),was=useRef(null);
@@ -145,7 +145,7 @@ var main=m?{b:"play",t:p.saved?"Go on":m.ctx.n?"Play again":"Play",f:p.onPlay}:c
 var h=champ==null?null:gs[s.n-2].heroes[gs[s.n-2].seats.indexOf(champ)];
 return html`<div class=${"scr cu cu-tree cu-"+s.n+(champ!=null?" done"+(champ===me?" yours":""):"")+(ask2[0]?" asks":"")} data-b="cup-tree" data-round=${st.round==null?"":st.round}><div class="frame">
     <div class="cu-top"><h1 role="status" data-b="cup-head">${head}</h1>${champ==null?html`<button class="cu-end" data-tap data-b="cup-end" onClick=${function(){ask2[1](true);}}>${d.solo?"End":"Leave"}</button>`:null}</div>
-    <div class="cu-map" style=${"--n:"+s.n+";--c:"+R}>${Array.from({length:R}).map(function(x,r){return html`<div class="cu-col">${gs.filter(function(g){return g.round===r;}).map(function(g){return html`<${Game} key=${g.i} g=${g} desk=${d} busy=${bz[0]} near=${p.near} onPlay=${p.onPlay} onWatch=${watch} onRule=${p.onRule}/>`;})}
+    <div class="cu-map" style=${"--n:"+s.n+";--c:"+R}>${Array.from({length:R}).map(function(x,r){return html`<div class="cu-col">${gs.filter(function(g){return g.round===r;}).map(function(g){return html`<${Game} key=${g.i} g=${g} desk=${d} busy=${bz[0]} near=${p.near} onPlay=${p.onPlay} onWatch=${watch} onRule=${p.onRule} left=${!!(p.saved&&m&&m.who)}/>`;})}
       ${r===R-1?html`<div class=${"cu-champ"+(h?" won":"")} style=${art(h)} data-b="champion" role=${h?"img":undefined} aria-label=${h?nameOf(h)+" won the tournament":undefined} aria-hidden=${h?undefined:"true"}><${Mark} d=${CUP}/></div>`:null}</div>`;})}</div>
     <div class="drfoot">${no[0]||p.note?html`<p class="cu-no" role="status">${no[0]||p.note}</p>`:null}<${F().Thumb} onBack=${p.onBack}><button class=${"btn"+(main.f?"":" dis")} disabled=${!main.f} data-tap data-b=${"cup-"+main.b} onClick=${main.f}>${main.t}</button></${F().Thumb}></div>
   </div>${ask2[0]?html`<${Quit} b="cup-ask" title=${d.solo?"End this tournament?":"Leave this tournament?"} text=${d.solo?"Back keeps it for later.":"Your place is gone, and whoever meets you goes through."} onNo=${function(){ask2[1](false);}}

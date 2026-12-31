@@ -98,7 +98,7 @@ const pager=useRef({}).current,hist=useRef({sentinel:false,mat:false,skip:0,over
 
 const jot=step=>{try{A.say(step,s.seat).forEach(l=>{if(l.k!=="life"&&l.k!=="again")log.current.push({head:l.head,sub:l.sub||""});});}catch(e){}};
 const cu=useRef(undefined);if(cu.current===undefined&&s)cu.current=ctx&&ctx.kind==="cup"?ctx:s.kept&&s.kept()?root.DawnUIFriend.cupOf(root,s.code()):null;
-const cup=cu.current||null;
+const cup=cu.current||null;useEffect(()=>cup&&cup.lead&&root.DawnUIFriend?root.DawnUIFriend.cupBeat(root):undefined,[]);
 const me=s&&s.seat===1?1:0,rel=i=>i==null?null:i===me?0:1;
 
 const marks=useRef(null);if(!marks.current)marks.current=new Map();

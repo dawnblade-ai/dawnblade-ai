@@ -41,13 +41,13 @@ return html`<div class="scr cu cu-name" data-b="cup-name"><div class="frame"><h1
 }
 
 function Chairs(p){
-var d=p.desk,r=d.room(),me=d.me,host=d.host(),sd=useState(""),q=useState(false),hold=useRef(r.chairs.filter(Boolean).length),n=r.chairs.filter(Boolean).length;
+var d=p.desk,r=d.room(),me=d.me,host=d.host(),lead=d.leads(),sd=useState(""),q=useState(false),hold=useRef(r.chairs.filter(Boolean).length),n=r.chairs.filter(Boolean).length;
 useEffect(function(){if(n>hold.current)CU.cue("bell");hold.current=n;},[n]);
 var send=function(){F().share(root,linkOf(root,d.code),"Sit down at my Dawnblade tournament.").then(function(x){sd[1](x==="copied"?"The link is copied. Paste it to your friends.":x==="shown"?linkOf(root,d.code):"");});};
 return html`<div class="scr cu cu-hall" data-b="cup-chairs"><div class="frame"><div class="cu-top"><h1>${host?"Your tournament":d.name(r.host)+"\u2019s tournament"}</h1><button class="cu-end" data-tap data-b="cup-end" onClick=${function(){q[1](true);}}>Leave</button></div>
     <div class=${"cu-seats n"+r.n}>${r.chairs.map(function(c,i){return html`<div key=${i} class=${"cu-seat"+(c?i===me?" me":"":" e")} data-b=${"seat-"+i}><b>${c?i===me?"You":d.name(i):"Open"}</b>${c?null:html`<small>or the computer</small>`}</div>`;})}</div>
     <p class="cu-no" role="status" data-b="cup-note">${p.note||sd[0]}</p>
-    <div class="drfoot">${n<r.n?Btn("cup-link","Send your friends the link",send,host):null}<${F().Thumb} onBack=${p.onBack}>${host?Btn("cup-start","Start",function(){d.start();}):Btn("cup-wait",d.name(r.host)+" starts it",null,true,true)}</${F().Thumb}></div>
+    <div class="drfoot">${n<r.n?Btn("cup-link","Send your friends the link",send,lead):null}<${F().Thumb} onBack=${p.onBack}>${lead?Btn("cup-start","Start",function(){d.start();}):Btn("cup-wait",d.name(r.host)+" starts it",null,true,true)}</${F().Thumb}></div>
   </div>${q[0]?html`<${CU.Quit} b="cup-ask" title="Leave this tournament?" text="Your chair is free again." onNo=${function(){q[1](false);}} btns=${[["cup-end-yes","Leave",p.onLeave],["cup-end-no","Stay",function(){q[1](false);}]]}/>`:null}</div>`;
 }
 
@@ -76,6 +76,9 @@ var leave=function(){if(ref.current&&!ref.current.gone())ref.current.leave();CN.
 var m=d&&d.state()?d.match():null,slot=m&&m.table?root.DawnUIFriend.kept(root,false):null,mine=slot&&!slot.between&&slot.code===CN.tableOf(d.code,m.table).code?slot:null;
 var meet=m&&m.who&&at[0]===m.ctx.i+"/"+m.ctx.n;
 
+var past=d&&d.state()&&d.state().tree?(CN.kept(root)||{}).table:null;if(past){var pg=C.bracket(d.state())[past.i];if(pg.live&&pg.try===past.n)past=null;}
+useEffect(function(){var x=past&&root.DawnUIFriend.kept(root,false);if(x&&!x.between&&x.code===past.code)root.DawnUIFriend.clear(root);},[!!past]);
+
 useEffect(function(){if(m&&m.who&&!meet&&!mine&&m.near[0])d.here(0);},[!!meet,m&&m.near&&m.near[0],m&&m.ctx.i]);
 if(er[0]){var w=NO[er[0].why];return html`<${PB.Wait} b="cup-no" dim=${true} title=${w[0]} text=${w[1]} onBack=${p.onBack} btns=${[er[0].why==="unavailable"?Btn("cup-again","Try again",er[0].again):Btn("cup-new","New tournament",function(){er[1](null);p.onSat();})]}/>`;}
 if(!d){
@@ -89,14 +92,14 @@ if(!room)return html`<${PB.Wait} b="cup-opening" dots=${true} title="Tournament"
 if(!s)return html`<${Chairs} desk=${d} note=${note} onBack=${p.onBack} onLeave=${leave}/>`;
 if(!s.tree)return html`<${CU.Board} desk=${d} note=${note} onBack=${p.onBack}/>`;
 if(meet)return html`<${Meet} desk=${d} m=${m} onBack=${function(){at[1](null);}} onMeet=${function(x,host){
-var t=CN.tableOf(d.code,x.table),c=x.ctx;CN.change(root,d.code,function(y){y.table={code:t.code,i:c.i,n:c.n,seat:c.seat,foe:c.foe,a:c.a,label:c.label,say:c.say};});
+var t=CN.tableOf(d.code,x.table),c=x.ctx;CN.change(root,d.code,function(y){y.table={code:t.code,i:c.i,n:c.n,seat:c.seat,foe:c.foe,a:c.a,lead:c.lead,label:c.label,say:c.say};});
 p.onTable({how:host?"room-host":"room-guest",code:t.code,key:t.key,hero:x.hero,foe:x.foe,rules:sheet(),mate:x.who,up:function(){CN.say(root,{k:"here",i:c.i,n:c.n,at:2}).catch(function(){});}});}}/>`;
 
 var sv=m&&!m.who?S.readSave(root):null,saved=sv&&sv.ctx&&sv.ctx.kind==="cup"&&sv.ctx.id===m.ctx.id&&sv.ctx.i===m.ctx.i&&sv.ctx.n===m.ctx.n?sv:null;
-return html`<${CU.Tree} desk=${d} near=${room.near} saved=${saved||mine} note=${note} onBack=${p.onBack} onNew=${leave} onRule=${d.host()?function(x){ru[1](x);}:null}
+return html`<${CU.Tree} desk=${d} near=${room.near} saved=${saved||mine} note=${note} onBack=${p.onBack} onNew=${leave} onRule=${d.leads()?function(x){ru[1](x);}:null}
       onPlay=${function(){if(mine)p.onSlot(mine);else if(saved)p.onResume(saved);else if(m.who)at[1](m.ctx.i+"/"+m.ctx.n);else p.onPlay(m);}}
-      onWatch=${function(i){return CU.watched(d,i,p.onExit,d.code);}}/>${ru[0]&&C.bracket(s)[ru[0].i].live?html`<${CU.Quit} b="cup-rule" title="Who goes through?" text="Only if one of them is gone for good." onNo=${function(){ru[1](null);}}
-      btns=${ru[0].seats.map(function(x,j){return["rule-"+j,d.name(x),function(){d.rule(ru[0].i,x);ru[1](null);}];})}/>`:null}`;
+      onWatch=${function(i){return CU.watched(d,i,p.onExit,d.code);}}/>${ru[0]&&C.bracket(s)[ru[0].i].live?html`<${CU.Quit} b="cup-rule" even=${true} title="Who goes through?" text="Only if one of them is gone for good." onNo=${function(){ru[1](null);}}
+      btns=${ru[0].seats.map(function(x,j){return["rule-"+j,x===d.me?"You":d.name(x),function(){d.rule(ru[0].i,x);ru[1](null);}];})}/>`:null}`;
 }
 return{Page:Page,linkOf:linkOf,NO:NO};
 });

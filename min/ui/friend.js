@@ -97,6 +97,8 @@ try{var x=JSON.parse(env.localStorage.getItem(CUP)||"null");if(!x||x.cup!==c.roo
 env.DawnUILazy.load("net",env).then(function(){return env.DawnUILazy.load("cup",env);}).then(function(){return env.DawnUICupNet.ended(env,e);}).catch(function(){});
 }
 
+function cupBeat(env){var t=env.setInterval(function(){env.DawnUILazy.load("net",env).then(function(){return env.DawnUILazy.load("cup",env);}).then(function(){return env.DawnUICupNet.beat(env);}).catch(function(){});},60000);return function(){env.clearInterval(t);};}
+
 
 function pipe(env,key){
 var P=env.DawnPipe,ST=env.DawnServerTable,tr=P&&P.canSeal()&&ST&&env.SERVER_TABLE?ST.defaultTransport(env.SERVER_TABLE,env):null;
@@ -179,5 +181,5 @@ return{...base,screen:"table",query:Object.fromEntries(q.entries()),game:1};
 return base;
 }
 
-return{cupOf:cupOf,cupEnd:cupEnd,fromQuery:fromQuery,pubOn:pubOn,ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
+return{cupOf:cupOf,cupEnd:cupEnd,cupBeat:cupBeat,fromQuery:fromQuery,pubOn:pubOn,ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
 });

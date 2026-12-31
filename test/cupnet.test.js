@@ -88,3 +88,13 @@ const SAB = [
   ["nobody asks when no push comes", [["later(\"beat\", BEAT, look);", ""]], async N => { const W = world({seed: "deaf", NET: N}), l = await hall(W, 4, 2); await W.run(null, 2000); W.deaf = true; l[0].d.start(); return W.run(() => !!l[1].d.state(), 60000); }],
   ["a game's end is not kept", [["y.end = e; }); return heard", "}); return heard"]], async N => { const W = world({seed: "again", NET: N}), l = await hall(W, 4, 4); l[0].d.start(); await draft(W, l); W.dead = true; l[1].ended(false); await W.run(null, 3000); return !!N.kept(l[1].env, W.now()).end; }]];
 for(const [name, edits, f] of SAB) test("SABOTAGE: " + name, async () => { assert.equal(await f(NET), true, "as it stands"); assert.equal(await f(load("ui/cupnet.js", edits)), false, "seen"); });
+test("every table's code is one the room takes (one in six was not: it held an L)", () => {
+  const R = require("../engine/room.js"), fs = require("fs"), src = fs.readFileSync(require.resolve("../ui/cupnet.js"), "utf8"), line = src.match(/LETTERS = "([A-Z]+)"/)[1];
+  for(let i = 0; i < 3000; i++){ const c = NET.tableOf("ABCDEF", {tag: "tag" + i}).code; assert.ok(R.isValid(c) && R.normalize(c) === c, c); }
+  assert.ok([...line].every(x => R.ALPHABET.includes(x)), "a letter no table is called by: " + [...line].filter(x => !R.ALPHABET.includes(x))); assert.ok(!R.isValid("DXLM"), "SABOTAGE: the code that did not open");
+});
+test("the host's phone dies: the others are told that they may lead, and settle a game; a host who plays is heard once a minute", async () => {
+  const W = world({seed: "dead-host"}), l = await hall(W, 4, 3), [A, B] = l; assert.ok(await W.run(() => A.d.leads())); assert.ok(A.d.host() && !B.d.leads()); A.d.start(); await draft(W, l); await W.run(null, 3000);
+  A.d.dispose(); for(let i = 0; i < 5; i++){ NET.beat(A.env, A.T); await W.run(null, 60000); } assert.ok(!B.d.leads(), "it is playing, and says so"); assert.ok(await W.run(() => B.d.leads(), 4e5), "and then it is silent"); assert.ok(!B.d.host());
+  const g = C.bracket(B.d.state()).find(x => x.live && x.seats.includes(0)); B.d.rule(g.i, g.seats.find(x => x !== 0)); await W.run(null, 2000); assert.equal(C.bracket(l[2].d.state())[g.i].how, "forfeit", "everybody reads it");
+});

@@ -402,14 +402,23 @@ Drills: `test/cup.test.js`, `test/ui-cup.test.js`, `tools/ui-cup-drive.js`. On s
 - **It waits.** One tournament is kept on the phone, in the middle of a word or of a game; Back asks nothing, End asks once. It is counted when you are out or have won ("Won 1 of 3").
 - A deck seed (`seedOf`) is for games a page plays by itself, NEVER for a game between people: the salt is public.
 
-**The server's half, as built (v9.87), ASLEEP: no page asks for it yet.** `server/cuproom.js` (its header is the reference), behind `{op: "cup"}` of the one function; `test/cuproom.test.js` (9 drills, 13 sabotages). **CEO** throughout.
+**The server's half, as built (v9.87; awake since v9.88).** `server/cuproom.js` (its header is the reference), behind `{op: "cup"}` of the one function; `test/cuproom.test.js` (each rule sabotaged). **CEO** throughout.
 - **No migration.** A room is one row of the table store, "cup-" and its code: it has a version, two people who write at once are both heard (whoever lost the race is tried again on the new row), and it is forgotten after two days.
 - **The server keeps the secrets.** A phone tells it its ban and its choice; it seals them, and opens all at once when the last is in. A phone that dies after its word holds nobody up.
 - **The clock needs no watchman:** whoever asks after the time finds that the word was said (no ban, a good hero). 30 s a word, or none.
 - **The computer sits in every empty chair** when the host presses start, and drafts on the server from `data/matchups.js`.
 - **A game between two people is an ordinary friends' table.** Both chairs are told the same `tag` (and nobody else, and never in a push), and who opens it. Next: from the tag both phones make the table's code and the key of its second line, with the sheet {`heroes: "own"`, `first: "host"`} and the hero the draft gave.
 - **An end is what the two say:** both agree, or one says "I lost". Where they do not, the host says (`rule`), or has it played again. The host also empties a chair whose player has gone (`put`). A friends' tournament is built on trust, as a friends' table is.
-- **What is left for the page (B11's other half):** a desk beside `ui/cupdesk.js` that answers the same questions from a room (`look`, a push on the chair's channel, `say`), the waiting room with its link, the way from the bracket to the friends' table and back with its result, the bell of the next round, and "Watch" for the games between computers alone. Ranked after that: seats by sign-in, the judge's word for a result, ready check and byes.
+- **A host whose phone died holds nobody up** (v9.88): what only the host may do is anybody's after three minutes of silence (`leads`), and the host's again as soon as they are heard. A host who plays says so once a minute (`ui/friend.js` `cupBeat`).
+
+**The phones' half, as built (v9.88).** Multiplayer, the Pub's door, "Tournament". `ui/cupnet.js` (the desk of a room: the same questions as `ui/cupdesk.js`, answered by the server) and `ui/cuphall.js` (its pages); the draft and the bracket are the solo tournament's own (`ui/cup.js`). `test/cupnet.test.js`, `tools/ui-friends-drive.js`. **CEO** throughout.
+- **Four pages:** a name where there is none, 4 or 8, the chairs ("Send your friends the link", `play.html?cup=CODE`), and "Waiting for Ada" at the table. The link names the room and nothing else; whoever has it may sit down until it begins.
+- **What a phone keeps** is its chair (`dawnblade.cup.room`: a key, so it is in no backup, no report and no log). A page that is loaded again is back at the same board, and an end that was not heard is said again.
+- **My word is on the board at once** and is repeated until the room has heard it. A word that was marked and not said is said when the time is up. The computers' picks are shown one by one, as in the solo tournament.
+- **The table:** both press Play. Whoever begins opens it, the other phone calls once it stands, and it is a friends' table like any other: Standard rules, no clock of the judge, a phone call costs nothing. Back leads to the bracket, and "Go on" to the game.
+- **Nobody comes:** after three minutes alone at the table "Go through". Somebody vanished in the middle of a game, or against a computer: whoever leads taps that game, "Who goes through?".
+- **The games between two computers** are told by whichever phone has nothing left to play this round, and can be watched. A game between two people is theirs alone.
+- **Next (ranked):** seats by sign-in, the judge's word for a result, the ready check and byes.
 
 ### 4.6 The computer at a casual cup
 
@@ -452,8 +461,8 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B7c ✅ v9.58 | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
 | B8 | **The draft board** and the practice draft: SHIPPED v9.81 (4.3 "B8 as built") | playable alone, and between friends | opus · medium |
 | B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons BUILT v9.84, AWAKE since 2026-12-31 (4.4 "As built") | the Ranked door is what 4.0 says | opus · high |
-| B10 | **Cups:** the bracket reducer SHIPPED v9.87 (4.5 "As built"); the server's half is next | | opus · high |
-| B11 | **Tournaments on the page**: against the computer SHIPPED v9.87 (Single player); behind the Pub's and Ranked's doors, the computer in empty chairs, is next | the shape is whole | opus · medium |
+| B10 ✅ v9.88 | **Cups:** the bracket reducer (v9.87) and the server's room (v9.88), 4.5 "As built" | | opus · high |
+| B11 | **Tournaments on the page**: against the computer v9.87 (Single player); with friends v9.88 (the Pub's door), the computer in empty chairs; behind Ranked's door is next | the shape is whole | opus · medium |
 | B12 | **Every mode on two phones**, both engines, then the launch list | ready for the user's word | opus · medium |
 
 B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1. Section 5 goes after B6 on a yes.
@@ -599,6 +608,13 @@ Each row is a sentence a player reads and the one thing there is to press. The f
 | in a game, ranked | the same | who stays | the judge's line over the table (B4, B4c): play goes on, silence costs time | nothing |
 | after a game | "Leave" | who stays | X has left the table | New table |
 | | the page was closed | who stays | X's phone is away. The table waits | Another round stays asked |
+| a tournament with friends (v9.88): its table | the other one is not there | who sits | Waiting for X. They have 2:41 to sit down; then: Nobody came. You may go through without a game | Go through |
+| | the two never met | both | The two phones did not meet | See the bracket |
+| | "Leave", or a phone that is gone | who stays | X has left the table, or Waiting for X's phone | the bracket: Go on |
+| | a player is gone for good | who leads the tournament | Who goes through? Only if one of them is gone for good | one of the two names |
+| a tournament with friends: its door | it has begun | who comes late | It has begun. Nobody can sit down any more | New tournament |
+| | every chair is taken; it is over | who comes late | Every chair is taken; That tournament is over | New tournament |
+| | the server did not answer | anybody | The server did not answer. Check your connection | Try again |
 | the seating of a further round | either of the two | who stays | the same two sentences, on the pair's own page, with the score | New table, or Back |
 
 **The states of the page (`ui/app.js`, one value, `stage`).** `K.netStage(surface, error)` answers: `wait` nobody is there yet · `sit` both have a hero, the coin · `play` · `drop` a game stands and

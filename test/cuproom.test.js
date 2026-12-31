@@ -94,6 +94,13 @@ test("a table is sat down at: both are told, the line is said to stand, and whoe
   /* a draw: the next try is another table, and nobody sits there yet */
   const [x, y] = C.bracket(c.row().cup)[1].seats, z = {k: "here", i: 1, n: 0, at: 1}; await c.say(x, z); for(const i of [x, y]) await c.say(i, {k: "end", i: 1, n: 0, win: null}); assert.deepEqual((await c.look(a)).room.near, {}); assert.equal((await c.say(x, z)).refused, "word");
 });
+test("a host whose phone died holds nobody up: after three minutes of silence anybody may do what only the host could; a host who is heard keeps it, and that is news to nobody", async () => {
+  const h = hall({seed: "gone"}), c = await h.fill(4, 3), lead = async i => (await c.look(i)).mine.lead; assert.deepEqual([await lead(0), await lead(1)], [true, undefined]);
+  h.t.now += R.WAIT - 1000; assert.equal((await c.start(1)).refused, "host"); const sent = h.bus.log.length, ver = (await c.look(0)).ver; assert.equal(h.bus.log.length, sent, "nobody is told that the host was heard"); assert.equal((await c.look(0)).ver, ver, "and it is written down once a minute at most");
+  h.t.now += R.WAIT - 1000; assert.equal((await c.start(1)).refused, "host", "the host was heard"); h.t.now += 2000; assert.equal(await lead(1), true); assert.ok((await c.start(1)).ok, "somebody else begins"); assert.equal(c.row().host, 0, "it is still their tournament");
+  await draft(h, c, 3); const g = () => C.bracket(c.row().cup), bot = g().find(x => x.seats && x.seats.includes(3)); await c.look(0); const w = {k: "rule", i: bot.i, n: 0, win: 3, how: "forfeit"}; assert.equal((await c.say(1, w)).refused, "host", "the host is back"); h.t.now += R.WAIT + 1; assert.ok((await c.say(1, w)).ok); assert.deepEqual([g()[bot.i].win, g()[bot.i].how], [3, "forfeit"]);
+  assert.ok((await c.say(1, {k: "put", who: 0})).ok); assert.equal(c.row().host, 1); assert.equal(await lead(2), undefined, "a new host has the whole time before them");
+});
 test("leaving: before the start the chair is free again and the next one is host; afterwards the others go on; the last one shuts the room", async () => {
   const h = hall({seed: "leave"}), c = await h.fill(4, 3); assert.ok((await c.say(0, {k: "out"})).ok); assert.equal(c.row().host, 1); assert.equal(c.row().chairs[0], null); assert.equal((await c.look(0)).refused, "auth");
   assert.equal((await h.go({do: "sit", cup: c.code, name: "New", claim: "claim-of-phone-007"})).seat, 0); assert.ok((await c.start(1)).ok);

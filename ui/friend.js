@@ -96,6 +96,8 @@ function cupEnd(env, c, g, seat, rec){
   try { var x = JSON.parse(env.localStorage.getItem(CUP) || "null"); if(!x || x.cup !== c.room) return; x.end = e; if(rec) (x.recs = x.recs || {})[c.i] = rec; env.localStorage.setItem(CUP, JSON.stringify(x)); } catch(q){}
   env.DawnUILazy.load("net", env).then(function(){ return env.DawnUILazy.load("cup", env); }).then(function(){ return env.DawnUICupNet.ended(env, e); }).catch(function(){});
 }
+/* a host who plays says once a minute that they are there: a silent one is taken for gone, and anybody may settle a game then. -> the way to stop */
+function cupBeat(env){ var t = env.setInterval(function(){ env.DawnUILazy.load("net", env).then(function(){ return env.DawnUILazy.load("cup", env); }).then(function(){ return env.DawnUICupNet.beat(env); }).catch(function(){}); }, 60000); return function(){ env.clearInterval(t); }; }
 /* THE SECOND PIPE (v9.26, engine/pipe.js): what engine/room.js needs to carry a friends' game over the server's broadcast channel when the direct link will
    not form. `key` is the secret in the friend's link, after the #; a kept game needs none (its own lobby makes one). {} where this page cannot */
 function pipe(env, key){
@@ -179,5 +181,5 @@ function fromQuery(search, hash, newSeed){
   return base;
 }
 
-return {cupOf: cupOf, cupEnd: cupEnd, fromQuery: fromQuery, pubOn: pubOn, ahead: ahead, between: between, early: early, keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, ended: ended, refused: refused, table: table, Gone: Gone};
+return {cupOf: cupOf, cupEnd: cupEnd, cupBeat: cupBeat, fromQuery: fromQuery, pubOn: pubOn, ahead: ahead, between: between, early: early, keyOf: keyOf, kept: kept, savedSeat: savedSeat, rejoinWords: rejoinWords, pipe: pipe, onShow: onShow, linkKey: linkKey, gameOf: gameOf, KEY: KEY, read: read, clear: clear, keeper: keeper, mark: mark, marked: marked, straight: straight, words: words, ended: ended, refused: refused, table: table, Gone: Gone};
 });

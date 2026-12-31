@@ -23,7 +23,7 @@ else root.DawnUICupNet=factory(root,root.DawnCup,root.DawnUICupDesk,root.DawnRNG
 var KEY="dawnblade.cup.room",V=1,AGE=48*3600*1000,CODE_RE= /^[A-Z0-9]{4,12}$/;
 
 var STEP=1100,BEAT=20000,AGAIN=2000,PAST=4300,WAITS=12000;
-var LETTERS="ABCDEFGHJKLMNPQRSTUVWXYZ";
+var LETTERS="ABCDEFGHJKMNPQRSTUVWXYZ";
 
 
 var slot=function(env){try{return(env||root).localStorage;}catch(e){return null;}};
@@ -55,6 +55,8 @@ var endSaid=function(e){var w={k:"end",i:e.i,n:e.n,win:e.win,turn:e.turn,how:e.h
 function ended(env,e,t){var x=kept(env);if(!x)return Promise.resolve(false);change(env,x.cup,function(y){y.end=e;});return heard(env,x.cup,e,t);}
 function heard(env,cup,e,t){return speak(env,endSaid(e),t).then(function(a){if(a.ok||a.refused==="word"||a.refused==="bad-request")change(env,cup,function(y){if(y.end&&y.end.i===e.i&&y.end.n===e.n)y.end=null;});return a.ok;},function(){return false;});}
 
+
+function beat(env,t){var x=kept(env);return x?ask(wire(env||root,t),Object.assign({do:"look"},chair(x))).catch(function(){}):Promise.resolve();}
 
 function tableOf(cup,t){
 var h=SHA.sha256("cup-code|"+cup+"|"+t.tag),code="";for(var i=0;i<4;i++)code+=LETTERS[parseInt(h.slice(i*4,i*4+4),16)%LETTERS.length];
@@ -128,7 +130,7 @@ ask(T,Object.assign({do:"say",w:endSaid({i:g.i,n:g.try,win:x.over.winner==null?n
 var awake=function(){if(!env.document||!env.document.hidden)look();};
 
 var desk={
-me:me,n:n,solo:false,code:rec.cup,state:state,name:name,eyes:function(){return null;},room:function(){return room;},person:person,host:function(){return!!room&&room.host===me;},
+me:me,n:n,solo:false,code:rec.cup,state:state,name:name,eyes:function(){return null;},room:function(){return room;},person:person,host:function(){return!!room&&room.host===me;},leads:function(){return!!mine.lead;},
 lost:function(){return lost;},gone:function(){return gone;},record:function(i){return(rec.recs||{})[i]||null;},watches:function(i){var g=C.bracket(state())[i];return g.seats.indexOf(me)>=0?!!desk.record(i):g.seats.every(bot);},
 left:function(){var s=state();return till==null||!s||seen<room.state.picks.length||["ban","pick","choice"].indexOf(C.stepOf(s).k)<0?null:Math.max(0,Math.min(room.secs*1000,till-clockNow()));},
 secs:function(){return room?room.secs:0;},mark:function(x){marked=x===undefined?undefined:{x:x};},
@@ -141,14 +143,14 @@ tell();return null;
 },
 match:function(){
 var s=state(),g=s&&s.tree?C.gameFor(s,me):null;if(!g)return null;var a=g.seats.indexOf(me),foe=g.seats[1-a],t=mine.table&&mine.table.i===g.i&&mine.table.n===g.try?mine.table:null,near=room.near&&room.near[g.i]||[0,0];
-var m={hero:g.heroes[a],foe:g.heroes[1-a],seed:C.seedOf(s,g.i),urlFirst:g.seats[g.first]===me?0:1,ctx:{kind:"cup",room:rec.cup,id:s.id,i:g.i,n:g.try,seat:me,foe:foe,a:a,label:C.roundName(n,g.round),say:DK.endSay(n,g)}};
+var m={hero:g.heroes[a],foe:g.heroes[1-a],seed:C.seedOf(s,g.i),urlFirst:g.seats[g.first]===me?0:1,ctx:{kind:"cup",room:rec.cup,id:s.id,i:g.i,n:g.try,seat:me,foe:foe,a:a,lead:!!room&&room.host===me,label:C.roundName(n,g.round),say:DK.endSay(n,g)}};
 return person(foe)?Object.assign(m,{who:name(foe),table:t,near:[near[a],near[1-a]],wait:waitTill==null||near[1-a]?null:Math.max(0,waitTill-clockNow())}):m;
 },
 start:function(){return ask(T,Object.assign({do:"start"},chair(rec))).then(function(a){if(over)return;if(a.ok)take(a);else look();},fail);},
 leave:function(){over=true;var w=send0({k:"out"});forget(env);return w;},
 here:function(at){var m=desk.match();return m&&m.who?ask(T,Object.assign({do:"say",w:{k:"here",i:m.ctx.i,n:m.ctx.n,at:at}},chair(rec))).then(function(a){if(!over&&a.ok)take(a);return a.ok;},function(){return false;}):Promise.resolve(false);},
 claim:function(){var m=desk.match();return m?send({k:"claim",i:m.ctx.i,n:m.ctx.n}):Promise.resolve(null);},
-rule:function(i,win){var g=C.bracket(state())[i];return send({k:"rule",i:i,n:g.try,win:win});},
+rule:function(i,win){var g=C.bracket(state())[i];return send({k:"rule",i:i,n:g.try,win:win,how:"forfeit"});},
 
 finish:function(){var e=(kept(env)||{}).end;if(e)heard(env,rec.cup,e,T).then(function(){if(!over)look();});},
 ahead:function(){alone().forEach(function(g){lay(g.i);});},due:function(){return[];},results:function(){},
@@ -169,5 +171,5 @@ dispose:function(){over=true;subs=[];Object.keys(timers).forEach(stop);if(off)of
 var send0=function(w){return ask(T,Object.assign({do:"say",w:w},chair(rec))).then(function(a){return a.ok;},function(){return false;});};
 return desk;
 }
-return{enter:enter,kept:kept,forget:forget,change:change,tableOf:tableOf,say:speak,ended:ended,open:deskOf,KEY:KEY,TIMES:{STEP:STEP,BEAT:BEAT,AGAIN:AGAIN,PAST:PAST}};
+return{enter:enter,kept:kept,forget:forget,change:change,tableOf:tableOf,say:speak,ended:ended,beat:beat,open:deskOf,KEY:KEY,TIMES:{STEP:STEP,BEAT:BEAT,AGAIN:AGAIN,PAST:PAST}};
 });

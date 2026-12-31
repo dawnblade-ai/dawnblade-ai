@@ -98,7 +98,7 @@ function TableScreen(p){
      "who went first" read seat 0 as "you". Every engine seat they are handed goes through `rel` here, once. */
   const jot = step => { try { A.say(step, s.seat).forEach(l => { if(l.k !== "life" && l.k !== "again") log.current.push({head: l.head, sub: l.sub || ""}); }); } catch(e){} };
   const cu = useRef(undefined); if(cu.current === undefined && s) cu.current = ctx && ctx.kind === "cup" ? ctx : s.kept && s.kept() ? root.DawnUIFriend.cupOf(root, s.code()) : null;
-  const cup = cu.current || null;
+  const cup = cu.current || null; useEffect(() => cup && cup.lead && root.DawnUIFriend ? root.DawnUIFriend.cupBeat(root) : undefined, []);
   const me = s && s.seat === 1 ? 1 : 0, rel = i => i == null ? null : i === me ? 0 : 1;
   /* a move taken back (engine/back.js) takes its lines back too: what stood in the notepad and the log at each board is kept beside it */
   const marks = useRef(null); if(!marks.current) marks.current = new Map();

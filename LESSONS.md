@@ -16073,3 +16073,16 @@ search went out together, and a stop that came second stopped the new one. Fixed
 
 **A choice by the table alone is the same choice every evening.** `mix` is a pure answer in 181 of 300 drafts, so the computer brought the same hero from the same six each time, and "Same three" would have held no surprise. A third of its taste in the secret choice costs half a game in a hundred
 (`tools/drafts.js --taste` says both numbers).
+
+## v9.87, v9.88: the tournament (2026-12-31)
+
+**A drive that fails once in six is not "the machine".** The friends' table failed to open in one run of six, on a crowded machine, and passed when it was run again. The next step was not a third run but a record of what each page had tried. It said `ROOM-CODE: a table code is 4 characters`, code "DXLM":
+`ui/cupnet.js` made its codes from an alphabet of its own, with an L, and `engine/room.js` drops an L. One table in six would never have opened, for the same two players every time they tried. Two rules follow: a value another module will judge is checked BY that module in a drill (`isValid` over 3,000 codes), and a flake in
+a drive gets a log line before it gets a second run.
+
+**A selector taken out leaves its declarations behind.** v9.79 deleted the first line of a rule of `ui/flow.css`. A browser reads what is left as the start of the next rule and throws that one away without a word: the Multiplayer page lost its layout for eight versions. Every drive measured whether its buttons fit, and in a heap they did.
+`test/sheets.test.js` reads the sheets now. A drive that only asks "does it fit" does not see a page that has fallen down: look at the pictures of a page you did not mean to change.
+
+**A secret has more than one way out.** The sabotage "a choice is pushed in the clear" went unseen at first, because the drill looked for the hero's name in one field. It checks the exact keys of a push and that no opening's nonce is in it. A sabotage run needs its control too: a copy whose links lead back to the real file passes whatever was broken in it.
+
+**What a picture shows is a rule as well** (J557). Viserai turned over in the state, his picture did not, and every drill read the state.

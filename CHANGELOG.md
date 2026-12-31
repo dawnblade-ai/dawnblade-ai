@@ -1,3 +1,10 @@
+## v9.88 — The tournament with friends
+
+- **Tournament, with your friends** (Multiplayer, in the Pub). Choose 4 or 8 players, send the link, and start when you like: the computer takes every chair that is still empty. Everybody drafts together on their own phone with 30 seconds a word, and then the bracket stands on every phone at once.
+  Two friends who meet both press Play and sit at an ordinary friends' table; a game against a computer is played alone. A bell rings when your game is ready or somebody waits for you (Gem's wish, J556). Put the phone away and come back: the draft, the bracket and the game wait for you.
+  Nobody holds the evening up: a word that is not said in time is said for you, three minutes alone at a table let you go through, and the host can say who goes through when somebody is gone for good. (B10, B11: `docs/MULTIPLAYER.md` 4.5 "The phones' half".)
+- **The Multiplayer page looks as it was meant to again.** Since v9.79 its two doors stood in a heap at the top of the page: a style rule had lost its first line and took the next rule with it. `test/sheets.test.js` reads every style sheet for that now.
+
 ## v9.87 — The tournament
 
 - **Tournament: 4 or 8 players, against the computer** (Single player, the tile among the heroes). Everybody bans one hero in secret, everybody drafts three in one group (any number of players may hold a hero), everybody chooses one in secret, and the whole bracket is shown at once. Then it is one game a round until somebody has won.
