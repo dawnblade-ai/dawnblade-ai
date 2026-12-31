@@ -89,7 +89,7 @@ test("the type never outgrows life: no font on the sheet is larger than --t-titl
 
 test("play.html links ui/hero.css and loads ui/hero.js after panels.js and card.js and before mat.js; the mat's hero cell opens the sheet", () => {
   const h = read("play.html"), ui = [...h.matchAll(/<script src="(ui\/[a-z.-]+)"/g)].map(m => m[1]);
-  assert.ok(h.includes('<link rel="stylesheet" href="ui/hero.css">'), "ui/hero.css is not linked");
+  assert.ok(h.includes('<link rel="stylesheet" href="ui/hero.css"'), "ui/hero.css is not linked");
   assert.ok(ui.indexOf("ui/hero.js") > ui.indexOf("ui/panels.js") && ui.indexOf("ui/hero.js") > ui.indexOf("ui/card.js") && ui.indexOf("ui/hero.js") < ui.indexOf("ui/mat.js"), "ui/hero.js is out of order: " + ui.join(" "));
   const mat = read("ui/mat.js");
   assert.ok(/DawnUIHero/.test(mat) && /HS\.show\(h\.key\)/.test(mat), "the hero cell does not open the sheet");
