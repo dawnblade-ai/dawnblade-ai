@@ -316,8 +316,9 @@ html[data-band="tall"]{
   --h-half:calc(var(--seam-gap) + var(--ch-mat)*2 + var(--row-gap) + var(--strip));
 }
 @media (min-width:414px){html[data-band="tall"]{--cw-mat:60px;--ch-mat:84px;--lane-stamp:18px;--strip:32px;--ap:22px;--coin:24px;--hbw:22px;--hbh:31px;--hbstep:11px;--cw-chain:130px;--ch-chain:182px}}
-html[data-band="tall"] .arena{height:calc(var(--ch-mat)*2 + var(--row-gap));flex-wrap:wrap;align-content:flex-start;row-gap:var(--row-gap)}
-html[data-band="tall"] .half.opp .arena{flex-wrap:wrap-reverse;align-content:flex-end}
+/* the first row of permanents stands at the side's own edge, clear of the attack in the middle; a second one grows toward it and moves nothing (J552) */
+html[data-band="tall"] .arena{height:calc(var(--ch-mat)*2 + var(--row-gap));flex-wrap:wrap-reverse;align-content:flex-start;row-gap:var(--row-gap)}
+html[data-band="tall"] .half.opp .arena{flex-wrap:wrap}
 html[data-band="tall"] .mat .st{font-size:13px;line-height:14px}
 html[data-band="tall"] .centre{--atk-top:calc((100% - var(--ch-chain))/2 + 5px)}
 /* HIT FOR: the number you act on, a big life-red numeral (40 px; 44 at 430; 32 at compact), never smaller than the question beside it */

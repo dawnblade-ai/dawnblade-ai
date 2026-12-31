@@ -1,3 +1,8 @@
+## v9.86 — Room for the attack
+
+- **Your cards in play fill the row by your hand first** (J552, a player on an iPhone, with a picture). The row by the middle line came first, so a big attack lay over your auras while the row below stood empty, and your auras hid the attack's power. The other side does the same toward its own edge.
+  When a second row is needed it grows toward the middle, and no card that stands there moves.
+
 ## v9.85 — The same three, once more
 
 Both ideas are Gemini's (J550), who was asked after the draft went out.

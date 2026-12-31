@@ -939,8 +939,10 @@ async function runArena(pw, browser, engine, vp, opts){
         card: { name: "Spectral Shield", uid: "zz" + i + "-" + k, tt: "Illusionist Token - Aura", ty: ["Token", "Aura"] } })); }); }, n);
       await P.locator('[data-b="hand-0"]').click({ force: true }); await P.waitForTimeout(300); };
     const base = await measure();
-    let fit = 0, full = null, over = null;
-    for(let n = 1; n <= 20 && !over; n++){ await fill(n); const m = await measure(); if(m.hits[0].length === n){ full = m; fit = n; } else over = m; }
+    let fit = 0, full = null, over = null, one = null;
+    for(let n = 1; n <= 20 && !over; n++){ await fill(n); const m = await measure(); if(m.hits[0].length === n){ full = m; fit = n; if(n === 1) one = m; } else over = m; }
+    /* two rows (the tall band): the first stands at the side's own edge, the second grows toward the middle, and nothing that stood there moves (J552) */
+    if(full && vp[1] >= 800) full.hits.forEach((hs, i) => { const a = hs[0].box, z = hs[hs.length - 1].box; ask(JSON.stringify(a) === JSON.stringify(one.hits[i][0].box), "arena: the first card moved " + JSON.stringify([one.hits[i][0].box, a])); ask(i ? z[1] > a[1] + 20 : z[1] < a[1] - 20, "arena: " + (i ? "their" : "your") + " second row is not the one by the middle " + JSON.stringify([a, z])); });
     ask(fit >= 4 && !!over, "arena: no threshold (fit " + fit + ")");
     if(full && over){
       full.hits.forEach(hs => hs.forEach((h, k) => {
