@@ -485,6 +485,14 @@ async function ladderPhase(label, base, stub, log){
   R(secretsAll.every(x => hay.indexOf(x) < 0), "ladder: no player id, provider user id or token in any ladder answer");
   R(stub.stats.bad.length === 0, "ladder: the stub saw no malformed call (ladder_get args)", stub.stats.bad.slice(0, 3).join("; "));
   R(errLines() === logged0, "ladder: the function logged no error while the ladder was read", String(errLines() - logged0));
+  /* B9: the function meets a database WITHOUT seasons first (016 not run), then one with them */
+  const s0 = await post({op: "ladder", season: 0}); R(!("season" in pub2) && s0.ok === false && s0.refused === "internal", "seasons: before 016 the ladder names none, and asking for one is a plain refusal", JSON.stringify(s0)); R(stub.stats.bad.splice(0).every(x => /season_ladder/.test(x)), "seasons: and that ask was the one unknown call");
+  stub.season = {n: 1, from: Date.now() - 864e5, to: Date.now() + 80 * 864e5};
+  const s1 = await post({op: "ladder", identity: {token: provTok}}), s2 = await post({op: "ladder", season: 0}), s3 = await post({op: "ladder", season: 2}), s4 = await post({op: "ladder", season: "0"});
+  R(s1.ok && s1.season.n === 1 && s1.season.to === stub.season.to && s1.you.finishes[0].rank === 1, "seasons: after it the ladder says which one runs, and the caller's finishes", JSON.stringify(s1.season));
+  R(s2.ok && s2.season.n === 0 && s2.season.from === null && s2.ladder[0].name === "Old Hand" && !("you" in s2), "seasons: one that is over is read by its number, nobody's own line with it", JSON.stringify(s2).slice(0, 160));
+  R(s3.refused === "no-season" && s4.refused === "bad-request", "seasons: one to come is no season, and a word is no number", JSON.stringify([s3, s4])); stub.season = null;
+  R(stub.stats.bad.length === 0, "seasons: the stub saw no malformed call", stub.stats.bad.slice(0, 3).join("; "));
 }
 
 /* the blindness scanner of test/servertable.test.js, over what each phone's channel handed up */

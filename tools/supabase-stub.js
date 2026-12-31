@@ -131,7 +131,12 @@ function makeStub(o){
               });
             }
           }
+          if(stub.season){ out.season = stub.season; if(out.you) out.you.finishes = [{n: 0, rank: 1}]; }      /* 016_seasons.sql, once it is run (tools/supabase-rehearse.js turns it on) */
           return reply(200, out);
+        }
+        if(req.method === "POST" && url.pathname === "/rest/v1/rpc/season_ladder" && stub.season){   /* 016: one season's standings by its number, null for one that has not begun; before 016 there is no such function (404, below) */
+          const a = JSON.parse(body); if(!Number.isInteger(a.p_season) || !Number.isInteger(a.p_floor) || !Number.isInteger(a.p_limit) || Object.keys(a).length !== 3){ stats.bad.push("season_ladder args"); return reply(400, {message: "bad args"}); }
+          return reply(200, a.p_season > stub.season.n ? null : {season: a.p_season === stub.season.n ? stub.season : {n: a.p_season, from: null, to: stub.season.from}, ladder: [{rank: 1, name: "Old Hand", rating: 1400, games: 9, wins: 9, losses: 0, draws: 0}]});
         }
         if(req.method === "POST" && url.pathname === "/rest/v1/rpc/report_put"){   /* 013_reports.sql: one row into the judge's inbox, answered {id} */
           const a = JSON.parse(body), r = a && a.p_row;
@@ -222,11 +227,12 @@ function makeStub(o){
     });
   };
   const server = http.createServer(handler);
-  return {server, rows, broadcasts, stats, key: KEY, users, players, identities, recovery, attempts, ratings, results, authDown: down => { authDown = down !== false; },
+  const stub = {season: null, server, rows, broadcasts, stats, key: KEY, users, players, identities, recovery, attempts, ratings, results, authDown: down => { authDown = down !== false; },
     issueUser: (id, anon) => { const t = "stub.jwt." + (++seq) + "." + Math.random().toString(36).slice(2); users.set(t, {id, anon: anon !== false}); return t; }, subscribe: f => { subs.push(f); return () => { const i = subs.indexOf(f); if(i >= 0) subs.splice(i, 1); }; },
     row: id => rows.has(id) ? JSON.parse(rows.get(id).json) : null, version: id => rows.has(id) ? rows.get(id).version : 0,
     listen: port => new Promise(res => server.listen(port || 0, "127.0.0.1", () => res({port: server.address().port}))),
     close: () => new Promise(res => { server.closeAllConnections && server.closeAllConnections(); server.close(() => res()); })};
+  return stub;
 }
 module.exports = {makeStub};
 if(require.main === module) makeStub().listen(+process.env.PORT || 0).then(r => console.log("stub on 127.0.0.1:" + r.port));

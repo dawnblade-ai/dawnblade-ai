@@ -65,12 +65,14 @@
 .stage.fl .dopts{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
 .stage.fl .drow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stage.fl .drow h2{grid-column:span 2;font:800 17px/20px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-1)}
-.stage.fl .dopt{min-height:96px;padding:8px 10px;border-radius:14px;text-align:center;background:var(--mat-2);box-shadow:inset 0 0 0 1px var(--rail);color:var(--ink-0)}
+.stage.fl .dopt{min-height:96px;padding:8px 10px;border-radius:14px;text-align:center;background:var(--mat-3);box-shadow:inset 0 0 0 2px rgba(245,240,228,.6);color:var(--ink-0)}
 .stage.fl .dopt b{display:block;font:800 26px/30px var(--f-display);letter-spacing:.04em;text-transform:uppercase}
 .stage.fl .dopt span{display:block;font:500 15px/18px var(--f-text);color:var(--ink-1)}
+
+.stage.fl .dopt:disabled{box-shadow:inset 0 0 0 1px var(--rail)}
 .stage.fl .dopt:disabled:not(.me,.foe){opacity:.6}
-.stage.fl .dopt.me{box-shadow:inset 0 0 0 2px var(--you)}
-.stage.fl .dopt.foe{box-shadow:inset 0 0 0 2px var(--opp)}
+.stage.fl .dopt.me,.stage.fl .dopt.foe{background:none}
+.stage.fl .dopt.me b,.stage.fl .dopt.foe b{color:var(--ink-1)}
 .stage.fl .dopt.me span{color:var(--you);font-weight:700}
 .stage.fl .dopt.foe span{color:var(--opp);font-weight:700}
 

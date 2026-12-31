@@ -22,7 +22,7 @@ const misfits = (page, q) => page.evaluate(async q => { const busy = () => docum
 module.exports = { FIT, misfits };
 if(require.main !== module) return;
 
-const pw = require("playwright"), arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, engine = arg("--engine") || "chromium", shots = arg("--shots"), one = arg("--vp"), bad = []; let good = 0;
+const pw = require("playwright"), arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, engine = arg("--engine") || "chromium", shots = arg("--shots"), one = arg("--vp"), bad = []; let good = 0, settled = 0;
 const VPS = (one ? [one] : ["320x568", "375x548", "393x852", "430x932", "1366x650"]).map(x => x.split("x").map(Number)).map(v => v[0] > 1000 ? v.concat("desktop") : v), b_ = x => `[data-b="${x}"]`, PLAY = pathToFileURL(path.join(__dirname, "..", "play.html")).href;
 /* everything the board says and shows, as it happens: at ?pace=0 the computer's word is a moment's */
 const WATCH = () => { const W = window.__d = { said: [], flew: 0, most: 0, eyes: [], glow: 0 }; new MutationObserver(() => { const e = document.querySelector('[data-b="draft-said"]'), t = e && e.textContent; if(t && t !== W.said[W.said.length - 1]) W.said.push(t);
@@ -39,7 +39,9 @@ async function run(browser, vp){
   /* my words from here to `to` (a count of my own words), each measured */
   const words = async (from, to, look) => { let last = null, i = from; for(; i < to; i++){ const l = await mine(last); last = l.step; if(/^(choice|open|done)/.test(l.step)) break;
       { const h = await P.evaluate(() => { const e = document.querySelector('[data-b="draft"] .dask h1'), was = window.__h1; window.__h1 = e; return [was === e, getComputedStyle(e).animationName, !!was]; }), k0 = l.step.replace(/\d+$/, ""); if(look && h[2]) ok(h[0] === (k0 === phase), l.step + ": the headline is a new one with a new part of the draft, and with nothing else", [phase, k0, h].join()); phase = k0; } const x = l.can[Math.floor(rnd() * l.can.length)], k = l.step.replace(/\d+$/, "");
-      if(look){ if(k !== "call"){ const p = k === "ban" ? "b0" : "p0"; ok(l.now.length === 1 && l.now[0].slice(0, 2) === p && !l.full.includes(l.now[0]), l.step + ": your next place glows, and no other", l.now.join()); } else ok(!l.now.length, "a call fills no place"); await fits(l.step + ": the board fits"); await shot(l.step); }
+      if(look){ if(k !== "call"){ const p = k === "ban" ? "b0" : "p0"; ok(l.now.length === 1 && l.now[0].slice(0, 2) === p && !l.full.includes(l.now[0]), l.step + ": your next place glows, and no other", l.now.join()); } else { ok(!l.now.length, "a call fills no place");
+        const lit = await P.evaluate(() => [...document.querySelectorAll(".dopt")].map(e => { const c = getComputedStyle(e); return [e.disabled, /\b2px inset|inset.* 2px/.test(c.boxShadow) || / 0px 0px 0px 2px/.test(c.boxShadow), c.backgroundColor === "rgba(0, 0, 0, 0)", /\b(me|foe)\b/.test(e.className)]; })); if(lit.some(x => x[3])){ settled++; await shot("call2"); }
+        ok(lit.length === 4 && lit.every(x => x[0] ? !x[1] && x[2] === x[3] : x[1] && !x[2]), l.step + ": what may be tapped is lit, what is decided lies flat (J548)", JSON.stringify(lit)); } await fits(l.step + ": the board fits"); await shot(l.step); }
       await tap(x); if(look){ await P.waitForTimeout(60); await fits(l.step + ": and with a mark on it"); ok((await P.evaluate(LOOK)).step === l.step, "a tap says nothing"); await shot(l.step + "-marked"); } await tap("draft-say");
       if(look && k !== "call"){ await P.waitForFunction(p => { const e = document.querySelector('[data-at="' + p + '"]'); return e && (!e.classList.contains("e") || e.classList.contains("none")); }, l.now[0], { timeout: 5000 }).catch(() => ok(false, l.step + ": what you said lies in its place")); const o = await P.evaluate(LOOK); if(!o.my.length) ok(!o.mine || o.step !== l.step, "and the word has passed on"); } } return i; };
   try {
@@ -63,4 +65,4 @@ async function run(browser, vp){
   } catch(e){ bad.push(n + ": " + at + ": " + String(e.message || e).split("\n")[0]); await shot("failed").catch(() => {}); }
   errors.forEach(e => bad.push(n + ": " + e)); await context.close();
 }
-(async () => { const browser = await D.launch(pw, engine); await Promise.all(VPS.map(vp => run(browser, vp))); await browser.close(); bad.forEach(b => console.log("FAIL  " + b)); console.log((bad.length ? "FAIL" : "PASS") + "  " + engine + " practice draft  " + good + " checks" + (bad.length ? ", " + bad.length + " failed" : "")); process.exit(bad.length ? 1 : 0); })();
+(async () => { const browser = await D.launch(pw, engine); await Promise.all(VPS.map(vp => run(browser, vp))); await browser.close(); if(!settled && !one) bad.push("no size saw a call with one half decided"); bad.forEach(b => console.log("FAIL  " + b)); console.log((bad.length ? "FAIL" : "PASS") + "  " + engine + " practice draft  " + good + " checks" + (bad.length ? ", " + bad.length + " failed" : "")); process.exit(bad.length ? 1 : 0); })();

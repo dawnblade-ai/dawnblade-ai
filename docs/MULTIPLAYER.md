@@ -365,6 +365,15 @@ at once and your table comes off the list.
 - **Kept:** every past season's final standings, for reading. A top-three finish is a line on your record for good.
 - **One rating** for duels and cups (RULING, user, 2026-12-03). Games played before launch become "Season 0".
 
+**As built (v9.84), ASLEEP until the user says yes.** The database half is `server/supabase/016_seasons.sql` and is **not run on the live project**; the function and the page know seasons and show nothing until an answer names one.
+- **The rule lives in one place, the database.** `season_first()` names the quarter that is Season 1 (2027, January to March). The page is told a season's first and last moment and never works them out.
+- **A player's first recorded game of a season** closes their last line (table `standings`), halves the distance to 1200 once however many seasons they were away, and starts the record at nothing. Reading writes nothing.
+- **The ladder page:** one line, "Season 1 · 40 days left", with an arrow to the season before ("Season 0 · final") and the rule behind the i. Finishes among the first three stand under your place for good.
+- **To wake it, in this order:** 1) no ranked table in play (`node tools/dbcensus.js`); 2) run `016_seasons.sql` once, whole, through the Management API (it checks itself and leaves nothing behind); 3) `node tools/livecheck.js`. No release and no
+  deploy goes with it. If the launch slips past the end of March, change `season_first()` first.
+- **Proof, offline:** `tools/sql-pglite.js` (001 to 016 twice, 40 seasons against `engine/nz.js`), `tools/sql-sab-016.js` (12 sabotages), `tools/supabase-rehearse.js` "seasons", `test/serverladder.test.js` (10), `test/serverladderphone.test.js` (d),
+  `tools/ui-circuit-drive.js --only flows --screen season`.
+
 ### 4.5 Cups of 4 and 8
 
 - **Rulings (user, 2026-12-03):** single elimination, one game a round; the whole group drafts together with no mirror limit; one ban each,
@@ -419,7 +428,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B7b ✅ v9.56 | **The draft at a friends' table** and in the Pub's Create, on a plain board | twelve words and a secret choice survive a phone call | opus · high |
 | B7c ✅ v9.58 | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
 | B8 | **The draft board** and the practice draft: SHIPPED v9.81 (4.3 "B8 as built") | playable alone, and between friends | opus · medium |
-| B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons wait for the user's yes, because they change the live database | the Ranked door is what 4.0 says | opus · high |
+| B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons BUILT v9.84 and asleep (4.4 "As built"): the live database waits for the user's yes | the Ranked door is what 4.0 says | opus · high |
 | B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
 | B11 | **Tournaments on the page**, behind both doors, the computer in empty chairs | the shape is whole | opus · medium |
 | B12 | **Every mode on two phones**, both engines, then the launch list | ready for the user's word | opus · medium |

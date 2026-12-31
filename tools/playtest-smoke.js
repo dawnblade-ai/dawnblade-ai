@@ -186,7 +186,7 @@ async function main(){
       await p.tap('[data-b="multi"]');
       const who = await p.waitForSelector('[data-b="who-go"], [data-b="doors"]', {timeout: 15000});
       if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="doors"]', {timeout: 15000}); }
-      const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="waiting-server"], [data-b="waiting-fail"], [data-b="name-sheet"]', way = phones ? '[data-b="door-link"]' : '[data-b="door-ranked"]';   /* Ranked asks for no hero (v9.83): one tap, then the search */
+      const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="waiting"], [data-b="name-sheet"]', way = phones ? '[data-b="door-link"]' : '[data-b="door-ranked"]';   /* Ranked asks for no hero (v9.83): one tap, then the search (the words' own wrapper has no height: wait for the page of the wait) */
       const hero = async () => { await p.tap('[data-b="tile-kayo"]', {timeout: 15000}); await p.waitForSelector('[data-b="sit"]', {timeout: 15000}); };
       const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby && window.DawnReferee));
       row("net group loaded before the first tap", String(await loaded()), (await loaded()) === false);

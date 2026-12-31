@@ -16050,3 +16050,16 @@ What a taste costs is a question for the table, not for a feeling: `node tools/d
 
 **A word looked for in chance letters is found in the end (the same day).** `ui-pub-drive` asked that the channel's log never holds "fish", the password it had typed. The log is four fifths keys and signatures, 50,000 chance letters a run, and four given letters in any case stand in them about once in ten runs.
 It failed that way in the gate and looked like a leaked password. Now the long runs are taken out first, and a hit prints what stands around it. **How to apply:** a check that something is NOT there says what it found and where; and count how often chance alone would find it.
+
+## v9.83 and v9.84: three checks that said something else than they knew (2026-12-31)
+
+**"Checked" is not "right".** `tools/sql-pglite.js` ended with "elo vectors: 11 checked" whether they were right or wrong, with the wrong ones in lines above it, and it was read as a pass. It says "11 of 11 right" now. What had gone wrong was the check itself: it seeded players into Season 0, and at midnight in
+New Zealand Season 1 had begun, so the database halved their distance to 1200 first, as it should. **How to apply:** a summary line counts what was RIGHT; and a drill of anything with a calendar seeds its rows in the running period.
+
+**A pilot's fix turns drills red that replay the pilot.** J413 changed how Fai plays, and five drills fell that had nothing to do with it: each let the computer play a game and then looked at one moment of it. Two keep the recorded moves now (`test/fixtures/roads.json`), and one asks the opposite of what it did.
+**How to apply:** a drill that needs a POSITION keeps the moves that lead there; only a drill about the PILOT lets it play.
+
+**An element that is there can have no height.** The smoke on the live page waited for `[data-b="waiting-fail"]` to be visible. Its words hang in an absolute stack, the wrapper is 393x0, and Playwright calls that invisible for as long as you like. **How to apply:** wait for `attached`, or for the page around it; and look at the
+failure's picture before the code: it showed the right screen.
+
+**Two WebKit walks with four phones each want the machine to themselves:** `ui-pub-drive` and `ui-draft-drive` at `--engine webkit` drove the load to 69 on four cores, and each lost one size that passed alone in two minutes.

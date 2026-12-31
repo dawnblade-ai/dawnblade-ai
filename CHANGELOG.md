@@ -1,3 +1,11 @@
+## v9.84 — The computer knows today's decks
+
+- **The flip reads at one glance** (J548, Gemini, sitting down as a newcomer). What is already decided lies flat, and what you may tap is lit. It was the other way round, and she tapped the bright one first.
+- **The computer drafts by today's decks.** The table it drafts from was made at v9.53; it is made anew from 6,528 games instead of 2,448 (`tools/matchups.js`). Fai is worth more than it thought (it drafts him in 57 of 100 evenings, not 41), Dash less.
+- **Seasons are built and asleep.** The server and the ladder page know them ("Season 1 · 40 days left", the season before, a finish among the first three), and nothing shows until the database has them, which waits for the user's yes (`docs/MULTIPLAYER.md` 4.4).
+- **The check that runs on the live page after a release** looked for the Ranked search under a wrapper with no height and called it missing (J549). The page was right.
+- A paper, no code: what the old refereed table still costs, and in which order it could go (`docs/REFEREED.md`).
+
 ## v9.83 — Ranked is the draft
 
 - **A ranked game is a draft** (rulings, user, 2026-12-03 and 2026-12-26). Nobody brings a hero, so the Ranked door asks for none: one tap and it looks for a player. The coin throw is gone from ranked. Ranked is still not open to the public.

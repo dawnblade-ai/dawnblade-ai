@@ -23,7 +23,7 @@ window.SERVER_TABLE={on:true,url:"https://fokcpzplomjsraquaaid.supabase.co",key:
 
 
 window.PUB={on:true,night:{day:6,hour:19}};
-window.APP_VER="9.83";
+window.APP_VER="9.84";
 window.DATA_VER="sage-v21";
 window.HEROES=[
 {k:"kayo",n:"Kayo",cls:"Brute",ch:1,code:"SKA001",blurb:"Hit big, laugh bigger. Kayo clashes and gambles his way through every fight."},
