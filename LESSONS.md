@@ -16014,3 +16014,7 @@ Found by a drive that looked for a split card on the mat after a real game. **Ho
 drill wrote by hand. Every pile is newest first; only the pitch zone is filed in the order it was paid (`test/ui-mat.test.js`).
 A second one, the same day: two drills of LIVE words sat in a file named after dead code (`callprice.test.js`) and went out with it. Before a test file is deleted, read every `test(` in it.
 And a check of "what lands where" that samples animation frames measures the machine: WebKit under load skipped the whole landing. Read the target off the animation as it is ordered.
+
+**A flake is a bug nobody has looked at (the same day).** `ui-desktop-drive.js:81` failed half its runs for weeks and was in the handoff as "rerun". The page drew 60 frames a second the whole time; the DRIVE stood still, up to 27 s, because `ui-drive.js` fetched each card
+picture with a blocking `curl`. Not one frame count or timeout was wrong. Now the fetch does not block and a refused picture is asked for once: the drive takes 53 s, not 100, and passes.
+**How to apply:** when a wait times out, print what the page says at that moment (frames drawn, `performance.now()`) beside the drive's own clock. If the two disagree, look at the drive.

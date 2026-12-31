@@ -25,10 +25,16 @@
 @media (min-width:700px){
   html[data-band=compact] .stage.fl .c6 .k1 .ft{position:static;margin-top:6px}
 }
+/* J534: a finished challenge's two buttons share one row: stacked, they lay on the week in a window 560 high */
+@media (min-width:700px){
+  .stage.fl .c8 .stack.two{bottom:80px}
+  .stage.fl .c8 .hub.two{bottom:19px;left:calc(var(--gut) + 54px);right:calc(50% + 5px)}
+  .stage.fl .c8 .hub.two~.hub{left:calc(50% + 5px)}
+}
 /* J461: a wide window is short by the phone's measure, not by its own: today's two portraits keep a phone's height (at 112 px the art stood between black bars) */
 @media (min-width:700px) and (min-height:560px){
   html[data-band=compact] .stage.fl .c8 .faces{height:208px}
-  html[data-band=compact] .stage.fl .c8 .faces.sh{height:150px}
+  html .stage.fl .c8 .faces.sh{height:min(150px,calc(var(--vh) - 432px))}
   /* J518: two results show their portraits here too; the one-line stand-in is a short phone's (ui/circuit.css) */
   html[data-band=compact] .stage.fl .c8 .stack.two .faces{display:flex}
   html[data-band=compact] .stage.fl .c8 .stack.two .only-c{display:none!important}

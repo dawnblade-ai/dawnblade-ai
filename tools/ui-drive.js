@@ -152,15 +152,21 @@ async function launch(pw, engine){
 
 /* one page at a viewport; every external request answered locally (tools/page.js), anything unrouted is an error */
 const ART_HOST = "legendstory-production-s3-public.s3.amazonaws.com";
+/* asked once a run and never in the way: a blocking curl for each picture held the whole drive still, up to 27 s at a time over five windows
+   (the "flaky" slab wait of ui-desktop-drive, v9.79). A picture that does not come is a grey stand-in for the rest of the run */
+const artAsked = new Map();
 function artFile(url){
-  const dir = process.env.UI_ART_CACHE || path.join(require("os").tmpdir(), "dawnblade-art");
-  fs.mkdirSync(dir, { recursive: true });
-  const f = path.join(dir, Buffer.from(url).toString("hex").slice(-80) + ".img");
-  if(!fs.existsSync(f)){
-    const r = require("child_process").spawnSync("curl", ["-sS", "--fail", "-m", "20", "-o", f, url], { encoding: "utf8" });
-    if(r.status !== 0){ try { fs.unlinkSync(f); } catch(e){} return null; }
-  }
-  return f;
+  if(!artAsked.has(url)) artAsked.set(url, new Promise(done => {
+    const dir = process.env.UI_ART_CACHE || path.join(require("os").tmpdir(), "dawnblade-art");
+    fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, Buffer.from(url).toString("hex").slice(-80) + ".img"), part = f + "." + process.pid;
+    if(fs.existsSync(f)) return done(f);
+    require("child_process").execFile("curl", ["-sS", "--fail", "-m", "20", "-o", part, url], e => {
+      if(e){ fs.rm(part, { force: true }, () => done(null)); return; }
+      try { fs.renameSync(part, f); done(f); } catch(x){ done(null); }
+    });
+  }));
+  return artAsked.get(url);
 }
 
 async function openPage(pw, browser, engine, vp, url, errors, art, init){
@@ -183,15 +189,15 @@ async function openPage(pw, browser, engine, vp, url, errors, art, init){
   const fail = m => { if(!seen.has(m)){ seen.add(m); errors.push(m); } };
   page.on("pageerror", e => fail("pageerror: " + String(e && e.stack || e).split("\n").slice(0, 2).join(" | ")));
   page.on("console", m => { if(m.type() === "error") fail("console.error: " + m.text()); });
-  await context.route(/^https?:/, route => {
+  await context.route(/^https?:/, async route => {
     const req = route.request();
     if(art && new URL(req.url()).hostname === ART_HOST){
-      const f = artFile(req.url());
-      if(f) return route.fulfill({ status: 200, contentType: /\.webp/.test(req.url()) ? "image/webp" : "image/png", body: fs.readFileSync(f), headers: { "access-control-allow-origin": "*" } });
+      const f = await artFile(req.url());
+      if(f) return route.fulfill({ status: 200, contentType: /\.webp/.test(req.url()) ? "image/webp" : "image/png", body: fs.readFileSync(f), headers: { "access-control-allow-origin": "*" } }).catch(() => {});   /* the page may be gone by now */
     }
     const r = answer(req.url(), req.resourceType());
     if(r.error) fail(r.error);
-    route.fulfill({ status: r.status || 200, contentType: r.contentType, body: r.body, headers: { "access-control-allow-origin": "*" } });
+    route.fulfill({ status: r.status || 200, contentType: r.contentType, body: r.body, headers: { "access-control-allow-origin": "*" } }).catch(() => {});
   });
   /* THE CHANNEL (Alpha M4, ui/channel.js): a drive's click acts at once (every charge scaled to 0); a URL with `channel=1` keeps the
      real charges, for the section that holds them (runChannel) */

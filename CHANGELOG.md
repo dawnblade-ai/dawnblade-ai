@@ -4,6 +4,7 @@
 - **The graveyard shows its newest card on top**, and its pile lists the newest first. So do the banished zone and the soul. The two boards had been showing the oldest one.
 - **With a friend, an open Sideboard is waited for** (J530). When the seats are called while you are still choosing, nothing is dealt until you tap Done; both phones say who is waited for. In a ranked game you have 30 seconds.
 - **Card text in the hero grid and the Sideboard** says "life", not a code. A sideboard picture that failed once no longer hides the next one (J529), and a board that names no equipment is dealt a legal one (J528). J528 to J530 were found by Gemini.
+- **On a short computer window,** a finished daily challenge shows its whole week: its two buttons share one row now (J534, found by Gemini).
 - Lighter: unused code from earlier versions is gone.
 
 ## v9.78 — Small repairs

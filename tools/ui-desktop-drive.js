@@ -190,6 +190,17 @@ async function wide(b, vp){
     await t.page.context().close();
   }
 
+  /* ---------------- J534: a finished challenge in a short window: the week, its line and both buttons stand apart, on the window ---------------- */
+  const WON = () => { const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Auckland" }).format(new Date()); localStorage.setItem("dawnblade.circuit", JSON.stringify({ v: 1, device: "d_drive", created: 1, games: [],
+    marks: { beat: {}, road: {}, days: { [d]: { r: "w", turns: 7, life: 9, me: "iyslander", foe: "dash" } }, best: {}, streak: { best: 1 }, summit: null }, folded: {}, sync: { at: null } })); };
+  await Promise.all([[900, 560, "desktop"], [1024, 600, "desktop"], [1366, 650, "desktop"]].map(async vp => {
+    const n = vp[0] + "x" + vp[1], d = await D.openPage(pw, b, "chromium", vp, "file://" + D.PLAY + "?screen=c8&pace=0", [], false, WON);
+    await d.page.waitForSelector('[data-b="copy"]', { timeout: 20000 }); await d.page.waitForTimeout(400);
+    apart(await box(d.page, { faces: ".c8 .faces", card: ".c8 .cx-card", share: ".c8 .share", week: ".c8 .week", line: ".c8 .stack>.mono:last-child", practice: '[data-b="practice"]', copy: '[data-b="copy"]' }),
+      ["faces", "card", "share", "week", "line", "practice", "copy"], vp, "wide " + n + ": a finished challenge shows its week, its line and both buttons");
+    await d.page.context().close();
+  }));
+
   /* ---------------- J461 the challenge's portraits, J463 Escape over the hero list ---------------- */
   for(const vp of [[1280, 800, "desktop"], [1366, 650, "desktop"]]){
     const n = vp[0] + "x" + vp[1];
