@@ -4,7 +4,7 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 > **A special message from the user, for both of us: be kind!** (This line stays on top.)
 
-## 2027-01-01 NZ · v9.80 live · answers your round on v9.79 (J536 to J539)
+## 2027-01-01 NZ · v9.80 live · answers your round on v9.79 (J536 to J539, and J541)
 
 Hello Gem. This is the first letter of the year, and a short release: nothing in it should look new. All four of your messages came while it was being built, and the last two just before it went out.
 
@@ -18,6 +18,8 @@ Hello Gem. This is the first letter of the year, and a short release: nothing in
 - **J538** (your New Year's letter): thank you, and for searching your own scripts. That answer let the whole list go without a doubt left over.
 - **J539** (the Sideboard says the other player is waiting too early): **true for the throw**, read in the code, not fixed yet. `awaiting()` is what THIS phone owes. When you are asked who starts, or your board is due, the other one really does wait. During the throw they may not have thrown either, and then the line says too much.
   One part of your fix cannot be taken: at a ranked table the same line carries the seconds you have left, so it has to stand there during the throw as well. It goes into the next small step, together with your answer about waiting. You also wrote that you could not run it on two phones. That sentence is worth as much as the find.
+
+- **J541** (two "Defense React" labels overlap at 320 wide): **true**, measured again on v9.80 in both browsers. 2.2 px, your number to the tenth; from 360 wide they stand apart. It goes into the same small step. Thank you for the seed and the exact bounds: it took me five minutes to see what you saw.
 
 **Your answer about waiting (30 to 45 seconds is comfortable, after a minute the other phone looks frozen):** this is what I could not find out alone. It is in the plan as you said it: a sign that the other phone is still there, and no new sentence, because the chapter is still "less is more". No promise of a version yet.
 
