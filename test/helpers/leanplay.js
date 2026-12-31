@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const L = require("../../engine/lobby.js");
 const {loopback} = require("./wires.js");
-const N = require("../../engine/net.js");
+const DR = require("../../engine/draft.js"), N = require("../../engine/net.js");
 const V = require("../../engine/view.js");
 const B = require("../../engine/build.js");
 const G = require("../../engine/game.js");
@@ -21,14 +21,28 @@ const fat = a => a && a.rv ? {...a, rv: a.rv.map(r => ({...r, card: C.fatCard(r.
 
 /* two public keys shaped as the lobby wants them; a drill that signs hands its own pair (`o.pks`), and `o.rules` is the host's sheet (engine/house.js) */
 const PKS = ["A".repeat(87), "B".repeat(87)];
+/* a ranked table drafts (v9.83): the words that end with `keys` across from each other and seat 0, who wins the flip, on the play. Nobody is banned */
+function drafted(s, keys){
+  const put = w => { const r = L.reduce(s, L.draftWord(w)); assert.equal(r.error, null, JSON.stringify([w, r.error])); s = r.state; }, rest = Object.keys(W.DECKS).filter(k => !keys.includes(k)), opens = [];
+  for(let i = 0; L.stepOf(s) === "draft"; i++){
+    const d = s.draft, st = DR.stepOf(d);
+    if(st.k === "call") put(DR.word(d, st.seat, d.log.length ? "draft-first" : "play-first"));
+    else if(st.k === "ban") put(DR.word(d, st.seat, null));
+    else if(st.k === "pick") put(DR.word(d, st.seat, DR.holds(d, st.seat).length ? rest[i] : keys[st.seat]));
+    else if(st.k === "choice"){ const seat = opens.length, c = DR.chooseFor(seat, keys[seat], seeded(41 + seat)); opens.push(c.open); put(c.seal); }
+    else put(opens.shift());
+  }
+  assert.deepEqual(s.heroes, keys); assert.equal(s.first, 0); return s;
+}
 function negotiate(keys, o){
   o = o || {}; const pks = o.pks || PKS;
   const a = L.throwSeal(0, 0, "paper", seeded(3)), b = L.throwSeal(1, 0, "rock", seeded(4));
   const st = o.starts || [], bx = L.sideboard(0, picks(keys[0]), {}, seeded(5), st[0]), by = L.sideboard(1, picks(keys[1]), {}, seeded(6), st[1]);   /* starts: each seat's `board.start` (J473) */
-  let s = L.newLobby({lean: true});
-  const msgs = [L.hello(0, "b", true, o.rules), L.hello(1, "b", true), L.hero(0, keys[0]), L.hero(1, keys[1]),
-    a.seal, b.seal, a.open, b.open, L.seating(0, "first"), bx.seal, by.seal, bx.open, by.open];
-  for(const m of msgs) s = L.reduce(s, m).state;
+  const dr = !!o.rules && o.rules.heroes === "draft";
+  let s = L.newLobby({lean: true, ...(dr ? {pool: Object.keys(W.DECKS)} : {})});
+  for(const m of [L.hello(0, "b", true, o.rules), L.hello(1, "b", true), ...(dr ? [] : [L.hero(0, keys[0]), L.hero(1, keys[1])]), a.seal, b.seal, a.open, b.open]) s = L.reduce(s, m).state;
+  s = dr ? drafted(s, keys) : L.reduce(s, L.seating(0, "first")).state;
+  for(const m of [bx.seal, by.seal, bx.open, by.open]) s = L.reduce(s, m).state;
   const d0 = L.deckCommitMsg(seeded(21), 0, s.boards[0], pks[0]), d1 = L.deckCommitMsg(seeded(22), 1, s.boards[1], pks[1]);
   const sc = L.seedCommitMsg(seeded(9), 0);
   for(const m of [d0.msg, d1.msg, sc.msg, L.seedAnswer(seeded(31)), L.seedReveal(sc.seedH, 0)]){

@@ -24,8 +24,8 @@
    What a rule DOES lives with the thing it changes: the life in build.js (`lifeAt`), the time in clock.js (`openClock` takes `clockOf`), the seat
    and the heroes in lobby.js.
 
-     STANDARD     as ranked plays it
-     DRAFTED      the same table with its heroes drafted (B7c). A ranked table takes these two sheets and no other (lobby.js `ranksTo`; the server asks the same)
+     STANDARD     the clock, the sideboards, the printed life; everybody brings a hero
+     DRAFTED      the same table with its heroes drafted: the one sheet a ranked table takes (lobby.js `ranksTo`; the server asks the same)
      QUIET        Standard without its clock: what a table between two programs means when it says nothing
      readRules(x) · makeRules(patch) · sameRules(a, b) · notStandard(sheet) -> the keys that are not Standard's
      clockOf(sheet) -> what clock.js opens with

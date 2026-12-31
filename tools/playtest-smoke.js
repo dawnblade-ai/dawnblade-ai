@@ -186,13 +186,12 @@ async function main(){
       await p.tap('[data-b="multi"]');
       const who = await p.waitForSelector('[data-b="who-go"], [data-b="doors"]', {timeout: 15000});
       if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="doors"]', {timeout: 15000}); }
-      const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="sit"]', way = phones ? '[data-b="door-link"]' : '[data-b="door-ranked"]';
+      const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="waiting-server"], [data-b="waiting-fail"], [data-b="name-sheet"]', way = phones ? '[data-b="door-link"]' : '[data-b="door-ranked"]';   /* Ranked asks for no hero (v9.83): one tap, then the search */
       const hero = async () => { await p.tap('[data-b="tile-kayo"]', {timeout: 15000}); await p.waitForSelector('[data-b="sit"]', {timeout: 15000}); };
-      if(!phones){ await p.tap(way); await hero(); }
       const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby && window.DawnReferee));
       row("net group loaded before the first tap", String(await loaded()), (await loaded()) === false);
       /* a tap's cost is two numbers: how soon the screen answers, and how soon the four modules are in (the part a slow line stretches) */
-      const tap = async () => { const t = Date.now(); await p.tap(phones ? way : next); await p.waitForSelector(next, {state: phones ? "visible" : "detached", timeout: 30000}); const shown = Date.now() - t;
+      const tap = async () => { const t = Date.now(); await p.tap(way); await p.waitForSelector(next, {timeout: 30000}); const shown = Date.now() - t;
         const ready = await p.waitForFunction(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby && window.DawnReferee), null, {timeout: mode === "phones" ? 30000 : 3000, polling: 20}).then(() => Date.now() - t, () => null);
         return {shown, ready}; };
       const say = r => r.shown + " ms to the next screen; " + (r.ready == null ? "modules not requested" : r.ready + " ms until the four modules are in");
@@ -201,8 +200,7 @@ async function main(){
       if(phones){   /* the whole way to the wait; Back from there lands on the table's rules (v9.45) */
         await p.tap('[data-b="house-open"]'); await hero(); await p.tap('[data-b="sit"]'); await p.waitForSelector('[data-b^="waiting"]', {timeout: 20000}); row("rules, hero, then the wait", "yes", true);
         await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector(next, {timeout: 8000}); }
-      await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector('[data-b="doors"]', {timeout: 8000});   /* and Back once more on Ways */
-      if(!phones){ await p.tap(way); await hero(); }
+      await p.tap('[data-b="back"]', {timeout: 8000}); await p.waitForSelector('[data-b="doors"]', {timeout: 8000});   /* and Back on Ways */
       const second = await tap();
       row("second tap", say(second), mode === "phones" ? second.ready != null : true);
       if(mode === "phones" && first.ready != null && second.ready != null) row("second vs first", second.ready <= first.ready ? "not slower (" + second.ready + " ≤ " + first.ready + " ms)" : "slower: " + second.ready + " > " + first.ready + " ms (a runner is noisy: read, do not trust one run)", null);

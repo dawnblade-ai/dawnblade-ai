@@ -4,7 +4,7 @@
 
      table({env, srv, seat, key, L, P, HD, lob(), up(), waiting(), post(frame), met(hello) -> why | null, hear(m) -> taken?, seated(), auto(), keep(), over(r), emit(e), fault(why), saved?, tune?}) ->
        say(m) · take(frame) · again()     this phone's word, signed into its list and sent · one from the other phone · all of its own once more
-       show()          the page is in front: only now may it sit down (a search that waits behind another game costs nobody anything)
+       show(on)        the page is in front, or behind another game: only in front may it sit down (a search that waits behind one costs nobody anything)
        counts()        both have sat and nothing is dealt or decided: whoever leaves now loses
        words() · saved()     both lists, for the server's commit · what the kept slot holds
        dealt()         the deal's own words to the server, asked for before the first `call` or `claim` of the game (ui/settle.js)
@@ -46,7 +46,7 @@ function table(x){
     if(f.m.t === "more") return again();
     if(!Number.isInteger(f.i) || f.i < his.length || f.i >= P.WORDS_MAX || typeof f.g !== "string") return;
     buf.set(f.i, {m: f.m, g: f.g});
-    if(f.i === 0 && !met){ const why = x.met(f.m); if(why) return x.fault(why); met = true; sit(); }
+    if(f.i === 0 && !met){ const why = x.met(f.m); if(why) return x.fault(why); met = true; sit(); x.here(); }
     read();
   }
   /* each in its place, once its signature fits and the lobby takes it: a word that does not is not kept, and stays owed */
@@ -106,8 +106,8 @@ function table(x){
     const lob = x.lob(), owes = P.owing(lob), n = [seat === 0 ? own.length : his.length, seat === 1 ? own.length : his.length], secs = P.most(lob) * J.scale;
     [0, 1].forEach(s => { const at = owes.indexOf(s) >= 0 ? n[s] : -1; if(since.n[s] !== at){ since.n[s] = at; since.t[s] = now; } });
     const mine = owes.indexOf(seat) >= 0, spent = mine ? now - since.t[seat] : 0;
-    /* a word nobody says is said by the clock: the throw and the call here, the draft's by its board (with the hero that is marked) and the Sideboard's by its own page (as it stands), and here if there is no page */
-    if(mine && secs && x.waiting() && spent >= secs + (/^(draft|board)$/.test(x.waiting()) ? J.auto : 0)) return x.auto();
+    /* a word nobody says is said by the clock: the draft's by its board (with the hero that is marked), the Sideboard's by its own page (as it stands), and here if there is no page */
+    if(mine && secs && x.waiting() && spent >= secs + J.auto) return x.auto();
     if(asking) return;
     if(slept) return void ask();
     if(now < notBefore) return;
@@ -138,7 +138,7 @@ function table(x){
   start();
   return {
     say, take, again, answer, dealt, counts, seated: () => up, here: () => met, words: async () => { await chain; return [0, 1].map(s => ({from: 0, ws: (s === seat ? own : his).map(w => ({m: w.m, g: w.g}))})); },
-    show(){ if(!shown){ shown = true; sit(); } }, saved: () => ({own, his}), resume(){ sat = true; seated(); }, accuse: async () => { await chain; answer(await srv.say({words: beyond(), have: held()})); },
+    show(on){ if(shown !== (on !== false) && (shown = !shown)) sit(); }, saved: () => ({own, his}), resume(){ sat = true; seated(); }, accuse: async () => { await chain; answer(await srv.say({words: beyond(), have: held()})); },
     spent: () => since.n[seat] >= 0 ? Date.now() - since.t[seat] : 0, left: () => { const s = P.most(x.lob()) * J.scale; return since.n[seat] >= 0 && s ? Math.max(0, Math.ceil((s - (Date.now() - since.t[seat])) / 1000)) : null; },
     judge: () => !counts() || !court || court.on === null || (court.on === seat ? own.length : his.length) > court.n ? null : {on: court.on, n: Math.max(0, Math.ceil((court.left + court.grace - (Date.now() - court.at)) / 1000))},
     stop(){ dead = true; halt(); }, halt,

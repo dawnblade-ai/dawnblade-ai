@@ -110,7 +110,7 @@ function stopFinder(){if(finder){try{finder.cancel();}catch(e){}finder=null;}}
 const serverDoor=()=>{const ST=root.DawnServerTable;return{transport:ST.defaultTransport(root.SERVER_TABLE,root),identity:ST.defaultIdentity(root.SERVER_TABLE,root.DawnUISession.pageStore(root),root)};};
 
 const savedSeat=r=>root.DawnUIFriend.savedSeat(r||root),rejoinWords=(why,code)=>root.DawnUIFriend.rejoinWords(why,code);
-let rejoinGen=0;
+let rejoinGen=0,rankGen=0;
 
 function wear(){
 const A=root.DawnUIAudio,get=k=>root.DawnUIFlow.store(k),v=parseFloat(get("dawnui.audio.volume"));
@@ -130,12 +130,12 @@ const leanRanked=()=>{try{return!/[?&]lean=0(&|$)/.test(String(root.location&&ro
 
 const netReady=()=>root.DawnUINetTable||!root.DawnUILazy?Promise.resolve():root.DawnUILazy.load("net",root);
 function startFinder(hero,ranked,hooks){
-const ST=root.DawnServerTable,S=root.DawnUISession,door=serverDoor(),lean=!!ranked&&leanRanked(),drafted= /[?&]ranked=draft(&|$)/.test(root.location.search);
+const ST=root.DawnServerTable,S=root.DawnUISession,door=serverDoor(),lean=!!ranked&&leanRanked();
 finder=root.DawnUIFlow.findOpponent({
 
 seek:q=>ST.seek(door,{...q,ranked,...(lean?{lean:true}:{})}),
 
-open:(table,matched)=>netReady().then(()=>S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean&&drafted?{rules:root.DawnHouse.DRAFTED}:{}),...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=>root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start()),
+open:(table,matched)=>netReady().then(()=>S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=>root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start()),
 setTimer:(f,ms)=>setTimeout(f,ms),clearTimer:h=>clearTimeout(h)
 },hooks);
 }
@@ -158,7 +158,7 @@ useEffect(()=>{if(!late&&s.hold){const f=s.hold;nav({hold:null});f();}},[late,s.
 
 
 
-const go=(screen,patch)=>nav({screen,from:s.screen==="table"?"f1":s.screen,...(/^(f3|f4)$/.test(screen)?{}:{ctx:null,fixedFoe:null}),mate:null,seatAs:null,row:null,ask:null,choosing:false,
+const go=(screen,patch)=>++rankGen&&nav({screen,from:s.screen==="table"?"f1":s.screen,...(/^(f3|f4)$/.test(screen)?{}:{ctx:null,fixedFoe:null}),mate:null,seatAs:null,row:null,ask:null,choosing:false,finding:false,
 ...(screen==="c7"?{fieldFrom: /^(sel|c6)$/.test(s.screen)?s.screen:s.fieldFrom||null}:{}),...(patch||{})});
 const modes=S.modes(root);
 const dropPre=()=>{if(s.pre){try{s.pre.dispose();}catch(e){}}};
@@ -191,7 +191,7 @@ const CCx=root.DawnCircuit,heroKeys=()=>K.catalog.list().map(h=>h.k);
 const circ={
 go:id=>go(id),back:()=>go(s.from&& /^(c\d|f\d)$/.test(s.from)&&s.from!=="c4"?s.from:"c6"),
 toTitle:()=>go("f1"),toPlay:()=>go("sel",{selStep:"hero"}),toCircuit:()=>go("c6"),
-findOpponent:()=>go("f3",{mode:"hero",kind:"online",ranked:true}),
+findOpponent:()=>startRanked(),
 sitAs:(hero,foe)=>sit({hero,foe:foe||cat.draw(hero),kind:"ai",ctx:null,fixedFoe:null,peek:null}),
 
 lookBack:g=>root.DawnUILazy.load("review",root).then(()=>nav({screen:"look",game:s.game+1,look:{shelf:g.id,foe:K.firstName((cat.byKey(g.foe)||{}).n),steady:g.level==="steady"}}),()=>fail("Look back did not arrive. Check your connection, then try again.")),
@@ -208,7 +208,8 @@ fight:pk=>fight({...pk,from:s.screen}),toSel:()=>go("sel")
 };
 
 
-useEffect(()=>{if(s.net&&s.net.show&&s.screen!=="table")s.net.show();},[s.net,s.screen]);
+
+useEffect(()=>{const n=s.net;if(n&&n.show&&s.screen!=="table"){n.show(true);return()=>n.show(false);}},[s.net,s.screen]);
 
 useEffect(()=>{if(s.net&&s.net.siding)s.net.siding(s.screen==="lo");},[s.net,s.screen]);
 
@@ -266,11 +267,11 @@ const openRoom=(hero,how,code0,rules,more)=>{dropPark();FR.table({...roomKit(new
 const backTo=o=>{dropPark();FR.table(roomKit(),o.hero,o.seat===0?"room-host":"room-guest",o.code,o);};
 const openServer=(hero,ranked)=>{
 dropPark();const id=newSeat(),put=into(id);
-nav({screen:"f9",kind:"online",v:"server",net:null,netErr:null,hero,ranked:!!ranked,typical:null,nameAsk:null});
+nav({screen:"f9",kind:"online",v:"server",net:null,netErr:null,hero,ranked:!!ranked,typical:null,nameAsk:null,finding:false});
 try{
 startFinder(hero,!!ranked,{onSurface:(net,info)=>put({net,typical:info.typical}),
 
-onFail:e=>{if(e&&e.why==="ranked-name"){stopFinder();nav({screen:"f3",mode:"hero",kind:"online",netErr:null,nameAsk:hero});}else put({netErr:e||new Error("the server could not be reached")});}});
+onFail:e=>{if(e&&e.why==="ranked-name"){stopFinder();nav({screen:"doors",netErr:null,nameAsk:hero});}else put({netErr:e||new Error("the server could not be reached")});}});
 }
 catch(e){nav({netErr:e});}
 };
@@ -292,7 +293,7 @@ if((x.park&&x.park.seat===id)||(x.seat===id&&x.screen==="f9"))return x.park&&x.p
 
 const fresh=any=>()=>go("house",{kind:"phones",any,pass:"",welcome:false});
 
-const meanwhile=()=>sit({foe:cat.draw(s.hero),kind:"ai",park:only(s,PARKED),join:null,guest:false});
+const meanwhile=()=>s.kind==="online"&&s.ranked?go("draft",{seed:newSeed(),park:only(s,PARKED),kind:"ai",net:null,netErr:null,join:null,guest:false}):sit({foe:cat.draw(s.hero),kind:"ai",park:only(s,PARKED),join:null,guest:false});
 const unpark=more=>nav({...CLEAR,guest:false,...s.park,park:null,screen:"f9",v:s.park.kind==="online"?"server":s.park.kind==="open"?"open":"phone",game:s.game+1,...(more||{})});
 const stand=s.park||(s.screen==="f9"&&s.kind==="open"?s:null),knocked=stand&&stand.pub?stand.pub.ring():null,pnet=s.park&&s.park.net;
 const pst=pnet||(s.park&&s.park.netErr)?K.netStage(pnet,s.park.netErr):null,came=!!pnet&&(/^(sit|play)$/.test(pst)||((s.park.kind==="phones"||(s.park.ranked&&pnet.table))&&!!pnet.here&&pnet.here()));
@@ -330,10 +331,10 @@ nav({ask:{h,at,till:null,no:null},choosing:false,wrong:false,word:word||"",hero}
 const same=!!(s.seatAs&&s.net&&s.net.rules&&s.net.rules()&&root.DawnHouse.sameRules(s.net.rules(),s.seatAs.rules));
 useEffect(()=>{if(same&&s.screen==="f9"&&s.net.awaiting()==="sit"){if(!s.net.sitDown(s.seatAs.hero))nav({hero:s.net.pick.hero});}});
 
-const startOnline=hero=>{
-if(!s.ranked)return openServer(hero,false);
-const ST=root.DawnServerTable;
-ST.whoAmI(serverDoor()).then(w=>w&&w.name?openServer(hero,true):nav({nameAsk:hero}),()=>openServer(hero,true));
+
+const startRanked=()=>{
+const at=s.screen,gen=++rankGen,still=f=>()=>{if(gen===rankGen&&flowH.current.screen()===at){rankGen++;f();}},find=still(()=>openServer(titleHero(),true)),ask=still(()=>nav({nameAsk:titleHero(),finding:false}));
+nav({finding:true});root.setTimeout(find,1200);root.DawnServerTable.whoAmI(serverDoor()).then(w=>w&&w.name?find():ask(),find);
 };
 
 const rejoin=r=>{
@@ -353,7 +354,7 @@ if(s.mode==="foe")return sit({foe:k,kind:"ai",peek:null,...(s.ctx&&s.ctx.kind===
 if(s.fixedFoe)return sit({hero:k,foe:s.fixedFoe,kind:"ai",peek:null});
 if(s.kind==="phones"&&s.any){nav({peek:null});return openTable({...s,hero:k});}
 if(s.kind==="phones"){nav({hero:k});return openRoom(k,"room-host");}
-if(s.kind==="online")return startOnline(k);
+if(s.kind==="online")return openServer(k,false);
 
 const tut=s.kind==="tutorial"||(s.ctx&&s.ctx.kind==="tutorial");
 sit({hero:k,foe:tut?k:s.foe===k||!cat.byKey(s.foe)?cat.draw(k):s.foe,peek:null,...(tut?{ctx:tutCtx(k)}:{})});
@@ -394,14 +395,14 @@ if(s.ask)return html`<${PB.Asking} row=${r} till=${s.ask.till} no=${s.ask.no} on
 if(s.choosing)return html`<${K.Heroes} key="pubhero" mode="hero" current=${s.hero} sub=${(r.n||"A player")+"\u2019s table"} ban=${r.r.ban} onBack=${()=>nav({choosing:false})} onPick=${k=>knock(k,s.word)}/>`;
 return html`<${HU.Invite} locked=${r.p||s.wrong} wrong=${s.wrong} word=${s.word} rules=${r.r} who=${r.n||"A player"} foe=${fn} onBack=${()=>nav({row:null})} onSit=${w=>own&&!s.wrong?nav({choosing:true,word:w}):knock(own?s.hero:r.h||s.hero,w)}/>`;});break;}
 case "doors":body=html`<${K.Doors} modes=${modes} pub=${pubbed} count=${PU()&&inPub?PU().stand().rows.filter(r=>!r.old).length:0} onBack=${()=>go("f1")}
-        onRanked=${()=>go("f3",{mode:"hero",kind:"online",ranked:true})} onFind=${()=>go("f3",{mode:"hero",kind:"online",ranked:false})} onJoin=${()=>go("pub")}
+        busy=${!!s.finding} onRanked=${startRanked} onFind=${()=>go("f3",{mode:"hero",kind:"online",ranked:false})} onJoin=${()=>go("pub")}
         onCreate=${fresh(true)} onLink=${fresh(false)}/>`;break;
 
 case "house":{const HU=root.DawnUIHouse;
 body=byDemand("net",HU,()=>html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} welcome=${s.welcome} word=${s.pass} onBack=${()=>go("doors")}
         onOpen=${(r,o)=>{const w={house:r,any:o.any,welcome:o.welcome,pass:o.word};if(!root.DawnHouse.heroless(r))return go("f3",{mode:"hero",kind:"phones",peek:null,...w});nav(w);if(o.any)openTable({...w,hero:s.hero});else openRoom(s.hero,"room-host",null,r);}}/>`);break;}
 case "f3":body=html`<${K.Heroes} key=${s.mode+(s.peek||"")+(s.fixedFoe||"")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode==="foe"?s.foe:s.hero} peek=${s.peek}
-        online=${s.kind==="online"&&s.mode!=="foe"&&!s.fixedFoe} ranked=${!!s.ranked}
+        online=${s.kind==="online"&&s.mode!=="foe"&&!s.fixedFoe}
         ban=${s.kind==="phones"&&s.house?s.house.ban:null}
         onBack=${()=>s.kind==="phones"&&s.mode!=="foe"?go("house"):s.kind==="online"&&s.mode!=="foe"?go("doors"):go(s.mode==="foe"?"f4":"f1")} onPick=${picked}/>`;break;
 case "again":{const RD=root.DawnUIRound,i=duo?duo.info():null,l=i&&i.last,fk=l&&l.heroes[1-s.net.seat],name=K.firstName((cat.byKey(fk)||{}).n)||s.mate||"Your friend";
@@ -501,7 +502,7 @@ body=s.choosing&&tr.heroes==="own"?html`<${K.Heroes} key="invited" mode="hero" c
 :html`<${HU.Invite} rules=${tr} code=${String(s.roomCode||"")} who=${s.mate} foe=${hk?K.fullName(hk):null} wait=${tr.heroes==="same"&&!hk} onBack=${away} onSit=${()=>tr.heroes==="own"?nav({choosing:true}):down(null)}/>`;
 break;
 }
-const here=!lost&&!!(s.net&&s.net.here&&s.net.here()),blind=s.kind==="phones"&&(s.guest?!(s.net&&s.net.lobby&&s.net.lobby()&&s.net.lobby().heroes[1]):root.DawnHouse.heroless(tr));
+const here=!lost&&!!(s.net&&s.net.here&&s.net.here()),blind=s.kind==="online"?!!s.ranked:s.kind==="phones"&&(s.guest?!(s.net&&s.net.lobby&&s.net.lobby()&&s.net.lobby().heroes[1]):root.DawnHouse.heroless(tr));
 const v=stage==="fail"?"fail":s.kind==="online"||s.v==="server"?"server":s.v==="quiet"||s.v==="fail"?s.v:"phone";
 const code=s.roomCode?String(s.roomCode).toUpperCase():s.join?String(s.join).toUpperCase():"K7QM";
 

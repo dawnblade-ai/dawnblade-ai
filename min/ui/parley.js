@@ -46,7 +46,7 @@ if(dead||!f||!f.m)return;
 if(f.m.t==="more")return again();
 if(!Number.isInteger(f.i)||f.i<his.length||f.i>=P.WORDS_MAX||typeof f.g!=="string")return;
 buf.set(f.i,{m:f.m,g:f.g});
-if(f.i===0&&!met){const why=x.met(f.m);if(why)return x.fault(why);met=true;sit();}
+if(f.i===0&&!met){const why=x.met(f.m);if(why)return x.fault(why);met=true;sit();x.here();}
 read();
 }
 
@@ -107,7 +107,7 @@ const lob=x.lob(),owes=P.owing(lob),n=[seat===0?own.length:his.length,seat===1?o
 [0,1].forEach(s=>{const at=owes.indexOf(s)>=0?n[s]:-1;if(since.n[s]!==at){since.n[s]=at;since.t[s]=now;}});
 const mine=owes.indexOf(seat)>=0,spent=mine?now-since.t[seat]:0;
 
-if(mine&&secs&&x.waiting()&&spent>=secs+(/^(draft|board)$/.test(x.waiting())?J.auto:0))return x.auto();
+if(mine&&secs&&x.waiting()&&spent>=secs+J.auto)return x.auto();
 if(asking)return;
 if(slept)return void ask();
 if(now<notBefore)return;
@@ -138,7 +138,7 @@ return r;
 start();
 return{
 say,take,again,answer,dealt,counts,seated:()=>up,here:()=>met,words:async()=>{await chain;return[0,1].map(s=>({from:0,ws:(s===seat?own:his).map(w=>({m:w.m,g:w.g}))}));},
-show(){if(!shown){shown=true;sit();}},saved:()=>({own,his}),resume(){sat=true;seated();},accuse:async()=>{await chain;answer(await srv.say({words:beyond(),have:held()}));},
+show(on){if(shown!==(on!==false)&&(shown=!shown))sit();},saved:()=>({own,his}),resume(){sat=true;seated();},accuse:async()=>{await chain;answer(await srv.say({words:beyond(),have:held()}));},
 spent:()=>since.n[seat]>=0?Date.now()-since.t[seat]:0,left:()=>{const s=P.most(x.lob())*J.scale;return since.n[seat]>=0&&s?Math.max(0,Math.ceil((s-(Date.now()-since.t[seat])) / 1000)):null;},
 judge:()=>!counts()||!court||court.on===null||(court.on===seat?own.length:his.length)>court.n?null:{on:court.on,n:Math.max(0,Math.ceil((court.left+court.grace-(Date.now()-court.at)) / 1000))},
 stop(){dead=true;halt();},halt,

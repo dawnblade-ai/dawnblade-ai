@@ -23,7 +23,7 @@ window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co"
 /* THE PUB (v9.46, ui/pub.js): `on` puts the list of open tables on play.html's Multiplayer page, for everybody. ON since v9.53 (RULING, user, 2026-12-27: "Pub list open to all but adding
    a password should be an option"). Switched off, a page opened once with ?pub=1 still has it on that phone alone. `night`: table night, the hour everybody tries to be there, on a New Zealand clock (day 0 = Sunday; RULING, user, 2026-12-27: "Time zone for everything should be New Zealand"), shown beside the reader's own time */
 window.PUB = {on: true, night: {day: 6, hour: 19}};
-window.APP_VER = "9.82"; /* v9.82 - The computer drafts at a livelier pace, and the step from bans to picks is shown (J544). */
+window.APP_VER = "9.83"; /* v9.83 - Ranked is the draft, whoever is away is not seated, and Fai keeps his gear until a Tiger can follow (J413). */
 window.DATA_VER = "sage-v21"; /* v9.80: a record keeps only the printings somebody can name or show (tools/pin-pool.js `keptPrintings`); the cards, their text and every picture are the same. What moved it before: CHANGELOG.md, `grep -n sage-v`. */
 window.HEROES = [
  {k:"kayo",n:"Kayo",cls:"Brute",ch:1,code:"SKA001",blurb:"Hit big, laugh bigger. Kayo clashes and gambles his way through every fight."},

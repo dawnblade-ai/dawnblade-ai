@@ -146,7 +146,7 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - With "Random" the heroes are not shown before both sit down; with "The same" the friend's button says "Your friend is choosing" until the host has one.
 
 **Ranked and small phones (v9.58)**
-- Ranked is closed to the public; do not test it. `?ranked=draft` is a switch for our own drives.
+- Ranked is closed to the public; do not test it. Since v9.83 it is the draft and nothing else; the same board stands under Single player, Draft.
 - On a phone 320 px wide the Replay has no "Send this moment": there is no room beside the line. Look back's own button sends the game (J383).
 - A name above a card in the hand ("Overpower", "Springboard Somersault") is that card's own name, not a keyword bubble (J386).
 

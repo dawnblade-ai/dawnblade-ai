@@ -1,3 +1,10 @@
+## v9.83 — Ranked is the draft
+
+- **A ranked game is a draft** (rulings, user, 2026-12-03 and 2026-12-26). Nobody brings a hero, so the Ranked door asks for none: one tap and it looks for a player. The coin throw is gone from ranked. Ranked is still not open to the public.
+- **Practice draft** while it looks: a draft against the computer, and a bell brings you to the real one.
+- **Whoever is away is not seated.** A player who went to a practice game while a ranked search ran was seated by their own phone, so a bell they did not hear could cost them a rated game. Found by this release's own drives before any player met it.
+- **Fai keeps his gear until it does something** (J413, Gemini). At the end of a turn he broke Pouncing Paws and Tearing Shuko with nothing left to play the Crouching Tiger: 45 times each in 102 games. Now never, and he wins more for it: 231 of 384 games where it was 210, and with the searching level 99 of 192 where it was 90 (`tools/tourney.js`, the same seeds; both halves of each up).
+
 ## v9.82 — A livelier draft
 
 - **The computer drafts twice as fast,** about a second for each ban and pick, so that a whole draft keeps moving.

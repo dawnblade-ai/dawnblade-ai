@@ -127,11 +127,12 @@ const keepDraft=()=>{if(held&&(lob.draft||pl)&&!sess&&phase!=="fault")line.draft
 const signed=m=>{const r=L.reduce(lob,m);if(r.error){emit({t:"refused",reason:r.error.why});return false;}lob=r.state;lastWord=Date.now();keepDraft();step();return true;};
 
 const met=m=>{if(m.t!=="hello"||m.v!==L.LOBBY_V)return "the two phones run different builds. Reload the page on both.";const s=L.reduce(lob,m).state;
-return s.fault||(!host&&!L.ranksTo(s.rules)?"The other phone wants to play this ranked game without the clock. Leave and look for another.":null);};
+return s.fault||(!host&&!L.ranksTo(s.rules)?"The other phone wants to play this ranked game by other rules. Leave and look for another.":null);};
 const parley=saved=>env.DawnUIParley.table({env,srv,seat,key,L,P:env.DawnParley,HD:env.DawnHeads,lob:()=>lob,up:line.up,waiting:()=>waiting,dealing:()=>!!sess,wait:!front,saved,tune:o.parley,
 post:f=>{if(ch)ch.send({ch:FRAME.LOBBY,...f});},met,hear:signed,keep:()=>keepDraft(),emit,fault:why=>fault(why),
+here(){awaits.forEach(fn=>fn(waiting));},
 seated(){if(!held&&!sess){held=true;if(!saved)line.early();keepDraft();}step();},
-auto(){if(waiting==="throw")surface.throwNow(THROWS[Math.floor((rand?rand():Math.random())*3)%3]);else if(waiting==="seat")surface.callSeating("first");else if(waiting==="board")surface.siding(false);else if(waiting==="draft")surface.draftSay(DR().defaultFor(lob.draft,seat,[o0.hero]),true);},
+auto(){if(waiting==="board")surface.siding(false);else if(waiting==="draft")surface.draftSay(DR().defaultFor(lob.draft,seat,env.DawnUIDraft?env.DawnUIDraft.mostOf():[o0.hero]),true);},
 
 over(r){if(settle)settle.stop();line.drop();done();fault((r.result&&r.result.winner===seat?"won":"lost")+" before the deal");}});
 const hear=m=>{
@@ -235,7 +236,7 @@ ch=c;
 if(!key)return fault("This browser cannot sign a ranked game. Open Dawnblade in Safari or Chrome and look for another game.");
 lob=L.newLobby({code:srv.code,judge:false,lean:true,pool:Object.keys(decks)});pl=parley();
 
-if(host){say(L.hello(0,build,true,o.rules||L.RANKED_RULES));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
+if(host){say(L.hello(0,build,true,L.RANKED_RULES));const sc=L.seedCommitMsg(rand);seedH=sc.seedH;say(sc.msg);}
 else say(L.hello(1,build,true));
 ch.listen(onFrame);
 }
@@ -444,7 +445,7 @@ heroArt:i=>null,
 heroCard:i=>{const st=sess&&sess.state(),k=st&&st.sides&&st.sides[i]?st.sides[i].heroKey:null;
 if(!k)return null;if(!(k in heroMemo))heroMemo[k]=heroCardOf(env,db,heroes,decks,k);return heroMemo[k];},
 
-rules:()=>lob?lob.rules||null:host?o.rules||null:null,here:()=>!!(lob&&lob.builds[1-seat]!=null),
+rules:()=>lob?lob.rules||null:host?o.rules||null:null,here:()=>!!(lob&&lob.builds[1-seat]!=null)||!!(pl&&pl.here()),
 
 empty:()=>empty,owed:()=>lob&&!sess&&waiting==null&&(lob.draft||(lob.heroes[0]!=null&&lob.heroes[1]!=null))&&phase!=="fault"?Date.now()-lastWord:0,
 sitDown(k){
@@ -467,7 +468,7 @@ if(DR().stepOf(d).k==="choice"){const k=DR().chooseFor(seat,x,rand);dk=L.draftWo
 say(L.draftWord(DR().word(d,seat,x,auto)));return null;
 },
 
-show:()=>{front=true;if(pl)pl.show();},table:()=>pl,counts:()=>!!pl&&pl.counts(),other:()=>srv?srv.names()[1-seat]:null,
+show:on=>{front=on!==false;if(pl)pl.show(front);},table:()=>pl,counts:()=>!!pl&&pl.counts(),other:()=>srv?srv.names()[1-seat]:null,
 awaiting:()=>waiting,onAwait:fn=>{awaits.add(fn);return()=>awaits.delete(fn);},
 throwNow(pick){
 if(waiting!=="throw")return "not waiting on a throw";

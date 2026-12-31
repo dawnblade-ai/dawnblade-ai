@@ -351,3 +351,13 @@ test("an unqualified '+1 to your next attack' gives the weapon no edge over hand
   const bare = side(withGrant({amt: 1, q: null, rider: null}), 0, {hand: [], arsenal: null});
   assert.equal((J.grantedSwings(bare, 0)[0] || {}).bonus, 1);
 });
+
+/* ---- J413 (Gemini, v9.83): Fai broke Pouncing Paws for a Crouching Tiger, and Tearing Shuko for the Tiger's +2{p}, with no action point left to play one.
+   102 games of his, before: 45 times each, and not once was a Tiger played after it; with a point left, 57 of 57 were. ---- */
+test("a piece that makes a card to be played this turn, or primes it, does nothing for a hero who can not play it (J413)", {skip}, () => {
+  const {match} = SPP(), g0 = match("fai", "kayo", "mp-fai", 0), mine = J.waitingOn(g0) === 0 ? g0 : null;
+  assert.ok(mine, "Fai is on the play"); const paws = gearOf(g0, 0, /Pouncing Paws/), shuko = gearOf(g0, 0, /Tearing Shuko/), tiger = {...H.card("Crouching Tiger"), uid: "tig1", _playTurn: g0.turn};
+  const ap = (n, banish) => side({...g0, ap: n}, 0, {...(g0.sides[0].ap != null ? {ap: n} : {}), res: 9, banish: banish || []}), nothing = (g, c) => J.landsNothing(g, 0, c.uid, "gear");
+  assert.equal(nothing(ap(1), paws), false, "with a point the Tiger it makes is played"); assert.equal(nothing(ap(0), paws), true, "with none it is not");
+  assert.equal(nothing(ap(1, [tiger]), shuko), false, "a Tiger that can be played takes the +2"); assert.equal(nothing(ap(0, [tiger]), shuko), true, "with no point nobody takes it"); assert.equal(nothing(ap(1), shuko), true, "nor with no Tiger");
+});

@@ -27,7 +27,7 @@ else root.DawnParley=factory(root.DawnLobby,root.DawnDraft,root.DawnCourt,root.D
 
 const T={GRACE:45*1000};
 
-const SECS={throw:30,seat:15,call:15,ban:30,pick:30,choice:10,board:30};
+const SECS={call:15,ban:30,pick:30,choice:10,board:30};
 const WORDS_MAX=160,TEXT_MAX=32768;
 
 const canon=v=>Array.isArray(v)?"["+v.map(canon).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}":JSON.stringify(v===undefined?null:v);

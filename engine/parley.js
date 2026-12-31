@@ -1,7 +1,7 @@
 /* ============================================================
    engine/parley.js — DawnParley: A RANKED TABLE BEFORE ITS DEAL (docs/MULTIPLAYER.md "B7c as built").
 
-   A game is judged by its signed heads (engine/heads.js, engine/court.js). Before the deal there is no game yet: there is a lobby, a throw or a draft, two
+   A game is judged by its signed heads (engine/heads.js, engine/court.js). Before the deal there is no game yet: there is a lobby, a draft, two
    sideboards and a seed. Here every word a phone says in that lobby is SIGNED INTO ITS OWN LIST: word 0, word 1, word 2. The other phone keeps the list. The two
    lists, put through engine/lobby.js's own reducer, are the whole lobby, so the server can say whose word is missing without having heard one while all went well.
 
@@ -27,7 +27,7 @@
 
 const T = {GRACE: 45 * 1000};      /* the most a phone may say it has left of a word: the longest one and a half */
 /* seconds for a word: **CEO**, the draft's as a friends' table has them (ui/draft.js) and its choice by ruling (user, 2026-12-03) */
-const SECS = {throw: 30, seat: 15, call: 15, ban: 30, pick: 30, choice: 10, board: 30};      /* board: a Sideboard still open when the seats are known (J530); a shut one is sent at once */
+const SECS = {call: 15, ban: 30, pick: 30, choice: 10, board: 30};      /* board: a Sideboard still open when the seats are known (J530); a shut one is sent at once */
 const WORDS_MAX = 160, TEXT_MAX = 32768;
 
 const canon = v => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]" : v && typeof v === "object" ? "{" + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v === undefined ? null : v);

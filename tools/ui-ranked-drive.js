@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /* tools/ui-ranked-drive.js — A RANKED GAME ON TWO PHONES THAT SHARE NOTHING, AND EVERYTHING A PHONE DOES TO IT (B4c, v9.36). Two browser contexts, the real PeerJS over
    a real rendezvous (tools/ui-link-drive.js's own), and the real server module in THIS process with a fake sign-in and ladder: the live server is never touched.
-     the seat      both find each other through the page's own finder, throw, shuffle, and play; the clock stands on both tables
+     the seat      both find each other through the page's own finder (one tap: nobody brings a hero, v9.83), draft, shuffle, and play; the clock stands on both tables
      a reload      the host's page is loaded again: straight back to the table, the same game, and it plays on
      closed        the friend's page is closed: nothing covers the host's table; Dawnblade opened anew offers the table back
      two windows   the game opened in a second window: the first says so and says nothing more to the server
      no line       every way between the phones is cut: moves go on through the judge, and when the line is back it is one game
      a page alone  with every way cut, a page that comes back is let play on after its wait
-     before the deal   (B7c) a table that drafts its heroes: the page of the one who is asked is loaded again, then put away for more than a minute while the judge times it, and
-                   nobody loses anything by it; and at a throw, a page loaded again throws. Walking out is tools/ui-ends-drive.js --only ranked
+     before the deal   (B7c) the draft: one of them drafts against the computer while the search runs, and the bell brings them over; the page of the one who is asked is loaded again, then put away for more than a minute while the judge times it, and
+                   nobody loses anything by it. Walking out is tools/ui-ends-drive.js --only ranked
      the end       a concession: the rating plate on the winner's phone, nothing left to come back to, one result at the server
      NODE_PATH=/opt/node22/lib/node_modules PAGE_DEPS=<deps, with peer@1.0.2> node tools/ui-ranked-drive.js [--engine chromium|webkit] [--pipe] [--part 1|2|3] [--shots <dir>] [--vp 393x852]    exit 1 on any failure
      --part 1 = reload, closed, two windows · 2 = no line, a page alone · 3 = before the deal (run them side by side; over the pipe a silence takes half a minute to be noticed) */
@@ -54,14 +54,21 @@ async function run(browser, vp, web, R, build){
   const go = X => X.page.evaluate(() => { const s = window.DawnUIApp.session(); return s.submit(window.DawnSparring.act(s.state(), s.seat, { search: false }) || { t: "pass" }); });
   const moves = async (A, B, k) => { for(let i = 0; i < k; i++){ const at = await level(A, B); await go(at.hold === 0 ? A : B); await nap(50); } return level(A, B); };
   const bare = async (A, B) => { for(const X of [A, B]) ok(!(await X.has("waiting-link")) && await X.has("bout"), step + ": nothing covers phone " + X.i); };
+  const find = async X => { await X.tap("door-ranked"); await X.page.waitForSelector(b_("waiting-server") + "," + b_("draft"), { state: "attached", timeout: 20000 }); await nap(700); };
+  /* a word of the draft: whoever is asked says the first thing there is to say */
+  const table = X => X.page.evaluate(() => { const e = document.querySelector('[data-b="draft"]'); return e ? { mine: e.dataset.mine === "1", step: e.dataset.step } : null; });
+  const turn = async P => { for(let i = 0; i < 600; i++){ for(const X of P){ const t = await table(X); if(t && t.mine) return [X, P[1 - P.indexOf(X)], t.step]; } await nap(50); } throw new Error("nobody is asked"); };
+  const word = async P => { const [X, , at] = await turn(P); await X.page.locator('[data-b="draft"] .drbody button:not(:disabled)').first().click(); await X.tap("draft-say"); await X.page.waitForFunction(a => (document.querySelector('[data-b="draft"]') || { dataset: {} }).dataset.step !== a, at); };
   if(PART === "3") return before();
   async function before(){
-    const find = async (X, hero) => { await X.tap("door-ranked"); await X.see("fr"); await X.tap("tile-" + hero); await X.tap("sit"); await nap(700); }, table = X => X.page.evaluate(() => { const e = document.querySelector('[data-b="draft"]'); return e ? { mine: e.dataset.mine === "1", step: e.dataset.step } : null; });
-    const turn = async P => { for(let i = 0; i < 600; i++){ for(const X of P){ const t = await table(X); if(t && t.mine) return [X, P[1 - P.indexOf(X)], t.step]; } await nap(50); } throw new Error("nobody is asked"); };
-    const word = async P => { const [X, , at] = await turn(P); await X.page.locator('[data-b="draft"] .drbody button:not(:disabled)').first().click(); await X.tap("draft-say"); await X.page.waitForFunction(a => (document.querySelector('[data-b="draft"]') || { dataset: {} }).dataset.step !== a, at); };
     try {
-      step = "a draft"; const A = await phone(0, "iyslander"), B = await phone(1, "viserai"), P = [A, B]; for(const X of P) await X.page.goto(base + "?screen=doors&pace=0&ranked=draft"); await find(A, "iyslander"); await find(B, "viserai");
-      await Promise.all(P.map(X => X.see("draft", 45000))); const row = () => W.wd.row([...W.wd.store.rows ? W.wd.store.rows.keys() : []][0] || W.wd.posts.find(p => p.table).table);
+      step = "a draft"; const A = await phone(0, "iyslander"), B = await phone(1, "viserai"), P = [A, B]; const row = () => W.wd.row([...W.wd.store.rows ? W.wd.store.rows.keys() : []][0] || W.wd.posts.find(p => p.table).table);
+      await find(A);
+      /* the wait is a draft too: a practice one, against the computer, and the bell brings the player to the real one */
+      ok(/ranked table/i.test(await A.page.evaluate(() => document.body.innerText)), "the wait says it is a ranked table"); await A.shot("wait"); await A.tap("play-ai"); await A.see("draft"); ok(await table(A) && !(await A.has("bell")), "a practice draft meanwhile"); await A.shot("practice");
+      await find(B); await A.see("bell", 30000); await A.shot("bell"); await nap(1500);
+      const early = row(); ok(!(early.sat || []).every(Boolean) && !(await B.has("draft")), "whoever is away is not seated while the bell rings", JSON.stringify(early.sat)); await A.tap("bell-yes");
+      await Promise.all(P.map(X => X.see("draft", 45000)));
       for(let i = 0; i < 3; i++) await word(P); let [X, Y, at] = await turn(P);
       step = "a draft, loaded again"; await X.page.reload(); await X.see("draft", 30000); let t = await table(X); ok(t && t.mine && t.step === at, "the same word is asked again", JSON.stringify([t, at])); await word(P); ok(await Y.page.waitForFunction(a => (document.querySelector('[data-b="draft"]') || { dataset: { step: a } }).dataset.step !== a, at, { timeout: 15000 }).then(() => true, () => false), "and the other phone hears it"); await X.shot("draft-back");
       step = "a minute away"; [X, Y, at] = await turn(P); await X.page.close(); const gone = Date.now(); await Y.page.waitForFunction(() => /The judge is timing/.test(document.body.innerText), null, { timeout: 60000 }); ok(Date.now() - gone >= 28000, "nobody is timed before the word's own time is gone", Date.now() - gone); await Y.shot("draft-judge");
@@ -77,9 +84,10 @@ async function run(browser, vp, web, R, build){
   }
   try {
     step = "the seat"; const A = await phone(0, "iyslander"), B = await phone(1, "viserai");
-    for(const [X, hero] of [[A, "iyslander"], [B, "viserai"]]){ await X.tap("door-ranked"); await X.see("fr"); await X.tap("tile-" + hero); await X.tap("sit"); await nap(700); }
-    await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); await B.page.reload(); await B.see("pick-rock", 30000); ok(true, "a page loaded again at the throw throws"); const seat0 = await A.page.evaluate(() => { const e = document.querySelector('[data-b="pick-rock"]'); return !!e; }); ok(seat0, "both are at the coin");
-    await A.tap("pick-rock"); await B.tap("pick-scissors"); await A.tap("pick-first");
+    const heard = []; for(const X of [A, B]){ await find(X); heard.push(await X.has("fr"), await X.has("name-sheet")); }
+    ok(!heard.some(Boolean), "one tap on Ranked looks for a player: no hero is asked for, and a named player is not asked a name", heard.join());
+    await Promise.all([A, B].map(X => X.see("draft", 45000))); ok(!(await A.has("pick-rock")) && !(await B.has("pick-rock")), "nobody throws");
+    for(let i = 0; i < 40 && !(await A.has("shuffle")) && !(await B.has("shuffle")); i++) if(!(await Promise.race([word([A, B]).then(() => true, () => false), nap(12000).then(() => false)]))) break;
     await Promise.all([A, B].map(async X => { await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }));
     const [H, G] = (await K.peek(A)).seat === 0 ? [A, B] : [B, A], play = k => moves(H, G, k); let was = await play(6), now;
     ok(was.via === WAY && (await K.peek(G)).via === WAY, "they meet " + (WAY === "pipe" ? "over the pipe" : "directly"), was.via);

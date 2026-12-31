@@ -97,7 +97,7 @@ else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA,root.DawnHouse,root.DawnDr
 const LOBBY_V=10;
 
 
-const RANKED_RULES=HS.STANDARD,RANKED_DRAFT=HS.DRAFTED,ranksTo=r=>HS.sameRules(r,RANKED_RULES)||HS.sameRules(r,RANKED_DRAFT);
+const RANKED_RULES=HS.DRAFTED,ranksTo=r=>HS.sameRules(r,RANKED_RULES);
 const NO_RULES="the host's page sent table rules this page does not know. Reload the page on both phones.";
 const PK_RE= /^[A-Za-z0-9_-]{87}$/;
 
@@ -666,5 +666,5 @@ default:return[];
 return{LOBBY_V,JUDGE,MSG,STEPS,newLobby,stepOf,reduce,matchSpec,
 waitingOn,hello,buildId,hero,throwSeal,throwValue,canOpen,seating,sideboard,canOpenBoard,
 seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,lineKeys,draftKeys,draftWord,newToken,deckSeedOf,deckOpens,boardKey,
-RECORD_V,leanRecord,recordSpec,chainStep,RANKED_RULES,RANKED_DRAFT,ranksTo,clockOf:HS.clockOf,PK_RE};
+RECORD_V,leanRecord,recordSpec,chainStep,RANKED_RULES,ranksTo,clockOf:HS.clockOf,PK_RE};
 });

@@ -286,7 +286,7 @@ var B=function(id,text,small,on,ok){return html`<button class="btn" disabled=${!
 return html`<div class="scr doors" data-b="doors"><div class="frame">
     <div class="hdr" style="height:76px"><h1>Multiplayer</h1></div>
     <div class="dbody">
-      <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked","Duel",null,p.onRanked,!!m.server)}</div></section>
+      <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked","Draft",null,p.onRanked,!!m.server&&!p.busy)}</div></section>
       <section class="door pb">${n?html`<span class="fact" data-b="door-count">${n} table${n===1?"":"s"} open</span>`:null}<h2>Pub</h2>
         <div class="two">${p.pub?[B("join","Join",null,p.onJoin,!!m.room),B("create","Create",null,p.onCreate,!!m.room)]:B("find","Find a player",null,p.onFind,!!m.server)}</div></section>
     </div>
@@ -306,7 +306,7 @@ var info=peek?catalog.info(peek):null;
 var title=p.mode==="foe"?"Choose your opponent":"Choose your hero";
 return html`<div class="scr f3" data-b="heroes"><div class="frame">
     <div class="hdr"><h1><span class="sub">${p.sub?p.sub:p.mode==="foe"?"Across the table":p.join?"Your friend is waiting at table "+p.join:""}</span>${title}</h1>${p.fixedFoe&&catalog.byKey(p.fixedFoe)?html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>`:null}</div>
-    ${p.online?html`<div class="fr" data-b="fr"><span class="lab" data-b="fr-note">${p.ranked?"Ranked. Counts toward both ratings. Needs a player name.":"Just for fun. Nothing is recorded."}</span></div>`:null}
+    ${p.online?html`<div class="fr" data-b="fr"><span class="lab" data-b="fr-note">Just for fun. Nothing is recorded.</span></div>`:null}
     <div class=${"grid sc"} style=${(peek?"pointer-events:none;":"")+(p.online?"top:96px":"")} data-b="grid"
         onScroll=${function(e){var g=e.currentTarget,end=g.scrollTop+g.clientHeight>=g.scrollHeight-6;if(end!==atEnd)setEnd(end);}}>
       ${heroes.map(function(h){
@@ -454,8 +454,8 @@ if(v==="phone"&&p.guest)body=html`<div class="wr" data-b="waiting-guest"><div cl
 else if(v==="phone")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here?"Your friend is here":p.left?"Your friend has left":"Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said)?html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>`:p.here?"They are reading the rules"+(p.blind?".":" and choosing a hero."):said||(p.left?"This table still stands, and the same link opens it. ":"Send them the link. It opens this table. ")}${p.here?"":STAY}</p></div>
       <div class="codes">${code.split("").map(function(c){return html`<b>${c}</b>`;})}</div>${said2}${seats(p.here?p.blind?"Reading":"Choosing":"Waiting")}</div>
       <div class="btns"><button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
-else if(v==="server")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked?"Finding you a ranked table":"Finding you a table"}</h1><p>${p.typical?"The usual wait is about "+p.typical+" seconds.":"Looking for another player."} Play the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
-      <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
+else if(v==="server")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked?"Finding you a ranked table":"Finding you a table"}</h1><p>${p.typical?"The usual wait is about "+p.typical+" seconds.":"Looking for another player."} ${p.ranked?"Draft against":"Play"} the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
+      <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>${p.ranked?"Practice draft":"Play the computer"}</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
 else if(v==="fail")body=html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${end.title}</h1><p>${end.text}</p></div></div>
       <div class="btns">${end.go?html`<button class="btn" data-tap data-b=${end.go.id} onClick=${end.go.id==="reload"?function(){root.location.reload();}:p.onAgain}>${end.go.label}</button>`:null}${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
 else if(v==="quiet")body=html`<div class="frame" data-b=${p.title?"waiting-link":"waiting-quiet"}><div class="scrim"></div><div class="panel"><h2>${p.title||"Waiting for "+(p.name||"your friend")+"'s phone"}</h2><p>${p.text||"Their connection dropped. The table keeps your place and carries on the moment they are back."}</p>

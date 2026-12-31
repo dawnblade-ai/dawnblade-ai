@@ -3160,7 +3160,22 @@ const opLandsNothing = (g, seat, op, except) => {
     return !GM.hasExposedZone(at(g, op[3] === "foe" ? 1 - seat : seat));
   }
   if(k === "gaNext") return !!(spec && spec.nonAtk) && !nonAtkPlayable(g, seat, except);
+  /* A CARD MADE TO BE PLAYED THIS TURN, OR PRIMED FOR IT, THAT NOTHING CAN PLAY (J413, Gemini, v9.83). With the last action point gone
+     Fai still broke Pouncing Paws for a Crouching Tiger and Tearing Shuko for its +2{p}: 45 times each in 102 games, and not once was a
+     Tiger played after it (with a point left: 57 of 57). Asked of `legal`, on a copy with the made card where its op puts it. */
+  if(k === "mkBanish" || k === "namedBuff") return !namedPlayable(g, seat, op[1], k === "mkBanish");
   return false;
+};
+const namedPlayable = (g, seat, name, made) => {
+  const is = x => PR.norm(x.name) === PR.norm(name);
+  if(made){
+    const rec = C.resolveEntry(getDb(), {name, p: 0, code: null, q: 1}); if(!rec || !rec.resolved) return false;
+    const card = {...rec, name: rec.dbName || rec.name, uid: "ask-made", _playTurn: g.turn};
+    g = {...g, sides: g.sides.map((s, i) => i === seat ? {...s, banish: [card, ...(s.banish || [])]} : s)};
+    return legal(g, {t: "play", uid: card.uid, from: "banish", target: "hero"}, seat) == null;
+  }
+  const sd = at(g, seat);
+  return LANDS_ZONES.some(z => (z === "arsenal" ? [sd.arsenal] : sd[z] || []).some(c => c && c.uid != null && is(c) && legal(g, {t: "play", uid: c.uid, from: z, target: "hero"}, seat) == null));
 };
 const landsNothing = (g, seat, uid, from) => {
   const sd = at(g, seat);

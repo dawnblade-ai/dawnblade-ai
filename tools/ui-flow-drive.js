@@ -358,17 +358,20 @@ async function serverJourney(pw, browser, engine, vp, o, kind){
     await settle(page, 300);
     W_ = await serverWorld(page, engine);
     const { wd, rat, sk, Bp, ST, foe } = W_;
-    /* the door is the choice (B6b): the hero step only says which it is, and the grid stands clear of the line */
-    if(ranked){ await page.goto(PLAY + "?screen=doors&pace=0&lean=0"); await settle(page, 300); }   /* ?lean=0: this drive plays a REFEREED ranked game (since v7.92 the page seeks LEAN ranked by default; test/ui-leanranked.test.js plays that) */
-    await tapB(page, ranked ? "door-ranked" : "door-find"); await need('[data-b="fr"]', (ranked ? "Ranked" : "Find a player") + " opens F3");
-    want(ranked ? (await txt('[data-b="fr-note"]')).includes("Needs a player name") : /Just for fun/.test(await txt('[data-b="fr-note"]')), "the hero step says what the door was: " + await txt('[data-b="fr-note"]'));
-    const gridTop = await page.evaluate(() => { const g = document.querySelector('[data-b="grid"]').getBoundingClientRect(), f = document.querySelector('[data-b="fr"]').getBoundingClientRect(); return [g.top, f.bottom]; });
-    want(gridTop[0] >= gridTop[1], "the grid sits below it (" + gridTop.map(Math.round) + ")");
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
-    await tapB(page, "tile-iyslander"); await tapB(page, "sit");
+    /* RANKED IS THE DRAFT (v9.83): its door asks for no hero, only for a player name. ?lean=0 (a developer's switch) looks for a REFEREED ranked game, which has no draft; the drafted one is `leanJourney` */
+    if(ranked){ await page.goto(PLAY + "?screen=doors&pace=0&lean=0"); await settle(page, 300); await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe); await tapB(page, "door-ranked"); }
+    else {
+      await tapB(page, "door-find"); await need('[data-b="fr"]', "Find a player opens F3");
+      want(/Just for fun/.test(await txt('[data-b="fr-note"]')), "the hero step says what the door was: " + await txt('[data-b="fr-note"]'));
+      const gridTop = await page.evaluate(() => { const g = document.querySelector('[data-b="grid"]').getBoundingClientRect(), f = document.querySelector('[data-b="fr"]').getBoundingClientRect(); return [g.top, f.bottom]; });
+      want(gridTop[0] >= gridTop[1], "the grid sits below it (" + gridTop.map(Math.round) + ")");
+      await tapB(page, "tile-iyslander"); await tapB(page, "sit");
+    }
     if(ranked){
       /* no player name yet: the sheet asks, the referee validates */
       await need('[data-b="name-sheet"]', "Ranked with no name: the sheet asks for a player name");
+      want(await page.evaluate(() => document.querySelector(".stage").dataset.screen === "doors" && !document.querySelector('[data-b="fr"]')), "over the doors, and no hero is asked for");
       await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "ab"); i.dispatchEvent(new Event("input", { bubbles: true })); });
       await tapB(page, "name-save"); await page.waitForFunction(() => /at least 3/.test((document.querySelector('[data-b="name-msg"]') || {}).textContent || ""), null, { timeout: 6000 }).then(() => steps.push("the referee's words for a short name"), () => bad.push("no message for a short name"));
       want(!(await page.evaluate(() => (window.__sent || []).some(e => e.op === "seek"))), "nothing was sought before there was a name");
@@ -495,13 +498,12 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     W_ = await serverWorld(page, engine, { lean: true });
     const { wd, rat, sk, ST, idp } = W_;
     const tokFoe = idp.issue("P-ui-lean-foe"); idp.rename("P-ui-lean-foe", "Rival Lean", wd.server.nameFold("Rival Lean"));
-    await tapB(page, "door-ranked"); await need('[data-b="fr"]', "the Ranked door opens F3"); await page.waitForTimeout(150);
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
     if(broken === true) await page.evaluate(() => { window.__dawnPeer = function(){ const self = this, h = {}; this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; }; this.destroy = () => {};
       setTimeout(() => (h.error || []).forEach(fn => fn({ type: "network" })), 0); }; });
     /* every seat of this page reads one wall clock, which the drive moves */
     if(broken === "clock") await page.evaluate(() => { const S = window.DawnUISession, open = S.openNetworked; S.openNetworked = (x, env) => open({ ...x, wall: () => performance.now() + (window.__skip || 0) }, env); });
-    await tapB(page, "tile-iyslander"); await tapB(page, "sit");
+    await tapB(page, "door-ranked");
     if(await page.waitForSelector('[data-b="name-sheet"]', { timeout: 4000 }).then(() => true, () => false)){
       await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "Dawn Lean"); i.dispatchEvent(new Event("input", { bubbles: true })); });
       await tapB(page, "name-save"); steps.push("the page took a player name");
@@ -528,11 +530,18 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
       throw new Error("stop");
     }
     await page.evaluate(([code, tok]) => { const S = window.DawnUISession; window.__guest = S.openNetworked({ how: "lean-join", code, hero: "viserai", transport: window.__mkTransport("B"),
-      identity: { token: () => Promise.resolve(tok) }, Peer: window.__dawnPeer, throwPick: () => "scissors" }, window); return window.__guest.start().then(() => null); }, [m.table, tokFoe]);
+      identity: { token: () => Promise.resolve(tok) }, Peer: window.__dawnPeer, manual: { draft: true } }, window); return window.__guest.start().then(() => null); }, [m.table, tokFoe]);
     steps.push("the foe's lean surface sat at the table");
-    await need(".f4", "both heroes known: the coin (F4)", 15000);
-    await need('[data-b="pick-rock"]', "the throw is asked for"); await tapB(page, "pick-rock");
-    await need('[data-b="pick-first"]', "rock beats scissors: the page calls the seating"); await tapB(page, "pick-first");
+    /* the draft: the page says its own words, the friend's phone says what silence would */
+    await need('[data-b="draft"]', "both sat down: the draft", 15000); want(!(await page.evaluate(() => !!document.querySelector('[data-b="pick-rock"]'))), "nobody throws");
+    let said = 0;
+    for(let i = 0; i < 400; i++){
+      const at = await page.evaluate(() => { const g = window.__guest, e = document.querySelector('[data-b="draft"]'); if(g.awaiting() === "draft") g.draftSay(window.DawnDraft.defaultFor(g.draft(), g.seat, ["viserai"])); return e ? { mine: e.dataset.mine === "1", step: e.dataset.step } : null; });
+      if(!at) break;
+      if(at.mine){ await page.evaluate(() => { const b = document.querySelector('[data-b="draft"] .drbody button:not(:disabled)'); if(b) b.click(); }); await tapB(page, "draft-say"); said++; await page.waitForFunction(a => (document.querySelector('[data-b="draft"]') || { dataset: {} }).dataset.step !== a, at.step, { timeout: 8000 }).catch(() => {}); }
+      else await page.waitForTimeout(60);
+    }
+    want(said >= 5, "the page's player said their words of the draft (" + said + ")");
     await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 15000 }).then(() => steps.push("SHUFFLE UP lights"), () => bad.push("SHUFFLE UP never lit"));
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "the lean table mounts", 15000);
     const ln = await page.evaluate(() => { const s = window.DawnUIApp.session(); const g = window.__guest; return { lean: !!(s.lobby && s.lobby() && s.lobby().lean), ranked: !!(s.ranked && s.ranked()), seats: [s.seat, g.seat], dealt: !!(s.state() && g.state()) }; });

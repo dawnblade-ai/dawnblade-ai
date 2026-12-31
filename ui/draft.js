@@ -126,8 +126,8 @@ function Board(p){
   </div>${leaving ? html`<div class="bellwrap"><div class="scrim full" data-b="scrim" onClick=${function(){ setLeaving(false); }}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label="Leave the draft?" ref=${M && M.dlg}><span class="grab"></span><h2>Leave the draft?</h2><p>${rk ? "You both sat down, so the game counts. If you leave now you lose it, and " + name + " wins." : net.solo ? "Nothing of it is kept." : "The draft ends for both of you, and " + inside(name) + " is told that you left."}</p>
     <div class="brow"><button class="btn sec" data-tap data-b="draft-leave" onClick=${p.onBack}>Leave</button><button class="btn" data-tap data-b="draft-stay" onClick=${function(){ setLeaving(false); }}>Stay</button></div></div></div>` : null}</div>`;
 }
-function mostOf(env){
-  try { var n = {}; root.DawnCircuit.load(env).games.forEach(function(g){ if(g && g.me) n[g.me] = (n[g.me] || 0) + 1; }); return Object.keys(n).sort(function(a, b){ return n[b] - n[a] || (a < b ? -1 : 1); }); } catch(e){ return []; }
+function mostOf(storage){
+  try { var n = {}; root.DawnCircuit.load(storage).games.forEach(function(g){ if(g && g.me) n[g.me] = (n[g.me] || 0) + 1; }); return Object.keys(n).sort(function(a, b){ return n[b] - n[a] || (a < b ? -1 : 1); }); } catch(e){ return []; }
 }
 return {Board: Board, said: said, ask: ask, limit: limit, mostOf: mostOf, TIMES: TIMES};
 });

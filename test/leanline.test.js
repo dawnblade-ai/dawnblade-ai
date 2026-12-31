@@ -196,31 +196,39 @@ test("the way back says no in words, and only where trying again can help does i
 });
 
 /* ---- BEFORE THE DEAL (B7c; ui/parley.js). The server's half is test/leanparley.test.js, the pages' own tools/ui-ends-drive.js --only ranked ---- */
-const DRAFTED = require("../engine/house.js").DRAFTED, ops = w => w.posts.reduce((m, p) => ({...m, [p.op]: (m[p.op] || 0) + 1}), {});
+/* every word of the draft as silence would say it, by whoever is asked */
+const DR = env0.DawnLobby && require("../engine/draft.js"), drafts = P => P.forEach(p => { const d = p.s.awaiting() === "draft" && p.s.draft(); if(d) p.s.draftSay(DR.defaultFor(d, p.s.seat, [])); });
+const ops = w => w.posts.reduce((m, p) => ({...m, [p.op]: (m[p.op] || 0) + 1}), {});
 test("an honest ranked game says little to the server: each phone sits down, commits and records, and nobody asks the judge", async () => {
-  for(const open of [{}, {rules: DRAFTED}]){
-    const T = await ranked("honest" + (open.rules ? "d" : ""), {open}), {A, B, world} = T;
-    try { await T.play(6); await T.turnOf(0); assert.equal(A.s.submit({t: "concede"}), null); assert.equal((await T.settled()).winner, 1); const o = ops(world);
-      assert.ok(o.sit <= 4 && o.commit <= 4 && !o.say && !o.call && !o.claim && !o.frame, JSON.stringify(o)); assert.deepEqual(T.row().commits.heroes, A.s.lobby().heroes); if(open.rules) assert.equal(A.s.lobby().draft.log.length, 12, "the heroes were drafted");
-    } finally { T.end(); }
-  }
+  const T = await ranked("honest"), {A, B, world} = T;
+  try { await T.play(6); await T.turnOf(0); assert.equal(A.s.submit({t: "concede"}), null); assert.equal((await T.settled()).winner, 1); const o = ops(world);
+      assert.ok(o.sit <= 4 && o.commit <= 4 && !o.say && !o.call && !o.claim && !o.frame, JSON.stringify(o)); assert.deepEqual(T.row().commits.heroes, A.s.lobby().heroes); assert.equal(A.s.lobby().draft.log.length, 12, "the heroes were drafted");
+  } finally { T.end(); }
+});
+/* v9.83: the page that had shown the wait once stayed "in front" for good, so a player away in a practice draft was seated, and a missed bell was a lost game */
+test("a player who leaves the wait for a practice draft is not seated at a ranked table until they come back to it", async () => {
+  const T = await ranked("practice", {early: true, open: {manual: {draft: true, show: true}}}), {A, B} = T, sat = () => T.row().sat || [false, false];
+  try {
+    A.s.show(true); A.s.show(false); B.s.show(true); await until(() => sat()[1] && A.s.here(), () => "the friend is there and sits " + JSON.stringify([sat(), A.s.here(), B.s.here(), A.s.phase(), B.s.phase(), A.s.fault(), B.s.fault()])); await nap(80); assert.deepEqual([sat()[0], A.s.counts(), B.s.counts()], [false, false, false], "nobody can lose yet");
+    A.s.show(true); await until(() => A.s.counts() && B.s.counts() && A.s.draft(), "back at the wait: both sit, and the draft begins"); A.s.show(false); assert.ok(A.s.counts(), "who has sat has sat");
+  } finally { T.end(); }
 });
 test("a Sideboard left open at a ranked table has its seconds (30), and then the board goes as it was saved: the game is dealt and the judge is not asked (J530)", async () => {
   const P = env0.DawnParley; assert.equal(P.most({...env0.DawnLobby.newLobby({lean: true}), builds: ["a", "b"]}), 0, "a word a phone says by itself has none");
-  const T = await ranked("side", {early: true, open: {manual: {throw: true, seat: true}, parley: {every: 10, scale: 20, auto: 60}}}), {A, B, world} = T;
+  const T = await ranked("side", {early: true, open: {manual: {draft: true}, parley: {every: 10, scale: 20, auto: 60}}}), {A, B, world} = T;
   try {
-    await until(() => A.s.awaiting() === "throw" && B.s.awaiting() === "throw", "at the throw"); B.s.siding(true); A.s.throwNow("rock"); B.s.throwNow("scissors"); await until(() => A.s.awaiting() === "seat", "called"); A.s.callSeating("first");
-    await until(() => B.s.awaiting() === "board", "the Sideboard is waited for"); assert.equal(P.most(B.s.lobby()), 30); await until(() => B.s.table().left() != null, "timed"); assert.ok(B.s.table().left() > 0, "and they are shown"); assert.equal(A.s.state(), null);
+    await until(() => A.s.draft() && B.s.draft(), "at the draft"); B.s.siding(true);
+    await until(() => { drafts([A, B]); return B.s.awaiting() === "board"; }, "the Sideboard is waited for"); assert.equal(P.most(B.s.lobby()), 30); await until(() => B.s.table().left() != null, "timed"); assert.ok(B.s.table().left() > 0, "and they are shown"); assert.equal(A.s.state(), null);
     await until(() => A.s.phase() === "playing" && B.s.phase() === "playing", () => "dealt: " + A.s.fault() + "/" + B.s.fault()); const o = ops(world); assert.ok(!o.say && !o.call && !T.row().result, JSON.stringify(o));
   } finally { T.end(); }
 });
-test("getting up from a ranked table after both have sat loses it, at the throw and in the draft; a page that is loaded again loses nothing", async () => {
-  for(const [what, open] of [["throw", {manual: {throw: true}}], ["draft", {rules: DRAFTED, manual: {draft: true}}]]) for(const who of [0, 1]){
-    const T = await ranked("up" + what + who, {early: true, open}), P = [T.A, T.B], X = P[who], Y = P[1 - who];
+test("getting up from a ranked table after both have sat loses it; a page that is loaded again loses nothing", async () => {
+  for(const who of [0, 1]){
+    const T = await ranked("up" + who, {early: true, open: {manual: {draft: true}}}), P = [T.A, T.B], X = P[who], Y = P[1 - who];
     try {
-      await until(() => P.every(p => p.s.counts() && (p.s.awaiting() === what || (what === "draft" && p.s.draft()))), "both have sat"); assert.equal(T.row().result, undefined);
+      await until(() => P.every(p => p.s.counts() && p.s.draft()), "both have sat"); assert.equal(T.row().result, undefined);
       /* loaded again: the new page has the table, and the old one goes without a word */
-      const old = X.s; assert.ok(X.slot().pre, "the lobby is kept"); await X.open(true); X.on.forEach(f => f({key: FR.keyOf(true), newValue: "x"})); old.dispose(); await until(() => X.s.counts() && X.s.link() === "connected" && (what === "draft" ? X.s.draft() : X.s.awaiting() === "throw"), () => "the same table: " + JSON.stringify([what, who, X.s.counts(), X.s.link(), X.s.phase(), X.s.fault(), X.s.awaiting(), T.row().sat, ops(T.world)])); await nap(60);
+      const old = X.s; assert.ok(X.slot().pre, "the lobby is kept"); await X.open(true); X.on.forEach(f => f({key: FR.keyOf(true), newValue: "x"})); old.dispose(); await until(() => X.s.counts() && X.s.link() === "connected" && X.s.draft(), () => "the same table: " + JSON.stringify([who, X.s.counts(), X.s.link(), X.s.phase(), X.s.fault(), X.s.awaiting(), T.row().sat, ops(T.world)])); await nap(60);
       assert.ok(!T.row().result && Y.s.counts() && Y.s.phase() !== "fault", "nothing is lost by it"); assert.ok(!ops(T.world).call);
       X.s.dispose(); await until(() => Y.s.phase() === "fault", "the other one is told"); assert.equal(Y.s.fault(), "won before the deal"); const r = T.row().result; assert.deepEqual([r.winner, r.how, r.turns, T.rat.results.size], [1 - who, "forfeit", 0, 1]); assert.deepEqual(Y.s.channel().rank().result.change.map(c => Math.sign(c.to - c.from))[1 - who], 1);
       await until(() => !Y.slot(), "nothing is offered again");

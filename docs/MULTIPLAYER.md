@@ -300,7 +300,7 @@ at once and your table comes off the list.
 - **Every lobby word is signed into its own list** (`{m, g}`, word 0, word 1, ..., over the table, the chair, the place and the word). The two lists, put through `engine/lobby.js`, ARE the lobby. So the server
   hears nothing while all goes well, and when something goes wrong it knows by itself whose word is missing. `commit` brings both lists along: the heroes and the first player of a ranked game are now what the two
   phones' own words make them, never a phone's claim.
-- **The judge's clock is the game's own** (`engine/court.js`), with the same two minutes: what is spent before the deal is gone in the game. The seconds a word has (**CEO**): throw 30, who starts 15, call 15, ban and
+- **The judge's clock is the game's own** (`engine/court.js`), with the same two minutes: what is spent before the deal is gone in the game. The seconds a word has (**CEO**): call 15, ban and
   pick 30, the secret choice 10, a Sideboard that stands open 30 (J530, v9.79). At their end the phone says the word itself. Ten seconds later the other phone calls the judge; whoever owes a word calls nobody; `left` buys a person's own seconds once a word, 45 at
   the most. As in a game, the CALLER's word that the other one spoke costs that one nothing.
 - **A Sideboard that stands open holds its own seal** (J530, v9.79; `ui/nettable.js` `siding`). A shut one is sent the moment the seats are known, as before. No word on the wire says so: the phone that has
@@ -311,8 +311,17 @@ at once and your table comes off the list.
 - **Two tongues:** two signed words in one place, or another deck shown to the foe than given to the server, loses the game without a replay.
 - **A walkover before the heroes are known** is stored with the hero `none`; the page says "no hero yet".
 - **`call` and `claim` are heard only once the server holds the words that dealt the game** (`not-dealt`): the first of them brings the words along (`ui/settle.js` `first`).
-- **The ranked draft is built and not offered**: the sheet `DRAFTED` ranks, and the page asks for it only with `?ranked=draft` (the drives). B9 makes it the one ranked table.
+- **The ranked draft is the one ranked table** since v9.83 ("B9, first half" below). Until then the page asked for it only with a switch.
 - `RECORD_V` 4, `LOBBY_V` 9, `WIRE_V` 67 stay (v9.77: 5 and 10, a board may say which card its hero starts with). An honest game costs the server two short words more.
+
+**B9, first half (v9.83, 2026-12-31): Ranked is the draft.** Rulings of 2026-12-03 and 2026-12-26; the rest is **CEO**.
+- **One sheet ranks:** `engine/lobby.js` `RANKED_RULES` is `HS.DRAFTED`, and the server asks the same `ranksTo`. A host that offers own heroes, no clock or a best of three is no ranked table (`test/house.test.js`, `test/leanparley.test.js`).
+  The coin throw is gone from ranked: the flip makes itself.
+- **One tap.** Nobody brings a hero, so the door asks for none. A player without a name is asked for one over the doors; a slow line does not hold the door (after 1.2 s the search opens, and the queue sends a player without a name back).
+- **The wait is a draft too:** "Practice draft" against the computer while the search runs, and the bell brings the player to the real one.
+- **Away means not seated.** A page that had shown the wait once stayed "in front" for good, so a player who then went to a practice game was seated by their phone, and a missed bell was a lost rated game. `show(on)` now goes both ways, and
+  the bell rings because the other phone is THERE (`here()`), not because both have sat. Drills: `test/leanline.test.js` "practice draft", `tools/ui-ranked-drive.js --part 3`, `tools/ui-ends-drive.js --only ranked-bell`.
+- **The refereed table** (`?lean=0`, a developer's switch) knows no draft and still throws. No page of a player leads there; whether it goes is a paper of its own.
 
 **B8 as built (v9.81, 2026-12-31): the board a draft deserves, and a draft against the computer.** `ui/draft.js` + `ui/draft.css` (one board for a friend, a ranked game and the computer), `ui/solo.js` (the computer's chair and the page around it),
 `engine/draft.js` `tasteOf` and `eyes`. Drills: `test/solo.test.js`, `tools/ui-practice-drive.js`, `tools/ui-draft-drive.js`. **CEO** throughout; the user may overrule any of it.
@@ -410,7 +419,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B7b ✅ v9.56 | **The draft at a friends' table** and in the Pub's Create, on a plain board | twelve words and a secret choice survive a phone call | opus · high |
 | B7c ✅ v9.58 | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
 | B8 | **The draft board** and the practice draft: SHIPPED v9.81 (4.3 "B8 as built") | playable alone, and between friends | opus · medium |
-| B9 | **Seasons** (a migration), and Ranked becomes the draft | the Ranked door is what 4.0 says | opus · high |
+| B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons wait for the user's yes, because they change the live database | the Ranked door is what 4.0 says | opus · high |
 | B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
 | B11 | **Tournaments on the page**, behind both doors, the computer in empty chairs | the shape is whole | opus · medium |
 | B12 | **Every mode on two phones**, both engines, then the launch list | ready for the user's word | opus · medium |
@@ -546,6 +555,8 @@ Each row is a sentence a player reads and the one thing there is to press. The f
 | | they said yes and never came | the table's owner | X did not come | Open the table again |
 | | the two never met | both | The two phones did not meet. It may be the network of either one | the same two |
 | before the deal, ranked: nobody has sat yet | the other one left, or the line broke | who stays | The other player is gone. Nobody gains or loses anything | Look again |
+| | the bell was not answered, or "Not now" | who was found | the same words | Look again |
+| | the bell was not answered | whoever was drafting against the computer | You missed somebody. The search has ended | All right |
 | before the deal, ranked: both have sat (B7c) | Back | who presses it | Leave this ranked game? If you leave now you lose it | Leave and lose, or Stay |
 | | the other one left, or two minutes of silence | who stays | They left, so you win, with the rating's move | Look again |
 | | the judge gave the game away | who was silent | This game is lost, with the rating's move | Look again |

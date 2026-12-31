@@ -43,13 +43,11 @@ async function table(server, o){
       const s = seat == null ? T.owes()[0] : seat, st = L.stepOf(lob);
       if(lob.builds[s] == null) return T.word(L.hello(s, BUILD, true, rules));
       if(s === 0 && lob.seedC == null){ const c = L.seedCommitMsg(rand, 0); kept.seedH = c.seedH; return T.word(c.msg); }
-      if(st === "hero") return T.word(L.hero(s, ["enigma", "azalea"][s]));
       if(st === "throw"){ const r = lob.round || 0, id2 = "t" + s + r; if(lob.seals[s] == null){ const t = L.throwSeal(s, r, ["paper", "rock"][s], rand); kept[id2] = t.open; return T.word(t.seal); } return T.word(kept[id2]); }
       if(st === "draft"){ const d = lob.draft, k2 = DR.stepOf(d).k;
         if(k2 === "choice"){ const c = DR.chooseFor(s, DR.holds(d, s)[0], rand); kept["d" + s] = c.open; return T.word(L.draftWord(c.seal)); }
         if(k2 === "open") return T.word(L.draftWord(kept["d" + s]));
         return T.word(L.draftWord(DR.word(d, s, DR.defaultFor(d, s, POOL)))); }
-      if(st === "seat") return T.word(L.seating(s, "first"));
       if(st === "board"){ if(!kept["b" + s]) kept["b" + s] = L.sideboard(s, [], {}, rand); return T.word(lob.boardCs && lob.boardCs[s] != null ? kept["b" + s].open : kept["b" + s].seal); }
       if(lob.deckCs[s] == null){ cm[s] = L.deckCommitMsg(rand, s, lob.boards[s], k[s].pk); if(!o.nocommit) assert.ok((await T.commit(s)).ok, "the commitment is taken"); return T.word(cm[s].msg); }
       if(lob.seedG == null) return T.word(L.seedAnswer(rand)); return T.word(L.seedReveal(kept.seedH, 0)); },
@@ -67,21 +65,20 @@ async function silence(T){
   plays(T, r); assert.deepEqual([r.court.on, r.court.left, r.court.n], [foe, 2 * MIN, T.lists[foe].length]); assert.ok(T.pokes[foe] > 0, "the silent phone is told");
   T.tick(2 * MIN - 1); plays(T, await T.ask(me)); T.tick(1); lost(T, await T.ask(me), me);
 }
-const DRAFT = {rules: L.RANKED_DRAFT};
 const D = {};
 D["walks out at each kind of word"] = async server => {
-  for(const [st, o] of [["throw", {}], ["seat", {}], ["throw", DRAFT], ["call", DRAFT], ["ban", DRAFT], ["pick", DRAFT], ["choice", DRAFT], ["open", DRAFT], ["board", DRAFT], ["seed", {}]]){
-    const T = await table(server, o); await T.to(() => T.stage() === st); await silence(T);
+  for(const st of ["throw", "call", "ban", "pick", "choice", "open", "board", "seed"]){
+    const T = await table(server); await T.to(() => T.stage() === st); await silence(T);
   }
 };
-D["gives it up in words"] = async server => { for(const s of [0, 1]){ const T = await table(server, DRAFT); await T.to(() => T.stage() === "ban"); lost(T, await T.ask(s, {quit: true}), 1 - s); const again = await T.ask(1 - s); assert.equal(again.result.winner, 1 - s, "the other phone hears of it"); } };
+D["gives it up in words"] = async server => { for(const s of [0, 1]){ const T = await table(server); await T.to(() => T.stage() === "ban"); lost(T, await T.ask(s, {quit: true}), 1 - s); const again = await T.ask(1 - s); assert.equal(again.result.winner, 1 - s, "the other phone hears of it"); } };
 D["nobody pays before both have sat"] = async server => {
   const T = await table(server, {sit: 0}); await T.next(0); await T.next(1); assert.ok((await T.sit(0)).ok);
   for(const w of [{quit: true}, {call: true}, {}]) assert.equal((await T.say(0, w)).refused, "unseated"); T.tick(60 * MIN); assert.equal((await T.say(0, {call: true})).refused, "unseated"); assert.equal(T.rat.results.size, 0);
 };
 /* an honest phone was away for a minute, once at each kind of word, and comes back: the word it owed is said, and nothing is lost by it */
 D["away for a minute"] = async server => {
-  const T = await table(server, DRAFT); let seen = 0, last = null;
+  const T = await table(server); let seen = 0, last = null;
   await T.to(() => L.stepOf(T.lob()) !== "draft" || T.stage() !== last);
   for(const st of ["call", "ban"]){ await T.to(() => T.stage() === st); const foe = T.owes()[0], me = 1 - foe; T.tick(41000); plays(T, await T.say(me, {call: true})); T.tick(50000);
     let r = await T.ask(foe); assert.equal(r.court.on, foe); assert.ok(r.court.left > 0); await T.next(foe); r = await T.say(foe); plays(T, r); assert.equal(r.court.on, null, "it spoke"); seen++; }
@@ -89,37 +86,37 @@ D["away for a minute"] = async server => {
 };
 /* what it had left of the word is given once, 45 seconds at the most, and not for the same word again */
 D["the seconds a person still has"] = async server => {
-  const T = await table(server, DRAFT); await T.to(() => T.stage() === "pick"); const foe = T.owes()[0], me = 1 - foe; await T.say(me, {call: true});
+  const T = await table(server); await T.to(() => T.stage() === "pick"); const foe = T.owes()[0], me = 1 - foe; await T.say(me, {call: true});
   const r = await T.say(foe, {left: 9999}); assert.deepEqual([r.court.on, r.court.grace], [foe, 45000]); const two = await T.say(foe, {left: 9999}); assert.equal(two.court.grace, 45000);
   T.tick(45000); T.tick(2 * MIN - 1); plays(T, await T.ask(me)); assert.equal((await T.say(foe, {left: 9999})).court.grace, 0, "once for a word"); T.tick(1); lost(T, await T.ask(me), me);
 };
 /* the caller hides the word it was given: the other phone shows it, and pays only the seconds it took */
 D["a caller who hides a word"] = async server => {
-  const T = await table(server, DRAFT); await T.to(() => T.stage() === "ban"); const foe = T.owes()[0], me = 1 - foe, before = T.words(); await T.next(foe);
+  const T = await table(server); await T.to(() => T.stage() === "ban"); const foe = T.owes()[0], me = 1 - foe, before = T.words(); await T.next(foe);
   const r = await T.ask(me, {words: before, call: true}); assert.equal(r.court.on, foe); T.tick(3000); const back = await T.say(foe); plays(T, back); assert.equal(back.court.on, null); assert.ok(T.row().court.used[foe] <= 3000);
   const seen = await T.ask(me, {have: before.map(l => l.ws.length)}); assert.equal(seen.foe.from, before[foe].ws.length); assert.deepEqual(json(seen.foe.ws).map(w => w.m.x), [T.lists[foe][seen.foe.from].m.x], "and the caller is given it");
 };
 /* the line is cut for the whole draft: every word goes by the server, and the two phones hold one lobby at the end */
 D["a whole draft without a line"] = async server => {
-  const T = await table(server, DRAFT), has = [T.lists.map(l => l.length), T.lists.map(l => l.length)];
+  const T = await table(server), has = [T.lists.map(l => l.length), T.lists.map(l => l.length)];
   for(let i = 0; i < 80 && L.stepOf(T.lob()) !== "ready"; i++){ const m = await T.next(), s = m.seat, r = await T.ask(s, {words: T.words(T.row().pre.ws.map(l => l.length)), have: has[s]}); plays(T, r); has[s][s]++;
     const o = await T.ask(1 - s, {have: has[1 - s]}); assert.equal(o.foe.from, has[1 - s][s]); assert.deepEqual(jsonb(o.foe.ws), jsonb(T.lists[s].slice(o.foe.from))); has[1 - s][s] += o.foe.ws.length; }
   assert.equal(L.stepOf(T.lob()), "ready"); assert.deepEqual(T.row().commits.heroes, T.lob().heroes); assert.equal(T.row().ready, true); assert.equal(T.row().first, T.lob().first); assert.equal(T.rat.results.size, 0);
 };
 D["two tongues"] = async server => {
-  const T = await table(server, DRAFT); await T.to(() => T.stage() === "pick"); const s = T.owes()[0], d = T.lob().draft, two = DR.legal(d, s).slice(-1)[0], ws = T.words(), i = T.lists[s].length;
+  const T = await table(server); await T.to(() => T.stage() === "pick"); const s = T.owes()[0], d = T.lob().draft, two = DR.legal(d, s).slice(-1)[0], ws = T.words(), i = T.lists[s].length;
   await T.next(s); const other = await T.sign(s, i, L.draftWord(DR.word(d, s, two))); assert.notDeepEqual(other.m, T.lists[s][i].m);
   plays(T, await T.say(1 - s)); ws[s].ws.push(other); lost(T, await T.ask(1 - s, {words: ws}), 1 - s, [s]);
 };
 /* nobody else can put a word in a list: another's signature, another place, another table */
 D["a word nobody said"] = async server => {
-  const T = await table(server, DRAFT); await T.to(() => T.stage() === "ban"); const s = T.owes()[0], d = T.lob().draft, i = T.lists[s].length, m = L.draftWord(DR.word(d, s, DR.legal(d, s)[1]));
+  const T = await table(server); await T.to(() => T.stage() === "ban"); const s = T.owes()[0], d = T.lob().draft, i = T.lists[s].length, m = L.draftWord(DR.word(d, s, DR.legal(d, s)[1]));
   const g = f => H.signer(T.k[s].jwk)(f);
   for(const w of [await T.sign(s, i, m, 1 - s), await T.sign(s, i + 1, m), {m, g: await g(P0.text("ZZZZZZ", s, i, m))}, {m, g: await g(JSON.stringify(m))}]){ const ws = T.words(); ws[s].ws.push(w); assert.equal((await T.ask(1 - s, {words: ws})).refused, "bad-word"); }
   const ws = T.words(); ws[s].ws.push(await T.sign(s, i, L.draftWord(DR.word(d, s, "nobody")))); assert.equal((await T.ask(1 - s, {words: ws, call: true})).refused, "bad-word", "nor one the lobby would not take");
   assert.equal(T.row().pre.ws[s].length, 0, "nothing of it is kept"); assert.equal(T.rat.results.size, 0);
 };
-D["a gap"] = async server => { const T = await table(server, DRAFT); await T.to(() => T.stage() === "ban"); const r = await T.ask(0, {words: T.words([2, 2])}); assert.deepEqual([r.refused, r.have], ["gap", [0, 0]]); };
+D["a gap"] = async server => { const T = await table(server); await T.to(() => T.stage() === "ban"); const r = await T.ask(0, {words: T.words([2, 2])}); assert.deepEqual([r.refused, r.have], ["gap", [0, 0]]); };
 D["a sheet ranked does not play by"] = async server => { const T = await table(server, {sit: 0, rules: HS.makeRules({life: 40})}); await T.next(0); await T.next(1); await T.sit(0); await T.sit(1); assert.equal((await T.say(1, {call: true})).refused, "bad-word"); };
 /* what the other phone was shown is what the server was given: a deck, and a key */
 D["one deck for the server and one for the foe"] = async server => {
@@ -127,7 +124,7 @@ D["one deck for the server and one for the foe"] = async server => {
   assert.ok((await T.commit(1, {deckC: "f".repeat(64), words: T.lists.map((l, s) => ({from: 0, ws: l.slice(0, s ? -1 : undefined)}))})).ok); lost(T, await T.say(0), 0, [1]);
 };
 D["heroes the words did not make"] = async server => {
-  const T = await table(server, {...DRAFT, nocommit: true}); await T.to(() => T.lob().deckCs[0] != null && L.stepOf(T.lob()) === "seed"); const h = T.lob().heroes, bad = [POOL.find(x => h.indexOf(x) < 0), h[1]];
+  const T = await table(server, {nocommit: true}); await T.to(() => T.lob().deckCs[0] != null && L.stepOf(T.lob()) === "seed"); const h = T.lob().heroes, bad = [POOL.find(x => h.indexOf(x) < 0), h[1]];
   assert.equal((await T.commit(0, {heroes: bad})).refused, "heroes"); assert.equal((await T.commit(0, {words: undefined})).refused, "bad-request"); assert.ok((await T.commit(0)).ok); assert.deepEqual(T.row().commits.heroes, h);
 };
 D["no clock and no half before the deal"] = async server => {
@@ -136,11 +133,11 @@ D["no clock and no half before the deal"] = async server => {
 };
 /* one budget: what is spent before the deal is gone in the game */
 D["the budget goes on into the game"] = async server => {
-  const T = await table(server); await T.to(() => T.stage() === "seat"); const foe = T.owes()[0]; await T.say(1 - foe, {call: true}); T.tick(100000); await T.next(foe); await T.say(foe); assert.equal(T.row().court.used[foe], 100000);
+  const T = await table(server); await T.to(() => T.stage() === "call"); const foe = T.owes()[0]; await T.say(1 - foe, {call: true}); T.tick(100000); await T.next(foe); await T.say(foe); assert.equal(T.row().court.used[foe], 100000);
   await T.to(() => L.stepOf(T.lob()) === "ready"); await T.say(0); assert.deepEqual([T.row().court.used[foe], T.row().court.calls], [100000, [0, 0]]);
 };
-D["no private half stands in the row"] = async server => { const T = await table(server, DRAFT); await T.to(() => L.stepOf(T.lob()) === "ready"); await T.say(0); assert.ok(T.row().pre.ws[0].length > 8); assert.ok(!T.lists.flat().some(w => w.m.deckSeed) && !JSON.stringify(T.row()).includes("deckSeed")); };
-D["a phone that comes too late"] = async server => { const T = await table(server, DRAFT); await T.to(() => T.stage() === "call"); const foe = T.owes()[0]; await T.say(1 - foe, {call: true}); T.tick(2 * MIN + 1); await T.next(foe); lost(T, await T.say(foe), 1 - foe); };
+D["no private half stands in the row"] = async server => { const T = await table(server); await T.to(() => L.stepOf(T.lob()) === "ready"); await T.say(0); assert.ok(T.row().pre.ws[0].length > 8); assert.ok(!T.lists.flat().some(w => w.m.deckSeed) && !JSON.stringify(T.row()).includes("deckSeed")); };
+D["a phone that comes too late"] = async server => { const T = await table(server); await T.to(() => T.stage() === "call"); const foe = T.owes()[0]; await T.say(1 - foe, {call: true}); T.tick(2 * MIN + 1); await T.next(foe); lost(T, await T.say(foe), 1 - foe); };
 for(const [name, f] of Object.entries(D)) test("before the deal: " + name, () => f(require("../server/referee.js")));
 
 test("before the deal: each drill sees its sabotage", async () => {

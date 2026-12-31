@@ -110,7 +110,7 @@ function stopFinder(){ if(finder){ try { finder.cancel(); } catch(e){} finder = 
 const serverDoor = () => { const ST = root.DawnServerTable; return {transport: ST.defaultTransport(root.SERVER_TABLE, root), identity: ST.defaultIdentity(root.SERVER_TABLE, root.DawnUISession.pageStore(root), root)}; };
 /* the seat this phone may claim back at a server table, and what each refusal says: ui/friend.js */
 const savedSeat = r => root.DawnUIFriend.savedSeat(r || root), rejoinWords = (why, code) => root.DawnUIFriend.rejoinWords(why, code);
-let rejoinGen = 0;
+let rejoinGen = 0, rankGen = 0;
 /* a restored backup's settings, worn at once: what the page read when it opened and holds since (the rest is read where it is used) */
 function wear(){
   const A = root.DawnUIAudio, get = k => root.DawnUIFlow.store(k), v = parseFloat(get("dawnui.audio.volume"));
@@ -130,12 +130,12 @@ const leanRanked = () => { try { return !/[?&]lean=0(&|$)/.test(String(root.loca
 /* the two-phone files first: a networked table's surface is one of them (ui/nettable.js) */
 const netReady = () => root.DawnUINetTable || !root.DawnUILazy ? Promise.resolve() : root.DawnUILazy.load("net", root);
 function startFinder(hero, ranked, hooks){
-  const ST = root.DawnServerTable, S = root.DawnUISession, door = serverDoor(), lean = !!ranked && leanRanked(), drafted = /[?&]ranked=draft(&|$)/.test(root.location.search);   /* B9 makes the draft the only ranked table */
+  const ST = root.DawnServerTable, S = root.DawnUISession, door = serverDoor(), lean = !!ranked && leanRanked();
   finder = root.DawnUIFlow.findOpponent({
     /* engine/servertable.js's seek, as the classic page's seekAsk asks it: `ranked` rides on every ask (and the table it opened is ranked) */
     seek: q => ST.seek(door, {...q, ranked, ...(lean ? {lean: true} : {})}),
     /* the table the queue names: a match sits as a joiner; the one this seek opened is sat at as its creator (the classic's role: "creator") */
-    open: (table, matched) => netReady().then(() => S.openNetworked({how: lean ? "lean-join" : "server-join", code: table, hero, manual: MANUAL, ...door, ...(lean && drafted ? {rules: root.DawnHouse.DRAFTED} : {}), ...(lean ? peerSeam() : {}), keep: S.pageStore(root), ...(matched ? {} : {role: "creator"}), ...(lean ? {line: () => root.DawnUIFriend.pipe(root)} : {}), tune: {pollMs: 20000, fallbackMs: 2000}}, root).start()),
+    open: (table, matched) => netReady().then(() => S.openNetworked({how: lean ? "lean-join" : "server-join", code: table, hero, manual: MANUAL, ...door, ...(lean ? peerSeam() : {}), keep: S.pageStore(root), ...(matched ? {} : {role: "creator"}), ...(lean ? {line: () => root.DawnUIFriend.pipe(root)} : {}), tune: {pollMs: 20000, fallbackMs: 2000}}, root).start()),
     setTimer: (f, ms) => setTimeout(f, ms), clearTimer: h => clearTimeout(h)
   }, hooks);
 }
@@ -158,7 +158,7 @@ function App(){
   /* a plain move clears what the daily and a campaign match fixed; the Circuit's own screens remember where they were opened from */
   /* THE FIELD remembers its own door (M8 small item): entered from the select or the Circuit, its Back returns there even after a
      game sat from it (F4's Back then arrives from "f4") */
-  const go = (screen, patch) => nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), mate: null, seatAs: null, row: null, ask: null, choosing: false,
+  const go = (screen, patch) => ++rankGen && nav({screen, from: s.screen === "table" ? "f1" : s.screen, ...(/^(f3|f4)$/.test(screen) ? {} : {ctx: null, fixedFoe: null}), mate: null, seatAs: null, row: null, ask: null, choosing: false, finding: false,
     ...(screen === "c7" ? {fieldFrom: /^(sel|c6)$/.test(s.screen) ? s.screen : s.fieldFrom || null} : {}), ...(patch || {})});
   const modes = S.modes(root);
   const dropPre = () => { if(s.pre){ try { s.pre.dispose(); } catch(e){} } };
@@ -191,7 +191,7 @@ function App(){
   const circ = {
     go: id => go(id), back: () => go(s.from && /^(c\d|f\d)$/.test(s.from) && s.from !== "c4" ? s.from : "c6"),
     toTitle: () => go("f1"), toPlay: () => go("sel", {selStep: "hero"}), toCircuit: () => go("c6"),
-    findOpponent: () => go("f3", {mode: "hero", kind: "online", ranked: true}),
+    findOpponent: () => startRanked(),
     sitAs: (hero, foe) => sit({hero, foe: foe || cat.draw(hero), kind: "ai", ctx: null, fixedFoe: null, peek: null}),
     /* a kept game (ui/shelf.js): its page, whose way back is this list with that game open */
     lookBack: g => root.DawnUILazy.load("review", root).then(() => nav({screen: "look", game: s.game + 1, look: {shelf: g.id, foe: K.firstName((cat.byKey(g.foe) || {}).n), steady: g.level === "steady"}}), () => fail("Look back did not arrive. Check your connection, then try again.")),
@@ -207,8 +207,9 @@ function App(){
     fight: pk => fight({...pk, from: s.screen}), toSel: () => go("sel")
   };
 
-  /* a ranked table is sat down at only by a page that stands before its player (B7c): a search behind another game costs nobody anything */
-  useEffect(() => { if(s.net && s.net.show && s.screen !== "table") s.net.show(); }, [s.net, s.screen]);
+  /* a ranked table is sat down at only by a page that stands before its player (B7c): a search behind another game costs nobody anything, and it goes behind one again when its
+     player leaves the wait for a practice draft (v9.83: once shown it stayed shown, sat down by itself, and a missed bell was a lost game) */
+  useEffect(() => { const n = s.net; if(n && n.show && s.screen !== "table"){ n.show(true); return () => n.show(false); } }, [s.net, s.screen]);
   /* the Sideboard stands open: the table waits for it (J530) */
   useEffect(() => { if(s.net && s.net.siding) s.net.siding(s.screen === "lo"); }, [s.net, s.screen]);
   /* a networked surface in play: re-render on its phases and awaits, and every beat while it waits (the lobby has no event for "the friend arrived"); a parked one too */
@@ -266,11 +267,11 @@ function App(){
   const backTo = o => { dropPark(); FR.table(roomKit(), o.hero, o.seat === 0 ? "room-host" : "room-guest", o.code, o); };
   const openServer = (hero, ranked) => {
     dropPark(); const id = newSeat(), put = into(id);
-    nav({screen: "f9", kind: "online", v: "server", net: null, netErr: null, hero, ranked: !!ranked, typical: null, nameAsk: null});
+    nav({screen: "f9", kind: "online", v: "server", net: null, netErr: null, hero, ranked: !!ranked, typical: null, nameAsk: null, finding: false});
     try {
       startFinder(hero, !!ranked, {onSurface: (net, info) => put({net, typical: info.typical}),
-        /* the queue says this player has no name (a ranked table needs one): back to the hero step with the name sheet, not a dead end */
-        onFail: e => { if(e && e.why === "ranked-name"){ stopFinder(); nav({screen: "f3", mode: "hero", kind: "online", netErr: null, nameAsk: hero}); } else put({netErr: e || new Error("the server could not be reached")}); }});
+        /* the queue says this player has no name (a ranked table needs one): back to the doors with the name sheet, not a dead end */
+        onFail: e => { if(e && e.why === "ranked-name"){ stopFinder(); nav({screen: "doors", netErr: null, nameAsk: hero}); } else put({netErr: e || new Error("the server could not be reached")}); }});
     }
     catch(e){ nav({netErr: e}); }
   };
@@ -292,7 +293,7 @@ function App(){
   /* a new table starts with no password: one left over from the last table would shut everybody out unseen */
   const fresh = any => () => go("house", {kind: "phones", any, pass: "", welcome: false});
   /* off to play the computer; what stands goes on standing. A guest's wait at a friend's table is not one of those */
-  const meanwhile = () => sit({foe: cat.draw(s.hero), kind: "ai", park: only(s, PARKED), join: null, guest: false});
+  const meanwhile = () => s.kind === "online" && s.ranked ? go("draft", {seed: newSeed(), park: only(s, PARKED), kind: "ai", net: null, netErr: null, join: null, guest: false}) : sit({foe: cat.draw(s.hero), kind: "ai", park: only(s, PARKED), join: null, guest: false});
   const unpark = more => nav({...CLEAR, guest: false, ...s.park, park: null, screen: "f9", v: s.park.kind === "online" ? "server" : s.park.kind === "open" ? "open" : "phone", game: s.game + 1, ...(more || {})});
   const stand = s.park || (s.screen === "f9" && s.kind === "open" ? s : null), knocked = stand && stand.pub ? stand.pub.ring() : null, pnet = s.park && s.park.net;
   const pst = pnet || (s.park && s.park.netErr) ? K.netStage(pnet, s.park.netErr) : null, came = !!pnet && (/^(sit|play)$/.test(pst) || ((s.park.kind === "phones" || (s.park.ranked && pnet.table)) && !!pnet.here && pnet.here()));
@@ -329,11 +330,11 @@ function App(){
   /* at a stranger's table the rules were read on the list; if the table says the same, the hero chosen there sits down */
   const same = !!(s.seatAs && s.net && s.net.rules && s.net.rules() && root.DawnHouse.sameRules(s.net.rules(), s.seatAs.rules));
   useEffect(() => { if(same && s.screen === "f9" && s.net.awaiting() === "sit"){ if(!s.net.sitDown(s.seatAs.hero)) nav({hero: s.net.pick.hero}); } });
-  /* FRIENDLY | RANKED chosen at F3: a ranked seek needs a player name first (the classic's "ranked-name"); the referee knows it, `whoAmI` asks */
-  const startOnline = hero => {
-    if(!s.ranked) return openServer(hero, false);
-    const ST = root.DawnServerTable;
-    ST.whoAmI(serverDoor()).then(w => w && w.name ? openServer(hero, true) : nav({nameAsk: hero}), () => openServer(hero, true));
+  /* RANKED IS THE DRAFT (v9.83): nobody brings a hero, so the door goes straight to the search. It needs a player name (the referee knows it, `whoAmI` asks); whoever has left the
+     page before the answer came is left alone. A slow line does not hold the door: after a second the search opens, and the queue itself sends a player without a name back (`onFail`) */
+  const startRanked = () => {
+    const at = s.screen, gen = ++rankGen, still = f => () => { if(gen === rankGen && flowH.current.screen() === at){ rankGen++; f(); } }, find = still(() => openServer(titleHero(), true)), ask = still(() => nav({nameAsk: titleHero(), finding: false}));
+    nav({finding: true}); root.setTimeout(find, 1200); root.DawnServerTable.whoAmI(serverDoor()).then(w => w && w.name ? find() : ask(), find);
   };
   /* BACK TO YOUR TABLE: claim the saved seat; F9 "rejoin" waits for the table's answer, then the replayed game is the TABLE */
   const rejoin = r => {
@@ -353,7 +354,7 @@ function App(){
     if(s.fixedFoe) return sit({hero: k, foe: s.fixedFoe, kind: "ai", peek: null});
     if(s.kind === "phones" && s.any){ nav({peek: null}); return openTable({...s, hero: k}); }
     if(s.kind === "phones"){ nav({hero: k}); return openRoom(k, "room-host"); }
-    if(s.kind === "online") return startOnline(k);
+    if(s.kind === "online") return openServer(k, false);
     /* the Tutorial (T1): the hero against its own mirror; any other way draws a foe that is not you */
     const tut = s.kind === "tutorial" || (s.ctx && s.ctx.kind === "tutorial");
     sit({hero: k, foe: tut ? k : s.foe === k || !cat.byKey(s.foe) ? cat.draw(k) : s.foe, peek: null, ...(tut ? {ctx: tutCtx(k)} : {})});
@@ -394,14 +395,14 @@ function App(){
         if(s.choosing) return html`<${K.Heroes} key="pubhero" mode="hero" current=${s.hero} sub=${(r.n || "A player") + "\u2019s table"} ban=${r.r.ban} onBack=${() => nav({choosing: false})} onPick=${k => knock(k, s.word)}/>`;
         return html`<${HU.Invite} locked=${r.p || s.wrong} wrong=${s.wrong} word=${s.word} rules=${r.r} who=${r.n || "A player"} foe=${fn} onBack=${() => nav({row: null})} onSit=${w => own && !s.wrong ? nav({choosing: true, word: w}) : knock(own ? s.hero : r.h || s.hero, w)}/>`; }); break; }   /* falls through to the doors while the list is closed */
     case "doors": body = html`<${K.Doors} modes=${modes} pub=${pubbed} count=${PU() && inPub ? PU().stand().rows.filter(r => !r.old).length : 0} onBack=${() => go("f1")}
-        onRanked=${() => go("f3", {mode: "hero", kind: "online", ranked: true})} onFind=${() => go("f3", {mode: "hero", kind: "online", ranked: false})} onJoin=${() => go("pub")}
+        busy=${!!s.finding} onRanked=${startRanked} onFind=${() => go("f3", {mode: "hero", kind: "online", ranked: false})} onJoin=${() => go("pub")}
         onCreate=${fresh(true)} onLink=${fresh(false)}/>`; break;
     /* A FRIENDS' TABLE AND ITS RULES (B6a, ui/house.js) */
     case "house": { const HU = root.DawnUIHouse;
       body = byDemand("net", HU, () => html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} welcome=${s.welcome} word=${s.pass} onBack=${() => go("doors")}
         onOpen=${(r, o) => { const w = {house: r, any: o.any, welcome: o.welcome, pass: o.word}; if(!root.DawnHouse.heroless(r)) return go("f3", {mode: "hero", kind: "phones", peek: null, ...w}); nav(w); if(o.any) openTable({...w, hero: s.hero}); else openRoom(s.hero, "room-host", null, r); }}/>`); break; }
     case "f3": body = html`<${K.Heroes} key=${s.mode + (s.peek || "") + (s.fixedFoe || "")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode === "foe" ? s.foe : s.hero} peek=${s.peek}
-        online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe} ranked=${!!s.ranked}
+        online=${s.kind === "online" && s.mode !== "foe" && !s.fixedFoe}
         ban=${s.kind === "phones" && s.house ? s.house.ban : null}
         onBack=${() => s.kind === "phones" && s.mode !== "foe" ? go("house") : s.kind === "online" && s.mode !== "foe" ? go("doors") : go(s.mode === "foe" ? "f4" : "f1")} onPick=${picked}/>`; break;
     case "again": { const RD = root.DawnUIRound, i = duo ? duo.info() : null, l = i && i.last, fk = l && l.heroes[1 - s.net.seat], name = K.firstName((cat.byKey(fk) || {}).n) || s.mate || "Your friend";
@@ -501,7 +502,7 @@ function App(){
           : html`<${HU.Invite} rules=${tr} code=${String(s.roomCode || "")} who=${s.mate} foe=${hk ? K.fullName(hk) : null} wait=${tr.heroes === "same" && !hk} onBack=${away} onSit=${() => tr.heroes === "own" ? nav({choosing: true}) : down(null)}/>`;
         break;
       }
-      const here = !lost && !!(s.net && s.net.here && s.net.here()), blind = s.kind === "phones" && (s.guest ? !(s.net && s.net.lobby && s.net.lobby() && s.net.lobby().heroes[1]) : root.DawnHouse.heroless(tr));
+      const here = !lost && !!(s.net && s.net.here && s.net.here()), blind = s.kind === "online" ? !!s.ranked : s.kind === "phones" && (s.guest ? !(s.net && s.net.lobby && s.net.lobby() && s.net.lobby().heroes[1]) : root.DawnHouse.heroless(tr));
       const v = stage === "fail" ? "fail" : s.kind === "online" || s.v === "server" ? "server" : s.v === "quiet" || s.v === "fail" ? s.v : "phone";
       const code = s.roomCode ? String(s.roomCode).toUpperCase() : s.join ? String(s.join).toUpperCase() : "K7QM";
       /* a failure on the PHONE LINK, not the server: a friend room has no server, and a lean seat the server already gave a seat number failed reaching the other phone */

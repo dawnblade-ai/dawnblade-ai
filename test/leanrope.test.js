@@ -100,7 +100,7 @@ async function ranked(o){
   const pl = (id, name) => { const tok = idp.issue(id); idp.rename(id, name, world.server.nameFold(name)); return tok; }, toks = [pl("P-alpha", "Alpha One"), pl("P-bravo", "Bravo Two")];
   const made = await world.transport("creator").post({op: "create", identity: {token: toks[0]}, ranked: true, lean: true}), Peer = fakePeerLib();
   const mk = (i, hero, pick) => S.openNetworked({how: "lean-join", code: made.table, hero, build: "rope", transport: world.transport("p" + i), identity: {token: async () => toks[i]}, sleep: FAST.sleep, tune: FAST.tune, Peer,
-    rand: G.seeded("rope|" + i), throwPick: () => pick, dialMs: 5, wall: c.now, every: () => 0, judge: {every: 10}, ...(o.extra ? o.extra[i] : {})}, env);
+    rand: G.seeded("rope|" + i), throwPick: () => pick, dialMs: 5, wall: c.now, every: () => 0, judge: {every: 10}}, {...env, ...(o.env ? o.env[i] : {})});
   const A = mk(0, "viserai", "rock"); await A.start(); const B = mk(1, "bravo", "scissors"); await B.start();
   for(let i = 0; i < 400 && !(A.state() && B.state()) && A.phase() !== "fault" && B.phase() !== "fault"; i++) await nap(5);
   const said = [[], []]; [A, B].forEach((p, i) => p.timer && p.timer.onSay(x => said[i].push(x)));
@@ -146,9 +146,12 @@ test("a finger that was down in time is in time: the entry counts to the press, 
   const e = A.session().log()[0]; assert.deepEqual([e.seat, e.d, e.s], [seat, undefined, K.most(k) - T.FREE - 1]); assert.equal(ROPE.pressed(), null); A.dispose(); B.dispose();
 });
 
-test("a host that would play a ranked game without its clock finds nobody to play", async () => {
-  const {A, B} = await ranked({tag: "off", extra: [{rules: require("../engine/house.js").makeRules({rope: "off"})}, {}]});
-  assert.equal(B.phase(), "fault"); assert.match(B.fault(), /without the clock/); assert.equal(B.state(), null); A.dispose(); B.dispose();
+test("a host that would play a ranked game by other rules finds nobody to play: no clock, or heroes brought from home", async () => {
+  const HS = require("../engine/house.js");
+  for(const [tag, rules] of [["off", HS.makeRules({heroes: "draft", rope: "off"})], ["own", HS.STANDARD]]){
+  const {A, B} = await ranked({tag, env: [{DawnLobby: {...env.DawnLobby, RANKED_RULES: rules}}, {}]});
+  assert.equal(B.phase(), "fault"); assert.match(B.fault(), /by other rules/); assert.equal(B.state(), null); A.dispose(); B.dispose();
+  }
 });
 
 test("the judge in words: nobody is told of a line that is only slow, both of one that is timed", () => {
