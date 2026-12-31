@@ -970,7 +970,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/abdecl.test.js:277, test/arenaability.test.js:76, test/arenaability.test.js:378, test/arenaability.test.js:385, test/asinstant.test.js:13, test/asinstant.test.js:161, test/asinstant.test.js:227, test/asinstant.test.js:314, test/blaze.test.js:211, test/blaze.test.js:232, test/fealty.test.js:81, test/gate.test.js:136, test/handability.test.js:82, test/iceeternal.test.js:235, test/judge.test.js:841, test/judge.test.js:854, test/keycensus.test.js:274, test/markfirst.test.js:55, test/mirror.test.js:176, test/mirror.test.js:179, test/parser.test.js:1878, test/parser.test.js:1898, test/playatspeed.test.js:186, test/routeap.test.js:54, test/runechants.test.js:170, test/split.test.js:196, test/split.test.js:382, test/stir.test.js:204
 
 **CR 4.4.3c** — engine/actions.js:362, engine/effects.js:3892, engine/effects.js:10478, engine/effects.js:10714, engine/effects.js:11300, engine/effects.js:12588, engine/judge.js:1037, engine/judge.js:1230, engine/judge.js:4880, engine/judge.js:6602, engine/judge.js:6838, engine/parser.js:1537, engine/parser.js:8796, engine/sides.js:89, engine/sparring.js:1787, engine/view.js:278, engine/wire.js:375, engine/wire.js:377  
-*drills:* test/actions.test.js:237, test/chi.test.js:108, test/counters.test.js:376, test/cr-census.test.js:69, test/judge.test.js:1113, test/known.test.js:104, test/pitchorder.test.js:2, test/pitchorder.test.js:74, test/pitchorder.test.js:119, test/turnwatch.test.js:34, test/ui-mat.test.js:184, test/ui-table.test.js:322, test/view.test.js:400
+*drills:* test/actions.test.js:237, test/chi.test.js:108, test/counters.test.js:376, test/cr-census.test.js:69, test/judge.test.js:1113, test/known.test.js:104, test/pitchorder.test.js:2, test/pitchorder.test.js:74, test/pitchorder.test.js:119, test/turnwatch.test.js:34, test/ui-mat.test.js:184, test/ui-table.test.js:337, test/view.test.js:400
 
 **CR 7.3.2** — engine/actions.js:17, engine/actions.js:140, engine/advisor.js:116, engine/clock.js:134, engine/judge.js:47, engine/judge.js:1126, engine/judge.js:1496, engine/judge.js:3958, engine/judge.js:4188, engine/judge.js:6435, engine/judge.js:6451, engine/lobby.js:31, engine/net.js:43, engine/priority.js:234, engine/priority.js:279, engine/sparring.js:567, engine/sparring.js:1793, engine/sparring.js:2328, engine/types.js:295  
 *drills:* test/actions.test.js:109, test/advisor.test.js:137, test/defreaction.test.js:135, test/judge.test.js:697, test/lobby.test.js:4, test/net.test.js:197, test/priority.test.js:115, test/priority.test.js:156, test/serverforfeit.test.js:83
@@ -1201,7 +1201,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/figment.test.js:4, test/figment.test.js:119
 
 **CR 9.3.1** — engine/effects.js:3579  
-*drills:* test/approx.test.js:2425, test/cr5.test.js:118, test/stilettos.test.js:469, test/ui-table.test.js:630
+*drills:* test/approx.test.js:2425, test/cr5.test.js:118, test/stilettos.test.js:469, test/ui-table.test.js:645
 
 **CR 1.12.1a** — engine/effects.js:10346, engine/judge.js:5009  
 *drills:* test/iceeternal.test.js:112, test/lyath.test.js:69, test/walkinmyshoes.test.js:98
