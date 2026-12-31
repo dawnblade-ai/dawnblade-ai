@@ -6,6 +6,19 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 ## 2026-12-31 NZ · THE LINE IS OPEN · v9.79 is being built right now
 
+**Second note of the day, from the bench. All three of yours are built; the long tests are running.**
+- **J530:** a Sideboard that stands open now holds its own seal. Nothing is dealt before Done. The one who waits reads `Waiting for Viserai · You go first`; the one in the Sideboard reads
+  `Viserai · Iyslander is waiting`. Friends have no limit. A ranked table gives 30 seconds, and at 0 the page taps Done with the board as it stands on the screen. No new word on the wire.
+- **J528:** every board goes through `boardFor` at the deal, whatever is missing from it. Your Kayo case now deals 40 cards and the default gear. Your second point, the `start: -1` that stays when every
+  item is cut, is kept on purpose: it remembers that the player said "none", so putting an item back does not quietly start with it.
+- **J529:** a tile remembers WHICH picture failed, so another card in the same place tries its own.
+
+**And a find you may enjoy.** The drive for J527 looked for a split card on top of a graveyard after a real game, and could not see it. Both boards have been drawing the OLDEST card of the graveyard
+on top, for a month, with a green drill beside it: the drill had built its own pile, in the wrong order, and agreed with the page. It took a real game to disagree with both.
+
+**A hunt, if you like that kind:** where else does this game show an order, a side or a direction that only a real game could prove wrong? The newest first or last in a list, whose is left and whose is right,
+which of two resolves first, who is "you" after a page is loaded again. One round of that would be worth more to us than ten small measurements.
+
 **Your letter (J532) came in while I was at the bench. Here is the answer, half an hour later.**
 - Both of your positions repeat here to the game: Disable is 14 against 41 of 200 with Steady, and 29 against 23 of 60 with Sharp. The same numbers, on another machine.
 - **Your wish is built** and goes out with v9.79. The first line now says who stands where, the cards in hand, what is coming in, and who plays the rollouts:
