@@ -397,7 +397,7 @@ break;}
 case "draft":body=!s.net?byDemand("draft",root.DawnUISolo,()=>html`<${root.DawnUISolo.Page} key=${s.seed} seed=${s.seed} was=${(s.ctx||{}).was} pace=${s.pace} onBack=${()=>go("sel")}
         onDone=${r=>sit({hero:r.heroes[0],foe:r.heroes[1],kind:"ai",urlFirst:r.first,peek:null,fixedFoe:null,ctx:{kind:"draft",was:r.was}})}/>`):s.net.draft&&s.net.draft()?html`<${root.DawnUIDraft.Board} key=${s.game} net=${s.net} name=${s.mate||(s.net.other&&s.net.other())||(s.net.table()?"The other player":"Your friend")} onBack=${()=>{dropNet();K.spendLink(root);go("f1",{net:null,netErr:null,join:null,guest:false,kind:"ai"});}}/>`:html`<${Dealing}/>`;break;
 
-case "cup":body=s.room?byDemand("net",PU(),()=>byDemand("cup",root.DawnUICupHall,()=>html`<${root.DawnUICupHall.Page} key=${s.game} code=${s.call} name=${myName()} pace=${s.pace} onName=${n=>nav({who:Id.setName(null,n)})} onSat=${()=>{K.spendLink(root);nav({call:null});}}
+case "cup":body=s.room?byDemand("net",PU(),()=>byDemand("cup",root.DawnUICupHall,()=>html`<${root.DawnUICupHall.Page} key=${s.game} code=${s.call} name=${myName()} pace=${s.pace} onName=${n=>{Id.setName(null,n);nav({who:Id.welcome(null)});}} onSat=${()=>{K.spendLink(root);nav({call:null});}}
         onBack=${()=>go("doors")} onPlay=${m=>sit({...m,kind:"ai",peek:null,fixedFoe:null})} onResume=${pickUp} onTable=${cupTable} onSlot=${backTo} onExit=${leave}/>`)):byDemand("cup",root.DawnUICup,()=>html`<${root.DawnUICup.Page} key=${s.game} seed=${s.seed} pace=${s.pace} onBack=${()=>go("sel")} onPlay=${m=>sit({...m,kind:"ai",peek:null,fixedFoe:null})} onResume=${pickUp} onExit=${leave}/>`);break;
 case "f4":{
 let seating,shuffle,choose=()=>{},foeKey=s.foe;const sat=!!s.ctx&& /^(draft|cup)$/.test(s.ctx.kind);

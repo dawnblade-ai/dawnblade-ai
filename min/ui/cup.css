@@ -96,6 +96,10 @@
 .stage.fl .cu-top{height:48px;padding-top:2px}
 .stage.fl .cu-p b{font-size:16px;line-height:16px}
 .stage.fl .cu-p small{line-height:13px}
+
+.stage.fl .cu-8 .cu-p:first-child{justify-content:flex-start;padding-top:3px}
+.stage.fl .cu-8 .cu-p:nth-child(2){justify-content:flex-end;padding-bottom:3px}
+.stage.fl .cu-8 .cu-eye{width:24px;height:24px;margin-top:-12px;padding:5px}
 }
 @media (max-width:340px){.stage.fl .cu-map{gap:12px}.stage.fl .cu-p{padding:0 4px 0 7px}.stage.fl .cu-nm{font-size:14px;letter-spacing:.02em}}
 @media (min-width:900px) and (min-height:560px){
