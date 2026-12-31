@@ -78,7 +78,7 @@ test("witness P12b: abilities are credited to their card, and only their own go 
    ability"), so before P12b Knucklehead's "your base {i} is the number rolled" read NEVER FIRED while it resolved every
    activation. Sabotaged (the " — ability" fold removed): Knucklehead's ops read empty. */
 test("witness P12b: an equipment ability's ops are credited to the equipment", () => {
-  const r = W.census({a: ["kayo"], b: ["fai"], seeds: 1});
+  const r = W.census({a: ["kayo"], b: ["bravo"], seeds: 1});
   const k = r.C["Knucklehead"];
   assert.ok(k && k.activated > 0, "Sharp's Kayo activates Knucklehead");
   assert.ok((k.ops.intRoll || 0) > 0, "its roll is credited to Knucklehead: " + JSON.stringify(k.ops));
