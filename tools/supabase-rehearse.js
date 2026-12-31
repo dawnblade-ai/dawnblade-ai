@@ -440,6 +440,7 @@ async function ladderPhase(label, base, stub, log){
   R(hostMe.ok === true, "ladder: a player to call with (named through `me`)");
   const calls0 = stub.stats.ladders || 0;
   await LC.ladderOverHttp(cfg, [hostTok], R);
+  await LC.cupOverHttp(cfg, R);   /* a tournament's room (v9.88) */
   {
     const guestTok = keyed("sub-seek-guest"); await post({op: "me", identity: {token: guestTok}});
     const seeks0 = stub.stats.seeks || 0;
