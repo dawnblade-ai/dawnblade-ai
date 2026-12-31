@@ -16030,3 +16030,7 @@ A set's printings are read as a map (`prs`: the last one of a set wins, the firs
 mapping both through `mapDbCard` and comparing everything, never by reading the rule again.
 A stylesheet can wait without moving: `media="print"` with an onload that turns it to the screen keeps its place in the cascade, where a tag moved to the end of the page wins ties it used to lose. A deferred script does NOT wait for such a
 sheet, so whoever opens the screens has to (`ui/app.js` `arrived`).
+
+**Two drives that failed "sometimes" (the same day).** `ui-sound-drive` compared the loudest of twenty varied sounds with the loudest of twenty plain ones, and the noise inside a sound is a new random strip on every page: the two differed by a fifth for no reason, and the 15% it allowed hid what
+it was there to catch (sounds varied LOUDER passed). One seeded strip and the middle of the twenty: the same numbers on every run, and the sabotage is red. `ui-desktop-drive` waited for the button to stand still and measured the names beside it. **How to apply:** a measure with chance in it gets a
+seed before it gets a tolerance; a wait names every box that is measured after it. And a drive refreshes `min/` from `ui/`: after a sabotage in `ui/`, run `node tools/strip.js` once more.
