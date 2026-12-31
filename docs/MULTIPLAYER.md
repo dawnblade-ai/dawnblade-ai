@@ -293,7 +293,7 @@ at once and your table comes off the list.
 
 **B7c as built (v9.58, 2026-12-28): a ranked game counts before its first card.** `engine/parley.js` (the rule), `server/referee.js` `opSit` / `opSay`, `ui/parley.js` (the phone's half), `ui/nettable.js`,
 `ui/line.js`, `ui/settle.js`. Drills: `test/leanparley.test.js` (the server), `test/leanline.test.js` "before the deal", `tools/ui-ends-drive.js --only ranked` (every way to walk out), `tools/ui-ranked-drive.js
---part 3` (a page loaded again, and more than a minute away). Ranked is still not open to the public.
+--part 3` (a page loaded again, and more than a minute away). **"Not open to the public" means UNANNOUNCED** (read on the live page, 2026-12-31): the Ranked door stands on the Multiplayer page and works for whoever taps it (`SERVER_TABLE.on` in `data/site.js`).
 - **When it counts (CEO, and it overrules "from the first ban on" above):** from the moment BOTH phones have sat down, throw or draft alike. A phone sits (`sit`, its key for this one game) once it has heard the
   other one's hello and its page stands before its player, so a search that waits behind another game costs nobody anything. "From the first ban" left the coin and the calls free: whoever lost the flip could get up
   and look for a better one.
@@ -567,7 +567,7 @@ two real pages each, `--tell` prints what stood there; `test/ends.test.js`). No 
 - **A ranked player whose opponent left before the deal** stood at the throw for ever. They read "The other player is gone", that nobody gains or loses anything, and may look again.
 - **A third phone at a full table** hears that the table is taken (the host's word on the line, `full`), not that it is not open.
 - **The host learns that the friend left**, and that the same link opens the table again. **A page that calls again** says so, instead of showing the failure between two calls.
-- **A player who is there but does not throw** has no clock before the deal. After 45 s the other one reads "Not answering. You may leave". **Before ranked opens to the public this wants a real limit.**
+- **A player who is there but does not throw** has no clock before the deal. After 45 s the other one reads "Not answering. You may leave". (B7c, v9.58, gave a ranked game its limit there: 30 s a throw, and silence before the first card loses.)
 - **One word for one thing:** *the connection dropped* (never "the link", which is what a friend taps), *left* (they said so), *away* (their phone is silent, the game is kept), *gone* (ranked, before the deal).
 
 ### How a table ends
