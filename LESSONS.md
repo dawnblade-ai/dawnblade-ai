@@ -15983,3 +15983,14 @@ phone's story and must wait as long as an honest sleeper could need.
 - **A card scan wears a black border:** a box wider than the art must cut inside it (`background-size` by width), and "tall enough" was never the whole question (J461 reopened as J498).
 - **One press of Escape is one layer**, and a held key is one press (`e.repeat`).
 - `tools/ui-desktop-drive.js`: a viewport without `"desktop"` as its third entry is a TOUCH page, so no hover happens in it.
+
+## A board off a wire is made legal where it is dealt (v9.77)
+
+Found while designing J473, not by a report. `boardFor` made a sideboard legal on the phone that chose it, before it was sealed. Nothing asked
+again: `normBoard` checks a board's spelling, the seal only that it did not change, and `buildMatch` dealt whatever it was handed, on both phones,
+in their replay and on the server. A changed page could wear every piece its deck prints, or cut its deck to nothing, and the record replayed clean
+because every copy dealt the same illegal board. Now `buildMatch` runs `boardFor` on every board with a `gearIdx`, so all of them deal the same legal
+one. The lesson: a check on the sender's side of a wire is a courtesy; the rule belongs in the one line everybody deals through.
+
+J507 and J522: the first fix asked "has the TURN passed?", but End turn first asks the foe for its pass, and the foe was the one waiting on the tip.
+Ask who holds the move (`s.holder()`), never whose turn it is, when the question is who is waiting for whom.

@@ -403,7 +403,8 @@ test("WIRE_V moves when the payload shape moves, and only then", () => {
   /* 63 -> 64 AT v9.24: the game gains `lastLight` and `over` a `light` (the clock); game keys are outside the digest, so it does not move. */
   /* 64 -> 65 AT v9.25: a lean HELLO gains `have` and `hh`, and the frame `need` (B2) — frames around the payload, so the digest does not move. */
   /* 65 -> 66 AT v9.28: a lean commit's `s` and `d`, its hash over the clock too, and the frame `head` (B3) — frames around the payload, the digest holds. */
-  assert.equal(W.WIRE_V, 67,
+  /* 67 -> 68 AT v9.77: the builds drop `read` and `hasBoost` (57 -> 58's kind) — no zone or side field, the digest holds. */
+  assert.equal(W.WIRE_V, 68,
     "WIRE_V moved — if the payload shape moved with it, update the digest below " +
     "in the same edit and say what changed in the header");
   assert.equal(h, 2580763399,

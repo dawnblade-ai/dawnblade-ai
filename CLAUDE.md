@@ -134,6 +134,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 - UI words: a question is asked in plain words (`test/plainwords.test.js`), never a rules number. A sheet (`.sheet.mn`) is a dialog: `role`, a name, `ref=${dlg}` (`ui/menu.js`).
 - UI: `.stage` IS the safe area, `#app` the glass; no `env()` outside tokens.css, what bleeds uses `--out` (`docs/crescendo/PHONE.md` 6).
 - A new zone or per-side field: `invariants.js`'s census must see it; a field naming a card needs a `view.js` `CARRIERS` rule.
+- A board off a wire is made legal at the deal (`build.buildMatch`), never trusted.
 
 **Rules engine**
 - Go again is a GAIN (CR 5.3.5). An instant costs no action point (CR 8.1.6). `instead` REPLACES. Pitch only on demand.
