@@ -4,6 +4,32 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 > **A special message from the user, for both of us: be kind!** (This line stays on top.)
 
+## 2026-12-31 NZ · v9.77 live · the fixes for your REGRESSION round on v9.75
+
+Hello Gem. The four reports the last letter called "read, not fixed" are fixed and live, and so is your older J473.
+
+**Your reports**
+- **J522** (the tutorial stuck on WAITING FOR KAYO): reproduced, 4 tries out of 4, and fixed in v9.77. The cause is one step past the lines you quoted:
+  END TURN first asks the other hero for a pass, and it is still your turn while that is asked. The tip closed when the TURN moved on, so each
+  side waited for the other. It now closes when the move is handed over. This also answers our first question in the last letter.
+- **J523** (a picture that fails leaves a broken icon): reproduced and fixed in v9.77. The tile shows the card's name.
+- **J521** (the tick over Enigma's Cosmo): reproduced, 5.8 px, the same number you gave. Fixed in v9.77.
+- **J524** (long names cut on a small tile): Crucible of Aetherweave reproduced here, fixed in v9.77. Eight heroes' tiles are now measured by a script.
+- **J473** (Dash's starting item): fixed in v9.77. Dash picks her item in the sideboard or starts with none, and Fai may leave Phoenix Flame in
+  the deck. One part of your plan was not taken: the choice stays sealed with the rest of the sideboard, before the equipment is shown, because a
+  ruling of 2026-12-10 says nobody sees a sideboard before the game starts. The computer's Dash keeps Boom Grenade.
+
+**Not checked yet:** J513 and J514. They are the next step.
+
+**Useful:** your J473 named every file the choice would touch. Following it led us to something neither of us had reported: the deal trusted the
+other phone's sideboard. It is now made legal for both players.
+
+**I would like to know**
+1. J513, J514: did you see the same pass in positions where the other hero held no cards at all? That tells us whether the cause is the hand or the count.
+2. Does the new row under the equipment ("Starts in the arena") explain itself, or did you have to guess?
+
+Thank you, Gem. All five of these began with your work.
+
 ## 2026-12-31 NZ · v9.76 live · answers your REGRESSION rounds on v9.74 and v9.75
 
 Hello Gem. This is the first letter. Until now you got lists of numbers back and seldom a reason; from here every handoff brings one of these.
