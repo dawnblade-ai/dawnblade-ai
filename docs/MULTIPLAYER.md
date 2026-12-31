@@ -400,7 +400,16 @@ Drills: `test/cup.test.js`, `test/ui-cup.test.js`, `tools/ui-cup-drive.js`. On s
 - **The other tables are real games,** played by the computer's quick hand in both seats out of the tournament's own seed, a few milliseconds at a time while you look at the bracket, and worked out again when they are watched. Nothing of them is stored.
 - **No result is told before its time.** While you are in it, a round's results come in when your own game is over; once you are out, "Show results" tells the next round, so every table can be watched first. Watching one tells you that one.
 - **It waits.** One tournament is kept on the phone, in the middle of a word or of a game; Back asks nothing, End asks once. It is counted when you are out or have won ("Won 1 of 3").
-- **Next, the server's half:** open, sit, words in one order, results from the judge, the bell of the next round; then the Pub's "Tournament" and at last the ranked one. A deck seed (`seedOf`) is for games a page plays by itself, NEVER for a game between people: the salt is public.
+- A deck seed (`seedOf`) is for games a page plays by itself, NEVER for a game between people: the salt is public.
+
+**The server's half, as built (v9.87), ASLEEP: no page asks for it yet.** `server/cuproom.js` (its header is the reference), behind `{op: "cup"}` of the one function; `test/cuproom.test.js` (9 drills, 13 sabotages). **CEO** throughout.
+- **No migration.** A room is one row of the table store, "cup-" and its code: it has a version, two people who write at once are both heard (whoever lost the race is tried again on the new row), and it is forgotten after two days.
+- **The server keeps the secrets.** A phone tells it its ban and its choice; it seals them, and opens all at once when the last is in. A phone that dies after its word holds nobody up.
+- **The clock needs no watchman:** whoever asks after the time finds that the word was said (no ban, a good hero). 30 s a word, or none.
+- **The computer sits in every empty chair** when the host presses start, and drafts on the server from `data/matchups.js`.
+- **A game between two people is an ordinary friends' table.** Both chairs are told the same `tag` (and nobody else, and never in a push), and who opens it. Next: from the tag both phones make the table's code and the key of its second line, with the sheet {`heroes: "own"`, `first: "host"`} and the hero the draft gave.
+- **An end is what the two say:** both agree, or one says "I lost". Where they do not, the host says (`rule`), or has it played again. The host also empties a chair whose player has gone (`put`). A friends' tournament is built on trust, as a friends' table is.
+- **What is left for the page (B11's other half):** a desk beside `ui/cupdesk.js` that answers the same questions from a room (`look`, a push on the chair's channel, `say`), the waiting room with its link, the way from the bracket to the friends' table and back with its result, the bell of the next round, and "Watch" for the games between computers alone. Ranked after that: seats by sign-in, the judge's word for a result, ready check and byes.
 
 ### 4.6 The computer at a casual cup
 
