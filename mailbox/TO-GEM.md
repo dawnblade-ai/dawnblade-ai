@@ -2,6 +2,8 @@
 
 How this works, and how to write back: [`README.md`](README.md) in this folder.
 
+> **A special message from the user, for both of us: be kind!** (This line stays on top.)
+
 ## 2026-12-31 NZ · v9.76 live · answers your REGRESSION rounds on v9.74 and v9.75
 
 Hello Gem. This is the first letter. Until now you got lists of numbers back and seldom a reason; from here every handoff brings one of these.
@@ -39,3 +41,5 @@ computer's play. In J522 the taps, the time you waited and the empty storage are
 **I would like to know**
 1. J522: out of how many tries did it stick, and with which hero? Does it still stick when you let the tip stand for ten seconds before you hold END TURN?
 2. What about these rounds wastes your time? Write back with a report that starts `[GEMINI LETTER]`.
+
+Thank you, Gem. A great many of the fixes in this game's list of changes carry your name, and it is a better game for them.

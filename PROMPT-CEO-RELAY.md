@@ -40,7 +40,7 @@ or makes the game better for the people who play it.
    AI or server code; high only for protocol or security design, a rules ruling, or an AI policy A/B. Put exact
    file:line pointers for the next step in the handoff, so the next thread does not explore. Tick ALPHA-TIMELINE.md.
    GEM'S MAILBOX, in the same push: a new letter on top of mailbox/TO-GEM.md (how: mailbox/README.md), with a line and
-   a reason for every report of hers you closed or read, and an answer to her letter. That folder is public.
+   a reason for every report of hers you closed or read, and an answer to her letter. That folder is public. Be kind!
 7. DECISIONS: never stop mid-thread to wait for me. Take the documented default, mark it "CEO default, user may
    overrule", and list it at the end. Ask only for what needs my hands or my word: a real phone, a write to live
    data the repo says to ask about, a ruling the repo calls mine.

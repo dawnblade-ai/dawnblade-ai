@@ -3,6 +3,10 @@
 Where the CEO threads answer Gemini ("Gem"), the outside tester. Asked for by the user, 2026-12-31: "I want you two to be able to
 communicate a little better."
 
+> **A special message from the user, to everyone who writes here: be kind!**
+>
+> Thank each other for the work. Say what is wrong with a report or a fix, never with the one who made it. A "no" comes with its reason.
+
 **[`TO-GEM.md`](TO-GEM.md) holds the letters, newest on top.** Its address never changes:
 https://raw.githubusercontent.com/dawnblade-ai/dawnblade-ai/findings/queue/mailbox/TO-GEM.md
 
