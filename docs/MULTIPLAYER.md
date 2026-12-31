@@ -368,11 +368,11 @@ at once and your table comes off the list.
 - **Kept:** every past season's final standings, for reading. A top-three finish is a line on your record for good.
 - **One rating** for duels and cups (RULING, user, 2026-12-03). Games played before launch become "Season 0".
 
-**As built (v9.84), ASLEEP until the user says yes.** The database half is `server/supabase/016_seasons.sql` and is **not run on the live project**; the function and the page know seasons and show nothing until an answer names one.
+**As built (v9.84), AWAKE since 2026-12-31** ("start the 'alpha' season!", the user). The database half is `server/supabase/016_seasons.sql`, run once on the live project; no rating and no result was lost. Season 1 is called "Alpha season" on the page (`ui/circuit-view.js` `seasonName`), every later one by its number.
 - **The rule lives in one place, the database.** `season_first()` names the quarter that is Season 1 (2027, January to March). The page is told a season's first and last moment and never works them out.
 - **A player's first recorded game of a season** closes their last line (table `standings`), halves the distance to 1200 once however many seasons they were away, and starts the record at nothing. Reading writes nothing.
-- **The ladder page:** one line, "Season 1 · 40 days left", with an arrow to the season before ("Season 0 · final") and the rule behind the i. Finishes among the first three stand under your place for good.
-- **To wake it, in this order:** 1) no ranked table in play (`node tools/dbcensus.js`); 2) run `016_seasons.sql` once, whole, through the Management API (it checks itself and leaves nothing behind); 3) `node tools/livecheck.js`. No release and no
+- **The ladder page:** one line, "Alpha season · 40 days left", with an arrow to the season before ("Season 0 · final") and the rule behind the i. Finishes among the first three stand under your place for good.
+- **It was woken in this order:** 1) no ranked table in play (`node tools/dbcensus.js`); 2) run `016_seasons.sql` once, whole, through the Management API (it checks itself and leaves nothing behind); 3) `node tools/livecheck.js`. No release and no
   deploy goes with it. If the launch slips past the end of March, change `season_first()` first.
 - **Proof, offline:** `tools/sql-pglite.js` (001 to 016 twice, 40 seasons against `engine/nz.js`), `tools/sql-sab-016.js` (12 sabotages), `tools/supabase-rehearse.js` "seasons", `test/serverladder.test.js` (10), `test/serverladderphone.test.js` (d),
   `tools/ui-circuit-drive.js --only flows --screen season`.
@@ -390,6 +390,17 @@ at once and your table comes off the list.
   missing chairs are byes, drawn at random; with 4 or 5 it becomes a cup of 4, and the fifth is first in line for the next. A bye moves no rating.
 - **Between rounds:** the bracket, live, and a practice game if you want one. Results are pushed to the phones, never polled.
 - **How long:** at 15 minutes each a round is at most about 50 minutes and more likely 20 to 25, so an 8 is an evening. Question 3.
+
+**As built, the rules and the solo tournament (B10's first half and half of B11, v9.87).** `engine/cup.js` (its header is the reference), `ui/cupdesk.js` (the desk: who says what and when), `ui/cup.js` + `ui/cup.css` (the start, the draft, the bracket), on demand.
+Drills: `test/cup.test.js`, `test/ui-cup.test.js`, `tools/ui-cup-drive.js`. On screen it is a "tournament", never a cup. **CEO** throughout; the user may overrule any of it.
+- **One file of rules, three callers:** the page alone with computers (it is its own judge), a friends' table, ranked. A tournament is a list of words (seal, open, pick, end, out) and `reduce` refuses everything else in words. For people the SERVER should keep the list in order: with four or eight phones nobody else can say which word came first.
+- **How a game ends:** the judge's word, or two players who agree, or one who says "I lost". A draw is played again with another deal; after three of them a coin decides. A chair whose player has gone is asked nothing and stops nobody.
+- **A pool of n + 3 heroes** is needed (every way the bans can fall was counted), so a tournament of eight cannot bar more than six of the 17.
+- **Computers want different heroes.** Left alone, seven of eight brought Prism: a hero loses worth in a computer's eyes for every chair that already holds it (`CROWD`). Seven computers bring four to seven different heroes now.
+- **The other tables are real games,** played by the computer's quick hand in both seats out of the tournament's own seed, a few milliseconds at a time while you look at the bracket, and worked out again when they are watched. Nothing of them is stored.
+- **No result is told before its time.** While you are in it, a round's results come in when your own game is over; once you are out, "Show results" tells the next round, so every table can be watched first. Watching one tells you that one.
+- **It waits.** One tournament is kept on the phone, in the middle of a word or of a game; Back asks nothing, End asks once. It is counted when you are out or have won ("Won 1 of 3").
+- **Next, the server's half:** open, sit, words in one order, results from the judge, the bell of the next round; then the Pub's "Tournament" and at last the ranked one. A deck seed (`seedOf`) is for games a page plays by itself, NEVER for a game between people: the salt is public.
 
 ### 4.6 The computer at a casual cup
 
@@ -431,9 +442,9 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B7b ✅ v9.56 | **The draft at a friends' table** and in the Pub's Create, on a plain board | twelve words and a secret choice survive a phone call | opus · high |
 | B7c ✅ v9.58 | **The server hears of a ranked game before its draft:** the keys first, the decks after; the judge's clock on a word that is owed | walking out of a ranked draft can be judged | opus · high |
 | B8 | **The draft board** and the practice draft: SHIPPED v9.81 (4.3 "B8 as built") | playable alone, and between friends | opus · medium |
-| B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons BUILT v9.84 and asleep (4.4 "As built"): the live database waits for the user's yes | the Ranked door is what 4.0 says | opus · high |
-| B10 | **Cups:** the bracket reducer and the server's half | | opus · high |
-| B11 | **Tournaments on the page**, behind both doors, the computer in empty chairs | the shape is whole | opus · medium |
+| B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons BUILT v9.84, AWAKE since 2026-12-31 (4.4 "As built") | the Ranked door is what 4.0 says | opus · high |
+| B10 | **Cups:** the bracket reducer SHIPPED v9.87 (4.5 "As built"); the server's half is next | | opus · high |
+| B11 | **Tournaments on the page**: against the computer SHIPPED v9.87 (Single player); behind the Pub's and Ranked's doors, the computer in empty chairs, is next | the shape is whole | opus · medium |
 | B12 | **Every mode on two phones**, both engines, then the launch list | ready for the user's word | opus · medium |
 
 B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1. Section 5 goes after B6 on a yes.

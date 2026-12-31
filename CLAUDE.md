@@ -119,7 +119,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `sparring.js` · `advisor.js` | the AI (`act`, `explain`) · the first Coach's call (`advise`) |
 | `clock.js` | the rules of time, pure (`ui/rope.js` measures and draws; `late` = what is refused): a DECISION owns the rope; LAST LIGHT |
 | `invariants.js` · `report.js` | state judge (`check`, on every change) · JUDGE!! reports |
-| `house.js` · `draft.js` · `back.js` · `pub.js` · `nz.js` | a table's rules, one strict sheet · the hero draft, pure · a move taken back, as an entry in the log · the list of open tables, the knock · THE CALENDAR: New Zealand time for every day, night and season (RULING, user, 2026-12-27; never `getUTCDate`) |
+| `house.js` · `draft.js` · `cup.js` · `back.js` · `pub.js` · `nz.js` | a table's rules, one strict sheet · the hero draft, pure · a tournament of 4 or 8, pure · a move taken back, as an entry in the log · the list of open tables, the knock · THE CALENDAR: New Zealand time for every day, night and season (RULING, user, 2026-12-27; never `getUTCDate`) |
 | `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `parley.js` `court.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / signatures: the game, a ranked lobby / the judge's clock (server) / serialization / judge's third device |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |
 

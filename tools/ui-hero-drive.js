@@ -138,6 +138,11 @@ async function run(pw, browser, engine, vp, opt){
       const r = await Q.evaluate(() => { const e = document.querySelector('[data-b="mat-opp-hero"]'), s = DawnUIApp.session(); return { tap: !!e && e.hasAttribute("data-tap"), foe: s && s.heroKeys[1], has: DawnUIHero.has("dummy") }; });
       ask(r.tap && !!r.foe && !r.has, "?foe=dummy did not seat a hero with a tappable cell: " + JSON.stringify(r));
       await dm.context.close(); }
+    /* J557: a hero printed on two sides shows both, side by side, the one that is up now ringed; both can be read */
+    await P.evaluate(() => DawnUIHero.show("viseraibw", null, "Viserai, Usurper")); await P.waitForTimeout(200);
+    { const t = await P.evaluate(() => { const b = document.querySelector('[data-b="hs-body"]'), r = b.getBoundingClientRect(); return { fits: b.scrollWidth <= b.clientWidth, cards: [...document.querySelectorAll(".hs-hc")].map(e => { const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: Math.round(q.top), off: e.classList.contains("off"), inside: q.left >= r.left && q.right <= r.right }; }), says: document.querySelectorAll(".hs-ab").length }; });
+      ask(t.cards.length === 2 && t.cards.every(c => c.inside) && t.cards[0].t === t.cards[1].t && t.cards[0].r < t.cards[1].l && t.cards[0].off && !t.cards[1].off && t.says === 2 && t.fits, "the two sides: " + JSON.stringify(t));
+      await tap('[data-b="hs-back"]'); ask(/usurper/i.test(await P.locator(".hs-rtx h3").innerText().catch(() => "")), "the other side is not read"); await tap('[data-b="hs-reader"]'); await P.keyboard.press("Escape"); }
     ask(errors.length === 0, "page errors: " + errors.slice(0, 3).join(" ; "));
   } catch(e){ bad.push("drive threw: " + String(e && e.stack || e).split("\n").slice(0, 3).join(" | ")); }
   await context.close();

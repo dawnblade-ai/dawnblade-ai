@@ -1,3 +1,11 @@
+## v9.87 — The tournament
+
+- **Tournament: 4 or 8 players, against the computer** (Single player, the tile among the heroes). Everybody bans one hero in secret, everybody drafts three in one group (any number of players may hold a hero), everybody chooses one in secret, and the whole bracket is shown at once. Then it is one game a round until somebody has won.
+  Every other table is a real game too: tap it and watch it, before you know how it ends. A tournament waits for you: put the phone away in the middle of the draft or of a game and go on later. (B10 and half of B11, `docs/MULTIPLAYER.md` 4.5 "As built".)
+- **The Alpha season has begun.** The user said yes on 2026-12-31: the first ranked season runs until the end of March, New Zealand time, and the ladder counts its days. Ranked itself is still closed.
+- **A hero who turns over is drawn turned over** (J557, a player on an iPhone). Viserai, Between Worlds turned into the Usurper in the rules, and the picture stayed. Now the table goes dark, the card turns, and the portrait, your board and the hero sheet follow. The sheet shows both sides of him, the one that is up in gold, with each side's words.
+- **Games you watch go by the heroes' names.** A game a friend sent, and every other table of a tournament, said "You" to somebody who was not playing.
+
 ## v9.86 — Room for the attack
 
 - **Your cards in play fill the row by your hand first** (J552, a player on an iPhone, with a picture). The row by the middle line came first, so a big attack lay over your auras while the row below stood empty, and your auras hid the attack's power. The other side does the same toward its own edge.

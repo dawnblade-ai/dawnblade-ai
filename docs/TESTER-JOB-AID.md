@@ -124,6 +124,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 115 | (v9.79) With a friend: tap **Deck** on the versus screen while the two of you are throwing, and stay in the Sideboard until the seats are called. Cut a card, then tap **Done**. | Your friend's screen says "Waiting for" and your hero's name. The game starts only after your Done, and your deck is one card smaller. | v9.79 |
 | 116 | (v9.80) Open the game in a **private tab** on mobile data, not Wi-Fi, and tap **Tutorial** the moment the title shows. | It may say "Shuffling up the decks…" for a moment. Then the game opens by itself, with all its colors at once. | v9.80 |
 | 117 | (v9.81) **Single player**, then **Draft**. Draft a whole evening against the computer with the sound on: two bans, three heroes, then who you play. Do it twice. | You always see whose turn it is and where a hero went without reading. The computer takes a moment to think, never so long that you want to tap. It bans other heroes the second time. After a game, **New draft** starts another. | v9.81 |
+| 118 | (v9.87) **Single player**, then the **Tournament** tile among the heroes. Play one of 4 from the first ban to the end, with the sound on. Before your first game tap another table and watch a little of it. Put the phone away in the middle once. | You always know what is asked of you, and never by reading twice. The bracket tells you at one glance whom you play. When you come back, it goes on where you left it. Tell us: would you play one of 8? | v9.87 |
+| 119 | (v9.87) Play **Viserai, Between Worlds** and make three Runechants in one turn. Then tap his card on your board. | The table goes dark and he turns over. His portrait and his card are the Usurper's now, and his page shows both sides, the one that is up in gold. | v9.87 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -131,6 +133,9 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The tournament's own rules (v9.87)** — a draw is played again, and after three draws a coin decides; the results of the other tables wait until your own game is over; the other players are called after places of Rathe (Aria, Volcor, Metrix ...); it
+  counts as an ordinary game against the computer in your record, and the start page says how many you have won. CEO defaults, you may overrule any of them.
 
 - **The name over each card in your hand (v9.79)** stays. Gemini named it as the one thing they would take off the table, for a calmer hand. The CEO kept it: the cards there are so small that the name printed on them cannot be read,
   and long names (Rally the Coast Guard) are the ones you need most. Say the word if you would rather have it gone.

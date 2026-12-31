@@ -1,5 +1,5 @@
 -- server/supabase/016_seasons.sql — SEASONS (B9, docs/MULTIPLAYER.md 4.4). Run after 001..015; safe to run twice.
--- NOT RUN ON THE PROJECT. It waits for the user's own yes: it changes what a rating means for every player. Proven on PGlite (tools/sql-pglite.js, twice; tools/sql-sab-016.js).
+-- RUN ON THE PROJECT 2026-12-31, on the user's own yes ("start the 'alpha' season!"). Proven on PGlite (tools/sql-pglite.js, twice; tools/sql-sab-016.js).
 --
 -- THE RULE. A season is a calendar quarter in NEW ZEALAND (RULING, user, 2026-12-27; held against engine/nz.js by tools/sql-pglite.js; the page is TOLD a season's moments and never works them out), read at the
 -- database's own moment, so no phone's clock and no job at midnight has a say. A player's FIRST RECORDED GAME of a season closes their last one: the old line goes to `standings`
