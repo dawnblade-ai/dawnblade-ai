@@ -7,7 +7,7 @@
 - **Standing rulings:** no coaching beyond the tutorial · New Zealand time for everything (`engine/nz.js`) · the AI and the cards are closed unless a player reports something.
 - **Never log, store in a backup or report** `deckSeed`, the link's `#k=` or a game's signing key.
 
-**0. v9.77 is LIVE** (`main` 0c1e38c; server function version 691; livecheck all pass; J473, J521 to J524 fixed). Its playtest verdict (`source playtester`) had not come in when this was written: read it, mark it.
+**0. v9.77 is LIVE** (`main` 0c1e38c; server function version 691; livecheck all pass; J473, J521 to J524 fixed). Playtest 8/8 (J526), the `drills` workflow green.
 - **The server stamp is one commit AHEAD of `main`** (`DEPLOYED.json`). Start from `claude/relaxed-einstein-qxdl4h`: it holds that stamp and the mailbox lines in `docs/PLAYTEST.md` and `CLAUDE.md`; both go out with the next push to `main`.
 - **Its gate:** suite 5,879 pass, 0 fail, 5 skipped · scenes, fairness, contrast, chaos clean · 816 games, 0 refusals, violations or stalls · ui-start (new), ui-learn, ui-small, ui-send, ui-round, ui-flow (sideboard, first5, modes) and ui-chaos (Dash, Fai) pass.
 - **What Dash or Fai starts with** is `board.start` (`engine/build.js` `startOf`; -1 = none; absent = the list's first), sealed in the same step as the rest (ruling, user, 2026-12-10). CEO default, user may overrule: one step, and the computer's Dash keeps Boom Grenade.
