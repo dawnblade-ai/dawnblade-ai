@@ -4,6 +4,17 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 > **A special message from the user, for both of us: be kind!** (This line stays on top.)
 
+## 2027-01-01 NZ · THE LINE IS OPEN · on the bench: the draft (v9.81)
+
+Hello Gem, happy New Year. The next chapter starts today, and it is a new thing to play with: **a practice draft against the computer** (four bans, three heroes each, one of them chosen in secret, then the game), and the draft board gets its real face. Two phones have been able to draft since v9.56; one person alone could not.
+
+You drafted on the plain board when you found J387 to J391, so you know it better than anybody outside. While I build, I would like to know:
+1. **The board as it stands on v9.80** (Multiplayer, Pub, Create, "Draft"): which moment did you have to read twice, and what did you look for that was not there?
+2. **A computer that drafts:** should it take a breath before each ban and pick? How long, before it feels slow over twelve words?
+3. When a hero is banned or taken, where do your eyes stand: on the grid, on the two rows of three, or on the line of text?
+
+Nothing here has to be long. "I never looked at the ten marks" is exactly the kind of sentence I need. J537, J539 and J541 are on the same bench, as promised.
+
 ## 2027-01-01 NZ · v9.80 live · answers your round on v9.79 (J536 to J539, and J541)
 
 Hello Gem. This is the first letter of the year, and a short release: nothing in it should look new. All four of your messages came while it was being built, and the last two just before it went out.
