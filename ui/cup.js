@@ -6,6 +6,8 @@
        Start    four players or eight
        Board    the draft: the chairs in the order they pick, the heroes, and the secret choice
        Tree     THE HOME OF A TOURNAMENT (Gem, J556): the whole bracket, your next game, and a look at every other table
+       Quit     a sheet that asks before something ends
+     The board and the bracket are a table of friends' too (ui/cuphall.js): its desk (ui/cupnet.js) has a clock, says who has sat down where, and has nobody to watch but the computers
      STORE       where the store keeps the one that is running, the end of your last game (ui/tablescreen.js writes it) and how many you won
 
    One tournament at a time, and it waits: Back never asks, because nothing is lost by it. Leaving the page, or losing it, ends nothing.
@@ -39,9 +41,21 @@ function lines(n){
 }
 function Start(p){
   var won = p.won || {};
-  return html`<div class="scr cu cu-start" data-b="cup-start"><div class="frame"><h1>Tournament</h1>
+  return html`<div class="scr cu cu-start" data-b="cup-start"><div class="frame"><h1>${p.title || "Tournament"}</h1>
     <div class="cu-sizes">${C.SIZES.map(function(n){ var t = won[n]; return html`<button key=${n} class="cu-size" data-tap data-b=${"cup-" + n} onClick=${function(){ p.onStart(n); }}><svg viewBox="0 0 150 84" aria-hidden="true"><path d=${lines(n)} fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg><b>${n} players</b>${t && t[0] ? html`<span>Won ${t[1]} of ${t[0]}</span>` : null}</button>`; })}</div>
     <div class="drfoot"><${F().Thumb} onBack=${p.onBack}/></div></div></div>`;
+}
+
+/* the time this step has still, where there is a clock: a line that runs out under the question, and its seconds */
+function Time(p){
+  var d = p.desk, t = useState(0), ms = d.left ? d.left() : null; useEffect(function(){ if(!d.left) return; var i = setInterval(function(){ t[1](function(n){ return n + 1; }); }, 250); return function(){ clearInterval(i); }; }, [d]);
+  if(ms == null) return null; var s = Math.ceil(ms / 1000);
+  return html`<div class=${"cu-time" + (s <= 10 ? " low" : "")} data-b="cup-time" role="timer" aria-label=${s + " seconds left"}><b>${s}</b><i style=${"transform:scaleX(" + Math.min(1, ms / (d.secs() * 1000)).toFixed(3) + ")"}></i></div>`;
+}
+/* a question before something ends */
+function Quit(p){
+  return html`<div class="bellwrap" data-b=${p.b}><div class="scrim full" data-b="scrim" onClick=${p.onNo}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label=${p.title} ref=${(root.DawnUIMenu || {}).dlg}><span class="grab"></span><h2>${p.title}</h2><p>${p.text}</p>
+    <div class="brow">${p.btns.map(function(b, i){ return html`<button class=${"btn" + (i < p.btns.length - 1 ? " sec" : "")} data-tap data-b=${b[0]} onClick=${b[2]}>${b[1]}</button>`; })}</div></div></div>`;
 }
 
 /* ---- the draft ---- */
@@ -70,6 +84,8 @@ function Board(p){
   var pk = useState({at: step, x: []}), sel = pk[0].at === step ? pk[0].x : [], take = st.k === "pick" ? st.take : 1, full = mine && sel.length === take, out = C.banned(s), my = C.holds(s, me), end = /^choice/.test(st.k), eye = d.eyes(), sealed = d.sealed();
   /* A TAP MARKS, and takes its mark back; where two are to be taken, a third mark takes the first one's place */
   var tap = function(h){ cue("select", {gain: .5}); pk[1]({at: step, x: sel.indexOf(h) >= 0 ? sel.filter(function(x){ return x !== h; }) : sel.concat([h]).slice(-take)}); };
+  /* where there is a clock, what lies marked is said when the time is up */
+  useEffect(function(){ if(d.mark) d.mark(full ? st.k === "pick" ? sel : sel[0] : undefined); }, [step, full, sel.join()]);
   var say = function(){ if(full) d.say(st.k === "pick" ? sel : sel[0]); };
   useEffect(function(){
     var q = function(x){ return pg.current && pg.current.querySelector(x); }, e = s.picks[s.picks.length - 1], fresh = was.n != null && s.picks.length === was.n + 1;
@@ -90,7 +106,7 @@ function Board(p){
   var word = !mine ? st.k === "pick" ? d.name(st.seat) + "\u2019s turn" : /-open$/.test(st.k) ? "Everybody has chosen" : "The others choose" : full ? sel[0] === null ? "Ban nobody" : sel.length === 2 ? "Take both" : verb + nameOf(sel[0]) : sel.length ? "One more" : take === 2 ? "Choose two heroes" : "Choose a hero";
   return html`<div class=${"scr dr-page cu cu-" + s.n} ref=${pg} data-b="cup-draft" data-step=${step} data-mine=${mine ? "1" : "0"}><div class="frame">
     <div class="cu-chairs">${seated(s).map(function(i){ return html`<${Chair} key=${i} s=${s} i=${i} me=${me} name=${d.name(i)}/>`; })}</div>
-    <div class=${"dask" + (mine ? " on" : "")}><h1 key=${st.k}>${ask(s, me, d.name)}</h1><p role="status" data-b="cup-said">${said(s, me, d.name)}</p></div>
+    <div class=${"dask" + (mine ? " on" : "") + (d.left ? " timed" : "")}><h1 key=${st.k}>${ask(s, me, d.name)}</h1><p role="status" data-b="cup-said">${p.note || said(s, me, d.name)}</p>${d.left ? html`<${Time} desk=${d}/>` : null}</div>
     <div class="drbody">${end ? html`<div class="dduel"><div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div></div>`
       : html`<div class="dgrid" role="group" aria-label="The heroes">${s.pool.map(tile)}<div class="dnote" style=${"--s5:" + cols(5) + ";--s9:" + cols(9)}>${/^ban/.test(st.k) ? html`<button class=${"dnone" + (none ? " sel" : "")} disabled=${!mine} aria-pressed=${none ? "true" : "false"} data-tap data-b="cup-none" onClick=${function(){ tap(null); }}>Ban nobody</button>`
           : info ? html`<p class="dinfo" data-b="cup-info">${info.type}<b>${info.life == null ? "" : info.life + " life"}</b></p>` : null}</div></div>`}</div>
@@ -102,35 +118,44 @@ function Board(p){
 /* one of a game's two: the hero, whose it is, and whether it goes on */
 function Player(p){
   if(p.seat == null) return html`<i class="cu-p e" aria-hidden="true"></i>`;
-  return html`<span class=${"cu-p" + (p.seat === p.me ? " me" : "") + (p.end ? p.won ? " won" : " out" : "")} style=${art(p.hero)}><small>${p.name}</small><b>${one(p.hero)}</b></span>`;
+  return html`<span class=${"cu-p" + (p.seat === p.me ? " me" : "") + (p.end ? p.won ? " won" : " out" : "")} style=${art(p.hero)}><small>${p.name}${p.here ? html`<i class="cu-here" role="img" aria-label="at the table"></i>` : null}</small><b>${one(p.hero)}</b></span>`;
 }
 function Game(p){
   var g = p.g, d = p.desk, me = d.me, on = g.seats.indexOf(me) >= 0, end = g.how != null, both = g.seats[0] != null && g.seats[1] != null, who = function(i){ return i == null ? "nobody yet" : (i === me ? "You" : d.name(i)) + " with " + nameOf(g.heroes[g.seats.indexOf(i)]); };
-  var body = html`${[0, 1].map(function(j){ return html`<${Player} seat=${g.seats[j]} me=${me} hero=${g.heroes[j]} name=${g.seats[j] == null ? "" : d.name(g.seats[j])} end=${end} won=${g.win === g.seats[j]}/>`; })}`;
+  var body = html`${[0, 1].map(function(j){ return html`<${Player} seat=${g.seats[j]} me=${me} hero=${g.heroes[j]} name=${g.seats[j] == null ? "" : d.name(g.seats[j])} end=${end} won=${g.win === g.seats[j]} here=${!!(p.near && p.near[g.i] && p.near[g.i][j])}/>`; })}`;
   var words = C.roundName(d.n, g.round) + ": " + who(g.seats[0]) + " against " + who(g.seats[1]) + (end ? ". " + (g.win === me ? "You" : d.name(g.win)) + " won" + (g.life ? ", " + g.life[g.seats.indexOf(g.win)] + " life to " + g.life[1 - g.seats.indexOf(g.win)] : "") : "");
-  /* yours is played, or watched again; any other table is watched */
-  var act = !both ? null : on && !end ? p.onPlay : on && !d.record(g.i) ? null : g.how === "walkover" ? null : function(){ p.onWatch(g.i); };
+  /* yours is played, or watched again; any other table is watched. One of two people is theirs alone, and its host may settle it */
+  var rule = both && !on && g.live && p.onRule && d.watches && !d.watches(g.i);
+  var act = !both ? null : on && !end ? p.onPlay : rule ? function(){ p.onRule(g); } : d.watches && !d.watches(g.i) ? null : on && !d.record(g.i) ? null : g.how === "walkover" ? null : function(){ p.onWatch(g.i); };
   var cls = "cu-g" + (on && g.live ? " mine" : "") + (g.live ? " live" : "") + (p.busy === g.i ? " busy" : "");
-  return html`<div class="cu-cell" style=${"--r:" + g.round}>${act ? html`<button class=${cls} data-tap data-b=${"game-" + g.i} aria-label=${words + (on && !end ? ". Play" : ". Watch")} onClick=${act}>${body}${on && !end ? null : html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>` : html`<div class=${cls} data-b=${"game-" + g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
+  return html`<div class="cu-cell" style=${"--r:" + g.round}>${act ? html`<button class=${cls} data-tap data-b=${"game-" + g.i} aria-label=${words + (on && !end ? ". Play" : rule ? ". Settle" : ". Watch")} onClick=${act}>${body}${on && !end || rule ? null : html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>` : html`<div class=${cls} data-b=${"game-" + g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
 }
 function Tree(p){
-  var d = p.desk, s = d.state(), me = d.me, gs = C.bracket(s), R = C.rounds(s.n), champ = C.champion(s), m = d.match(), lost = C.beaten(s, me), due = d.due(), st = C.stepOf(s), bz = useState(null), ask2 = useState(false), no = useState(""), was = useRef(null);
+  var d = p.desk, s = d.state(), me = d.me, gs = C.bracket(s), R = C.rounds(s.n), champ = C.champion(s), m = d.match(), lost = d.solo ? C.beaten(s, me) : null, due = d.due(), sat = !!(m && m.near && m.near[1]), st = C.stepOf(s), bz = useState(null), ask2 = useState(false), no = useState(""), was = useRef(null);
   var live = gs.filter(function(g){ return g.live && g.seats.indexOf(me) < 0; });
   var watch = function(i){ if(bz[0] != null) return; bz[1](i); no[1](""); p.onWatch(i).then(function(ok){ bz[1](null); if(!ok) no[1]("This game cannot be shown any more."); }, function(){ bz[1](null); no[1]("The replay did not arrive. Check your connection, then try again."); }); };
   useEffect(function(){ d.ahead(); }, [st.k + st.round]);
   /* a result that comes in while you look, and the end of it all, are heard */
   var done = gs.filter(function(g){ return g.how != null; }).length;
   useEffect(function(){ if(was.current != null && done > was.current) cue(champ == null ? "thud" : champ === me ? "ko" : "hit3", {gain: champ == null ? .35 : .6}); was.current = done; }, [done]);
-  var head = champ != null ? champ === me ? "You win" : d.name(champ) + " wins" : m ? m.ctx.label : C.roundName(s.n, live.length ? live[0].round : R - 1);
+  /* THE BELL OF THE NEXT ROUND (Gem, J556), where somebody else decides when it begins: your game is ready, or the other player has sat down */
+  var call = d.solo || !m ? "" : m.ctx.i + "/" + m.ctx.n + (sat ? "+" : ""), heard = useRef(call); useEffect(function(){ if(call && call !== heard.current) cue("bell"); heard.current = call; }, [call]);
+  var head = champ != null ? champ === me ? "You win" : d.name(champ) + " wins" : m ? sat ? m.who + " is waiting" : m.ctx.label : C.roundName(s.n, live.length ? live[0].round : R - 1);
   var main = m ? {b: "play", t: p.saved ? "Go on" : m.ctx.n ? "Play again" : "Play", f: p.onPlay} : champ != null ? {b: "new", t: "New tournament", f: p.onNew} : lost != null && !due.length ? {b: "results", t: "Show results", f: function(){ d.results(); }} : {b: "wait", t: "The others are playing"};
   var h = champ == null ? null : gs[s.n - 2].heroes[gs[s.n - 2].seats.indexOf(champ)];
   return html`<div class=${"scr cu cu-tree cu-" + s.n + (champ != null ? " done" + (champ === me ? " yours" : "") : "") + (ask2[0] ? " asks" : "")} data-b="cup-tree" data-round=${st.round == null ? "" : st.round}><div class="frame">
-    <div class="cu-top"><h1 role="status" data-b="cup-head">${head}</h1>${champ == null ? html`<button class="cu-end" data-tap data-b="cup-end" onClick=${function(){ ask2[1](true); }}>End</button>` : null}</div>
-    <div class="cu-map" style=${"--n:" + s.n + ";--c:" + R}>${Array.from({length: R}).map(function(x, r){ return html`<div class="cu-col">${gs.filter(function(g){ return g.round === r; }).map(function(g){ return html`<${Game} key=${g.i} g=${g} desk=${d} busy=${bz[0]} onPlay=${p.onPlay} onWatch=${watch}/>`; })}
+    <div class="cu-top"><h1 role="status" data-b="cup-head">${head}</h1>${champ == null ? html`<button class="cu-end" data-tap data-b="cup-end" onClick=${function(){ ask2[1](true); }}>${d.solo ? "End" : "Leave"}</button>` : null}</div>
+    <div class="cu-map" style=${"--n:" + s.n + ";--c:" + R}>${Array.from({length: R}).map(function(x, r){ return html`<div class="cu-col">${gs.filter(function(g){ return g.round === r; }).map(function(g){ return html`<${Game} key=${g.i} g=${g} desk=${d} busy=${bz[0]} near=${p.near} onPlay=${p.onPlay} onWatch=${watch} onRule=${p.onRule}/>`; })}
       ${r === R - 1 ? html`<div class=${"cu-champ" + (h ? " won" : "")} style=${art(h)} data-b="champion" role=${h ? "img" : undefined} aria-label=${h ? nameOf(h) + " won the tournament" : undefined} aria-hidden=${h ? undefined : "true"}><${Mark} d=${CUP}/></div>` : null}</div>`; })}</div>
-    <div class="drfoot">${no[0] ? html`<p class="cu-no" role="status">${no[0]}</p>` : null}<${F().Thumb} onBack=${p.onBack}><button class=${"btn" + (main.f ? "" : " dis")} disabled=${!main.f} data-tap data-b=${"cup-" + main.b} onClick=${main.f}>${main.t}</button></${F().Thumb}></div>
-  </div>${ask2[0] ? html`<div class="bellwrap"><div class="scrim full" data-b="scrim" onClick=${function(){ ask2[1](false); }}></div><div class="sheet bell mn" role="alertdialog" aria-modal="true" aria-label="End this tournament?" ref=${(root.DawnUIMenu || {}).dlg}><span class="grab"></span><h2>End this tournament?</h2><p>Back keeps it for later.</p>
-    <div class="brow"><button class="btn sec" data-tap data-b="cup-end-yes" onClick=${p.onNew}>End it</button><button class="btn" data-tap data-b="cup-end-no" onClick=${function(){ ask2[1](false); }}>Go on</button></div></div></div>` : null}</div>`;
+    <div class="drfoot">${no[0] || p.note ? html`<p class="cu-no" role="status">${no[0] || p.note}</p>` : null}<${F().Thumb} onBack=${p.onBack}><button class=${"btn" + (main.f ? "" : " dis")} disabled=${!main.f} data-tap data-b=${"cup-" + main.b} onClick=${main.f}>${main.t}</button></${F().Thumb}></div>
+  </div>${ask2[0] ? html`<${Quit} b="cup-ask" title=${d.solo ? "End this tournament?" : "Leave this tournament?"} text=${d.solo ? "Back keeps it for later." : "Your place is gone, and whoever meets you goes through."} onNo=${function(){ ask2[1](false); }}
+      btns=${[["cup-end-yes", d.solo ? "End it" : "Leave", p.onNew], ["cup-end-no", d.solo ? "Go on" : "Stay", function(){ ask2[1](false); }]]}/>` : null}</div>`;
+}
+
+/* another table, opened like a game that was sent (ui/replay.js); false where it cannot be shown. `room`: the tournament of friends its page goes back to */
+function watched(d, i, onExit, room){
+  return Promise.all([d.watch(i), root.DawnUILazy.load("review", root)]).then(function(a){ var x = a[0]; if(!x) return false;
+    onExit({screen: "replay", replay: {home: {rec: x.rec, res: x.res, over: x.over, me: x.me ? one(x.me) : null, steady: true, cup: room || true, tries: {}}, turn: null, span: null}}); return true; });
 }
 
 /* ---- the page ---- */
@@ -147,8 +172,7 @@ function Page(p){
   /* a game that was left stands where it was left */
   var m = d.match(), sv = m && S.readSave(root), mine = sv && sv.ctx && sv.ctx.kind === "cup" && sv.ctx.id === m.ctx.id && sv.ctx.i === m.ctx.i && sv.ctx.n === m.ctx.n ? sv : null;
   return html`<${Tree} desk=${d} saved=${mine} onBack=${p.onBack} onNew=${function(){ st.set(STORE.now, null); ref.current = null; bump(); }} onPlay=${function(){ if(mine) p.onResume(mine); else p.onPlay(m); }}
-    onWatch=${function(i){ return Promise.all([d.watch(i), root.DawnUILazy.load("review", root)]).then(function(a){ var x = a[0]; if(!x) return false;
-      p.onExit({screen: "replay", replay: {home: {rec: x.rec, res: x.res, over: x.over, me: x.me ? one(x.me) : null, steady: true, cup: true, tries: {}}, turn: null, span: null}}); return true; }); }}/>`;
+    onWatch=${function(i){ return watched(d, i, p.onExit); }}/>`;
 }
-return {Page: Page, ask: ask, said: said, lines: lines, STORE: STORE};
+return {Page: Page, Start: Start, Board: Board, Tree: Tree, Quit: Quit, watched: watched, one: one, nameOf: nameOf, cue: cue, ask: ask, said: said, lines: lines, STORE: STORE};
 });

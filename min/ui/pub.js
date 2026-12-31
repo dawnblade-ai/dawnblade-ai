@@ -10,6 +10,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/pub.js"));
 else root.DawnUIPub=factory(root,root.DawnPub);
@@ -139,11 +140,11 @@ return html`<${Wait} b="pub-asking" dots=${true} title=${p.till?"The bell is rin
 }
 
 function Sitting(p){
-var who=called(p.name);
+var who=called(p.name),back=Btn("pub-back",p.cup?"See the bracket":"See the tables",p.onBack);
 
-if(p.gone)return html`<${Wait} b="pub-gone" dim=${true} title=${who+" has left"} text=${"They got up before the first card."+(p.onAgain?" Your table can stand again.":"")} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
-if(p.fail)return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${who+"\u2019s phone could not be reached. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):Btn("pub-back","See the tables",p.onBack)]}/>`;
-if(p.late)return html`<${Wait} b="pub-late" dim=${true} title=${who+" did not come"} text="Their phone went quiet on the way. Your table can stand again." onBack=${p.onBack} btns=${[Btn("pub-again","Open the table again",p.onAgain)]}/>`;
+if(p.gone)return html`<${Wait} b="pub-gone" dim=${true} title=${who+" has left"} text=${"They got up before the first card."+(p.onAgain?" Your table can stand again.":"")} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):back]}/>`;
+if(p.fail)return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${who+"\u2019s phone could not be reached. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):back]}/>`;
+if(p.late)return html`<${Wait} b="pub-late" dim=${true} title=${who+" did not come"} text=${"Their phone went quiet on the way."+(p.onAgain?" Your table can stand again.":"")} onBack=${p.onBack} btns=${[p.onAgain?Btn("pub-again","Open the table again",p.onAgain):back]}/>`;
 return html`<${Wait} b="pub-sitting" dots=${true} title=${"Sitting down with "+who} text="The two phones are finding each other." onBack=${p.onBack} btns=${[]}/>`;
 }
 
@@ -177,5 +178,5 @@ return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></di
   </div></div>`;
 }
 
-return{enter:enter,stand:stand,open:setTable,ask:knockAt,nightWords:nightWords,NO:NO,List:List,Asking:Asking,Sitting:Sitting,Standing:Standing,Bell:Bell};
+return{enter:enter,stand:stand,open:setTable,ask:knockAt,nightWords:nightWords,NO:NO,List:List,Asking:Asking,Sitting:Sitting,Standing:Standing,Bell:Bell,Wait:Wait};
 });

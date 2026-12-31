@@ -97,7 +97,8 @@ const pager=useRef({}).current,hist=useRef({sentinel:false,mat:false,skip:0,over
 
 
 const jot=step=>{try{A.say(step,s.seat).forEach(l=>{if(l.k!=="life"&&l.k!=="again")log.current.push({head:l.head,sub:l.sub||""});});}catch(e){}};
-const cup=ctx&&ctx.kind==="cup"?ctx:null;
+const cu=useRef(undefined);if(cu.current===undefined&&s)cu.current=ctx&&ctx.kind==="cup"?ctx:s.kept&&s.kept()?root.DawnUIFriend.cupOf(root,s.code()):null;
+const cup=cu.current||null;
 const me=s&&s.seat===1?1:0,rel=i=>i==null?null:i===me?0:1;
 
 const marks=useRef(null);if(!marks.current)marks.current=new Map();
@@ -142,7 +143,8 @@ if(tut){try{tq.current.commit();TP.markTutored(tutHero);}catch(e){}setTipK(null)
 if(!recorded.current&&CP&&root.DawnCircuit){
 recorded.current=true;
 
-if(cup)root.DawnUISession.pageStore(root).set("cup.end",{id:cup.id,i:cup.i,n:cup.n,win:state.over.winner==null?null:state.over.winner===s.seat?"w":"l",how:state.over.how||"",life:[state.sides[0].hp|0,state.sides[1].hp|0],turn:state.turn|0,rec:s.replay?s.replay():null});
+if(cup&&cup.room)root.DawnUIFriend.cupEnd(root,cup,state,s.seat,!s.networked&&s.replay?s.replay():null);
+else if(cup)root.DawnUISession.pageStore(root).set("cup.end",{id:cup.id,i:cup.i,n:cup.n,win:state.over.winner==null?null:state.over.winner===s.seat?"w":"l",how:state.over.how||"",life:[state.sides[0].hp|0,state.sides[1].hp|0],turn:state.turn|0,rec:s.replay?s.replay():null});
 try{const m=CP.finish(s,state.over,ctx,{update:setRec});cancelRec.current=m.cancel||null;setRec(m);}catch(e){}
 }
 return;
@@ -210,7 +212,7 @@ s.askRematch().then(x=>{if(x&&x.state==="ready")go();},()=>setAsking(false));
 
 const RD=kind==="pair"&&live.over?root.DawnUIRound:null,ri=RD?s.pair().info():null,ra=RD?RD.acts(ri,names[1]):null;
 
-const bracket=()=>exit({screen:"cup"}),drafted=!!ctx&&ctx.kind==="draft",redraft=ctx=>exit({screen:"draft",seed:root.DawnUIApp.newSeed(),kind:"ai",ctx,pre:null});
+const bracket=()=>exit({screen:"cup",room:!!cup.room}),drafted=!!ctx&&ctx.kind==="draft",redraft=ctx=>exit({screen:"draft",seed:root.DawnUIApp.newSeed(),kind:"ai",ctx,pre:null});
 const again=hero=>{s.pair().ask(true);if(hero)want.current=hero;};
 return html`<div class=${"tablewrap"+(over.menu?" mopen":"")} style="display:contents">
     <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${root.DawnUIApp.director()} onMenu=${openMenu} onPad=${openPad} point=${call&&call.action&&call.action.uid!=null?call.action.uid:null} coach=${railOn&&open?{call:AG.asCall(ag.d,ag.home.me)}:call&&!tipK?{call,log:tut?()=>setOver({menu:"log",pad:false}):null}:null} pager=${pager} onPage=${(id,how)=>pageHistory(root,hist,id,how)} paused=${!!(p.held||over.menu||over.pad||live.over||dropped||linkBad||linkGone||(tut&&primer)||both)}/>
@@ -224,7 +226,7 @@ return html`<div class=${"tablewrap"+(over.menu?" mopen":"")} style="display:con
       ${live.think&&!tipK&&!both&&!live.over&&!over.menu&&!over.pad?html`<${K.Thinking} name=${names[1]}/>`:null}
       ${linkGone?html`<${K.Waiting} v="quiet" busy=${false} title="The table closed" text="The table or this phone's seat at it is gone. Nothing more can be played here." leaveLabel="Back to the title" onLeave=${()=>exit({screen:"f1"})}/>`
 :linkBad?html`<${K.Waiting} v="quiet" title="Your connection dropped" busyLabel="Reconnecting" text="The table is holding your seat. What you do now waits on this phone and goes through the moment the table answers. If it does not come back, leave for now: your table is offered again from the title." leaveLabel="Leave for now" onLeave=${()=>exit({screen:"f1"})}/>`
-:dropped&&!live.over?(s.kept&&s.kept()?html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${()=>exit({screen:"f1"})}/>`
+:dropped&&!live.over?(s.kept&&s.kept()?html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${cup?bracket:()=>exit({screen:"f1"})}/>`
 :html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${()=>exit({screen:"f1"})}/>`):null}
       ${s.takeback&&s.takeback()&&!live.over?html`<${root.DawnUITakeBack.Ask} t=${s.takeback()} name=${names[1]} clock=${!!s.timer}/>`:null}
       ${live.over?html`<${K.Result} key="result" director=${root.DawnUIApp.director()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys?[s.heroKeys[me],s.heroKeys[1-me]]:null} how=${live.over.how} conceded=${conceded.current} clock=${clockLine} saved=${rec} back=${!!p.ended} beside=${ag?ag.home.pad:null} fork=${ag?ag.d.turn:null}

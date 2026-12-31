@@ -126,7 +126,7 @@ function Select(p){
 }
 
 /* where a tournament that is still running stands (ui/cupdesk.js wrote the word); its files need not be here to say so */
-function cupAt(){ try { var k = JSON.parse(root.localStorage.getItem("dawnblade.cup") || "null"); return k && typeof k.at === "string" ? k.at : null; } catch(e){ return null; } }
+function cupAt(which){ try { var k = JSON.parse(root.localStorage.getItem("dawnblade.cup" + (which || "")) || "null"); return k && typeof k.at === "string" ? k.at : null; } catch(e){ return null; } }
 
 /* F4's seating for a campaign match: the player chose the order, so there is no coin to call. `label`: a draft did (B8) */
 function campSeating(first, foeName, label){
@@ -148,5 +148,5 @@ function backup(who){
   return download(BK().exportText(rec, store, more), "dawnblade-" + rec.id + ".json") && BK().contents(store, more);
 }
 
-return {Who: Who, Select: Select, campSeating: campSeating, download: download, backup: backup};
+return {Who: Who, Select: Select, cupAt: cupAt, campSeating: campSeating, download: download, backup: backup};
 });

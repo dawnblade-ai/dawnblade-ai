@@ -8,6 +8,7 @@
      ask(row, name, word, {onAsk, onYes, onNo}) -> {close()} knock at a stranger's table
      List · Asking · Sitting   the guest's pages: the tables, the knock, the line being made
      Standing                  the host's page: the table stands, and nothing has to be waited for
+     Wait                      a page of its own for whatever is waited for (ui/cuphall.js too)
      Bell                      somebody is here: a sheet over whatever is on screen, a practice game included
    ============================================================ */
 (function(root, factory){
@@ -139,11 +140,11 @@ function Asking(p){
 }
 /* the line between the two phones is being made; nobody is asked anything */
 function Sitting(p){
-  var who = called(p.name);
+  var who = called(p.name), back = Btn("pub-back", p.cup ? "See the bracket" : "See the tables", p.onBack);   /* `cup`: a tournament's table (ui/cuphall.js) */
   /* they were here, and got up before the first card: that is no fault of anybody's network */
-  if(p.gone) return html`<${Wait} b="pub-gone" dim=${true} title=${who + " has left"} text=${"They got up before the first card." + (p.onAgain ? " Your table can stand again." : "")} onBack=${p.onBack} btns=${[p.onAgain ? Btn("pub-again", "Open the table again", p.onAgain) : Btn("pub-back", "See the tables", p.onBack)]}/>`;
-  if(p.fail) return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${who + "\u2019s phone could not be reached. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain ? Btn("pub-again", "Open the table again", p.onAgain) : Btn("pub-back", "See the tables", p.onBack)]}/>`;
-  if(p.late) return html`<${Wait} b="pub-late" dim=${true} title=${who + " did not come"} text="Their phone went quiet on the way. Your table can stand again." onBack=${p.onBack} btns=${[Btn("pub-again", "Open the table again", p.onAgain)]}/>`;
+  if(p.gone) return html`<${Wait} b="pub-gone" dim=${true} title=${who + " has left"} text=${"They got up before the first card." + (p.onAgain ? " Your table can stand again." : "")} onBack=${p.onBack} btns=${[p.onAgain ? Btn("pub-again", "Open the table again", p.onAgain) : back]}/>`;
+  if(p.fail) return html`<${Wait} b="pub-fail" dim=${true} title="The two phones did not meet" text=${who + "\u2019s phone could not be reached. It may be the network of either one."} onBack=${p.onBack} btns=${[p.onAgain ? Btn("pub-again", "Open the table again", p.onAgain) : back]}/>`;
+  if(p.late) return html`<${Wait} b="pub-late" dim=${true} title=${who + " did not come"} text=${"Their phone went quiet on the way." + (p.onAgain ? " Your table can stand again." : "")} onBack=${p.onBack} btns=${[p.onAgain ? Btn("pub-again", "Open the table again", p.onAgain) : back]}/>`;
   return html`<${Wait} b="pub-sitting" dots=${true} title=${"Sitting down with " + who} text="The two phones are finding each other." onBack=${p.onBack} btns=${[]}/>`;
 }
 
@@ -177,5 +178,5 @@ function Bell(p){
   </div></div>`;
 }
 
-return {enter: enter, stand: stand, open: setTable, ask: knockAt, nightWords: nightWords, NO: NO, List: List, Asking: Asking, Sitting: Sitting, Standing: Standing, Bell: Bell};
+return {enter: enter, stand: stand, open: setTable, ask: knockAt, nightWords: nightWords, NO: NO, List: List, Asking: Asking, Sitting: Sitting, Standing: Standing, Bell: Bell, Wait: Wait};
 });

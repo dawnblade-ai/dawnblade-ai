@@ -132,7 +132,7 @@ const later=f=>late?nav({hold:f}):f();
 useEffect(()=>{if(!late&&s.hold){const f=s.hold;nav({hold:null});f();}},[late,s.hold]);
 
 
-const go=(screen,patch)=>++rankGen&&nav({screen,from:s.screen==="table"?"f1":s.screen,...(/^(f3|f4)$/.test(screen)?{}:{ctx:null,fixedFoe:null}),mate:null,seatAs:null,row:null,ask:null,choosing:false,finding:false,
+const go=(screen,patch)=>++rankGen&&nav({screen,from:s.screen==="table"?"f1":s.screen,...(/^(f3|f4)$/.test(screen)?{}:{ctx:null,fixedFoe:null}),mate:null,seatAs:null,row:null,ask:null,choosing:false,finding:false,room:false,
 ...(screen==="c7"?{fieldFrom: /^(sel|c6)$/.test(s.screen)?s.screen:s.fieldFrom||null}:{}),...(patch||{})});
 const modes=S.modes(root);
 const dropPre=()=>{if(s.pre){try{s.pre.dispose();}catch(e){}}};
@@ -290,6 +290,10 @@ const at=stand,p=at.pub.answer(true);if(!p)return;
 dropPre();nav({...CLEAR,park:null,pub:null,kind:"phones",v:"phone",screen:"f9",hero:at.hero,house:at.house,welcome:at.welcome,pass:at.pass,guest:false,net:null,mate:p.name||"The other player",seatAs:null,seating:at.pub,sitAt:Date.now(),game:s.game+1});
 FR.table({...roomKit(newSeat()),rules:at.house,key:p.key,mate:p.name,onWaiting:at.pub.ready},at.hero,"room-host",p.code);
 };
+
+const cupTable=t=>{dropPark();redialled.current=0;reached.current=false;const guest=t.how==="room-guest";
+nav({...CLEAR,room:true,kind:"phones",v:"phone",screen:"f9",hero:t.hero,house:t.rules,guest,net:null,mate:t.mate,seatAs:guest?t:null,seating:null,sitAt:Date.now(),game:s.game+1});
+FR.table({...roomKit(newSeat()),...t,onWaiting:t.up},t.hero,t.how,t.code);};
 const notNow=()=>{if(ringK==="on")return nav({park:{...s.park,note:false}});if(ringK==="open")stand.pub.answer(false);if(s.park){dropPark();}else go("doors",{pub:null});};
 const bell=ring&&root.DawnUIPub?html`<${root.DawnUIPub.Bell} key=${ringK} ring=${ring} playing=${s.screen==="table"&&!!s.session&&!s.session.networked&&!s.session.state().over} onYes=${sitDown} onNo=${notNow} onAgain=${()=>{const q=s.park;letGo(q);openTable(q,true);}}/>`:null;
 
@@ -336,7 +340,7 @@ sit({hero:k,foe:tut?k:s.foe===k||!cat.byKey(s.foe)?cat.draw(k):s.foe,peek:null,.
 };
 
 
-const leave=to=>nav({session:null,query:null,menu:false,net:null,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,game:s.game+1,...to});
+const leave=to=>nav({session:null,query:null,menu:false,net:null,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,room:false,game:s.game+1,...to});
 
 const pickUp=saved=>later(()=>{
 try{const sess=S.openLocal({query:s.pace!=null?{pace:s.pace}:{},resume:saved.rec},root);
@@ -377,7 +381,7 @@ if(s.choosing)return html`<${K.Heroes} key="pubhero" mode="hero" current=${s.her
 return html`<${HU.Invite} locked=${r.p||s.wrong} wrong=${s.wrong} word=${s.word} rules=${r.r} who=${r.n||"A player"} foe=${fn} onBack=${()=>nav({row:null})} onSit=${w=>own&&!s.wrong?nav({choosing:true,word:w}):knock(own?s.hero:r.h||s.hero,w)}/>`;});break;}
 case "doors":body=html`<${K.Doors} modes=${modes} pub=${pubbed} count=${PU()&&inPub?PU().stand().rows.filter(r=>!r.old).length:0} onBack=${()=>go("f1")}
         busy=${!!s.finding} onRanked=${startRanked} onFind=${()=>go("f3",{mode:"hero",kind:"online",ranked:false})} onJoin=${()=>go("pub")}
-        onCreate=${fresh(true)} onLink=${fresh(false)}/>`;break;
+        onCreate=${fresh(true)} onLink=${fresh(false)} cup=${Sel.cupAt(".room")} onCup=${()=>go("cup",{room:true})}/>`;break;
 
 case "house":{const HU=root.DawnUIHouse;
 body=byDemand("net",HU,()=>html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} welcome=${s.welcome} word=${s.pass} onBack=${()=>go("doors")}
@@ -395,7 +399,8 @@ break;}
 case "draft":body=!s.net?byDemand("draft",root.DawnUISolo,()=>html`<${root.DawnUISolo.Page} key=${s.seed} seed=${s.seed} was=${(s.ctx||{}).was} pace=${s.pace} onBack=${()=>go("sel")}
         onDone=${r=>sit({hero:r.heroes[0],foe:r.heroes[1],kind:"ai",urlFirst:r.first,peek:null,fixedFoe:null,ctx:{kind:"draft",was:r.was}})}/>`):s.net.draft&&s.net.draft()?html`<${root.DawnUIDraft.Board} key=${s.game} net=${s.net} name=${s.mate||(s.net.other&&s.net.other())||(s.net.table()?"The other player":"Your friend")} onBack=${()=>{dropNet();K.spendLink(root);go("f1",{net:null,netErr:null,join:null,guest:false,kind:"ai"});}}/>`:html`<${Dealing}/>`;break;
 
-case "cup":body=byDemand("cup",root.DawnUICup,()=>html`<${root.DawnUICup.Page} key=${s.game} seed=${s.seed} pace=${s.pace} onBack=${()=>go("sel")} onPlay=${m=>sit({...m,kind:"ai",peek:null,fixedFoe:null})} onResume=${pickUp} onExit=${leave}/>`);break;
+case "cup":body=s.room?byDemand("net",PU(),()=>byDemand("cup",root.DawnUICupHall,()=>html`<${root.DawnUICupHall.Page} key=${s.game} code=${s.call} name=${myName()} pace=${s.pace} onName=${n=>nav({who:Id.setName(null,n)})} onSat=${()=>{K.spendLink(root);nav({call:null});}}
+        onBack=${()=>go("doors")} onPlay=${m=>sit({...m,kind:"ai",peek:null,fixedFoe:null})} onResume=${pickUp} onTable=${cupTable} onSlot=${backTo} onExit=${leave}/>`)):byDemand("cup",root.DawnUICup,()=>html`<${root.DawnUICup.Page} key=${s.game} seed=${s.seed} pace=${s.pace} onBack=${()=>go("sel")} onPlay=${m=>sit({...m,kind:"ai",peek:null,fixedFoe:null})} onResume=${pickUp} onExit=${leave}/>`);break;
 case "f4":{
 let seating,shuffle,choose=()=>{},foeKey=s.foe;const sat=!!s.ctx&& /^(draft|cup)$/.test(s.ctx.kind);
 
@@ -424,7 +429,7 @@ nav({screen:"table",session:sess,game:s.game+1});
 };
 }
 body=html`<${K.SitDown} ctx=${s.ctx} clash=${sat?s.seed:s.net&&s.net.draft&&s.net.draft()?"t"+s.game:null} rules=${s.net&&s.net.rules?s.net.rules():null} chair=${s.net?s.net.seat:0} key=${s.hero+foeKey+(s.seed||"")+(seating.text||"")+(seating.choices?"c":"")} hero=${s.hero} foe=${foeKey} seating=${seating} net=${!!s.net} director=${D}
-        onBack=${()=>{if(!s.asked&&s.net&&s.net.counts&&s.net.counts())return nav({asked:true});dropPre();dropNet();go(s.ctx?(s.ctx.kind==="daily"?"c8":s.ctx.kind==="camp"?s.ctx.from||"sel":s.ctx.kind==="draft"?"sel":s.ctx.kind==="cup"?"cup":"f1"):"f1",{pre:null,net:null});}}
+        onBack=${()=>{if(!s.asked&&s.net&&s.net.counts&&s.net.counts())return nav({asked:true});dropPre();dropNet();go(s.ctx?(s.ctx.kind==="daily"?"c8":s.ctx.kind==="camp"?s.ctx.from||"sel":s.ctx.kind==="draft"?"sel":s.ctx.kind==="cup"?"cup":"f1"):s.room?"cup":"f1",{pre:null,net:null,room:s.room||!!(s.ctx&&s.ctx.room)});}}
         onHero=${()=>s.ctx&&s.ctx.kind==="camp"?go("sel",{selStep:"hero"}):go("f3",{mode:"hero"})} onFoe=${()=>s.ctx&&s.ctx.kind==="camp"?go("sel",{selStep:"foe"}):go("f3",{mode:"foe"})}
         note=${s.net||foeKey==null?"":S.guideNote(root,s.hero,foeKey)} onChoose=${choose} onShuffle=${shuffle} onDeck=${()=>nav({screen:"lo"})}/>`;
 break;
@@ -474,8 +479,8 @@ if(s.kind==="open"&&PB){const shut=()=>{dropNet();go("doors",{pub:null,kind:"ai"
 body=html`<${PB.Standing} table=${s.pub} err=${s.netErr} rules=${s.house} word=${s.pass} onPlay=${meanwhile} onBack=${shut} onAgain=${()=>{letGo(s);openTable(s);}}/>`;break;}
 const met2=s.kind==="phones"&&s.mate&&PB&&(s.guest?same|| /^(fail|again)$/.test(stage)||!(s.net&&s.net.rules&&s.net.rules()):true);
 if(met2){const bad=stage==="fail",up= /not ready/.test(why),here2=!!(s.net&&s.net.here&&s.net.here());
-body=html`<${PB.Sitting} name=${s.mate} fail=${bad} gone=${bad&&up||(!s.guest&&!!(s.net&&s.net.empty&&s.net.empty()))} late=${!s.guest&&!here2&&Date.now()-s.sitAt>COMES_MS} onAgain=${s.guest?null:()=>{dropNet();openTable(s);}}
-          onBack=${()=>{dropNet();if(s.seating)s.seating.refuse();go(s.guest?"pub":"doors",{net:null,netErr:null,seating:null,guest:false,kind:"ai"});}}/>`;break;}
+body=html`<${PB.Sitting} name=${s.mate} fail=${bad} gone=${bad&&up||(!s.guest&&!!(s.net&&s.net.empty&&s.net.empty()))} late=${!s.guest&&!here2&&Date.now()-s.sitAt>COMES_MS} cup=${s.room} onAgain=${s.guest||s.room?null:()=>{dropNet();openTable(s);}}
+          onBack=${()=>{dropNet();if(s.seating)s.seating.refuse();go(s.room?"cup":s.guest?"pub":"doors",{room:s.room,net:null,netErr:null,seating:null,guest:false,kind:"ai"});}}/>`;break;}
 
 const HU=root.DawnUIHouse,asks=s.guest&&s.kind==="phones"&&s.net&&!/^(fail|again)$/.test(stage)&&s.net.awaiting&&s.net.awaiting()==="sit",tr=s.net&&s.net.rules?s.net.rules():null;
 const away=()=>{dropNet();K.spendLink(root);go("f1",{join:null,guest:false,choosing:false,net:null,netErr:null,kind:"ai"});};

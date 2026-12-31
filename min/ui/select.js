@@ -126,7 +126,7 @@ return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"f
 }
 
 
-function cupAt(){try{var k=JSON.parse(root.localStorage.getItem("dawnblade.cup")||"null");return k&&typeof k.at==="string"?k.at:null;}catch(e){return null;}}
+function cupAt(which){try{var k=JSON.parse(root.localStorage.getItem("dawnblade.cup"+(which||""))||"null");return k&&typeof k.at==="string"?k.at:null;}catch(e){return null;}}
 
 
 function campSeating(first,foeName,label){
@@ -148,5 +148,5 @@ var rec=who||I().ensure(null),store=CV()?CV().store():null,more=BK().kept(null);
 return download(BK().exportText(rec,store,more),"dawnblade-"+rec.id+".json")&&BK().contents(store,more);
 }
 
-return{Who:Who,Select:Select,campSeating:campSeating,download:download,backup:backup};
+return{Who:Who,Select:Select,cupAt:cupAt,campSeating:campSeating,download:download,backup:backup};
 });

@@ -59,6 +59,27 @@
 .stage.fl .cu-champ.won{align-items:flex-end;justify-content:flex-end;padding:6px;background:linear-gradient(to top,rgba(10,14,16,.5),transparent 60%),var(--art) 50% 25%/auto 208% no-repeat,#1a2327;box-shadow:0 0 0 3px var(--brass-hi),0 0 34px rgba(var(--dawn),.5);color:var(--brass-hi)}
 .stage.fl .cu-4 .cu-champ.won{background-size:auto,125% auto;background-position:0 0,50% 17%}
 .stage.fl .cu-champ.won svg{width:34px;height:34px;filter:drop-shadow(0 1px 4px #000)}
+/* WITH FRIENDS (ui/cuphall.js): the time of a word, the chairs before it begins, who has sat down at a table */
+.stage.fl .cu .dask{position:relative}
+.stage.fl .cu .dask.timed>:is(h1,p){width:fit-content;max-width:calc(100% - 68px);margin:0 auto}
+.stage.fl .cu-time b{position:absolute;right:12px;top:6px;min-width:26px;font:800 22px/24px var(--f-num,var(--f-display));font-variant-numeric:tabular-nums;color:var(--ink-1);text-align:right}
+.stage.fl .cu-time i{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--brass);transform-origin:0 50%}
+.stage.fl .cu-time.low b{color:var(--brass-hi)}
+.stage.fl .cu-time.low i{background:var(--brass-hi)}
+.stage.fl .cu-seats{flex:1;min-height:0;max-height:560px;margin:auto 0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;padding:6px var(--gut)}
+.stage.fl .cu-seat{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;border-radius:14px;background:var(--mat-3);box-shadow:inset 0 0 0 2px var(--opp)}
+.stage.fl .cu-seat.me{box-shadow:inset 0 0 0 2px var(--you),0 0 16px rgba(var(--you-rgb),.35)}
+.stage.fl .cu-seat.e{background:none;box-shadow:inset 0 0 0 1.5px var(--rail)}
+.stage.fl .cu-seat b{max-width:100%;font:800 22px/26px var(--f-display);letter-spacing:.03em;color:var(--ink-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .cu-seat.e b{color:var(--ink-1)}
+.stage.fl .cu-seat small{font:600 13px/16px var(--f-text);color:var(--ink-1)}
+.stage.fl .cu-hall .cu-no{min-height:26px;overflow-wrap:anywhere;padding:0 var(--gut) 6px}
+.stage.fl .cu-hall .drfoot{display:flex;flex-direction:column;gap:8px}
+.stage.fl .cu-hall .drfoot>.btn{flex:none;height:50px}
+.stage.fl .cu-name h1{flex:none;padding:18px var(--gut) 4px;font:800 34px/38px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0)}
+.stage.fl .cu-name p{padding:0 var(--gut) 14px;font:var(--t-body);color:var(--ink-1)}
+.stage.fl .cu-name .ta{margin:0 var(--gut);height:56px;padding:0 14px;border:0;border-radius:12px;background:var(--mat-3);box-shadow:inset 0 0 0 1.5px var(--brass);font:700 20px/24px var(--f-text);color:var(--ink-0)}
+.stage.fl .cu-here{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:var(--brass-hi);box-shadow:0 0 8px var(--brass-hi)}
 .stage.fl .cu .drfoot{flex:none;margin-top:auto}
 .stage.fl .cu-no{padding:0 0 8px;font:600 15px/18px var(--f-text);color:var(--brass-hi);text-align:center}
 @media (max-height:700px){

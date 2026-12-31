@@ -89,6 +89,15 @@ return{title:"No connection",text:"Your game at table "+code+" is kept on this p
 }
 
 
+var CUP="dawnblade.cup.room";
+function cupOf(env,code){try{var x=JSON.parse((env||root).localStorage.getItem(CUP)||"null");return x&&x.table&&x.table.code===code?Object.assign({kind:"cup",room:x.cup},x.table):null;}catch(e){return null;}}
+function cupEnd(env,c,g,seat,rec){
+env=env||root;var w=g.over.winner,life=[g.sides[seat].hp|0,g.sides[1-seat].hp|0],e={i:c.i,n:c.n,win:w==null?null:w===seat?c.seat:c.foe,turn:Math.min(999,g.turn|0),how:g.over.how||"",life:c.a?life.reverse():life};
+try{var x=JSON.parse(env.localStorage.getItem(CUP)||"null");if(!x||x.cup!==c.room)return;x.end=e;if(rec)(x.recs=x.recs||{})[c.i]=rec;env.localStorage.setItem(CUP,JSON.stringify(x));}catch(q){}
+env.DawnUILazy.load("net",env).then(function(){return env.DawnUILazy.load("cup",env);}).then(function(){return env.DawnUICupNet.ended(env,e);}).catch(function(){});
+}
+
+
 function pipe(env,key){
 var P=env.DawnPipe,ST=env.DawnServerTable,tr=P&&P.canSeal()&&ST&&env.SERVER_TABLE?ST.defaultTransport(env.SERVER_TABLE,env):null;
 return tr&&tr.channel?{key:key||null,pipe:function(secret){return P.lib({secret:secret,channel:tr.channel});}}:{};
@@ -154,11 +163,13 @@ const hero=has(q.get("hero"))?q.get("hero"):has(last.hero)?last.hero:cat.list()[
 const foe=has(q.get("foe"))&&q.get("foe")!==hero?q.get("foe"):has(last.foe)&&last.foe!==hero?last.foe:cat.draw(hero);
 const urlFirst=q.get("first")==="1"?1:q.get("first")==="0"?0:null;
 const base={screen:"f1",hero,foe,kind:"ai",seed:newSeed(),choice:null,urlFirst,mode:"hero",game:0,v:q.get("v")||"phone",
-peek:q.get("peek")||null,ctx:null,fixedFoe:null,from:null,sheet:q.get("sheet")||null,query:null,menu:false,rules:false,session:null,pre:null,net:null,netErr:null,typical:null,roomCode:null,park:null,pub:null,mate:null,seatAs:null,row:null,ask:null,any:false,ranked:false,pace:q.get("pace"),join:String(q.get("join")||"").trim().toUpperCase()||null,key:hash?root.DawnUIFriend.linkKey(hash):null,guest:false};
+peek:q.get("peek")||null,ctx:null,fixedFoe:null,from:null,sheet:q.get("sheet")||null,query:null,menu:false,rules:false,session:null,pre:null,net:null,netErr:null,typical:null,roomCode:null,park:null,pub:null,mate:null,seatAs:null,row:null,ask:null,any:false,ranked:false,room:false,call:null,pace:q.get("pace"),join:String(q.get("join")||"").trim().toUpperCase()||null,key:hash?root.DawnUIFriend.linkKey(hash):null,guest:false};
 const sc=q.get("screen");
 if(/^f[134]$|^f9$|^c[1-8]$|^sel$|^who$|^house$|^doors$|^pub$|^draft$|^cup$/.test(sc||""))return{...base,screen:sc,...(sc==="sel"?{selStep:q.get("step")||"hero"}:q.get("seed")?{seed:q.get("seed")}:{})};
 
 const gift=root.DawnUIFriend.gameOf(hash);
+
+if(/^[A-Z0-9]{4,12}$/.test(String(q.get("cup")||"").toUpperCase()))return{...base,screen:"cup",room:true,call:q.get("cup").toUpperCase()};
 if(gift)return{...base,screen:"shared",shared:{code:gift}};
 
 
@@ -168,5 +179,5 @@ return{...base,screen:"table",query:Object.fromEntries(q.entries()),game:1};
 return base;
 }
 
-return{fromQuery:fromQuery,pubOn:pubOn,ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
+return{cupOf:cupOf,cupEnd:cupEnd,fromQuery:fromQuery,pubOn:pubOn,ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
 });

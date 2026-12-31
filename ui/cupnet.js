@@ -49,11 +49,11 @@ function enter(o){
   return go();
 }
 var chair = function(x){ return {cup: x.cup, seat: x.seat, key: x.key}; };
-function say(env, w, t){ var x = kept(env); return x ? ask(wire(env || root, t), Object.assign({do: "say", w: w}, chair(x))) : Promise.reject(bad("no-cup")); }
-var endWord = function(e){ var w = {k: "end", i: e.i, n: e.n, win: e.win, turn: e.turn, how: e.how}; if(e.life) w.life = e.life; return w; };
+function speak(env, w, t){ var x = kept(env); return x ? ask(wire(env || root, t), Object.assign({do: "say", w: w}, chair(x))) : Promise.reject(bad("no-cup")); }
+var endSaid = function(e){ var w = {k: "end", i: e.i, n: e.n, win: e.win, turn: e.turn, how: e.how}; if(e.life) w.life = e.life; return w; };
 /* e: {i, n, win: seat | null, turn, how, life: [a, b] in the bracket's order} */
 function ended(env, e, t){ var x = kept(env); if(!x) return Promise.resolve(false); change(env, x.cup, function(y){ y.end = e; }); return heard(env, x.cup, e, t); }
-function heard(env, cup, e, t){ return say(env, endWord(e), t).then(function(a){ if(a.ok || a.refused === "word" || a.refused === "bad-request") change(env, cup, function(y){ if(y.end && y.end.i === e.i && y.end.n === e.n) y.end = null; }); return a.ok; }, function(){ return false; }); }
+function heard(env, cup, e, t){ return speak(env, endSaid(e), t).then(function(a){ if(a.ok || a.refused === "word" || a.refused === "bad-request") change(env, cup, function(y){ if(y.end && y.end.i === e.i && y.end.n === e.n) y.end = null; }); return a.ok; }, function(){ return false; }); }
 
 /* THE TABLE OF TWO: a code as any friends' table has, and the key of its second line. Nobody else was told the tag */
 function tableOf(cup, t){
@@ -123,7 +123,7 @@ function deskOf(o){
     var s = state(); if(!s || !s.tree || C.gameFor(s, me)) return;
     alone().forEach(function(g){ var k = g.i + "/" + g.try; if(telling[k]) return; telling[k] = true;
       lay(g.i).then(function(x){ if(over) return; later("tell" + k, (900 + me * 700) * rate, function(){ var now = C.bracket(room.state)[g.i]; if(!now.live || now.try !== g.try) return;
-        ask(T, Object.assign({do: "say", w: endWord({i: g.i, n: g.try, win: x.over.winner == null ? null : g.seats[x.over.winner], life: x.res.life, turn: Math.min(999, x.res.turn), how: DK.howOf(x.over.how)})}, chair(rec))).then(function(a){ if(over) return; if(a.ok) take(a); else look(); }, function(){ delete telling[k]; }); }); }); });
+        ask(T, Object.assign({do: "say", w: endSaid({i: g.i, n: g.try, win: x.over.winner == null ? null : g.seats[x.over.winner], life: x.res.life, turn: Math.min(999, x.res.turn), how: DK.howOf(x.over.how)})}, chair(rec))).then(function(a){ if(over) return; if(a.ok) take(a); else look(); }, function(){ delete telling[k]; }); }); }); });
   }
   var awake = function(){ if(!env.document || !env.document.hidden) look(); };
 
@@ -169,5 +169,5 @@ function deskOf(o){
   var send0 = function(w){ return ask(T, Object.assign({do: "say", w: w}, chair(rec))).then(function(a){ return a.ok; }, function(){ return false; }); };
   return desk;
 }
-return {enter: enter, kept: kept, forget: forget, change: change, tableOf: tableOf, say: say, ended: ended, open: deskOf, KEY: KEY, TIMES: {STEP: STEP, BEAT: BEAT, AGAIN: AGAIN, PAST: PAST}};
+return {enter: enter, kept: kept, forget: forget, change: change, tableOf: tableOf, say: speak, ended: ended, open: deskOf, KEY: KEY, TIMES: {STEP: STEP, BEAT: BEAT, AGAIN: AGAIN, PAST: PAST}};
 });

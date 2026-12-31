@@ -291,6 +291,7 @@ function Doors(p){
     <div class="dbody">
       <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked", "Draft", null, p.onRanked, !!m.server && !p.busy)}</div></section>
       <section class="door pb">${n ? html`<span class="fact" data-b="door-count">${n} table${n === 1 ? "" : "s"} open</span>` : null}<h2>Pub</h2>
+        <div class="two">${B("cup", "Tournament", p.cup, p.onCup, !!m.room && !!m.server)}</div>
         <div class="two">${p.pub ? [B("join", "Join", null, p.onJoin, !!m.room), B("create", "Create", null, p.onCreate, !!m.room)] : B("find", "Find a player", null, p.onFind, !!m.server)}</div></section>
     </div>
     <div class="dfoot"><${Thumb} onBack=${p.onBack}><button class="btn sec" disabled=${!m.room} data-tap data-b="door-link" onClick=${p.onLink}>Send a friend the link</button></${Thumb}></div>
@@ -430,7 +431,7 @@ function share(env, url, text){
 var spending = false, spent = null;   /* `spent`: the game that was opened here; another one may still come */
 function spendLink(env){
   if(!spending){ spending = true; env.addEventListener("popstate", function(){ spendLink(env); }); spent = env.location && env.location.hash; }
-  try { var l = env.location, q = new URLSearchParams(l.search); if(!q.has("join") && !(/^#g=/.test(l.hash) && l.hash === spent)) return; q.delete("join"); var r = q.toString();
+  try { var l = env.location, q = new URLSearchParams(l.search); if(!q.has("join") && !q.has("cup") && !(/^#g=/.test(l.hash) && l.hash === spent)) return; q.delete("join"); q.delete("cup"); var r = q.toString();
     env.history.replaceState(env.history.state, "", l.pathname + (r ? "?" + r : "") + l.hash.replace(/^#[kg]=.*$/, "")); } catch(e){}
 }
 var STAY = "Keep Dawnblade open; a bell rings when they arrive.";
