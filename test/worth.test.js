@@ -27,8 +27,9 @@ test("the first line says who plays the rollouts, what the attack is and how man
 test("keep a piece this turn (J543): it starts where Sharp first uses one, the pilot does not touch it before the turn ends, and may after", () => {
   const was = LA.seats.slice(), names = ["Pouncing Paws", "Tearing Shuko"];
   try {
-    const f = keeping(match("fai", "iyslander", 1, 0), 1, 0, names); assert.ok(f); assert.equal(f.own.t, "activate"); assert.match(head(f, 0, false), /^fai at 20 life with 0 in hand, iyslander at 17 with 2 in hand, resolution step, 5 coming in/, "the state Gemini named");
-    assert.equal(keeping(match("fai", "iyslander", 1, 0), 1, 0, ["No Such Piece"]), null);
+    assert.equal(keeping(match("fai", "iyslander", 1, 0), 1, 0, names), null, "the turn Gemini named (J413): Sharp keeps both pieces there now");
+    const f = keeping(match("fai", "iyslander", 3, 0), 1, 0, names); assert.ok(f); assert.equal(f.own.t, "activate"); assert.match(head(f, 0, false), /^fai at 20 life with 0 in hand, iyslander at 16 with 2 in hand, resolution step, 5 coming in/);
+    assert.equal(keeping(match("fai", "iyslander", 3, 0), 1, 0, ["No Such Piece"]), null);
     const has = g => names.filter(n => g.sides[0].gear.some(c => c.name === n)).length, first = has(f.g), seen = {own: [], other: []};
     for(const arm of ["own", "other"]) worth({...f, see: (w, n) => { if(w === arm && n.turn === 1) seen[arm].push(has(n)); }}, 0, 2);
     assert.ok(Math.min(...seen.own) < first, "Sharp's line spends a piece"); assert.ok(seen.other.length && seen.other.every(x => x === first), "the other line keeps them all turn long");
