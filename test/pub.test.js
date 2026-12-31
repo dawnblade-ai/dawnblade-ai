@@ -86,12 +86,14 @@ test("whoever listens can say nothing in another's name, and a flood is not answ
 /* ---- A TABLE WITH A PASSWORD (v9.53) ---- */
 test("a password is a word said over a kitchen table: large letters, spaces and hidden marks do not count, nothing is none", () => {
   const w = U.plainWord; assert.equal(w("  Fish  & CHIPS "), "fish & chips"); assert.equal(w("\uff26ish\u200b"), "fish"); assert.equal(w("  \u200b "), ""); assert.equal(w(null), ""); assert.equal(w(undefined), ""); assert.equal(Array.from(w("x".repeat(99))).length, U.WORD_LEN);
-  const made = word => U.makeRow({build: o.build, pub: K("a"), name: "Ada", hero: "fai", rules: HS.STANDARD, word}); assert.equal(made("Fish").p, true); assert.equal(made(" ").p, false); assert.equal(made().p, false); assert.ok(!/fish/i.test(JSON.stringify(made("Fish"))), "the row says that there is one, never which"); assert.equal(U.readRow(copy(made("Fish")), o).p, true);
+  const made = word => U.makeRow({build: o.build, pub: K("a"), name: "Ada", hero: "fai", rules: HS.STANDARD, word}); assert.equal(made("Fish").p, true); assert.equal(made(" ").p, false); assert.equal(made().p, false); assert.ok(!heard(JSON.stringify(made("Fish"))), "the row says that there is one, never which"); assert.equal(U.readRow(copy(made("Fish")), o).p, true);
 });
 test("what is shown for a password is good for one pair of phones alone", async () => {
   const h = await U.mint(), g = await U.mint(), x = await U.mint(), a = await U.proof("Fish", h.pub, g.pub); assert.match(a, /^[A-Za-z0-9_-]{43}$/);
   assert.equal(await U.proof(" fish", h.pub, g.pub), a); assert.notEqual(await U.proof("fisch", h.pub, g.pub), a); assert.notEqual(await U.proof("fish", x.pub, g.pub), a, "shown to a copied row it opens nothing at the table that was copied"); assert.notEqual(await U.proof("fish", h.pub, x.pub), a, "nor in another guest's hand");
 });
+/* a key is a long run of chance letters, and "fish" stands in one now and then (LESSONS "v9.81"): the word is looked for outside of them, as tools/ui-pub-drive.js does */
+const heard = x => /.{0,40}(fish|chips).{0,40}/i.exec(x.replace(/[A-Za-z0-9+\/=_-]{24,}/g, "~"));
 const P2 = {ask: 4000, silent: 3000, gone: 1500};
 test("the bell rings for the password and for nothing else", async () => {
   const t = await table(P2, {word: "Fish & chips"}), no = async word => { const g = t.guest("Eve", null, word); assert.ok(await until(() => g.no)); assert.equal(g.no, "word", String(word)); assert.deepEqual(g.got, [], "nobody is told that a bell rings"); };
@@ -100,7 +102,7 @@ test("the bell rings for the password and for nothing else", async () => {
   /* somebody without the word does not learn that a guest is at the door */
   await no("chips");
   const line = t.host.answer(true); t.host.ready(); assert.ok(await until(() => g.yes)); assert.equal(g.yes.key, line.key); assert.equal(t.said.filter(Boolean).length, 1);
-  assert.ok(!/fish|chips/i.test(JSON.stringify(t.bus.log)), "the channel never saw it"); t.host.close();
+  const m = heard(JSON.stringify(t.bus.log)); assert.ok(!m, "the channel never saw it: " + (m && m[0])); assert.ok(heard('{"w":"Fish"}') && heard('"k":"' + "a".repeat(43) + '","w":"chips"'), "and a leak would be seen"); t.host.close();
 });
 test("a table without a password asks for none, whatever a guest brings", async () => { const t = await table(P2), g = t.guest("Cy", null, "fish"); assert.ok(await until(() => t.host.ring())); t.host.answer(true); t.host.ready(); assert.ok(await until(() => g.yes)); t.host.close(); });
 test("guessing is slow: after a few wrong words nothing is tried, and then the right one is good again", async () => {

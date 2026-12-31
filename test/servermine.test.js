@@ -159,7 +159,7 @@ test("(4) THE PHONE'S CALL — ladder() carries the caller's games, and no `mine
   assert.deepEqual(await phoneFailures(ST), []);
 });
 test("SABOTAGE (4): a phone that drops the list, keeps a malformed game or lists for everyone is seen", async () => {
-  for(const [what, edits] of [["the list dropped", [["...(mine ? {mine} : {})", ""]]], ["no check of the result", [["OUTCOME.indexOf(x.result) >= 0", "true"]]], ["a list even without a line", [["Array.isArray(r.mine) && you ?", "Array.isArray(r.mine) ?"]]],
+  for(const [what, edits] of [["the list dropped", [["...(mine ? {mine} : {}), ", ""]]], ["no check of the result", [["OUTCOME.indexOf(x.result) >= 0", "true"]]], ["a list even without a line", [["Array.isArray(r.mine) && you ?", "Array.isArray(r.mine) ?"]]],
       ["no check of the hero", [["typeof x.hero === \"string\" && typeof x.foeHero", "typeof x.foeHero"]]]])
     assert.ok((await phoneFailures(loadST(edits)).catch(e => ["threw " + e.message])).length >= 1, "the sabotage must be seen: " + what);
 });
