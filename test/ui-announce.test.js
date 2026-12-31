@@ -191,6 +191,14 @@ test("a notice speaks to its reader: no hero is told about itself by name, no en
   assert.ok(mine > 10 && theirs > 3 && hero > 10, `coverage ${mine}/${theirs}/${hero}`);
 });
 
+/* J557: the step of the player's own game (seed 906688994) in which three Runechants turned Viserai over */
+test("a hero that turns over gets the same beat, once, and not a line of the rules' word beside it", {skip}, () => {
+  J.setDb(DB()); const E = require("../engine/effects.js"), g = play("viseraibw", "prism", "906688994", 0).steps[0].prev, t = E.traverse(g, 0, DB()); assert.ok(t.ok, t.msg);
+  const next = {...t.game, feed: (g.feed || []).concat([t.msg])};
+  for(const viewer of [0, 1]){ const ds = AV.beatsFor({prev: g, next, action: {t: "pass"}, seat: 0}, viewer, {names: ["You", "Foe"]});
+    assert.deepEqual(ds.filter(d => d.kind === "form").map(d => [d.seat, d.now]), [[0, "Viserai, Usurper"]]); assert.ok(!ds.some(d => d.kind === "effect" && /turns? over/i.test(d.slab.line)), "told twice"); }
+});
+
 /* J197 (user, 2026-12-22): "We still need a dramatic announcement whenever arakni changes forms" */
 test("a hero that becomes another card gets one beat of its own, both ways, and the table is lit again after it", {skip}, () => {
   let away = 0, home = 0; J.setDb(DB());   /* the Agents come out of the judge's own database, as the page registers it */

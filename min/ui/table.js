@@ -311,7 +311,7 @@ return T2.map(t=>{const kind=t._target.kind;
 return{spec:J.targetSpec(t),kind,name:kind==="hero"?heroName(s.names[1-me]):firstName(t.name),life:t._life!=null?t._life:null,open:kind==="hero",...(arc?{arc:true}:{})};});
 };
 
-const faceNamed=(n,i)=>{const h=s.heroCard?s.heroCard(i):null;if(h&&h.name===n)return h;const a=J.agentsNow?J.agentsNow(state,i):null;return(a&&a.agents.find(c=>c.name===n))||null;};
+const faceNamed=(n,i)=>{const h=s.heroCard?s.heroCard(i):null;if(h&&h.name===n)return h;return[].concat((J.agentsNow(state,i)||{}).agents||[],(J.facesNow(state,i)||{}).cards||[]).find(c=>c.name===n)||null;};
 const heroNow=i=>{const f=MD.formOf(state,i);return(f&&faceNamed(f.n,i))||(s.heroCard?s.heroCard(i):null);};
 const ctx={
 seat:me,holder:J.waitingOn(state),legal:L,ui,tip:RT.tipOn&&!W,fit:RT.fit,
@@ -355,7 +355,7 @@ const coach=!!p.tutor;
 const asked=W?null:SH.sheetOf(v0,{seat:me,legal:L,coach});
 
 if(root.DawnUIMat&&root.DawnUIMat.model){
-const mctx=who=>({viewer:me,markCard:ctx.markCard,game:{slotOf:game.slotOf,gearDef:game.gearDef},pow:uid=>{const e=J.effPowerNow(state,who,uid,"weapon");return e?e.power:null;},hero:s.heroCard?s.heroCard(who):null,art:ctx.art[who],home:!MD.formOf(state,who),name:ctx.name(who),
+const mctx=who=>({viewer:me,markCard:ctx.markCard,game:{slotOf:game.slotOf,gearDef:game.gearDef},pow:uid=>{const e=J.effPowerNow(state,who,uid,"weapon");return e?e.power:null;},hero:heroNow(who),art:ctx.art[who],home:!MD.formOf(state,who),name:ctx.name(who),
 brood:(()=>{try{return J.agentsNow?J.agentsNow(state,who):null;}catch(e){return null;}})()});
 try{m0.mats={you:root.DawnUIMat.model(v0,me,mctx(me)),opp:root.DawnUIMat.model(v0,1-me,mctx(1-me))};}catch(e){m0.mats=null;}
 }

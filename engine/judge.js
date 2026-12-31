@@ -4063,6 +4063,15 @@ function agentsNow(g, seat){
   const agents = BD.agentsOf(getDb(), cls).map(c => (C.resolveEntry(getDb(), {name: c.n, p: 0, code: null, q: 1}) || null)).filter(Boolean);
   return {cls, agents, now: b._brood && b.heroRec ? b.heroRec.n : null};
 }
+/* THE TWO SIDES OF A HERO (J557, CR 9.1.1): the face a seat sat down with first, then the other, and the one that is up now. Null for a
+   hero printed on one side. A traverse (`effects.traverse`) keeps the face it left as `_face`; before the first one the pool names it. */
+function facesNow(g, seat){
+  const b = bOf(g, seat), here = b.heroRec, other = b._face || (here ? BD.facesOf(getDb(), here)[0] : null);
+  if(!other) return null;
+  const home = ((g.sides || [])[seat] || {}).name, two = other.n === home ? [other, here] : [here, other];
+  const cards = two.map(c => C.resolveEntry(getDb(), {name: c.n, p: 0, code: null, q: 1}) || null).filter(Boolean);
+  return cards.length === 2 ? {cards, now: here.n} : null;
+}
 
 /* THE LINK'S KEYWORDS NOW (T3b, docs/TUTORIAL.md §3): which of `names` the attack in flight has at this moment, by the parser's
    keyword predicate (`hasKwNow`: printed, and not gated behind an if/unless) or by what the link itself carries from a grant
@@ -6850,7 +6859,7 @@ function moves(g, seat){
 }
 
 return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, spectraOf, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, facesNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, spectraOf, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn, defaultFor, lastLight,
         handFree: PR.handFree,
         /* the card semantics seam (v2.77) */

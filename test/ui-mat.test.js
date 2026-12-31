@@ -348,3 +348,20 @@ test("J200: the mat page shows the Marked card beside a marked hero, on a spot n
   assert.ok(!seen.has(M.MARK.col + "," + M.MARK.row));
   assert.deepStrictEqual({...M.placeMark("opp")}, M.turn(M.MARK));
 });
+
+/* J557 (a player, 2026-12-31): "Created 3 runechants but hero didn't flip. Also, when you inspect the hero card I think you should be able to see
+   both sides". The rules had turned him over; the page went on drawing the side he sat down with. */
+test("J557: a hero who turned over is his other side on the mat and in the bar, and himself again when he turns back", () => {
+  const J = env.DawnJudge, E = env.DawnEffects || require("../engine/effects.js"), MD = require("../ui/model.js"), st = deal("viseraibw", "prism", "3"), db = env.DawnCards.poolDb(env.DAWN_POOL);
+  const f = J.facesNow(st, 0);
+  assert.deepStrictEqual([f.cards.map(c => c.name), f.now], [["Viserai, Between Worlds", "Viserai, Usurper"], "Viserai, Between Worlds"], "the side he sat down with first");
+  assert.ok(f.cards.every(c => c.img) && f.cards[0].img !== f.cards[1].img && /BACK/.test(f.cards[1].img), "each side wears its own picture");
+  assert.strictEqual(J.facesNow(st, 1), null, "a hero printed on one side has none");
+  assert.strictEqual(MD.formOf(st, 0), null, "before he turns he is the card he sat down with");
+  const over = E.traverse(st, 0, db), back = E.traverse(over.game, 0, db); assert.ok(over.ok && back.ok, over.msg + back.msg);
+  assert.deepStrictEqual([J.facesNow(over.game, 0).now, J.facesNow(over.game, 0).cards.map(c => c.name)], ["Viserai, Usurper", f.cards.map(c => c.name)], "the same two, the other one up");
+  assert.strictEqual(MD.formOf(over.game, 0).n, "Viserai, Usurper", "the bar asks for the side that is up");
+  assert.strictEqual(MD.formOf(back.game, 0), null, "and for the first one again when he turns back");
+  assert.strictEqual(J.facesNow(back.game, 0).now, "Viserai, Between Worlds");
+  const t = read("ui/table.js"); assert.ok(/faceNamed = [^\n]*J\.facesNow\(state, i\)/.test(t) && /mctx = who[^\n]*hero: heroNow\(who\)/.test(t), "the bar, the beat and the mat read one answer");
+});

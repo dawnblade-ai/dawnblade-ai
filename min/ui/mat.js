@@ -184,7 +184,7 @@ const{m,on}=p,who=m.who,h=m.hero,g=place("hero",who),F=K.Face;
 
 const HS=root.DawnUIHero,sheet=h.card&&HS&&h.key&&HS.has(h.key);
 
-const act=h.card?()=>{if(h.agent||!(sheet&&HS.show(h.key)))on.inspect(h.card,(who==="you"?"Your hero":"Their hero")+(h.agent?", an Agent now":""));}:null;
+const act=h.card?()=>{if(h.agent||!(sheet&&HS.show(h.key,null,h.card.name)))on.inspect(h.card,(who==="you"?"Your hero":"Their hero")+(h.agent?", an Agent now":""));}:null;
 return html`<div class=${"mz z-hero"+(h.card?" occ":"")} data-b=${"mat-"+who+"-hero"} data-tap=${act?"":undefined}
       style=${"grid-column:"+(g.col+1)+";grid-row:"+(g.row+1)} aria-label=${"Hero, "+h.name}
       ...${act?tapOf(act,act):{}}>

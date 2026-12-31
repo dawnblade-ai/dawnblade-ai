@@ -11,7 +11,7 @@ const path = require("path");
 const W = require("./helpers/extract").loadData();
 const ROOT = path.join(__dirname, "..");
 const env = { ...W, DAWN_POOL: require("../data/pool.js"), DAWN_CRKW: require("../data/crkw.js") };
-Object.entries({ DawnParser: "parser", DawnCards: "cards", DawnGame: "game" }).forEach(([k, f]) => { env[k] = require(path.join(ROOT, "engine", f + ".js")); });
+Object.entries({ DawnParser: "parser", DawnCards: "cards", DawnGame: "game", DawnBuild: "build" }).forEach(([k, f]) => { env[k] = require(path.join(ROOT, "engine", f + ".js")); });
 const H = require("../ui/hero.js");
 const read = f => f === "play.html" ? require("./helpers/extract").playHtml() : fs.readFileSync(path.join(ROOT, f), "utf8");
 const keys = (env.HEROES || []).map(h => h.k);
@@ -92,7 +92,7 @@ test("play.html links ui/hero.css and loads ui/hero.js after panels.js and card.
   assert.ok(h.includes('<link rel="stylesheet" href="ui/hero.css"'), "ui/hero.css is not linked");
   assert.ok(ui.indexOf("ui/hero.js") > ui.indexOf("ui/panels.js") && ui.indexOf("ui/hero.js") > ui.indexOf("ui/card.js") && ui.indexOf("ui/hero.js") < ui.indexOf("ui/mat.js"), "ui/hero.js is out of order: " + ui.join(" "));
   const mat = read("ui/mat.js");
-  assert.ok(/DawnUIHero/.test(mat) && /HS\.show\(h\.key\)/.test(mat), "the hero cell does not open the sheet");
+  assert.ok(/DawnUIHero/.test(mat) && /HS\.show\(h\.key, null, h\.card\.name\)/.test(mat), "the hero cell does not open the sheet");
   assert.ok(/key: sd\.heroKey/.test(mat), "the mat's model carries no hero key");
 });
 
@@ -112,4 +112,11 @@ test("the rendered sheet: every tile reads, no card carries data-uid (the direct
   assert.ok((out.match(/data-muid=/g) || []).length >= m.sections.reduce((a, s) => a + s.cards.length, 0) + 1, "a tile is missing");
   assert.ok(/data-b="hs-close"/.test(out) && /class="hs-kw/.test(out) && /data-b="hs-cov"/.test(out));
   delete global.self;
+});
+
+test("J557: a hero printed on two sides shows both, with each side's own words; a hero with one side shows one", () => {
+  const v = H.model("viseraibw", env), k = H.model("kayo", env);
+  assert.strictEqual(v.card.name, "Viserai, Between Worlds"); assert.strictEqual(v.back.card.name, "Viserai, Usurper");
+  assert.ok(/banish the top card/.test(v.ability.join()) && /first attack action card with blood debt/.test(v.back.ability.join()) && v.back.ability.length === 2, "each side's own words");
+  assert.strictEqual(k.back, null);
 });

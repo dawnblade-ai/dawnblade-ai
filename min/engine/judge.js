@@ -4065,6 +4065,15 @@ return{cls,agents,now:b._brood&&b.heroRec?b.heroRec.n:null};
 }
 
 
+function facesNow(g,seat){
+const b=bOf(g,seat),here=b.heroRec,other=b._face||(here?BD.facesOf(getDb(),here)[0]:null);
+if(!other)return null;
+const home=((g.sides||[])[seat]||{}).name,two=other.n===home?[other,here]:[here,other];
+const cards=two.map(c=>C.resolveEntry(getDb(),{name:c.n,p:0,code:null,q:1})||null).filter(Boolean);
+return cards.length===2?{cards,now:here.n}:null;
+}
+
+
 
 
 
@@ -6850,7 +6859,7 @@ return out;
 }
 
 return{seal,reveals,ownReveals,unreveal,canRespond,STALEMATE_TURNS,LOOP_RING,STILL_ZONES,stillSig,loopSig,recapStep,stalemateCheck,clearKnown,ACTIONS,newMatch,legal,moves,reduce,settle,strike,closeChain,
-playableWhy,drawTo,winCheck,linkNow,linkKwsNow,agentsNow,hitNow,hitDmgNow,defValueNow,abTargetAnswer,targets,spectraOf,targetOf,targetSpec,boardAttackOf,boardAbilityOf,abWindowOf,defActGainNow,keepsActionPoint,traverseOffer,freePick,cyclePick,riderPick,riderLead,arsenalAttack,arsenalUsable,arsenalPayable,arsenalPower,playGate,gateColourWanted,gateReserve,gateRaises,chargePitchWanted,soulCostAnswer,boardCostAnswer,usurpAnswer,usurpWorth,banCostAnswer,banCostWorth,abAmpTakers,abIsWeapon,abAttacks,ctrPickTakers,condGaNow,arsTurnPays,cloakFor,markFirst,arenaUseful,allyPumpFirst,defendsNow,drCoverNow,foePumpOdds,DEFENDS_OPS,pumpsNow,pumpShortNow,grantedInstant,oppTurnTrigger,oppTurnTriggerPlay,tokenPiece,grantReserve,abPieceForRes,abSpendsPiece,abPieceResGain,boostShare,grantTakers,grantedSwings,landsNothing,instantNextTakers,weaponPumpOf,gaNextPiece,nonAtkHeld,discardDrawPiece,lifeGainOf,linkGoesAgain,gaAbilityRedundant,payBuysGoAgain,lookChoice,arcaneOf,chargeView,effPowerNow,handNow,chargeMore,
+playableWhy,drawTo,winCheck,linkNow,linkKwsNow,agentsNow,facesNow,hitNow,hitDmgNow,defValueNow,abTargetAnswer,targets,spectraOf,targetOf,targetSpec,boardAttackOf,boardAbilityOf,abWindowOf,defActGainNow,keepsActionPoint,traverseOffer,freePick,cyclePick,riderPick,riderLead,arsenalAttack,arsenalUsable,arsenalPayable,arsenalPower,playGate,gateColourWanted,gateReserve,gateRaises,chargePitchWanted,soulCostAnswer,boardCostAnswer,usurpAnswer,usurpWorth,banCostAnswer,banCostWorth,abAmpTakers,abIsWeapon,abAttacks,ctrPickTakers,condGaNow,arsTurnPays,cloakFor,markFirst,arenaUseful,allyPumpFirst,defendsNow,drCoverNow,foePumpOdds,DEFENDS_OPS,pumpsNow,pumpShortNow,grantedInstant,oppTurnTrigger,oppTurnTriggerPlay,tokenPiece,grantReserve,abPieceForRes,abSpendsPiece,abPieceResGain,boostShare,grantTakers,grantedSwings,landsNothing,instantNextTakers,weaponPumpOf,gaNextPiece,nonAtkHeld,discardDrawPiece,lifeGainOf,linkGoesAgain,gaAbilityRedundant,payBuysGoAgain,lookChoice,arcaneOf,chargeView,effPowerNow,handNow,chargeMore,
 actorOf,act,foe,at,put,bAct,bOf,say,toGrave,mint,paySum,chiNeed,pendingOf,waitingOn,defaultFor,lastLight,
 handFree:PR.handFree,
 

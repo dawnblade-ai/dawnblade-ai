@@ -46,8 +46,9 @@ function countersOf(sd, uid, b){
   const bag = Object.assign({}, uid != null && sd && sd.counters ? sd.counters[uid] : null); if(b && b.susp > 0) bag.suspense = b.susp;
   return Object.keys(bag).filter(k => +bag[k] > 0).sort().map(k => ({k, n: +bag[k], t: k === "pow" ? "+" + bag[k] : cap(k) + " " + bag[k]}));
 }
-/* WHO A HERO IS NOW (J197): Arakni as an Agent of Chaos is another card, with another ability (CR 8.5.25). The record, or null at home */
-function formOf(state, i){ const b = ((state && state.builds) || [])[i]; return b && b._brood && b.heroRec ? b.heroRec : null; }
+/* WHO A HERO IS NOW (J197): Arakni as an Agent of Chaos is another card, with another ability (CR 8.5.25), and so is Viserai turned over
+   (J557, `_face` = the side it left). The record, or null at home */
+function formOf(state, i){ const b = ((state && state.builds) || [])[i], sd = ((state && state.sides) || [])[i]; return b && b.heroRec && (b._brood || b._face && !(sd && sd.name === b.heroRec.n)) ? b.heroRec : null; }
 
 function permsOf(sd, fit){
   const by = new Map(), each = [];

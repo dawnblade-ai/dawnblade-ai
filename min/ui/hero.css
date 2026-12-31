@@ -15,6 +15,9 @@ background:var(--mat-3);border-radius:var(--r-sheet);box-shadow:var(--e4),inset 
 .herosheet .hs-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:6px 0 18px}
 .herosheet .hs-top{display:flex;gap:12px;align-items:flex-start}
 .herosheet .hs-hc{--w:104px;border-radius:6px;box-shadow:var(--e2),0 0 0 2px var(--brass)}
+.herosheet .hs-hc.off{box-shadow:var(--e2)}
+.herosheet .hs-top.two{flex-wrap:wrap;justify-content:center}
+.herosheet .hs-top.two .hs-id{flex-basis:100%}
 .herosheet .hs-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .herosheet .hs-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .herosheet .hs-stat{background:var(--mat-2);border-radius:var(--r-chip);padding:6px 8px;box-shadow:inset 0 0 0 1px var(--rail)}

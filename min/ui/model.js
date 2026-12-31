@@ -47,7 +47,8 @@ const bag=Object.assign({},uid!=null&&sd&&sd.counters?sd.counters[uid]:null);if(
 return Object.keys(bag).filter(k=>+bag[k]>0).sort().map(k=>({k,n:+bag[k],t:k==="pow"?"+"+bag[k]:cap(k)+" "+bag[k]}));
 }
 
-function formOf(state,i){const b=((state&&state.builds)||[])[i];return b&&b._brood&&b.heroRec?b.heroRec:null;}
+
+function formOf(state,i){const b=((state&&state.builds)||[])[i],sd=((state&&state.sides)||[])[i];return b&&b.heroRec&&(b._brood||b._face&&!(sd&&sd.name===b.heroRec.n))?b.heroRec:null;}
 
 function permsOf(sd,fit){
 const by=new Map(),each=[];

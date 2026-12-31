@@ -152,7 +152,7 @@ else if(l.k==="blocked"){
 if(l.head==="PREVENTED")out.push(Object.assign({kind:"prevent",side:l.seat,line:l},blow(l.seat,true)));
 else out.push(Object.assign({kind:"tell",seat:l.seat,line:l,src:prev.pend&&prev.pend.card},blow(l.seat),{slab:{label:nm(l.seat)+" · NO DAMAGE",line:upper(l.sub)+" BLOCKED",seat:l.seat}}));
 }
-else if(l.k==="effect"&&forms[l.seat]&& /\bthe web shifts\b|\bback to the brood\b/i.test(l.sub||""))form(l.seat,l);
+else if(l.k==="effect"&&forms[l.seat]&& /\bthe web shifts\b|\bback to the brood\b|\bturns over, now\b/i.test(l.sub||""))form(l.seat,l);
 else if(l.k==="effect"){
 
 

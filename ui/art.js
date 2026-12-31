@@ -26,6 +26,8 @@ function urlsOf(db, builds, heroes){
   (heroes || []).forEach(add);
   /* the other face of a double-faced card, when a match can turn it (Suraya; CR 9.1) */
   var BD = root.DawnBuild; if(BD && BD.flipBackOf) names.forEach(function(n){ var k = BD.flipBackOf(db, n), u = k && faceOf(db, k); if(u && !seen.has(u)){ seen.add(u); out.push(u); } });
+  /* and a hero's own other side (J557) */
+  if(BD && BD.facesOf) (heroes || []).forEach(function(h){ var e = h && ((db.byName || {})[String(h.name).toLowerCase()] || []).filter(function(c){ return c.n === h.name; })[0]; BD.facesOf(db, e).forEach(function(k){ var u = faceOf(db, k); if(u && !seen.has(u)){ seen.add(u); out.push(u); } }); });
   var also = tokensNamed(db, text);
   /* the Agents a hero may become ("you become a random agent of chaos"), by the engine's own reader of them */
   text.forEach(function(t){ var m = /become a random agent of ([a-z]+)/i.exec(t); if(m && BD && BD.agentsOf) also = also.concat(BD.agentsOf(db, m[1].toLowerCase())); });

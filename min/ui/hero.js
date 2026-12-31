@@ -54,6 +54,9 @@ const rest=d.deck.filter(e=>{const p=R(e).pitch||e.p;return!(p>=1&&p<=3);});
 if(rest.length)sections.push({id:"none",label:"No pitch",pitch:0,cards:group(rest,R)});
 sections.forEach(s=>{s.n=s.cards.reduce((a,g)=>a+g.n,0);});
 const rows=(env.DAWN_CRKW&&env.DAWN_CRKW.rows)||[];
+
+const BD=env.DawnBuild,other=BD&&BD.facesOf?BD.facesOf(db,hc)[0]:null,back=other?C.resolveEntry(db,{name:other.n,p:0,code:null,q:1}):null;
+const says=c=>String(c&&c.tx||"").split(/\n+/).map(l=>l.split("**").join("").trim()).filter(Boolean);
 const keywords=C.deckKeywords(deckCards).map(r=>({k:r.k,n:r.n,def:C.crKeyword(r.k,rows)})).filter(r=>r.def);
 const cov={full:0,part:0,none:0};
 deckCards.concat(gearCards,[Object.assign({},card,{q:1})]).forEach(c=>{cov[env.DawnParser.fxParse(c).tier]+=(c.q||1);});
@@ -62,7 +65,7 @@ return{
 key,name:h.n,first:firstName(h.n),cls:h.cls||"",ch:h.ch,blk:h.blk||"",blurb:h.blurb||"",
 type:String(card&&card.tt||"").replace(/\s+Hero.*$/,""),
 card,life:hc&&hc.hp!=null?hc.hp:card&&card.life!=null?card.life:null,int:hc&&hc.int!=null?hc.int:null,
-ability:String(card&&card.tx||"").split(/\n+/).map(l=>l.split("**").join("").trim()).filter(Boolean),
+ability:says(card),back:back&&back.resolved?{card:back,ability:says(back)}:null,
 deckN:d.deck.reduce((a,e)=>a+(e.q||1),0),gearN:d.gear.length,
 gear,sections,keywords,cov,
 missing:[...new Set(d.deck.concat(d.gear).map(R).filter(c=>!c.resolved).map(c=>c.name))]
@@ -121,8 +124,8 @@ return html`<div class="herosheet" data-b="hs">
         <button class="hs-close" data-tap data-b="hs-close" aria-label="Close" onClick=${p.onClose}><svg class="ico"><use href="#i-x"/></svg></button>
       </header>
       <div class="hs-body" data-b="hs-body">
-        <div class="hs-top" data-b="hs-top">
-          <${K.Face} muid="hs-hero" card=${m.card} cls="hs-hc" place="none" tap=${true} b="hs-hero" on=${press(()=>setRead(m.card))}/>
+        <div class=${"hs-top"+(m.back?" two":"")} data-b="hs-top">
+          ${[m.card].concat(m.back?[m.back.card]:[]).map((c,i)=>html`<${K.Face} muid=${"hs-hero"+(i||"")} card=${c} cls=${"hs-hc"+(m.back&&c.name!==(p.now||m.card.name)?" off":"")} place="none" tap=${true} b=${i?"hs-back":"hs-hero"} on=${press(()=>setRead(c))}/>`)}
           <div class="hs-id">
             <div class="hs-stats"><${Stat} b="hs-life" lab="Life" n=${m.life}/><${Stat} b="hs-int" lab="Intellect" n=${m.int}/>
               <${Stat} b="hs-deck" lab="Deck" n=${m.deckN}/><${Stat} b="hs-gear" lab="Gear" n=${m.gearN}/></div>
@@ -131,6 +134,7 @@ return html`<div class="herosheet" data-b="hs">
         </div>
         ${m.blurb?html`<p class="hs-blurb">${m.blurb}</p>`:null}
         ${m.ability.length?html`<div class="hs-ab" data-b="hs-ability"><span class="hs-lab">Hero ability</span><${Lines} lines=${m.ability}/></div>`:null}
+        ${m.back?html`<div class="hs-ab" data-b="hs-ability-back"><span class="hs-lab">${m.back.card.name}</span><${Lines} lines=${m.back.ability}/></div>`:null}
         ${m.keywords.length?html`<section class="hs-kws" data-b="hs-kws"><h3><i></i>Keywords this deck meets</h3>
           <div class="hs-chips">${m.keywords.map(r=>html`<button class=${"hs-kw"+(open===r.k?" on":"")} data-tap data-b=${"hs-kw-"+r.k.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
             aria-expanded=${open===r.k} ...${press(()=>setOpen(open===r.k?null:r.k))}>${r.k} <b>×${r.n}</b></button>`)}</div>
@@ -164,7 +168,7 @@ if(onKey)root.removeEventListener("keydown",onKey,true);
 box=onKey=openKey=null;return true;
 }
 
-function show(key,env){
+function show(key,env,now){
 const doc=root.document;
 if(!doc||!P.render||!P.useState)return false;
 let m=null;try{m=model(key,env||root);}catch(e){m=null;}
@@ -172,7 +176,7 @@ if(!m)return false;
 close();
 box=doc.createElement("div");box.className="hs-layer";openKey=key;
 (doc.querySelector(".stage")||doc.body).appendChild(box);
-P.render(html`<${Sheet} m=${m} onClose=${close}/>`,box);
+P.render(html`<${Sheet} m=${m} now=${now} onClose=${close}/>`,box);
 
 
 const back=()=>{const v=box&&box.querySelector('[data-b="hs-veil"]');if(v)v.click();else close();};

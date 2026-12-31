@@ -26,6 +26,8 @@ var out=[],seen=new Set(),text=[],names=new Set(),add=function(c){if(!c)return;t
 (heroes||[]).forEach(add);
 
 var BD=root.DawnBuild;if(BD&&BD.flipBackOf)names.forEach(function(n){var k=BD.flipBackOf(db,n),u=k&&faceOf(db,k);if(u&&!seen.has(u)){seen.add(u);out.push(u);}});
+
+if(BD&&BD.facesOf)(heroes||[]).forEach(function(h){var e=h&&((db.byName||{})[String(h.name).toLowerCase()]||[]).filter(function(c){return c.n===h.name;})[0];BD.facesOf(db,e).forEach(function(k){var u=faceOf(db,k);if(u&&!seen.has(u)){seen.add(u);out.push(u);}});});
 var also=tokensNamed(db,text);
 
 text.forEach(function(t){var m= /become a random agent of ([a-z]+)/i.exec(t);if(m&&BD&&BD.agentsOf)also=also.concat(BD.agentsOf(db,m[1].toLowerCase()));});
