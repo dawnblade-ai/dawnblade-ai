@@ -40,7 +40,7 @@
   else root.DawnBuild = factory(root.DawnParser, root.DawnCards, root.DawnGame, root.DawnRNG);
 })(typeof self!=="undefined" ? self : this, function(PR, CD, GM, RNG){
 
-const {clean, isWeapon, weaponCost, isAttack, fxParse, hasKw, parseHeroPower, isCloaked, ARS_PUT} = PR;
+const {clean, isWeapon, weaponCost, fxParse, parseHeroPower, isCloaked, ARS_PUT} = PR;
 const {resolveEntry, resolveHero, cdnImg} = CD;
 const {slotOf, HANDS, handsUsed} = GM;
 
@@ -1062,30 +1062,6 @@ function buildSide(h, d, db, opts, rng, ctr){
         start-of-game procedure to its respective zone." */
   const gear = o.gearIdx ? gearAll.filter(x=>o.gearIdx.includes(x.gi)) : gearAll;
   gear.forEach(equipPiece);
-  const _atk = deck.filter(isAttack);
-  const _ga = deck.filter(c=>fxParse(c).ga).length;
-  const _arc = deck.filter(c=>fxParse(c).ops.concat(fxParse(c).onHit).some(o2=>o2[0]==="arcane")).length;
-  const _blue = deck.filter(c=>c.pitch===3).length;
-  const _perm = deck.filter(c=>fxParse(c).perm).length;
-  const _avg = _atk.length ? _atk.reduce((a,c)=>a+(c.power||0),0)/_atk.length : 0;
-  /* THE READ IS THE HERO'S OWN (v5.47): it names the hero whose deck it
-     reads, by the part of the name before the comma. */
-  /* ONE IS SINGULAR (1.0 polish audit): Iyslander's read said "1 permanents". */
-  const _n = (n, one, many) => n + " " + (n === 1 ? one : many);
-  const read = String(d.hero.name||"Your hero").split(",")[0]+"'s read: "+_n(_atk.length, "attack", "attacks")+" avg "+_avg.toFixed(1)+" power, "+_ga+" go-again, "+_blue+" blue fuel"
-    +(_arc?", "+_arc+" arcane":"")+(_perm?", "+_n(_perm, "permanent", "permanents"):"")+". "+(function(){
-      const cnt = k => deck.filter(c=>hasKw(c,k)).length;
-      const soulN = deck.filter(c=>/into your (?:hero'?s? )?soul/i.test(c.tx||"")).length;
-      const m = [["boost",cnt("boost")],["clash",cnt("clash")],["soul",soulN],["rune",deck.filter(c=>/runechant/i.test(c.tx||"")).length],["arcane",_arc],["ally",deck.filter(c=>fxParse(c).perm==="ally").length]].sort((a,b)=>b[1]-a[1])[0];
-      const T = {boost:"Line: boost everything — each banish digs the deck and chains go again.",
-        clash:"Line: bank blues, clash with fat tops, cash wins into free tempo.",
-        soul:"Line: land hits to charge the soul, then spend it to break through.",
-        rune:"Line: stack runechants on non-attacks, pop them all on one clean swing.",
-        arcane:"Line: amp first, spell second — arcane ignores the iron.",
-        ally:"Line: crew up early — every ally is free damage each turn after."};
-      return (m && m[1]>=4) ? T[m[0]] : "Line: chain go again into your heaviest hit; block with threes.";
-    })()+(heroPow?" Hero power online — "+heroPow.label+".":"");
-  const hasBoost = deck.some(c=>hasKw(c,"boost"));
   let startItem = null, startGrave = null;
   if(_si) startItem = {card:_si, kind:"item", spent:false, uid:_si.uid};
   /* FAI — "You may start the game with a Phoenix Flame in your graveyard."
@@ -1107,7 +1083,7 @@ function buildSide(h, d, db, opts, rng, ctr){
      0: `_gy` answers the whole "…put into a graveyard this turn" family,
      and a card that was there before turn 1 must not satisfy it. */
   if(_sgc) startGrave = Object.assign({}, _sgc, {_gy: 0});   /* taken from the list above, before the shuffle */
-  return {b:Object.assign({deck,gear,hasBoost,read,startItem,startGrave,
+  return {b:Object.assign({deck,gear,startItem,startGrave,
     hp:heroRec.hp!=null?heroRec.hp:20, int:heroRec.int!=null?heroRec.int:4}, _ab), rng};
 }
 
@@ -1250,7 +1226,7 @@ function buildVanilla(list, gearNames, db, rng, ctr, o){
   }, []).filter(c => c.resolved);
   const sh = RNG.shuffle(rng, flat);
   const b = {
-    deck: sh.arr.map(c => Object.assign(c, {uid: ++ctr.n})),   /* numbered after the shuffle, as buildSide */ gear, hasBoost: false, read: "", heroPow: null, HPOW: null,
+    deck: sh.arr.map(c => Object.assign(c, {uid: ++ctr.n})),   /* numbered after the shuffle, as buildSide */ gear, heroPow: null, HPOW: null,
     HZOOM: null, heroRec: {},
     hp: o.hp != null ? o.hp : 42,
     int: o.int != null ? o.int : 4,

@@ -409,7 +409,8 @@
    game after each move, crosses both ways and rides a restored host's catch-up (docs/MULTIPLAYER.md, B3). A v65 peer parts at the first move. */
 /* 66 -> 67: a `pick` prompt may carry `ward` and `wards` (J284: which ward stops the damage; the rest of the hit rides in it), an
    `arcTaken` op a fifth value, and the open link `wardHold` and `wards`. A v66 peer would spend a ward the other was asked about. */
-const WIRE_V = 67;
+/* 67 -> 68 (v9.77): a build no longer carries `read` and `hasBoost`, the old page's one-line advice on a deck, which nothing had read since that page left. */
+const WIRE_V = 68;
 const PROTO  = "dawnblade/1";
 
 /* ---- the zone ledger -------------------------------------------------
