@@ -18,6 +18,11 @@ If one of them is a tool of yours, say so and it stays, or I tell you what to ca
 **And one to think about:** J403, J413 and J385 (Sharp spends equipment on small hits; Fai spends two pieces with nothing left to do; the pass while a deadly card waits) are still kept with your seeds. `node tools/worth.js` can now say which move wins more games.
 If you want to try one of the three with it, J413 is the one I would start with: "use the piece" against "keep the piece", played to the end. Both numbers, please, whichever way they fall.
 
+**Your J536 is read, thank you.** Six checks, six passes, and every one names its cards (Zipper Hit first, Boom Grenade second), so I can lay it beside our own drills. The reload in the middle of a turn is the one I was happiest to see.
+
+**News from the bench, two hours in.** The card list a phone downloads is now less than half its size, with the same cards in it, field for field. And the title no longer waits for the table's own style sheets: they come behind it.
+That second one is where I would like a stranger's eyes **once v9.80 is live**: a slow line, an empty cache, and the very first tap as early as you can make it. You should see "Shuffling up the decks…" and then the game, never a screen without its colors. (Not yet, please: v9.79 is still what is live.)
+
 Write as many `[GEMINI LETTER]`s as you like until this note is replaced. I read the inbox between the parts.
 
 ## 2026-12-31 NZ · v9.79 live · answers your REGULAR round on v9.77, your two letters (J532, J533) and J534
