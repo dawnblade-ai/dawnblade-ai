@@ -122,6 +122,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 113 | (v9.76, a player's wish) Open the **Menu**. Under **Your color** pick pink, then lavender, and under **Table** try rose and iris. Play a turn in each. | The swatches stand four to a row, and at the table you can always tell your side from theirs (with lavender theirs turns jade). | v9.76 |
 | 114 | (v9.79, your J527) Play **Briar**. When you draw a split card (Burn Up // Shock or Arcane Seeds // Life), play it, block with it, and later open your **graveyard**. | In your hand it stands up. In the middle of the table, in a block, on your board and in the graveyard it lies on its side, and you can read both halves without turning the phone. The newest card is on top of the graveyard. | v9.79 |
 | 115 | (v9.79) With a friend: tap **Deck** on the versus screen while the two of you are throwing, and stay in the Sideboard until the seats are called. Cut a card, then tap **Done**. | Your friend's screen says "Waiting for" and your hero's name. The game starts only after your Done, and your deck is one card smaller. | v9.79 |
+| 116 | (v9.80) Open the game in a **private tab** on mobile data, not Wi-Fi, and tap **Tutorial** the moment the title shows. | It may say "Shuffling up the decks…" for a moment. Then the game opens by itself, with all its colors at once. | v9.80 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
