@@ -665,6 +665,7 @@ dict,game:out
 
 
 
+
 function decode(w,opts){
 opts=opts||{};
 if(!w||typeof w !=="object")throw new Error("WIRE-EMPTY: nothing to decode");
@@ -673,7 +674,11 @@ const catalog=opts.catalog||null;
 if(w.cat !=null&&catalogHash(catalog)!==w.cat)
 throw new Error("WIRE-CATALOG: peers hold different card data — check DATA_VER on both clients");
 
+const shape=ok=>{if(!ok)throw new Error("WIRE-SHAPE: this payload is damaged");};
+const listOr=x=> x==null||Array.isArray(x),thing=x=> !!x&&typeof x==="object"&&!Array.isArray(x);
+shape(listOr(w.dict)&&thing(w.game)&&listOr(w.game.sides));
 const bases=(w.dict||[]).map(e=>{
+shape(thing(e));
 const base=(catalog&&catalog[e.k])?stripInstance(catalog[e.k]):e.d;
 if(!base)throw new Error("WIRE-NO-DEF: no definition for " + e.k + " and no catalog to rehydrate it");
 return base;
@@ -682,6 +687,7 @@ return base;
 const decCard=enc=>{
 if(!enc)return enc;
 if(!Array.isArray(enc))return enc;
+shape(thing(bases[enc[0]])&&listOr(enc[2]));
 const card={...bases[enc[0]],...(enc[1]||{})};
 if(enc[2])for(const k of enc[2])delete card[k];
 return card;

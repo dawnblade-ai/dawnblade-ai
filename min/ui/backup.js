@@ -45,7 +45,7 @@ function parsedOr(t,f){try{return JSON.parse(t);}catch(e){return f;}}
 function sound(k,v){
 var w=whatOf(k);
 if(!w||typeof v !=="string"||v.length > TEXT_MAX)return null;
-if(/^dawnblade\./.test(k)){var o=parsedOr(v,null);if(o==null||(w==="note"&&(typeof o !=="string"||!o.trim())))return null;}
+if(/^dawnblade\./.test(k)){var o=parsedOr(v,null);if(o==null||(w==="note"&&(typeof o !=="string"||!o.trim()))||(w==="game"&&!(o.rec&&typeof o.rec==="object")))return null;}
 return w;
 }
 function cleanKept(raw){
@@ -78,7 +78,7 @@ var w=whatOf(k),v=map[k],here=s.getItem(k);
 if(here !=null&&here !==""){
 if(w==="old"||w==="shelf"||w==="sum")return;
 if(w==="done"){if(!(+v > +here))return;}
-if(w==="game"&&parsedOr(here,null))return;
+if(w==="game"&&sound(k,here))return;
 if(w==="note")v=joinNotes(here,v);
 }
 if(w==="game"&&playedOut(parsedOr(v,null),circuit))return;

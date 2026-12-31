@@ -172,4 +172,4 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 ## Tools
 
 `tools/weight.js` (a first visit's download; `test/weight.test.js` pins it) · `tools/approx.js` (approximation ledger) · `npm run gaps|sweep|crindex|cup|eight` ·
-`tools/selfplay.js`. Scripted multi-edits: assert each anchor is unique, report the misses.
+`tools/selfplay.js` · `tools/worth.js` (one move against another, to the END of the game). Scripted multi-edits: assert each anchor is unique, report the misses.

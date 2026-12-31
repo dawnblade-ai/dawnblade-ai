@@ -15994,3 +15994,14 @@ one. The lesson: a check on the sender's side of a wire is a courtesy; the rule 
 
 J507 and J522: the first fix asked "has the TURN passed?", but End turn first asks the foe for its pass, and the foe was the one waiting on the tip.
 Ask who holds the move (`s.holder()`), never whose turn it is, when the question is who is waiting for whom.
+
+## v9.78: living through the turn is not winning (J513, J514, 2026-12-31 NZ, `tools/worth.js`)
+
+Gemini showed that at 2 life Sharp stops blocking at the exact wall and dies to a pump on 10 to 20 deals of 100, where one more blocker never dies. True, and
+reproduced: all three positions went on to be lost that way. The other half was missing. Played to the END of the game (400 fresh deals each): Fai wins 104 by the
+pass and 38 by the extra block, Dash 145 and 20, Viserai none either way. The card thrown in is next turn's attack.
+The class says the same. A trial rule (at 4 life or less after the hit, foe still holding a card, ask eight deals and add the blocker that lives on more) changed 60 decisions in 272
+games: deaths that turn 323 -> 121 of 1,440 replays, games won 151 -> 137 of 960. J514's class (foe's hand empty, arsenal live, the hit let through, 35 positions): the pass wins 370 of 840, a
+block 323. J514's own position did not come back from its seed. NOT SHIPPED. M11 (v7.51) said it first, counted in damage.
+**How to apply:** an AI report that counts survival, life or cards at the end of the turn is half a measure. `node tools/worth.js` plays both moves to the end of the game; ask for that number before any policy work.
+`laSave` stays as it is: it asks only where the first deal, or the hit as it stands, already kills. `explain`'s `wallDone` is a label for the words, not the rule that stopped the wall.

@@ -111,6 +111,12 @@ test("a knock that was recorded rings no bell once its guest has left", async ()
   const t = await table({...P2, ask: 9000}, {word: "fish"}), g = t.guest("Cy", null, "fish"); assert.ok(await until(() => t.host.ring())); const topic = U.doorOf(t.me.pub), old = JSON.parse(t.bus.log.find(e => e.topic === topic && JSON.parse(e.s).f === "g").s);
   g.k.close(); assert.ok(await until(() => !t.host.ring())); t.bus.say(topic, old); await wait(80); assert.equal(t.host.ring(), null); assert.equal(t.said.filter(Boolean).length, 1); t.host.close();
 });
+test("a table remembers only so many guests who left: a flood of them does not fill the phone (J401)", async () => {
+  const t = await table({...P2, ask: 9000, spent: 2}), topic = U.doorOf(t.me.pub), knocks = [];
+  for(let i = 0; i < 4; i++){ const n = t.bus.log.length, g = t.guest("G" + i); assert.ok(await until(() => t.host.ring())); knocks.push(JSON.parse(t.bus.log.slice(n).find(e => e.topic === topic && JSON.parse(e.s).f === "g").s)); g.k.close(); assert.ok(await until(() => !t.host.ring())); }
+  t.bus.say(topic, knocks[3]); t.bus.say(topic, knocks[2]); await wait(80); assert.equal(t.host.ring(), null, "the last two are remembered");
+  t.bus.say(topic, knocks[0]); assert.ok(await until(() => t.host.ring()), "the oldest is forgotten: the list is bounded"); t.host.close();
+});
 test("a table that stands all evening has room for the thirteenth guest", async () => {
   const t = await table({...P2, gone: 40}); for(let i = 0; i < 14; i++){ const g = t.guest("G" + i); assert.ok(await until(() => t.host.ring() && t.host.ring().name === "G" + i), "guest " + i); g.k.close(); assert.ok(await until(() => !t.host.ring())); }
   assert.ok(!t.host.over()); t.host.close();

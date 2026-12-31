@@ -62,7 +62,7 @@ function Board(p){
   /* all of the board that moves by itself: it is drawn again when one of these does, not at every beat (J389) */
   var shows = function(){ var now = net.draft(); return [now ? now.log.length + "/" + DR.waitingOn(now).join() : "", live.current.most == null ? "" : Math.ceil((live.current.most - run.ms) / 1000), net.link(), net.stuck ? net.stuck() : "", !rk && net.owed && net.owed() > Math.max(SILENT, (most || 0) + 15000), rk && (root.DawnUIParley.judged(net, name) || {}).say].join("|"); };
   live.current.shows = shows; live.current.drawn = shows();
-  var tell = function(x, auto){ var why = net.draftSay(x, auto); wh[1](why ? "That word was not taken. Choose again." : ""); };
+  var tell = function(x, auto){ var why = net.draftSay(x, auto); wh[1](!why ? "" : why === "not now" ? "That choice is not open. Choose again." : "It was not your turn to choose."); };
   useEffect(function(){
     var t = root.setInterval(function(){
       var L = live.current, now = Date.now(), gone = now - run.last; run.last = now;

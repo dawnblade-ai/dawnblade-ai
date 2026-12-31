@@ -123,6 +123,14 @@ test("whole save: a game in progress here is kept, and one played out since the 
   assert.strictEqual(again.m[G], ALONE[G], "an earlier try at the same deal does not hide it");
 });
 
+test("whole save: a saved game that is no game neither goes into a backup nor keeps a good one out (J400)", () => {
+  const G = "dawnblade.crescendo.save";
+  for(const junk of ["true", "123", "[]", "{}", "\"x\"", J({v: 1, rec: 7})]){
+    assert.ok(!(G in B.kept(mem({[G]: junk}))), junk + " is no saved game");
+    const t = mem({[G]: junk}); B.restore(t, file(ALONE), C); assert.strictEqual(t.m[G], ALONE[G], "over " + junk);
+  }
+});
+
 test("whole save: two notes on one matchup are joined, never lost to each other", () => {
   const K = "dawnblade.guide.kayo.dash", go = here => { const t = mem({[K]: J(here)}); B.restore(t, file(ALONE), C); return JSON.parse(t.m[K]); };
   assert.strictEqual(go("Keep a blue"), "Block the boosts\nKeep a blue");

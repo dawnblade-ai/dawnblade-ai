@@ -184,6 +184,8 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - `min/` holds what the page loads: generated copies of `ui/` and `engine/` without comments (v9.11). Read and quote the sources; the line numbers are the same.
 
 **The computer's play**
+- **Sharp stops blocking when the wall covers the hit, even at 2 life, and sometimes dies to a pump (J513, J514).** On purpose: the extra blocker saves the turn and loses more GAMES (Fai's position: 38 wins of 400 with it, 104 without).
+  Before you file any move of the computer's, run `node tools/worth.js` (its head shows how): it plays both moves to the end of the game. File it only when the other move WINS more, with both numbers. Surviving the turn, or more life at its end, is not enough.
 - At one life it may block an attack that is already stopped: a pump can still come, and there may be no next turn for the card. Measured both ways (J358, v9.54). When two moves win this turn it may play the one that looks slower: it plays the one that wins against more of the hands you could hold.
 
 **The game**

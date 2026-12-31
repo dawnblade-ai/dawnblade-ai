@@ -1,3 +1,10 @@
+## v9.78 — Small repairs
+
+- **Restoring a backup** brings your saved game back even when a broken one was in its place (J400).
+- **In a hero draft,** a choice that is not taken says why: it was not your turn, or that choice is not open (J398).
+- **At an open table,** a damaged message from another phone is refused in plain terms (J399), and a table left open all evening no longer remembers every guest who ever knocked (J401). All found by Gemini.
+- **Sharp's blocking stays as it is.** Two reports asked it to add a blocker at low life (J513, J514). Played out to the end of the game, the extra blocker saves the turn and loses more games.
+
 ## v9.77 — What you start with
 
 - **Dash chooses the item she starts the game with**, and Fai whether his Phoenix Flame starts in the graveyard (J473). It is in the sideboard, under the equipment: tap a card to start with it, tap it again to start with nothing. Against a friend it stays sealed with the rest of your sideboard until both of you are ready.

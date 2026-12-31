@@ -164,6 +164,14 @@ test("decode refuses a bare key with no catalog to rehydrate it", () => {
   assert.throws(() => W.decode(w), /WIRE-NO-DEF/);
 });
 
+test("a payload of the wrong shape is refused in the wire's own words, never a TypeError (J399)", () => {
+  const v = W.WIRE_V, dict = [{k: "a", d: {name: "A"}}], hand = c => ({v, dict, game: {sides: [{hand: [c]}]}});
+  for(const w of [{v, game: null}, {v}, {v, game: {sides: "str"}}, {v, dict: "str", game: {sides: []}}, {v, dict: [null], game: {sides: []}}, {v, dict: [{k: "a", d: 7}], game: {sides: [{hand: [[0]]}]}},
+    hand([0, {}, 123]), hand([999]), hand([-1]), hand(["length"]), hand([]), {v, dict, game: {sides: [{hand: "x", arsenal: [5]}]}}])
+    assert.throws(() => W.decode(w), /^Error: WIRE-/, JSON.stringify(w));
+  assert.equal(W.decode(hand([0, {pitch: 1}])).sides[0].hand[0].name, "A", "a sound one still opens");
+});
+
 test("a tampered or truncated payload fails loudly instead of desyncing", () => {
   const w = W.encode(richFixture());
   const hit = JSON.parse(JSON.stringify(w));

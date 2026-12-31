@@ -40,7 +40,7 @@
 
 const PUB_V = 2, HALL = "dawnblade-pub", MAX_ROWS = 60, LOOK_AT = 400, NAME_LEN = 24, PUB_RE = /^[A-Za-z0-9_-]{87}$/, ROW = ["v", "b", "k", "n", "h", "r", "w", "p"];
 /* knock: said again · silent: no word for so long is nobody · ask: how long the bell waits · gone: a guest who stopped knocking has left · wrong, cool: passwords */
-const TUNE = {knock: 1500, silent: 9000, ask: 20000, gone: 7000, linger: 6000, wrong: 6, cool: 60000};
+const TUNE = {spent: 1000, knock: 1500, silent: 9000, ask: 20000, gone: 7000, linger: 6000, wrong: 6, cool: 60000};
 const MAX_GUESTS = 12;   /* guests one table keeps in mind: a page that floods the door is not answered at all. One who has been silent for `gone` makes room */
 const WORD_LEN = 24, SLOW = 150000;   /* turns of the hash behind a password: about a tenth of a second on a phone, for each guess */
 
@@ -105,7 +105,8 @@ const isWord = (m, from) => !!m && typeof m === "object" && m.v === PUB_V && m.f
 /* ---- the host's door ---- */
 function hostDoor(o){
   const T = {...TUNE, ...(o.tune || {})}, me = o.me, word = plainWord(o.word), guests = new Map();   /* a guest's key -> what the two of them share, when it was last heard, and whether it knew the password */
-  const spent = new Set(); let wrongs = [];   /* guests who are done with: a knock of theirs that somebody recorded rings nothing */
+  const spent = new Set(); let wrongs = [];   /* guests who are done with, the newest `spent`: a knock of theirs that somebody recorded rings nothing */
+  const over = k => { spent.delete(k); spent.add(k); if(spent.size > T.spent) spent.delete(spent.values().next().value); };
   let at = null, taken = null, open = false, shut = false, done = false, timer = null, inQ = Promise.resolve();
   const D = o.door(doorOf(me.pub), m => { inQ = inQ.then(() => hear(m)).catch(() => {}); });
   const say = (g, body) => { const P = guests.get(g); if(P && !done) P.seal.seal(about("h", me.pub, g), body).then(s => { if(!done) D.send({v: PUB_V, f: "h", k: g, i: s.i, x: s.x}); }).catch(() => {}); };
@@ -126,7 +127,7 @@ function hostDoor(o){
   /* room for one more: whoever has been silent for a while is forgotten, but never the one at the bell */
   function room(){
     if(guests.size < MAX_GUESTS) return true;
-    guests.forEach((P, k) => { if(k !== taken && !(at && at.g === k) && Date.now() - P.at > T.gone){ guests.delete(k); spent.add(k); } });
+    guests.forEach((P, k) => { if(k !== taken && !(at && at.g === k) && Date.now() - P.at > T.gone){ guests.delete(k); over(k); } });
     return guests.size < MAX_GUESTS;
   }
   /* -> null, or why this guest may not ring. One guest shows one proof: it is looked at once */
@@ -143,7 +144,7 @@ function hostDoor(o){
     if(!P){ if(!room()) return; P = await agree(me, m.k, me.pub, m.k).catch(() => null); if(!P || done) return; P.at = Date.now(); guests.set(m.k, P); }
     const w = await P.seal.open(about("g", me.pub, m.k), m); if(!w || done) return;
     P.at = Date.now();
-    if(w.t === "gone"){ if(taken !== m.k){ guests.delete(m.k); spent.add(m.k); } if(at && at.g === m.k && !taken){ clearTimeout(timer); at = null; ring(null); } return; }
+    if(w.t === "gone"){ if(taken !== m.k){ guests.delete(m.k); over(m.k); } if(at && at.g === m.k && !taken){ clearTimeout(timer); at = null; ring(null); } return; }
     if(w.t !== "knock") return;
     const why = await barred(P, m.k, w); if(done) return; if(why) return say(m.k, {t: "no", why});
     if(at && at.g === m.k) at.heard = Date.now();
