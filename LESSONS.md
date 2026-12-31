@@ -16085,4 +16085,9 @@ a drive gets a log line before it gets a second run.
 
 **A secret has more than one way out.** The sabotage "a choice is pushed in the clear" went unseen at first, because the drill looked for the hero's name in one field. It checks the exact keys of a push and that no opening's nonce is in it. A sabotage run needs its control too: a copy whose links lead back to the real file passes whatever was broken in it.
 
+**A line that fits today is not a line that fits.** The draft's line of what was taken was measured with whoever happened to be drawn, and fitted for a day; "Savage Lands took Dorinthea and Viserai Between Worlds." was 114 px too long for a small phone. Where words are put together from a list, a drive asks every pair of the list (`TOOK` in `tools/ui-cup-drive.js`), not
+the evening it was dealt.
+
+**A drill with real chance in it fails one evening in four.** The tournament's seals drew true random numbers, so "seven computers bring at least four heroes" was asked of other evenings every time. A drill hands its chance in (`chance(seed)` in `test/ui-cup.test.js`); a green run proves nothing until it is the same run.
+
 **What a picture shows is a rule as well** (J557). Viserai turned over in the state, his picture did not, and every drill read the state.

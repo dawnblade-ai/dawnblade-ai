@@ -23,7 +23,9 @@
 .stage.fl .cu-ch .dbn.e.shut{background:var(--brass);box-shadow:0 0 0 1.5px var(--brass-hi)}
 .stage.fl .cu-4 .dsl{height:44px}
 .stage.fl .cu .dask{height:58px;margin-bottom:7px;padding:4px 12px}
-.stage.fl .cu .dask p:not(:empty){min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+/* one line of two parts: too long for one, they stand under each other, and only the lower one shows */
+.stage.fl .cu .sd:not(:empty){min-height:18px;height:18px;flex-wrap:wrap;align-content:flex-end;white-space:pre;overflow:hidden}
+.stage.fl .cu .sd span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .cu .dt em.o{min-width:19px;text-align:center}
 .stage.fl .cu .dt.me em.o{right:4px}
 /* THE BRACKET. Every round is a column, and a game stands in the middle of the two it came from; a chair is as high in the last round as in the first */
@@ -61,7 +63,7 @@
 .stage.fl .cu-champ.won svg{width:34px;height:34px;filter:drop-shadow(0 1px 4px #000)}
 /* WITH FRIENDS (ui/cuphall.js): the time of a word, the chairs before it begins, who has sat down at a table */
 .stage.fl .cu .dask{position:relative}
-.stage.fl .cu .dask.timed>:is(h1,p){width:fit-content;max-width:calc(100% - 68px);margin:0 auto}
+.stage.fl .cu .dask.timed>h1{width:fit-content;max-width:calc(100% - 68px);margin:0 auto}
 .stage.fl .cu-time b{position:absolute;right:12px;top:6px;min-width:26px;font:800 22px/24px var(--f-num,var(--f-display));font-variant-numeric:tabular-nums;color:var(--ink-1);text-align:right}
 .stage.fl .cu-time i{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--brass);transform-origin:0 50%}
 .stage.fl .cu-time.low b{color:var(--brass-hi)}
@@ -89,7 +91,7 @@
   .stage.fl .cu-ch .dsl{height:20px}
   .stage.fl .cu-4 .cu-ch .dsl{height:34px}
   .stage.fl .cu-ch .dbn{width:16px;height:16px;border-radius:5px}
-  .stage.fl .cu .dask{height:50px;margin-bottom:5px}
+  .stage.fl .cu .dask{height:50px;margin-bottom:5px}.stage.fl .cu-time b{top:3px}
   .stage.fl .cu .dask h1{font-size:22px;line-height:24px}
   .stage.fl .cu-top{height:48px;padding-top:2px}
   .stage.fl .cu-p b{font-size:16px;line-height:16px}

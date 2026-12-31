@@ -70,7 +70,9 @@ function ask(s, me, name){
 }
 function said(s, me, name){
   var st = C.stepOf(s).k, e = s.picks[s.picks.length - 1], out = C.banned(s); if(/^choice/.test(st) || /^ban/.test(st)) return "";
-  return e ? (e.seat === me ? "You" : name(e.seat)) + " took " + list(e.x.map(nameOf)) + "." : out.length ? out.length === 1 ? nameOf(out[0]) + " is banned." : out.length + " heroes are banned." : "No hero is banned.";
+  /* the line in two parts: where it is too long, who it was gives way (its chair has just moved), the heroes stay (ui/cup.css "sd") */
+  if(e) return [(e.seat === me ? "You" : name(e.seat)) + " took ", list(e.x.map(nameOf)) + "."].map(function(w, i){ return html`<span key=${i}>${w}</span>`; });
+  return out.length ? out.length === 1 ? nameOf(out[0]) + " is banned." : out.length + " heroes are banned." : "No hero is banned.";
 }
 /* one chair: its name, its ban, the three places its heroes land in. It glows while a word of its is waited for */
 function Chair(p){
@@ -106,7 +108,7 @@ function Board(p){
   var word = !mine ? st.k === "pick" ? d.name(st.seat) + "\u2019s turn" : /-open$/.test(st.k) ? "Everybody has chosen" : "The others choose" : full ? sel[0] === null ? "Ban nobody" : sel.length === 2 ? "Take both" : verb + nameOf(sel[0]) : sel.length ? "One more" : take === 2 ? "Choose two heroes" : "Choose a hero";
   return html`<div class=${"scr dr-page cu cu-" + s.n} ref=${pg} data-b="cup-draft" data-step=${step} data-mine=${mine ? "1" : "0"}><div class="frame">
     <div class="cu-chairs">${seated(s).map(function(i){ return html`<${Chair} key=${i} s=${s} i=${i} me=${me} name=${d.name(i)}/>`; })}</div>
-    <div class=${"dask" + (mine ? " on" : "") + (d.left ? " timed" : "")}><h1 key=${st.k}>${ask(s, me, d.name)}</h1><p role="status" data-b="cup-said">${p.note || said(s, me, d.name)}</p>${d.left ? html`<${Time} desk=${d}/>` : null}</div>
+    <div class=${"dask" + (mine ? " on" : "") + (d.left ? " timed" : "")}><h1 key=${st.k}>${ask(s, me, d.name)}</h1><p class="sd" role="status" data-b="cup-said">${p.note || said(s, me, d.name)}</p>${d.left ? html`<${Time} desk=${d}/>` : null}</div>
     <div class="drbody">${end ? html`<div class="dduel"><div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div></div>`
       : html`<div class="dgrid" role="group" aria-label="The heroes">${s.pool.map(tile)}<div class="dnote" style=${"--s5:" + cols(5) + ";--s9:" + cols(9)}>${/^ban/.test(st.k) ? html`<button class=${"dnone" + (none ? " sel" : "")} disabled=${!mine} aria-pressed=${none ? "true" : "false"} data-tap data-b="cup-none" onClick=${function(){ tap(null); }}>Ban nobody</button>`
           : info ? html`<p class="dinfo" data-b="cup-info">${info.type}<b>${info.life == null ? "" : info.life + " life"}</b></p>` : null}</div></div>`}</div>

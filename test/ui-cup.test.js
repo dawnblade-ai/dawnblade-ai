@@ -1,7 +1,7 @@
 /* A TOURNAMENT AGAINST THE COMPUTER, WITHOUT A PAGE (B10, ui/cupdesk.js and the words of ui/cup.js): who keeps it, what the other tables play, what is told and when.
    The rules themselves are test/cup.test.js's; the page is tools/ui-cup-drive.js's. */
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path");
-const ROOT = path.join(__dirname, ".."), C = require("../engine/cup.js"), J = require("../engine/judge.js"), SP = require("../engine/sparring.js"), T = require("../data/matchups.js");
+const ROOT = path.join(__dirname, ".."), C = require("../engine/cup.js"), SHA = require("../engine/sha256.js"), J = require("../engine/judge.js"), SP = require("../engine/sparring.js"), T = require("../data/matchups.js");
 const D = require("./helpers/pagedeal.js"), {W} = require("./helpers/judgetable.js");
 const POOL = W.HEROES.map(h => h.k), CLS = h => W.HEROES.find(x => x.k === h).cls;
 const load = edits => { let s = fs.readFileSync(path.join(ROOT, "ui", "cupdesk.js"), "utf8"); (edits || []).forEach(([a, b]) => { assert.equal(s.split(a).length, 2, "the sabotage's anchor: " + a); s = s.replace(a, b); }); const m = {exports: {}}; new Function("module", "exports", "require", s)(m, m.exports, x => require(path.join(ROOT, "ui", x))); return m.exports; };
@@ -13,9 +13,11 @@ function clock(){ let q = [], id = 0, now = 0; return {setTimeout: (f, ms) => { 
 const deal = pick => D.dealLikeThePage({heroes: [pick.hero, pick.foe], boards: [null, null], first: pick.first, seed: pick.seed});
 /* games that cost nothing: whoever has the smaller name wins, unless a drill wants a draw */
 const paper = o => ({DawnJudge: {waitingOn: () => 0, reduce: g => ({state: {...g, over: {winner: o && o.draws && o.draws-- > 0 ? null : g.w, how: "life"}}})}, DawnSparring: {act: () => ({t: "x"})}, deal: p => ({state: {turn: 7, over: null, sides: [{hp: 3}, {hp: 0}], w: p.hero <= p.foe ? 0 : 1}})});
+/* the seals' chance, out of the drill's seed: the same evening on every machine */
+const chance = seed => { let n = 0; return () => parseInt(SHA.sha256(seed + "|" + n++).slice(0, 12), 16) / 2 ** 48; };
 function table(o){
   o = o || {}; const t = clock(), kept = [], count = [], g = o.real ? {DawnJudge: J, DawnSparring: SP} : paper(o), env = Object.assign({}, t, {DawnJudge: g.DawnJudge, DawnSparring: g.DawnSparring}); env.setTimeout = t.setTimeout; env.clearTimeout = t.clearTimeout;
-  const keep = o.keep || (o.DK || DK).fresh({n: o.n || 8, seed: o.seed || "one", pool: POOL}), d = (o.DK || DK).open({keep, table: T, env, cls: CLS, deal: o.real ? deal : g.deal, save: k => kept.push(JSON.stringify(k)), count: (n, won) => count.push([n, won])});
+  const rand = chance(o.seed || "one"), keep = o.keep || (o.DK || DK).fresh({n: o.n || 8, seed: o.seed || "one", pool: POOL, rand}), d = (o.DK || DK).open({rand, keep, table: T, env, cls: CLS, deal: o.real ? deal : g.deal, save: k => kept.push(JSON.stringify(k)), count: (n, won) => count.push([n, won])});
   const settle = async (stop, most) => { for(let i = 0; i < (most || 40000); i++){ if(stop && stop()) return true; await null; await null; await null; if(!t.step()){ await new Promise(r => setImmediate(r)); if(!t.left) return !stop; } } return false; };
   return {d, t, kept, count, settle, keep};
 }
