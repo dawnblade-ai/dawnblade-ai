@@ -459,8 +459,8 @@ The user's words stand in QUEUE.md, HANDOFF 229. Cut before you add; a screen ex
 | L3 | the relics: a paper on the classic board and the old docs, then the steps it names | opus · high | R1 ✅ (the paper, `docs/RELICS.md`) · R2 ✅ (livecheck plays play.html) · R3 ✅ v9.64 (`data/site.js`) · R4 ✅ v9.65 (the drills play the live page) · R5a ✅ v9.66 (the old board is gone, its links live on) · R5b ✅ v9.67 (the sweep) · R6 ✅ v9.68 (old plans to the archive). **L3 is done, and PART 12 with it** |
 | L4 | a look back: a stranger's first ten minutes, start to finish, on a phone | opus · medium | ✅ v9.63 |
 | — | player and tester reports, v9.64 to v9.78 | opus | ✅ (CHANGELOG) |
-| — | J527 (a player, 2026-12-31: "ensure split cards are presented horizontally (unless they are in the hand)"), with J528 to J530 | opus · medium | NOW, v9.79 |
-| L5 | what the page still carries: exports nobody reads, a margin under the weight limits | opus · medium | next |
+| — | J527 (a player, 2026-12-31: "ensure split cards are presented horizontally (unless they are in the hand)"), with J528 to J530 and J532 to J534 | opus · medium | ✅ v9.79 |
+| L5 | what the page still carries: exports nobody reads, a margin under the weight limits | opus · medium | NOW (HANDOFF 250) |
 
 ## RULINGS LOG (this thread, all user 2026-12-03)
 Sideboarding at the Daily · presets per matchup + turn order, recommendations "very important" · matchup analysis + AI round
@@ -566,3 +566,4 @@ win conditions, and prepare new players for ranked. The torch is handed over for
 2026-12-31 NZ (a player, J519, at v9.73): "Can you add one or two more  feminine color schemes like pink and lavender ". Planned: HANDOFF 246, brief 1.
 
 2026-12-31 NZ (user): "Gemini's mailbox. Can you make a folder in the repo where you can send Gemini responses to the reports she submits. Then modify the relay and the handoff to inform your future selves to send responses back to gem I want you two to be able to communicate a little better". Done: `mailbox/` on this branch.
+2026-12-31 NZ (user): "We are fully in the opus extra gear now. Cruising on the highway at 100mph. We have some usage to go through. Get in your groove and let's win this relay race!! Please maximize communications with gem, you guys have each other to make this even more fun and even better for all of us!! Thank you thank you good luck and have fun!" (CEO, v9.79 ✅): J527 to J530, J532 to J534. CEO defaults, the user may overrule: a split card lies small across its own cell in a pile and a deck list; a friend's open Sideboard is waited for without a limit, a ranked one for 30 seconds; the name over a hand card stays (J533).
