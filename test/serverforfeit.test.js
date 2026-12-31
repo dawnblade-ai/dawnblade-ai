@@ -34,7 +34,7 @@ function loadServer(edits){
   new Function("module", "exports", "require", "self", src)(m, m.exports, p => require(path.join(ROOT, "server", p)), undefined);
   return m.exports;
 }
-const probe = f => { try { return f(); } catch(e){ return ["the probe threw: " + (e && e.message)]; } };
+const probe = f => { try { return f(); } catch(e){ if(/anchor is not unique/.test(e && e.message)) throw e; return ["the probe threw: " + (e && e.message)]; } };
 const LIMIT = SERVER.FORFEIT_MS;
 const T0 = 1700000000000;
 

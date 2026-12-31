@@ -31,7 +31,7 @@ function loadServer(edits){
   return m.exports;
 }
 const json = v => JSON.parse(JSON.stringify(v));
-const probe = f => { try { return f(); } catch(e){ return ["the probe threw: " + (e && e.message)]; } };
+const probe = f => { try { return f(); } catch(e){ if(/anchor is not unique/.test(e && e.message)) throw e; return ["the probe threw: " + (e && e.message)]; } };
 
 /* one lean game, played once for every drill: its opened lobby, the two phones' records */
 let GAME = null;

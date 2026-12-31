@@ -35,7 +35,7 @@ function loadServer(edits){
 }
 const VEC = require("./fixtures/elo-vectors.json");
 /* a sabotaged referee may break the probe itself: that is a sabotage seen, not a crashed drill */
-const probe = f => { try { return f(); } catch(e){ return ["the probe threw: " + (e && e.message)]; } };
+const probe = f => { try { return f(); } catch(e){ if(/anchor is not unique/.test(e && e.message)) throw e; return ["the probe threw: " + (e && e.message)]; } };
 
 /* ---- a referee over the fakes; `go` answers one request as JSON; `snap` is everything a refusal must not move ---- */
 function world(server, o){
@@ -108,9 +108,9 @@ test("SABOTAGE (1): a referee that skips the sign-in, the name or the ranked fla
   for(const [what, edits, re] of [
     ["no sign-in needed", [["if(ranked && fresh) return no(\"ranked-signin\");", ""]], /ranked-signin|no sign-in/],
     ["no name needed", [["if(nm == null) return no(\"ranked-name\");", ""]], /ranked-name|nameless/],
-    ["the creator's name not needed", [["if(!v || !v.ok) return no(\"ranked-name\");", ""]], /nameless creator/],
+    ["the creator's name not needed", [["if(!v || !v.ok) return no(\"ranked-name\");\n    }\n    const r = rig(", "}\n    const r = rig("]], /nameless creator/],
     ["a ranked create without a sign-in is a casual one", [["if(req.ranked === true && req.identity === undefined) return no(\"ranked-signin\");", ""]], /no sign-in/],
-    ["ratings not shown", [["...(row.result ? {result: row.result} : {})} : {};", "...(row.result ? {result: row.result} : {})} : {}; void 0;"], ["{ranked: true, ratings: ratingsOf(row).slice(),", "{ranked: true,"]], /ratings/],
+    ["ratings not shown", [["{ranked: true, ratings: ratingsOf(row).slice(),", "{ranked: true,"]], /ratings/],
     ["the joiner's rating never stored", [["if(row.ranked === true && who.rating != null){ row.ratings = ratingsOf(row).slice(); row.ratings[seat] = who.rating; }", ""]], /ratings|lobby/]])
     assert.ok(probe(() => requireFailures(loadServer(edits))).some(x => re.test(x) || /probe threw/.test(x)), "the sabotage must be seen: " + what);
 });
@@ -204,11 +204,11 @@ test("SABOTAGE (3): a referee that inverts the winner, records a draw as a win, 
     ["the winner inverted", [["const winner = over.winner === 0 || over.winner === 1 ? over.winner : null;", "const winner = over.winner === 0 || over.winner === 1 ? 1 - over.winner : null;"]]],
     ["a concession read as the conceder's win (winner = the seat that asked)", [["const winner = over.winner === 0 || over.winner === 1 ? over.winner : null;", "const winner = over.how === \"concession\" ? 1 - over.winner : (over.winner === 0 || over.winner === 1 ? over.winner : null);"]]],
     ["the heroes swapped", [["heroes: spec.heroes.slice(),", "heroes: spec.heroes.slice().reverse(),"]]],
-    ["the players swapped", [["players: owners.slice(),", "players: owners.slice().reverse(),"]]],
+    ["the players swapped", [["table: row.id, players: owners.slice(),", "table: row.id, players: owners.slice().reverse(),"]]],
     ["no turn count", [["turns: Number.isInteger(g.turn) && g.turn >= 0 ? g.turn : 0,", "turns: 0,"]]],
-    ["the build forgotten", [["build: row.build || null,", "build: null,"]]],
+    ["the build forgotten", [["g.turn : 0, build: row.build || null,", "g.turn : 0, build: null,"]]],
     ["never recorded", [["const decided = row.ranked === true && row.over === true && row.result == null;", "const decided = false;"], ["if(got.row.ranked === true && got.row.over === true && got.row.result == null) return then(healSoft", "if(false) return then(healSoft"]]],
-    ["the change shown in the row is the wrong way round", [["change: rec.ratings.map(x => ({from: x.from, to: x.to}))};", "change: rec.ratings.map(x => ({from: x.from, to: x.to})).reverse()};"]]]])
+    ["the change shown in the row is the wrong way round", [["const shown = {winner: res.winner, how: res.how, turns: res.turns, heroes: res.heroes.slice(), change: rec.ratings.map(x => ({from: x.from, to: x.to}))};", "const shown = {winner: res.winner, how: res.how, turns: res.turns, heroes: res.heroes.slice(), change: rec.ratings.map(x => ({from: x.from, to: x.to})).reverse()};"]]]])
     assert.ok(probe(() => resultFailures(loadServer(edits))).length >= 1, "the sabotage must be seen: " + what);
   /* and the fake backend itself: a draw that scores nothing, or a K of 16, would be seen by the shared Elo table */
   assert.ok(eloFailures(F.withRatings({k: 16})).length >= 1, "(control) the shared vectors see a wrong K");
@@ -258,7 +258,7 @@ test("(2) A CASUAL TABLE RECORDS NOTHING and its rows and answers carry no ranke
 test("SABOTAGE (2): a referee that records casual games, or marks every row ranked, is seen", () => {
   for(const [what, edits] of [
     ["every decided game is recorded", [["const decided = row.ranked === true && row.over === true && row.result == null;", "const decided = row.over === true && row.result == null;"]]],
-    ["a signed-in casual row answers as ranked", [["const rankPub = row => row.ranked === true ? {", "const rankPub = row => row.ranked === true || row.v === 3 ? {"]]]])
+    ["a signed-in casual row answers as ranked", [["const rankPub = (row, deps) => row.ranked === true ? {", "const rankPub = (row, deps) => row.ranked === true || row.v === 3 ? {"]]]])
     assert.ok(probe(() => casualFailures(loadServer(edits))).length >= 1, "the sabotage must be seen: " + what);
 });
 

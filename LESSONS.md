@@ -16091,3 +16091,13 @@ the evening it was dealt.
 **A drill with real chance in it fails one evening in four.** The tournament's seals drew true random numbers, so "seven computers bring at least four heroes" was asked of other evenings every time. A drill hands its chance in (`chance(seed)` in `test/ui-cup.test.js`); a green run proves nothing until it is the same run.
 
 **What a picture shows is a rule as well** (J557). Viserai turned over in the state, his picture did not, and every drill read the state.
+
+## v9.89: the same question at the other table (2027-01-01, New Zealand)
+
+- **A RULE THAT IS DRILLED WHERE NOBODY PLAYS IS NOT DRILLED.** "Closing a ranked game that has begun is a concession" had a drill, two sabotages and a comment, all at the
+  refereed table. Ranked moved to the lean table in v7.92, where a started game is known by other fields (`sat`, `commits`; never `hub.spec`), and from then to v9.88 its creator could have the
+  server close a game they were losing. When a second way of doing something takes over, ask EVERY old question of it the same day (`docs/REFEREED.md` step 1, `test/leanstays.test.js`).
+- **A SABOTAGE THAT CANNOT FIND ITS TEXT MUST BE A FAILURE.** `probe` in `test/serverranked.test.js` read any crash as "seen", and the crash was its own loader saying that the line to break was gone or
+  stood there twice. Six sabotages had tested nothing for months. Three sister files had the guard already ("anchor" is thrown on); every `probe` has it now.
+- **BEFORE A TILE GOES ON AN EARLY PAGE, ASK WHAT IS LOADED THERE.** The hero select stands before the deferred files are in. The daily's faces needed two of them: the page died on a fresh visit and on no other.
+- **A CROWDED MACHINE COUNTS SECONDS WRONG.** `ui-link-drive`'s "seconds of a slow move" failed at a load of 17 with server drills beside it, and passed alone. The rule stands: nothing beside three lanes of drives.

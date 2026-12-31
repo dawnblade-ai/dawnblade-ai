@@ -37,6 +37,10 @@ Sign-in, names, "Find an opponent", the cap of five tables, the clock's forfeits
 ## The order, if it goes
 
 1. **Move the drills.** Every drill about sign-in, names, the cap, forfeits and ratings is asked at a lean table. Nothing is deleted yet; the two sets must agree.
+   **Begun in v9.89** (`test/leanstays.test.js`, on `test/helpers/leantable.js`): who may sit, the way back on a new phone, the cap, closing, one result, forging, leaks. **The two sets did not agree at once:** closing a
+   ranked game that had begun cost the game at a refereed table and nothing at a lean one, so this step has paid for itself. Forfeits and the clock were asked there already (`serverlean`, `leanjudge`, `leanclock`, `leanparley`), and
+   so was the queue (`serverseek` 12). **Still asked at a refereed table only:** the rematch (`serverrematch`), the phone's side of the sign-in (`serverwho`, `serverrankedphone`, `serverforfeitphone`), a real game on the ladder
+   (`serverladder` 6) and a throwaway player who holds a chair (`serverrecover` 6 and 8).
 2. **Our own check** plays its server game on a lean table.
 3. **The page** loses `?lean=0`, `engine/referee.js` and the referee's half of `net.js`.
 4. **The server** loses `frame`, `resync` and `hub.js`: last, because a page somebody left open must still get an answer.

@@ -109,6 +109,7 @@
         48 hours idle). Marks the row `over` and `closed`: a closed table is then answered `no-table` to every join, frame and resync,
         for both seats. -> {ok:true}; refusals: bad-request | identity | no-table | not-creator | conflict (retry:true) | internal.
         Closing a table that is already over or closed is {ok:true} and writes nothing.
+        A RANKED game that has begun is given up by closing it: {ok:true, conceded:true, result?}; `early` where a lean game's record is in and waits for the other one.
 
    ---- ranked tables: results and ratings (S5.1) ----------------------------------------------------------------------------------
      {op:"create", identity:{token}, ranked:true}
@@ -627,6 +628,14 @@ function opCloseTable(req, deps){
         return then(save(req.table, row, got.version, deps, pushed, [], undefined, undefined, ver => settleRow(req.table, row, ver, deps, c.r.hub)),
           a => a.ok ? {ok: true, conceded: true, ...(a.result ? {result: a.result} : {})} : a);
       }
+    }
+    /* A LEAN GAME IS NEVER DEALT HERE, SO `spec` SAYS NOTHING ABOUT IT (v9.89): until then its creator could close a ranked game they were losing, and it counted for nobody.
+       It has begun when both have sat down, or both decks are committed; from there closing it is giving it up. A record that is in already, or the closer's
+       own claim, is waited for (`early`), never closed over; a disputed game has no result to lose and closes as before. */
+    if(got.row.lean === true && !got.row.disputed && leanBegun(got.row)){
+      const row = got.row, seat = ownersOf(row).indexOf(who.player);
+      if(seat >= 0) return recsOf(row).some(Boolean) || halvesOf(row)[seat] ? no("early")
+        : then(walkover(row, got, deps, 1 - seat, [], bothIn(row) ? "concession" : "forfeit"), a => a.ok ? {ok: true, conceded: true, ...(a.result ? {result: a.result} : {})} : a);
     }
     const row = got.row; row.over = true; row.closed = true;
     return then(save(req.table, row, got.version, deps, [[], []], []), a => a.ok ? {ok: true} : a);
@@ -1209,6 +1218,7 @@ function opReport(req, deps){
    goes on: the server keeps where it `stands`, forgets the halves, and the judge's clock runs again from the next call. A seat may ask
    for this twice a game (`claim-cap`): two replays each is the dearest thing this function does.
    A table where nobody has sat (`sit`) counts for nobody; one where both have is lost by the seat that walks away, however early (CEO, B7c; the refereed tables keep their own rule).
+   `close` is walking away too (v9.89): `early` while a record waits for the other one.
    OPEN: the spot-check rate (RECORD_SPOT) against the edge CPU limit. */
 const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000, RECORD_SPOT = 0.1;
 const C_RE = /^[0-9a-f]{16,128}$/;
@@ -1293,12 +1303,13 @@ function absorb(row, seat, raw, deps){
     return {lob: j.lob, at: j.at};
   });
 }
-/* a game that is won before it was dealt: the heroes are as far as the words had come */
+const leanBegun = row => bothIn(row) || satOf(row).every(Boolean);
+/* a game that is won without its record: the heroes are as far as the words had come */
 const NO_HERO = "none";
-function walkover(row, got, deps, winner, failed){
+function walkover(row, got, deps, winner, failed, how){
   const lob = lobbyOf(row, wordsOf(row) || [[], []], deps).lob;
   if(heroesOf(row)[0] == null) row.commits = {...commitsOf(row), heroes: lob.heroes.map(h => h == null ? NO_HERO : h)};
-  return leanResult(row.id, row, got, deps, {winner, how: "forfeit", turns: 0}, deps.now ? deps.now() : 0, {checked: failed.length > 0, failed}, poke(0, 1));
+  return leanResult(row.id, row, got, deps, {winner, how: how || "forfeit", turns: how ? Court.turnsSeen(Court.courtOf(row.court)) : 0}, deps.now ? deps.now() : 0, {checked: failed.length > 0, failed}, poke(0, 1));
 }
 function opSay(req, got, deps){
   const z = leanSeat(req, got); if(z.bad) return z.bad;
