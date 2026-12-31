@@ -93,7 +93,8 @@
 /* 8 -> 9 AT B7b: A TABLE MAY DRAFT ITS HEROES (`heroes: "draft"`). Its order is throw, draft, board: nobody names a hero, and `heroes` and `first` are set in one
    move by engine/draft.js. THE LOBBY'S PROMISE, THAT WORDS COMMUTE, IS NOT A DRAFT'S: a word before its turn is refused and not kept. Each phone therefore keeps its own words
    and says them all again, in their order, on every new line (ui/nettable.js): what it said after hearing the other's word can only be missing where that word is known. */
-const LOBBY_V = 9;
+/* 9 -> 10 AT v9.77 (J473): a board may say which card its hero starts the game with (`start`). */
+const LOBBY_V = 10;
 /* A RANKED TABLE IS PLAYED BY THE STANDARD SHEET (B4b, B6a), or by the same with its heroes drafted (B7c; B9 makes that the only one): the host says it, the guest and the server take nothing else. A friends' table plays by
    whatever its host says, in one of the known spellings; a sheet this page cannot read refuses the table. */
 const RANKED_RULES = HS.STANDARD, RANKED_DRAFT = HS.DRAFTED, ranksTo = r => HS.sameRules(r, RANKED_RULES) || HS.sameRules(r, RANKED_DRAFT);
@@ -144,7 +145,7 @@ function newLobby(o){
     held: o.held ? o.held.map(k => k == null ? null : String(k)) : undefined,   /* a further round: the hero a seat keeps */
     first: null,                   /* who takes the first turn               */
     boardCs: [null, null],         /* each seat's sealed board, H(nonce|board) */
-    boards: [null, null],          /* {gearIdx, cuts}, opened once both are sealed */
+    boards: [null, null],          /* {gearIdx, cuts, start?}, opened once both are sealed */
     seedC: null,                   /* the host's commitment, H(seedH)        */
     seedG: null,                   /* the guest's half, in the clear (judge mode: both players' halves, joined) */
     seedGs: judge ? [null, null] : undefined,   /* judge mode: each player's half */
@@ -346,7 +347,7 @@ function reduce(s, m){
        first sends a commitment, and a board is opened only once BOTH are
        sealed — so no seat can answer the other's board with its own.
        CR 4.1.4b, 4.1.5, 4.1.5a: selected face down and private, then presented face up, and no change after
-       selecting (an open must match its own seal), for the arena-cards (`gearIdx`) and the deck (`cuts`) alike. */
+       selecting (an open must match its own seal), for the arena-cards (`gearIdx`), the deck (`cuts`) and the card that starts outside it (`start`) alike. */
     case MSG.BOARDC: {
       if(stepOf(s) !== "board") return no("the boards are settled", true);
       if(s.boardCs[m.seat] != null) return no("seat " + m.seat + " has already sealed its sideboard", true);
@@ -452,14 +453,16 @@ function normBoard(m){
     const q = Math.max(0, Math.floor(Number((m.cuts || {})[k]) || 0));
     if(q > 0 && /^\d+$/.test(String(k))) cuts[String(k)] = q;
   });
-  return {gearIdx: (m.gearIdx || []).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b), cuts};
+  /* `start` (engine/build.js `startOf`) is there only when a seat chose: a board without it is spelled, sealed and hashed as it always was */
+  return {gearIdx: (m.gearIdx || []).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b), cuts, ...(Number.isInteger(m.start) && m.start >= -1 ? {start: m.start} : {})};
 }
+const copyBoard = b => ({...b, gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}});
 const boardValue = (seat, b) => "board|" + seat + "|" + boardKey(b);
 /* THE DECK COMMITMENT (lean). The board rides inside in a canonical
    spelling (the lobby's normalised one), so the record can hold one hash
    per seat that binds the shuffle AND the sideboard. */
 const boardKey = b => b ? JSON.stringify({gearIdx: (b.gearIdx || []).slice(),
-  cuts: Object.keys(b.cuts || {}).sort((x, y) => Number(x) - Number(y)).map(k => [k, b.cuts[k]])}) : "null";
+  cuts: Object.keys(b.cuts || {}).sort((x, y) => Number(x) - Number(y)).map(k => [k, b.cuts[k]]), ...(b.start === undefined ? {} : {start: b.start})}) : "null";
 const deckCommit = (seat, deckSeed, board) => SHA.sha256("dawnblade-deckc|" + seat + "|" + String(deckSeed) + "|" + boardKey(board));
 /* The seed that actually shuffles a seat's deck: its private seed salted
    with the shared one (which nobody knew when the decks were committed). */
@@ -494,7 +497,7 @@ function matchSpec(s, seedH){
     if(SHA.seedCommit(seedH) !== s.seedC) return null;
     seed = SHA.seedOf(seedH, s.seedG);
   }
-  return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
+  return {heroes: s.heroes.slice(), boards: s.boards.map(copyBoard),
           first: s.first, seed, seedC: s.seedC, seedG: s.seedG, build: s.builds[0]};
 }
 
@@ -509,7 +512,7 @@ function leanSpec(s, seedH){
     if(!deckOpens(s, i, given[i])) return null;
     seeds[i] = deckSeedOf(given[i], seed);
   }
-  return {heroes: s.heroes.slice(), boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})),
+  return {heroes: s.heroes.slice(), boards: s.boards.map(copyBoard),
           first: s.first, seed, seeds, seedC: s.seedC, seedG: s.seedG, seedH: s.seedH, deckCs: s.deckCs.slice(),
           rules: HS.readRules(s.rules), build: s.builds[0]};
 }
@@ -532,7 +535,8 @@ function leanSpec(s, seedH){
    for the log, ~1.1-1.2 KB for the whole record (SERVER-LEAN.md). */
 /* 1 -> 2 at B3: the seconds, the clock's options and the keys; the chain covers the clock. A record of version 1 is refused in words. */
 /* 2 -> 3 at B6a: the whole rule sheet (`rules`) in place of the clock's options. 3 -> 4 at B6c: four more keys in it. */
-const RECORD_V = 4;
+/* 4 -> 5 at v9.77: a board may hold `start`, which an older reader would drop and then call the seal broken. */
+const RECORD_V = 5;
 const chainStep = (chain, h) => SHA.sha256("dawnblade-chain|" + (chain || "") + "|" + (h || "")).slice(0, 32);
 /* A(3), v7.94: `o.half` (a seat) asks for that seat's HALF record — its own deck seed (`o.deckSeed` when the lobby has not applied its
    reveal yet), the foe's left as the lobby holds it (null: the foe never opened it, or the link dropped mid-game). The server's `claim`. */
@@ -549,7 +553,7 @@ function leanRecord(s, log, o){
     out.push(c.d ? [c.seat, a, c.s || 0, 1] : c.s ? [c.seat, a, c.s] : [c.seat, a]);
   }
   return {rec: RECORD_V, match: (o && o.match) || null, build: s.builds[0], heroes: s.heroes.slice(),
-          boards: s.boards.map(b => ({gearIdx: b.gearIdx.slice(), cuts: {...b.cuts}})), first: s.first,
+          boards: s.boards.map(copyBoard), first: s.first,
           seedC: s.seedC, seedG: s.seedG, deckCs: s.deckCs.slice(), seedH: s.seedH, deckRs, rules: HS.readRules(s.rules), pks: s.pks.slice(), log: out, chain,
           /* a half also shows what only this phone holds: the other's newest signed head, and where their two clocks disagreed (net.js `proof`) */
           ...(half !== null && o.proof ? {proof: o.proof} : {}),
@@ -627,11 +631,11 @@ const canOpen = (s, seat) => !!s && stepOf(s) === "throw" && s.seals[0] != null 
 const seating = (seat, choice)   => ({t: MSG.SEAT,  v: LOBBY_V, seat, choice});
 /* A sealed sideboard: send `seal` now, keep `open` until both seats have
    sealed (`canOpenBoard`). `board` = the normalised board, for `deckCommitMsg`. */
-function sideboard(seat, gearIdx, cuts, rand){
-  const board = normBoard({gearIdx, cuts});
+function sideboard(seat, gearIdx, cuts, rand, start){
+  const board = normBoard({gearIdx, cuts, start});
   const k = SHA.makeCommit(boardValue(seat, board), rand);
   return {board, seal: {t: MSG.BOARDC, v: LOBBY_V, seat, c: k.c},
-          open: {t: MSG.BOARD, v: LOBBY_V, seat, gearIdx: board.gearIdx.slice(), cuts: {...board.cuts}, nonce: k.nonce}};
+          open: {t: MSG.BOARD, v: LOBBY_V, seat, ...copyBoard(board), nonce: k.nonce}};
 }
 const canOpenBoard = (s, seat) => !!s && stepOf(s) === "board" && s.boardCs[0] != null && s.boardCs[1] != null && s.boards[seat] == null;
 

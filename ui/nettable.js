@@ -185,7 +185,7 @@ function openNetworked(o0, env){
          once both are sealed (RULING, user, 2026-12-10: no seat sees the foe's board before it has locked its own) */
       if(lob.boardCs[me] == null){
         const b = ruleOf("boards") === false ? env.DawnBuild.defaultBoard(heroes[o.hero], decks[o.hero], db) : env.DawnBuild.boardFor(heroes[o.hero], decks[o.hero], db, savedBoard(env, o.hero));
-        const k = L.sideboard(me, b.gearIdx, b.cuts || {}, rand); boardK = k.open; return say(k.seal);
+        const k = L.sideboard(me, b.gearIdx, b.cuts || {}, rand, b.start); boardK = k.open; return say(k.seal);
       }
       if(boardK && L.canOpenBoard(lob, me)){ const k = boardK; boardK = null; return say(k); }
     }

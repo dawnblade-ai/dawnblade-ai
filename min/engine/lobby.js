@@ -93,7 +93,8 @@ else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA,root.DawnHouse,root.DawnDr
 
 
 
-const LOBBY_V=9;
+
+const LOBBY_V=10;
 
 
 const RANKED_RULES=HS.STANDARD,RANKED_DRAFT=HS.DRAFTED,ranksTo=r=> HS.sameRules(r,RANKED_RULES)||HS.sameRules(r,RANKED_DRAFT);
@@ -452,14 +453,16 @@ Object.keys(m.cuts||{}).forEach(k=>{
 const q=Math.max(0,Math.floor(Number((m.cuts||{})[k])||0));
 if(q > 0&& /^\d+$/.test(String(k)))cuts[String(k)]=q;
 });
-return{gearIdx:(m.gearIdx||[]).map(Number).filter(n=> Number.isFinite(n)).sort((a,b)=> a - b),cuts};
+
+return{gearIdx:(m.gearIdx||[]).map(Number).filter(n=> Number.isFinite(n)).sort((a,b)=> a - b),cuts,...(Number.isInteger(m.start)&&m.start >=-1?{start:m.start}:{})};
 }
+const copyBoard=b=>({...b,gearIdx:b.gearIdx.slice(),cuts:{...b.cuts}});
 const boardValue=(seat,b)=> "board|" + seat + "|" + boardKey(b);
 
 
 
 const boardKey=b=> b?JSON.stringify({gearIdx:(b.gearIdx||[]).slice(),
-cuts:Object.keys(b.cuts||{}).sort((x,y)=> Number(x)- Number(y)).map(k=>[k,b.cuts[k]])}):"null";
+cuts:Object.keys(b.cuts||{}).sort((x,y)=> Number(x)- Number(y)).map(k=>[k,b.cuts[k]]),...(b.start===undefined?{}:{start:b.start})}):"null";
 const deckCommit=(seat,deckSeed,board)=> SHA.sha256("dawnblade-deckc|" + seat + "|" + String(deckSeed)+ "|" + boardKey(board));
 
 
@@ -494,7 +497,7 @@ if(seedH !=null){
 if(SHA.seedCommit(seedH)!==s.seedC)return null;
 seed=SHA.seedOf(seedH,s.seedG);
 }
-return{heroes:s.heroes.slice(),boards:s.boards.map(b=>({gearIdx:b.gearIdx.slice(),cuts:{...b.cuts}})),
+return{heroes:s.heroes.slice(),boards:s.boards.map(copyBoard),
 first:s.first,seed,seedC:s.seedC,seedG:s.seedG,build:s.builds[0]};
 }
 
@@ -509,7 +512,7 @@ if(given[i]==null)continue;
 if(!deckOpens(s,i,given[i]))return null;
 seeds[i]=deckSeedOf(given[i],seed);
 }
-return{heroes:s.heroes.slice(),boards:s.boards.map(b=>({gearIdx:b.gearIdx.slice(),cuts:{...b.cuts}})),
+return{heroes:s.heroes.slice(),boards:s.boards.map(copyBoard),
 first:s.first,seed,seeds,seedC:s.seedC,seedG:s.seedG,seedH:s.seedH,deckCs:s.deckCs.slice(),
 rules:HS.readRules(s.rules),build:s.builds[0]};
 }
@@ -532,7 +535,8 @@ rules:HS.readRules(s.rules),build:s.builds[0]};
 
 
 
-const RECORD_V=4;
+
+const RECORD_V=5;
 const chainStep=(chain,h)=> SHA.sha256("dawnblade-chain|" +(chain||"")+ "|" +(h||"")).slice(0,32);
 
 
@@ -549,7 +553,7 @@ const{rv,...a}=c.action||{};
 out.push(c.d?[c.seat,a,c.s||0,1]:c.s?[c.seat,a,c.s]:[c.seat,a]);
 }
 return{rec:RECORD_V,match:(o&&o.match)||null,build:s.builds[0],heroes:s.heroes.slice(),
-boards:s.boards.map(b=>({gearIdx:b.gearIdx.slice(),cuts:{...b.cuts}})),first:s.first,
+boards:s.boards.map(copyBoard),first:s.first,
 seedC:s.seedC,seedG:s.seedG,deckCs:s.deckCs.slice(),seedH:s.seedH,deckRs,rules:HS.readRules(s.rules),pks:s.pks.slice(),log:out,chain,
 
 ...(half !==null&&o.proof?{proof:o.proof}:{}),
@@ -627,11 +631,11 @@ const canOpen=(s,seat)=> !!s&&stepOf(s)==="throw"&&s.seals[0]!=null&&s.seals[1]!
 const seating=(seat,choice)=>({t:MSG.SEAT,v:LOBBY_V,seat,choice});
 
 
-function sideboard(seat,gearIdx,cuts,rand){
-const board=normBoard({gearIdx,cuts});
+function sideboard(seat,gearIdx,cuts,rand,start){
+const board=normBoard({gearIdx,cuts,start});
 const k=SHA.makeCommit(boardValue(seat,board),rand);
 return{board,seal:{t:MSG.BOARDC,v:LOBBY_V,seat,c:k.c},
-open:{t:MSG.BOARD,v:LOBBY_V,seat,gearIdx:board.gearIdx.slice(),cuts:{...board.cuts},nonce:k.nonce}};
+open:{t:MSG.BOARD,v:LOBBY_V,seat,...copyBoard(board),nonce:k.nonce}};
 }
 const canOpenBoard=(s,seat)=> !!s&&stepOf(s)==="board"&&s.boardCs[0]!=null&&s.boardCs[1]!=null&&s.boards[seat]==null;
 

@@ -1,3 +1,10 @@
+## v9.77 — What you start with
+
+- **Dash chooses the item she starts the game with**, and Fai whether his Phoenix Flame starts in the graveyard (J473). It is in the sideboard, under the equipment: tap a card to start with it, tap it again to start with nothing. Against a friend it stays sealed with the rest of your sideboard until both of you are ready.
+- **Every table deals a legal sideboard**, whatever the other phone sends: four pieces of armor, two hands, 40 cards at least. Until now only the phone that sent it had checked.
+- **In the tutorial,** ending your turn under an open tip no longer leaves the other hero waiting (J522; v9.75's fix did not reach the first turn).
+- **In the sideboard,** a picture that does not load shows the card's name (J523), and long names fit a small phone (J521, J524). All found by Gemini.
+
 ## v9.76 — Pink and lavender
 
 - **Two new colors to play in: pink and lavender** (J519, a player), and two new tables, rose and iris, in Settings. With lavender, the other seat wears jade, so the two of you stay easy to tell apart. The pass button stays green when nothing is left and purple when a play is, whatever color you play in.

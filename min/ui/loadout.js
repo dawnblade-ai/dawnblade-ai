@@ -13,6 +13,8 @@
 
 
 
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUILoadout=factory(root);
@@ -55,22 +57,30 @@ const deck=x.d.deck.map((e,ei)=>{const c=env.DawnCards.resolveEntry(x.db,e,x.saS
 return{ei,card:c,name:e.name,pitch:(c&&c.pitch)||e.p||0,q:e.q,cut:b.cuts[ei]||0};})
 .sort((p,q)=>(p.pitch||9)-(q.pitch||9)||(p.name < q.name?-1:p.name > q.name?1:p.ei - q.ei));
 const total=x.d.deck.reduce((a,e)=> a + e.q,0),cutN=Object.keys(b.cuts).reduce((a,i)=> a + b.cuts[i],0);
-const same=(p,q)=> JSON.stringify(p.gearIdx.slice().sort())===JSON.stringify(q.gearIdx.slice().sort())&&JSON.stringify(p.cuts)===JSON.stringify(q.cuts);
-return{hero:x.h,board:b,gear,deck,total,size:total - cutN,floor:B.DECK_FLOOR,worn:b.gearIdx.length,isDefault:same(b,def)};
+const same=(p,q)=> JSON.stringify(p.gearIdx.slice().sort())===JSON.stringify(q.gearIdx.slice().sort())&&JSON.stringify(p.cuts)===JSON.stringify(q.cuts)&&p.start===q.start;
+const st=B.startOf(x.h,x.d,x.db,b);
+return{hero:x.h,board:b,gear,deck,total,size:total - cutN,floor:B.DECK_FLOOR,worn:b.gearIdx.length,isDefault:same(b,def),
+start:st&&{zone:st.zone,picks:st.picks.map(ei=>({ei,card:deck.find(r=> r.ei===ei).card,on:ei===st.ei}))}};
+}
+
+function pickStart(k,board,ei,env){
+env=env||root;
+const x=parts(k,env),m=model(k,board,env),p=m.start&&m.start.picks.find(q=> q.ei===ei);
+return p?env.DawnBuild.boardFor(x.h,x.d,x.db,{...m.board,start:p.on?-1:ei}):m.board;
 }
 
 function toggleGear(k,board,i,env){
 env=env||root;
 const x=parts(k,env),b=env.DawnBuild.boardFor(x.h,x.d,x.db,board);
-return env.DawnBuild.boardFor(x.h,x.d,x.db,{gearIdx:env.DawnBuild.applyPick(x.list,b.gearIdx,i),cuts:b.cuts});
+return env.DawnBuild.boardFor(x.h,x.d,x.db,{...b,gearIdx:env.DawnBuild.applyPick(x.list,b.gearIdx,i)});
 }
 
 function cutOne(k,board,ei,env){
 env=env||root;
-const m=model(k,board,env),row=m.deck.find(r=> r.ei===ei),cuts={...m.board.cuts};
+const x=parts(k,env),m=model(k,board,env),row=m.deck.find(r=> r.ei===ei),cuts={...m.board.cuts};
 if(!row)return m.board;
 if(row.cut < row.q&&m.size > m.floor)cuts[ei]=row.cut + 1;else delete cuts[ei];
-return{gearIdx:m.board.gearIdx.slice(),cuts};
+return env.DawnBuild.boardFor(x.h,x.d,x.db,{...m.board,cuts});
 }
 const resetBoard=(k,env)=> model(k,null,env||root).board;
 
@@ -97,6 +107,12 @@ return R.tried&&R.tried[k]?{kind:"printed",tried:R.tried[k]}:{kind:"none"};
 
 const press=(tap,hold)=>{const T=root.DawnUITable;return T&&T.press?T.press(tap,hold):{onClick:tap};};
 function Ico(p){return html`<svg class="ico" style=${p.style||""}><use href=${"#fl-i-" + p.n}/></svg>`;}
+
+
+function Face(p){
+const s=useState(false),c=p.card;
+return c&&c.img&&!s[0]?html`<img alt="" src=${c.img} draggable="false" onError=${()=> s[1](true)}/>`:html`<span class="lo-nm">${c?c.name:"?"}</span>`;
+}
 
 
 function recSlot(r,use,foeN,tab){
@@ -146,7 +162,7 @@ return html`<div class=${"scr lo" +(two?" two":"")} data-b="loadout"><div class=
       <button class="lo-reset" data-tap data-b="lo-reset" disabled=${m.isDefault} onClick=${()=> setBoard(resetBoard(p.hero))}>Reset</button>
     </div>
     <div class="lo-body sc" data-b="lo-body">
-      ${two?html`${recSlot(recommended(p.hero,p.foe,tab),b=> setBoard(b),foeN,tab)}
+      ${two?html`${recSlot(recommended(p.hero,p.foe,tab),b=> setBoard({...b,start:m.board.start}),foeN,tab)}
       <div class="lo-h"><span class="lab">Your guide · vs ${foeN}</span><span class="lab">Both turn orders</span></div>
       <textarea class="lo-note" data-b="lo-note" rows="3" maxlength=${GUIDE_MAX} placeholder=${"What wins this matchup? A note to yourself for the next game against " + foeN + "."}
         aria-label=${"Your notes on " + foeN} value=${note} onInput=${e=> setNote(e.target.value)}></textarea>`:null}
@@ -155,8 +171,10 @@ return html`<div class=${"scr lo" +(two?" two":"")} data-b="loadout"><div class=
       <div class="lo-gear" data-b="lo-gear">${m.gear.map(g=> html`<button class=${"lo-pc" +(g.on?" on":"")+(g.dead?" dead":"")} data-tap
           data-b=${"lo-gear-" + g.i} aria-label=${g.card?g.card.name:"?"} aria-pressed=${g.on?"true":"false"}
           ...${press(()=> g.dead?setCard(g.card):setBoard(toggleGear(p.hero,board,g.i)),()=> setCard(g.card))}>
-        ${g.card&&g.card.img?html`<img alt="" src=${g.card.img} draggable="false"/>`:html`<span class="lo-nm">${g.card?g.card.name:"?"}</span>`}
-        <span class="lo-slot">${g.lab}</span>${g.on?html`<span class="lo-ck" aria-hidden="true">✓</span>`:null}</button>`)}</div>
+        <${Face} card=${g.card}/><span class="lo-slot">${g.lab}</span>${g.on?html`<span class="lo-ck" aria-hidden="true">✓</span>`:null}</button>`)}</div>
+      ${m.start&&m.start.picks.length?html`<div class="lo-h"><span class="lab">${m.start.zone==="arena"?"Starts in the arena":"Starts in the graveyard"}</span></div>
+      <div class="lo-gear" data-b="lo-start">${m.start.picks.map(g=> html`<button class=${"lo-pc" +(g.on?" on":"")} data-tap data-b=${"lo-start-" + g.ei} aria-label=${g.card.name} aria-pressed=${g.on?"true":"false"}
+          ...${press(()=> setBoard(pickStart(p.hero,board,g.ei)),()=> setCard(g.card))}><${Face} card=${g.card}/>${g.on?html`<span class="lo-ck" aria-hidden="true">✓</span>`:null}</button>`)}</div>`:null}
       <div class="lo-h"><span class="lab">Deck · ${m.total} printed</span><span class="lab">${left > 0?"Tap to cut · " + left + " can go":"At the 40-card floor"}</span></div>
       <div class="lo-deck" data-b="lo-deck">${m.deck.map(r=> html`<div class=${"lo-row" +(r.cut?" cut":"")+(r.cut >=r.q?" out":"")} data-b=${"lo-row-" + r.ei}>
           <button class="lo-rb" data-tap data-b=${"lo-cut-" + r.ei} aria-label=${"Cut a copy of " + r.name}
@@ -174,5 +192,5 @@ return html`<div class=${"scr lo" +(two?" two":"")} data-b="loadout"><div class=
   </div></div>`;
 }
 
-return{model,toggleGear,cutOne,resetBoard,recommended,Loadout,SLOT,foeName};
+return{model,toggleGear,cutOne,pickStart,resetBoard,recommended,Loadout,SLOT,foeName};
 });

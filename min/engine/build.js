@@ -974,6 +974,26 @@ return gr;
 
 
 
+
+
+function startOf(h,d,db,b){
+const saSet=(h.code||"").slice(0,3)||null,tx=clean((resolveHero(db,d.hero)||{}).tx||"").toLowerCase();
+const item= /start the game with a mechanologist item with cost 2 or less/.test(tx),sg=tx.match(/you may start the game with an? (.+?) in your graveyard/);
+if(!item&&!sg)return null;
+const all=d.deck.map((e,i)=> i).filter(i=>{const c=resolveEntry(db,d.deck[i],saSet)||{};
+return item? /\bmechanologist\b/i.test(c.tt||"")&& /\bitem\b/i.test(c.tt||"")&&(c.cost||0)<=2:String(c.name||"").toLowerCase()===sg[1].trim();});
+const cuts=(b&&b.cuts)||{},picks=all.filter(i=> d.deck[i].q >(cuts[i]||0)),want=b?b.start:undefined;
+return{zone:item?"arena":"grave",all,picks,ei:want===-1||!picks.length?-1:picks.indexOf(want)>=0?want:picks[0]};
+}
+
+
+
+
+
+
+
+
+
 function buildSide(h,d,db,opts,rng,ctr){
 const o=opts||{};
 const heroRec=resolveHero(db,d.hero)||{};
@@ -1001,17 +1021,11 @@ return Array.from({length:q},()=>({...c}));
 
 
 
-const _htxl=clean(heroRec.tx||"").toLowerCase();
 let _si=null,_sgc=null;
-if(/start the game with a mechanologist item with cost 2 or less/.test(_htxl)){
-const ii=_flat.findIndex(c=>/\bitem\b/i.test(c.tt||"")&&(c.cost||0)<=2);
-if(ii>=0)_si=_flat.splice(ii,1)[0];
-}
-const _sg=_htxl.match(/you may start the game with an? (.+?) in your graveyard/);
-if(_sg){
-const want=_sg[1].trim();
-const gi=_flat.findIndex(c=> String(c.name||"").toLowerCase()===want);
-if(gi >=0)_sgc=_flat.splice(gi,1)[0];
+const _st=startOf(h,d,db,o);
+if(_st&&_st.ei >=0){
+const at=d.deck.slice(0,_st.ei).reduce((n,e,i)=> n + Math.max(0,e.q -(cuts[i]||0)),0),c=_flat.splice(at,1)[0];
+if(_st.zone==="arena")_si=c;else _sgc=c;
 }
 const _pd=RNG.shuffle(rng,_flat);
 rng=_pd.rng;
@@ -1123,6 +1137,7 @@ return{gearIdx:defaultPicks(slots,old)};
 
 
 
+
 const DECK_FLOOR=40;
 function boardFor(h,d,db,b){
 const saSet=(h.code||"").slice(0,3)||null;
@@ -1141,7 +1156,8 @@ const take=Math.min(d.deck[+k].q,Math.max(0,Math.floor(Number(raw[k])||0)),size 
 if(take > 0){cuts[k]=take;size -=take;}
 });
 
-return{gearIdx:sel,cuts};
+const st=b.start===undefined?null:startOf(h,d,db,{cuts,start:b.start});
+return{gearIdx:sel,cuts,...(st&&st.ei===b.start&&st.all[0]!==b.start?{start:b.start}:{})};
 }
 
 
@@ -1301,7 +1317,10 @@ const h=o.heroes[key],d=o.decks[key];
 if(!h)throw new Error("buildMatch: no hero entry for " + key);
 if(!d)throw new Error("buildMatch: no deck for " + key);
 
-const b=buildSide(h,d,o.db,spec.rules&&spec.rules.boards===false?defaultBoard(h,d,o.db):spec.boards[i]||{},rng,ctr).b;
+
+
+const sent=spec.boards[i]||{};
+const b=buildSide(h,d,o.db,spec.rules&&spec.rules.boards===false?defaultBoard(h,d,o.db):Array.isArray(sent.gearIdx)?boardFor(h,d,o.db,sent):sent,rng,ctr).b;
 return withShuf(spec.rules?{...b,hp:lifeAt(spec.rules,i,b.hp)}:b,own&&spec.seeds[i],!own&&stranger);
 });
 return{builds,first:spec.first,seed:spec.seed,
@@ -1378,6 +1397,6 @@ startItem:"object",startGrave:"object"
 return{ARMOR_Z,HAND_Z,gearSlots,applyPick,defaultPicks,equipPiece,boardPow,
 buildSide,buildSideDefault,
 halveCard,
-buildSeed,buildMatch,lifeAt,buildVanilla,defaultBoard,boardFor,namedCuts,namedGear,DECK_FLOOR,heroAbilityLine,heroAbilities,facesOf,flipBackOf,isBackImg,
+buildSeed,buildMatch,lifeAt,buildVanilla,defaultBoard,boardFor,startOf,namedCuts,namedGear,DECK_FLOOR,heroAbilityLine,heroAbilities,facesOf,flipBackOf,isBackImg,
 agentsOf,PASSIVES,PASSIVE_TYPE};
 });

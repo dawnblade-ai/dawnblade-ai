@@ -310,7 +310,7 @@ at once and your table comes off the list.
 - **A walkover before the heroes are known** is stored with the hero `none`; the page says "no hero yet".
 - **`call` and `claim` are heard only once the server holds the words that dealt the game** (`not-dealt`): the first of them brings the words along (`ui/settle.js` `first`).
 - **The ranked draft is built and not offered**: the sheet `DRAFTED` ranks, and the page asks for it only with `?ranked=draft` (the drives). B9 makes it the one ranked table.
-- `RECORD_V` 4, `LOBBY_V` 9, `WIRE_V` 67 stay. An honest game costs the server two short words more.
+- `RECORD_V` 4, `LOBBY_V` 9, `WIRE_V` 67 stay (v9.77: 5 and 10, a board may say which card its hero starts with). An honest game costs the server two short words more.
 
 **B7 on paper (2026-12-27).** Two halves, one release each: (a) `engine/draft.js`, pure, with its drills and a computer that drafts; (b) the lobby and two phones. The board is B8.
 - **The state** is one list and two small records: `{first, turn, log: [{seat, k: "ban" | "pick", h, auto?}], choice: [seal, seal], open: [hero, hero]}`. Whose step it is and what may be done are READ from the

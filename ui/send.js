@@ -87,7 +87,7 @@ function deflate(bytes, env){
 function packGame(rec, end, more, env){
   env = env || root; var SH = env.DawnUIShelf || root.DawnUIShelf, w = end.over && end.over.winner;
   var p = SH.packRec({actions: rec.actions.map(function(x){ return {s: x.s, a: x.a}; })});
-  var o = {v: V, a: String(env.APP_VER || ""), h: rec.hero, f: rec.foe, s: String(rec.seed), g: rec.first === 1 ? 1 : 0, q: rec.askPitch === true ? 1 : 0, w: rec.wear === 2 ? 2 : 0, b: rec.board ? {gearIdx: rec.board.gearIdx, cuts: rec.board.cuts} : 0,
+  var o = {v: V, a: String(env.APP_VER || ""), h: rec.hero, f: rec.foe, s: String(rec.seed), g: rec.first === 1 ? 1 : 0, q: rec.askPitch === true ? 1 : 0, w: rec.wear === 2 ? 2 : 0, b: rec.board ? {gearIdx: rec.board.gearIdx, cuts: rec.board.cuts, ...(Number.isInteger(rec.board.start) ? {start: rec.board.start} : {})} : 0,
     y: more && more.steady ? 1 : 0, e: [w == null ? -1 : w, end.turn, end.life[0], end.life[1]], k: p.shapes, m: p.actions};
   var bytes = new TextEncoder().encode(JSON.stringify(o)), done = function(kind, b){ var s = kind + letters(b); return s + tailOf(s); };
   return deflate(bytes, env).then(function(z){ return z && z.length < bytes.length ? done("1", z) : done("0", bytes); });

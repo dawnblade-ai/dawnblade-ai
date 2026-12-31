@@ -328,6 +328,17 @@ test("SEALED BOARDS: no board opens before both are sealed, and an open must mat
   assert.ok(L.reduce(s, B0.open).error.dup, "a replayed open is a duplicate");
 });
 
+/* J473 (v9.77): the card a hero starts the game with is sealed, opened and committed to with the rest of the board */
+test("a board's `start` is under its seal and its deck's commitment, reaches the match, and is absent when the seat said nothing", () => {
+  const k = L.sideboard(0, [3, 1], {"2": 1}, () => .5, -1), quiet = L.sideboard(0, [3, 1], {"2": 1}, () => .5);
+  assert.deepEqual(quiet.board, {gearIdx: [1, 3], cuts: {"2": 1}}); assert.ok(!("start" in quiet.open)); assert.notEqual(k.seal.c, quiet.seal.c);
+  assert.notEqual(L.deckCommit(0, "x", k.board), L.deckCommit(0, "x", quiet.board));
+  let s = run([...FULL.slice(0, 9), k.seal, B1.seal]).s;
+  for(const start of [undefined, 0, 3, "-1", null]) assert.match(L.reduce(s, {...k.open, start}).error.why, /does not open/, "opened with start " + start);
+  s = run([k.open, B1.open], s).s; assert.equal(s.boards[0].start, -1); assert.ok(!("start" in s.boards[1]));
+  for(const bad of [-2, 1.5, NaN, "3", null, {}]) assert.ok(!("start" in L.sideboard(0, [], {}, () => .5, bad).board), "kept " + bad);
+});
+
 /* ---- the handoff ------------------------------------------------------- */
 
 test("matchSpec is null until every slot is filled", () => {

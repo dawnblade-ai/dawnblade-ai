@@ -5,6 +5,7 @@
      2. while a tip, the menu or the notepad is open over the foe's move, NOTHING is played; closed, the foe goes on
      3. "Blocking" comes up on your own move and does not hide the attack it is about; no tip hides the gold diamond
      4. the menu's "How to play" opens the rules and Escape comes back to the menu
+     5. End turn, held under the first tip, is a turn ended: the tip goes and the foe plays (J507, J522)
    RUN  node tools/ui-learn-drive.js [--engine chromium|webkit] [--vp 393x852] [--shots <dir>]        (exit 1 on a finding; about 40 s a size) */
 const fs = require("fs"), path = require("path"), D = require("./ui-drive.js"), pw = require("playwright");
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
@@ -78,9 +79,24 @@ async function drive(b, vp){
   await a.context.close();
   return { bad, steps };
 }
+async function early(b, vp){
+  const errors = [], bad = [], steps = [], a = await D.openPage(pw, b, ENG, vp, URL0, errors, true, null), p = a.page, wait = ms => p.waitForTimeout(ms);
+  const has = x => p.evaluate(x => !!document.querySelector(`[data-b="${x}"]`), x), look = () => p.evaluate(() => { const s = window.DawnUIApp.session(), t = document.querySelector('[data-b="tip"]'); return { tip: t && t.dataset.tip, foe: s.replay().actions.filter(x => x.s === 1).length, holder: s.holder() }; });
+  try {
+    await wait(700); await p.click(".f1 .cta .btn");
+    for(let k = 0; k < 50 && !await has("primer-start"); k++){ for(const x of ["who-go", "sel-fight", "pick-first", "shuffle"]) if(await has(x)){ await p.click(`[data-b="${x}"]`, { timeout: 500 }).catch(() => {}); break; } await wait(250); }
+    await p.click('[data-b="primer-start"]'); for(let i = 0; i < 60 && !(await look()).tip; i++) await wait(100);
+    const x = await look(); if(x.tip !== "card" || x.holder !== 0) throw new Error("the first tip is not up on your own move: " + JSON.stringify(x));
+    const r = await (await p.$('[data-b="primary"]')).boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await wait(1500); await p.mouse.up();
+    let y = await look(); for(let i = 0; i < 80 && !y.foe; i++){ await wait(100); y = await look(); }
+    (y.foe && y.tip !== "card" ? steps : bad).push("the turn ended under the first tip: the foe has made " + y.foe + " moves, the tip is " + y.tip);
+  } catch(e){ bad.push("early: " + e.message.split("\n")[0]); }
+  errors.forEach(e => bad.push(String(e))); await a.context.close();
+  return { bad, steps };
+}
 (async () => {
   const b = await D.launch(pw, ENG); let n = 0;
-  const r = await Promise.all(VPS.map(v => drive(b, v)));
+  const r = await Promise.all(VPS.map(async v => { const [x, y] = await Promise.all([drive(b, v), early(b, v)]); return { bad: x.bad.concat(y.bad), steps: x.steps.concat(y.steps) }; }));
   r.forEach((x, i) => { console.log((x.bad.length ? "FAIL " : "ok   ") + ENG + " " + VPS[i].join("x") + " (" + x.steps.length + " held)"); if(process.argv.includes("--verbose")) x.steps.forEach(s => console.log("     " + s)); x.bad.forEach(s => { n++; console.log("  !! " + s); }); });
   await b.close(); process.exit(n ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

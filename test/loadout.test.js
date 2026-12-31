@@ -204,3 +204,64 @@ test("recommended: a matchup board wears its gear by name, over the default boar
   assert.strictEqual(LO.recommended("kayo", "blaze", 1, e2).kind, "printed", "the other turn order was not measured ahead: it falls back");
   assert.strictEqual(LO.recommended("kayo", "bravo", 0, e2).kind, "printed");
 });
+
+/* J473 (v9.77): THE CARD A HERO MAY START THE GAME WITH is a choice of the board (`start`: a deck entry, or -1 for none). */
+const seat0 = (hero, board) => S.deal({ hero, foe: "kayo", seed: "31", first: 0, board }, env).state.sides[0];
+const copies = (sd, name) => [].concat(sd.deck, sd.hand, sd.grave, sd.board.map(b => b.card)).filter(c => c.name === name).length;
+const none = { gearIdx: [], cuts: {} };
+
+test("Dash starts with the item the board names, with none at -1, and with the list's first when it says nothing", () => {
+  const x = of("dash"), ei = n => x.d.deck.findIndex(e => e.name === n), boom = ei("Boom Grenade"), hyper = ei("Hyper Driver");
+  const st = b => { const sd = seat0("dash", b); assert.strictEqual(copies(sd, "Boom Grenade"), x.d.deck[boom].q - ((b.cuts || {})[boom] || 0)); assert.strictEqual(copies(sd, "Hyper Driver"), 1);
+    return { arena: sd.board.map(e => e.card.name), counters: sd.board.map(e => (sd.counters[e.uid] || {}).steam), n: sd.deck.length + sd.hand.length }; };
+  const all = total(x.d);
+  assert.deepStrictEqual(st(none), { arena: ["Boom Grenade"], counters: [1], n: all - 1 });
+  assert.deepStrictEqual(st({ ...none, start: hyper }), { arena: ["Hyper Driver"], counters: [3], n: all - 1 });
+  assert.deepStrictEqual(st({ ...none, start: -1 }), { arena: [], counters: [], n: all });
+  assert.deepStrictEqual(st({ gearIdx: [], cuts: { [boom]: 2 } }).arena, ["Hyper Driver"], "both Grenades cut: the next the line allows");
+});
+
+test("Fai's Phoenix Flame starts in the graveyard, or stays in the deck", () => {
+  const f = b => { const sd = seat0("fai", b); assert.strictEqual(copies(sd, "Phoenix Flame"), 2); return sd.grave.map(c => c.name); };
+  assert.deepStrictEqual(f(none), ["Phoenix Flame"]);
+  assert.deepStrictEqual(f({ ...none, start: -1 }), []);
+});
+
+test("a start this hero may not make is the list's own: too dear, not an item, not in the deck, not a number, another hero", () => {
+  const x = of("dash"), names = b => seat0("dash", b).board.map(e => e.card.name);
+  const crank = x.d.deck.findIndex(e => e.name === "Crankshaft");
+  for(const start of [crank, 999, -2, 1.5, "3", null, {}]){
+    assert.ok(!("start" in B.boardFor(x.h, x.d, DB, { ...none, start })), "kept " + JSON.stringify(start));
+    assert.deepStrictEqual(names({ ...none, start }), ["Boom Grenade"], JSON.stringify(start));
+  }
+  const hyper = x.d.deck.findIndex(e => e.name === "Hyper Driver");
+  assert.ok(!("start" in B.boardFor(x.h, x.d, DB, { gearIdx: [], cuts: { [hyper]: 1 }, start: hyper })), "its last copy is cut");
+  const k = of("kayo"); assert.strictEqual(B.startOf(k.h, k.d, DB, null), null); assert.ok(!("start" in B.boardFor(k.h, k.d, DB, { ...none, start: -1 })));
+  assert.deepStrictEqual(env.HEROES.filter(h => env.DECKS[h.k] && B.startOf(h, of(h.k).d, DB, null)).map(h => h.k).sort(), ["dash", "fai"], "the two heroes whose line says so");
+});
+
+test("the screen: a tap starts with a card, a tap on the lit one with none; cuts, gear and Reset keep the choice honest", () => {
+  const x = of("dash"), hyper = x.d.deck.findIndex(e => e.name === "Hyper Driver"), boom = x.d.deck.findIndex(e => e.name === "Boom Grenade");
+  const lit = b => LO.model("dash", b, env).start.picks.filter(p => p.on).map(p => p.card.name);
+  let b = null; assert.deepStrictEqual(lit(b), ["Boom Grenade"]);
+  b = LO.pickStart("dash", b, hyper, env); assert.deepStrictEqual(lit(b), ["Hyper Driver"]); assert.ok(!LO.model("dash", b, env).isDefault);
+  b = LO.toggleGear("dash", b, x.list.find(g => g.s.z === "head").i, env); b = LO.cutOne("dash", b, boom, env); assert.deepStrictEqual(lit(b), ["Hyper Driver"], "a piece and a cut leave it");
+  b = LO.pickStart("dash", b, hyper, env); assert.deepStrictEqual(lit(b), []); assert.strictEqual(b.start, -1);
+  b = LO.pickStart("dash", b, hyper, env); b = LO.cutOne("dash", b, hyper, env); assert.deepStrictEqual(lit(b), ["Boom Grenade"], "the card that starts was cut");
+  b = LO.pickStart("dash", LO.resetBoard("dash", env), boom, env); b = LO.pickStart("dash", b, boom, env); assert.ok(LO.model("dash", b, env).isDefault, "back to the printed start is the untouched board");
+  assert.strictEqual(LO.model("kayo", null, env).start, null);
+});
+
+test("the deal makes the OTHER phone's board legal too: no eight pieces, no deck under the floor", () => {
+  const heroes = Object.fromEntries(env.HEROES.map(h => [h.k, h])), decks = Object.fromEntries(Object.keys(env.DECKS).map(k => [k, G.parseDeck(env.DECKS[k])]));
+  const x = of("azalea"), cheat = { gearIdx: x.list.map(g => g.i), cuts: Object.fromEntries(x.d.deck.map((e, i) => [i, e.q])) };
+  const m = B.buildMatch({ heroes: ["kayo", "azalea"], boards: [B.defaultBoard(heroes.kayo, decks.kayo, DB), cheat], first: 0, seed: "s" }, { db: DB, heroes, decks });
+  const w = m.builds[1].gear.map(g => g.gi);
+  assert.strictEqual(m.builds[1].deck.length, B.DECK_FLOOR); assert.ok(w.length < x.list.length && w.length <= 7, "wearing " + w.length + " of " + x.list.length);
+  assert.strictEqual(legal(x, B.boardFor(x.h, x.d, DB, cheat)), null);
+  /* and every legal board comes through as it was sent, in the lobby's sorted spelling */
+  for(const h of env.HEROES.filter(h => env.DECKS[h.k])) for(const old of [false, true]){
+    const b = B.defaultBoard(h, decks[h.k], DB, old), sent = { gearIdx: b.gearIdx.slice().sort((p, q) => p - q), cuts: {} };
+    assert.deepStrictEqual(B.boardFor(h, decks[h.k], DB, sent).gearIdx.slice().sort((p, q) => p - q), sent.gearIdx, h.k);
+  }
+});

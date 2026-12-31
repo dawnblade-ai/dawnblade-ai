@@ -170,7 +170,7 @@ function deal(pick, env){
 }
 
 /* THE SIDEBOARD THIS PHONE KEPT FOR A HERO (v7.32, J7): `dawnblade.loadout.<hero>`, the classic board's own key and shape
-   ({gearIdx, cuts}), so a loadout saved there carries over. Read only; `build.boardFor` makes it legal at the deal. */
+   ({gearIdx, cuts, start?}), so a loadout saved there carries over. Read only; `build.boardFor` makes it legal at the deal. */
 const LOADOUT_KEY = k => "loadout." + k;
 /* M8 (ALPHA §6): A BOARD PER MATCHUP AND TURN ORDER — the select's three keys (your hero, the foe, who goes first). `first` is the
    seat that goes first (0 = you). A matchup with no board of its own wears the hero's board above, else the default. */

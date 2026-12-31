@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-29T18:44:57.750Z",
- "appVer": "9.67",
+ "generated": "2026-12-31T01:54:21.816Z",
+ "appVer": "9.77",
  "dataVer": "sage-v20",
  "dbCount": 852,
  "poolUnique": 455,
@@ -93,7 +93,7 @@
    "tt": "Mechanologist Hero - Young",
    "tx": "You may start the game with a Mechanologist item with cost 2 or less in the arena.",
    "statics": [
-    "Dash — pregame item (auto-picked; pick UI pending)"
+    "Dash — pregame item (chosen in the sideboard, `build.startOf`)"
    ],
    "power": null,
    "clauses": [

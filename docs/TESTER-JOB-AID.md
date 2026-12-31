@@ -128,6 +128,7 @@ that game is best (it carries the game's replay); a line number in chat works to
 
 ## Decided for you (no action needed; say so if you disagree)
 
+- **What Dash and Fai start with (v9.77, 2026-12-31)** — it is chosen in the sideboard, before you see the other player's gear. The printed rules show both players' equipment first and choose this card after; your ruling of 2026-12-10 (nobody sees a sideboard before the game starts) comes first here. The computer's Dash still always starts with Boom Grenade. CEO default, you may overrule.
 - **Turn your phone (v9.68, 2026-12-30)** — the game stays upright-only, so a phone on its side shows one picture and three words. A clock keeps running under it. CEO default, you may overrule.
 - **Why a card can't be played (v9.65, 2026-12-29)** — the red line now stands in the middle of the screen instead of over the card, so a long reason is never cut off. The card keeps its red ring. CEO default, you may overrule.
 - **Say less (v9.62, 2026-12-28)** — sentences that repeated what a screen already shows are gone, and there is one unwritten thing on the table (a tap on bare felt leaves a ring). CEO default, you may overrule any line of it.

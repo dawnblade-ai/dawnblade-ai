@@ -1,7 +1,7 @@
 # CARD_PROGRESS — Phase 3 pool checklist
 
-**Generated from `tools/audit.json`** (audit run: 2026-08-01T20:56:54.480Z, DATA_VER `sage-v10`,
-APP_VER 2.38). This file is a **build artifact, not a source file** — hand edits
+**Generated from `tools/audit.json`** (audit run: 2026-12-31T01:54:21.816Z, DATA_VER `sage-v20`,
+APP_VER 9.77). This file is a **build artifact, not a source file** — hand edits
 here do not change what the engine reads. Regenerate after any parser change:
 
 ```
@@ -23,92 +23,99 @@ override registry (`CARD_OVERRIDES` in `engine/parser.js`) exists for the
 rare genuinely non-generalizable ability; any card resolved that way is
 noted inline below.
 
-**Overall: 312 / 437 (71%)** — heroes 2/15 ·
-tokens 7/17 · pool cards 303/405
-(tiers: full 303, part 79, none 23)
+**Overall: 486 / 490 (99%)** — heroes 15/17 ·
+tokens 16/18 · pool cards 455/455
+(tiers: full 455, part 0, none 0)
 
 ---
 
-## Heroes (2/15)
+## Heroes (15/17)
 
-- [ ] **Arakni, Web of Deceit** — 0/2 clauses read
-  - [ ] Your attacks with stealth that are attacking a marked hero get +1{p} and "When this hits, this gets go again."
-  - [ ] At the beginning of your end phase, if an opponent is marked, you become a random Agent of Chaos.
-- [ ] **Azalea** — 0/4 clauses read
-  - [ ] Once per Turn Action - 0: Put a card from your arsenal on the bottom of your deck
-  - [ ] If you do, put the top card of your deck face up into your arsenal
-  - [ ] If it's an arrow card, it gains dominate until end of turn
-  - [ ] Go again
-- [ ] **Blaze, Firemind** — 0/3 clauses read
-  - [ ] Whenever you opt, put energy counters on Blaze equal to the number of cards looked at this way.
-  - [ ] Once per Turn Instant - Remove X energy counters from Blaze: Banish a Wizard non-attack action card from your hand with an effect that deals arcane damage equal to X
-  - [ ] You may play it this turn as though it were an instant.
-- [ ] **Boltyn** — 0/2 clauses read
-  - [ ] If you've charged this turn, your attacks get +1{p} while defended by an attack action card.
-  - [ ] Attack Reaction - Banish a card from Boltyn's soul: Target attack with {p} greater than its base {p} gains go again.
-- [ ] **Bravo, Flattering Showman** — 0/3 clauses read
-  - [ ] Action - {r}{r}, {t}: Turn a face-down card in your arsenal face-up
-  - [ ] If it has crush, it gets +2{p} and dominate this turn
-  - [ ] Go again
-- [ ] **Briar** — 0/3 clauses read
+- [x] **Arakni, Web of Deceit** — 2/2 clauses read
+  - [x] Your attacks with stealth that are attacking a marked hero get +1{p} and "When this hits, this gets go again."
+  - [x] At the beginning of your end phase, if an opponent is marked, you become a random Agent of Chaos.
+- [x] **Azalea** — 4/4 clauses read
+  - [x] Once per Turn Action - 0: Put a card from your arsenal on the bottom of your deck
+  - [x] If you do, put the top card of your deck face-up into your arsenal
+  - [x] If it's an arrow, it gets dominate until end of turn
+  - [x] Go again
+- [x] **Blaze, Firemind** — 3/3 clauses read
+  - [x] Whenever you opt, put energy counters on Blaze equal to the number of cards looked at this way.
+  - [x] Once per Turn Instant - Remove X energy counters from Blaze: Banish a Wizard non-attack action card from your hand with an effect that deals arcane damage equal to X
+  - [x] You may play it this turn as though it were an instant.
+- [x] **Boltyn** — 2/2 clauses read
+  - [x] If you've charged this turn, your attacks get +1{p} while defended by an attack action card.
+  - [x] Attack Reaction - Banish a card from your soul: Target attack with {p} greater than its base gets go again.
+- [x] **Bravo, Flattering Showman** — 3/3 clauses read
+  - [x] Action - {r}{r}, {t}: Turn a face-down card in your arsenal face-up
+  - [x] If it has crush, it gets +2{p} and dominate this turn
+  - [x] Go again
+- [ ] **Briar** — 2/3 clauses read
   - [ ] Essence of Earth and Lightning
-  - [ ] The first time an attack action card you control deals damage to an opposing hero, create an Embodiment of Earth token.
-  - [ ] Whenever you play your second 'non-attack' action card each turn, create an Embodiment of Lightning token.
+  - [x] The first time an attack action card you control deals damage to an opposing hero each turn, create an Embodiment of Earth token.
+  - [x] The second time you play a non-attack action card each turn, create an Embodiment of Lightning token.
 - [x] **Dash** — 1/1 clauses read
   - [x] You may start the game with a Mechanologist item with cost 2 or less in the arena.
-- [ ] **Dorinthea** — 0/1 clauses read
-  - [ ] Once per turn Effect - When a weapon you control hits, you may attack an additional time with that weapon this turn.
-- [ ] **Enigma** — 0/2 clauses read
-  - [ ] Your first Spectral Shield attack each turn costs {r} less to activate.
-  - [ ] Once per Turn Instant - {c}{c}{c}: Create a Spectral Shield token with a +1{p} counter.
-- [ ] **Fai** — 0/3 clauses read
-  - [ ] You may start the game with a Phoenix Flame in your graveyard.
-  - [ ] Once per Turn Instant - {r}{r}{r}: Return a Phoenix Flame from your graveyard to your hand
-  - [ ] This ability costs {r} less for each Draconic chain link you control.
-- [ ] **Gravy Bones** — 1/2 clauses read
-  - [ ] Instant - {t}, destroy a Gold you control: Draw a card, then discard a card.
+- [x] **Dorinthea** — 1/1 clauses read
+  - [x] The first time your weapon attack hits each turn, you may attack an additional time with that weapon this turn.
+- [x] **Enigma** — 2/2 clauses read
+  - [x] Your first Spectral Shield attack each turn costs {r} less to activate.
+  - [x] Once per Turn Instant - {c}{c}{c}: Create a Spectral Shield token with a +1{p} counter.
+- [x] **Fai** — 3/3 clauses read
+  - [x] You may start the game with a Phoenix Flame in your graveyard.
+  - [x] Once per Turn Instant - {r}{r}{r}: Return a Phoenix Flame from your graveyard to your hand
+  - [x] This ability costs {r} less to activate for each Draconic chain link you control.
+- [x] **Gravy Bones** — 2/2 clauses read
+  - [x] Instant - {t}, destroy a Gold you control: Draw a card, then discard a card.
   - [x] If a blue card has been put into your graveyard this turn, you may play cards with watery grave from your graveyard.
 - [ ] **Iyslander** — 2/3 clauses read
   - [ ] Essence of Ice
-  - [x] If it's not your turn, you may play blue 'non-attack' action cards from your arsenal as though they were an instant.
-  - [x] Whenever you play an Ice card during an opponents turn, create a Frostbite token under their control.
-- [ ] **Kayo** — 0/3 clauses read
-  - [ ] You have 1 weapon zone.
-  - [ ] Attack action cards you own get +1{p} while they are in any zone other than the combat chain.
-  - [ ] The first time you discard a card with 6 or more {p} during each of your action phases, create a Might token.
-- [ ] **Lyath Goldmane** — 2/4 clauses read
-  - [ ] The base {p} and {d} of cards you control are halved, rounded up.
+  - [x] If it's not your turn, you may play blue non-attack action cards from your arsenal as though they were instants.
+  - [x] Whenever you play an Ice card during an opponent's turn, create a Frostbite token under their control.
+- [x] **Kayo** — 3/3 clauses read
+  - [x] You have 1 weapon zone.
+  - [x] Attack action cards you own get +1{p} while they are in any zone other than the combat chain.
+  - [x] The first time you discard a card with 6 or more {p} during each of your action phases, create a Might token.
+- [x] **Lyath Goldmane** — 4/4 clauses read
+  - [x] The base {p} and {d} of cards you control are halved, rounded up.
   - [x] Instant - {r}{r}, {t}: The crowd boos you
-  - [ ] Defending action cards you control get +1{d} this turn.
+  - [x] Defending action cards you control get +1{d} this turn.
   - [x] Whenever the crowd boos you, create a Might token.
+- [x] **Prism, Advent of Thrones** — 2/2 clauses read
+  - [x] Whenever a card with Herald in its name is put into your soul during an action phase, you may search your deck for a figment, put it into the arena, then shuffle.
+  - [x] Once per Turn Instant - {r}{r}, banish a card from Prism's soul: Awaken target figment you control.
 - [x] **Viserai** — 1/1 clauses read
-  - [x] Whenever you play a Runeblade card, if you have played another 'non-attack' action card this turn, create a Runechant token.
+  - [x] Whenever you play a Runeblade card, if you've played another non-attack action card this turn, create a Runechant token.
+- [x] **Viserai, Between Worlds** — 2/2 clauses read
+  - [x] Whenever you create 1 or more Runechants, banish the top card of your deck
+  - [x] Then if you've created 3 or more Runechants this turn, traverse.
 
 ---
 
-## Tokens (7/17)
+## Tokens (16/18)
 
 - [x] **Agility** — fx tier: full
-- [ ] **Bloodrot Pox** — fx tier: none
-- [ ] **Confidence** — fx tier: none
-- [ ] **Courage** — fx tier: none
-- [ ] **Fealty** — fx tier: none
-- [ ] **Flurry** — fx tier: none
-- [ ] **Frailty** — fx tier: none
-- [ ] **Frostbite** — fx tier: none
+- [x] **Bloodrot Pox** — fx tier: full
+- [x] **Confidence** — fx tier: full
+- [x] **Courage** — fx tier: full
+- [ ] **Fealty** — fx tier: part
+- [x] **Flurry** — fx tier: full
+- [x] **Frailty** — fx tier: full
+- [ ] **Frostbite** — fx tier: part
+- [x] **Gate to i'Arathael** — fx tier: full
 - [x] **Gold** — fx tier: full
-- [ ] **Graphene Chelicera** — fx tier: part
+- [x] **Graphene Chelicera** — fx tier: full
 - [x] **Inertia** — fx tier: full
 - [x] **Might** — fx tier: full
 - [x] **Ponder** — fx tier: full
-- [ ] **Runechant** — fx tier: none
-- [ ] **Seismic Surge** — fx tier: none
+- [x] **Runechant** — fx tier: full
+- [x] **Seismic Surge** — fx tier: full
 - [x] **Spectral Shield** — fx tier: full
 - [x] **Vigor** — fx tier: full
 
 ---
 
-## Pool cards (303/405)
+## Pool cards (455/455)
 
 - [x] A Drop in the Ocean [pitch 3] _(enigma)_
 - [x] Absorb in Aether [pitch 1] _(blaze, iyslander)_
@@ -122,20 +129,21 @@ tokens 7/17 · pool cards 303/405
 - [x] Aether Spindle [pitch 1] _(blaze)_
 - [x] Aether Spindle [pitch 3] _(blaze)_
 - [x] Aetherstorm Wellingtons _(blaze, iyslander)_
-- [ ] Agile Engagement [pitch 1] — part, 1 clause(s) unread _(dorinthea)_
-- [ ] Agile Windup [pitch 3] — none, 1 clause(s) unread _(kayo)_
+- [x] Agile Engagement [pitch 1] _(dorinthea)_
+- [x] Agile Windup [pitch 3] _(kayo)_
 - [x] Amplify the Arknight [pitch 1] _(viserai)_
+- [x] Angelic Wrath [pitch 3] _(prism)_
 - [x] Arcane Lantern _(lyath)_
-- [ ] Arcane Polarity [pitch 1] — part, 1 clause(s) unread _(blaze, briar, fai)_
-- [ ] Arcane Seeds // Life [pitch 1] — part, 2 clause(s) unread _(briar)_
-- [ ] Arcane Twining [pitch 3] — part, 1 clause(s) unread _(blaze, iyslander)_
+- [x] Arcane Polarity [pitch 1] _(blaze, briar, fai, viseraibw)_
+- [x] Arcane Seeds // Life [pitch 1] _(briar)_
+- [x] Arcane Twining [pitch 3] _(blaze, iyslander)_
 - [x] Arcanic Shockwave [pitch 1] _(briar)_
 - [x] Art of Desire: Body [pitch 1] _(arakni)_
 - [x] Art of Desire: Mind [pitch 3] _(arakni)_
 - [x] Art of the Dragon: Fire [pitch 1] _(fai)_
-- [ ] Astral Etchings [pitch 1] — none, 2 clause(s) unread _(enigma)_
+- [x] Astral Etchings [pitch 1] _(enigma)_
 - [x] Avast Ye! [pitch 3] _(gravy)_
-- [ ] Back Alley Breakline [pitch 3] — none, 1 clause(s) unread _(gravy)_
+- [x] Back Alley Breakline [pitch 3] _(gravy)_
 - [x] Banneret of Salvation [pitch 2] _(boltyn)_
 - [x] Bare Fangs [pitch 1] _(kayo)_
 - [x] Bare Fangs [pitch 2] _(kayo)_
@@ -145,44 +153,46 @@ tokens 7/17 · pool cards 303/405
 - [x] Beaming Bravado [pitch 1] _(boltyn)_
 - [x] Beaming Bravado [pitch 2] _(boltyn)_
 - [x] Bear Hug [pitch 3] _(kayo)_
-- [ ] Beaten Trackers — part, 2 clause(s) unread _(kayo)_
-- [ ] Beckoning Haunt — part, 1 clause(s) unread _(viserai)_
-- [ ] Big Bertha [pitch 3] — part, 1 clause(s) unread _(dash)_
+- [x] Beaten Trackers _(kayo)_
+- [x] Beckoning Haunt _(viserai)_
+- [x] Big Bertha [pitch 3] _(dash)_
 - [x] Big Blue Sky [pitch 3] _(enigma)_
-- [x] Blade Beckoner Boots _(arakni, blaze, briar, dash, enigma, iyslander, viserai)_
+- [x] Blade Beckoner Boots _(arakni, blaze, briar, dash, enigma, iyslander, prism, viserai)_
 - [x] Blade Beckoner Gauntlets _(blaze, bravo, briar, dash, iyslander, kayo)_
 - [x] Blade Beckoner Helm _(azalea, bravo, briar, dash, enigma, fai, iyslander, lyath, viserai)_
 - [x] Blade Beckoner Plating _(lyath)_
 - [x] Blaze Headlong [pitch 1] _(fai)_
 - [x] Blood Scent _(fai)_
-- [x] Blossom of Spring _(arakni, azalea, briar, dash, dorinthea, enigma, viserai)_
+- [x] Bloodfrenzy Gloomblade [pitch 1] _(viseraibw)_
+- [x] Bloodfrenzy Gloomblade [pitch 3] _(viseraibw)_
+- [x] Blossom of Spring _(arakni, azalea, briar, dash, dorinthea, enigma, prism, viserai, viseraibw)_
 - [x] Bolt of Courage [pitch 1] _(boltyn)_
 - [x] Bolt of Courage [pitch 2] _(boltyn)_
-- [ ] Bolt'n Boots — part, 1 clause(s) unread _(azalea)_
-- [ ] Bolt'n' Shot [pitch 1] — none, 1 clause(s) unread _(azalea)_
-- [ ] Boom Grenade [pitch 1] — part, 2 clause(s) unread _(dash)_
+- [x] Bolt'n Boots _(azalea)_
+- [x] Bolt'n' Shot [pitch 1] _(azalea)_
+- [x] Boom Grenade [pitch 1] _(dash)_
 - [x] Booze! [pitch 3] _(lyath)_
 - [x] Boulder Drop [pitch 1] _(bravo)_
 - [x] Boulder Drop [pitch 3] _(bravo)_
-- [ ] Brain Freeze [pitch 3] — part, 1 clause(s) unread _(iyslander)_
+- [x] Brain Freeze [pitch 3] _(iyslander)_
 - [x] Brand with Cinderclaw [pitch 1] _(fai)_
 - [x] Brand with Cinderclaw [pitch 2] _(fai)_
 - [x] Brand with Cinderclaw [pitch 3] _(fai)_
-- [ ] Brothers in Arms [pitch 3] — none, 2 clause(s) unread _(iyslander, lyath)_
+- [x] Brothers in Arms [pitch 3] _(iyslander, lyath)_
 - [x] Buckling Blow [pitch 1] _(bravo)_
 - [x] Buckling Blow [pitch 3] _(bravo)_
 - [x] Buckwild [pitch 1] _(kayo)_
 - [x] Buckwild [pitch 3] _(kayo)_
 - [x] Bull's Eye Bracers _(azalea)_
-- [ ] Burn Up // Shock [pitch 1] — part, 2 clause(s) unread _(briar)_
-- [ ] Call in the Big Guns [pitch 1] — part, 1 clause(s) unread _(azalea)_
-- [ ] Carrion Crown — part, 1 clause(s) unread _(gravy)_
+- [x] Burn Up // Shock [pitch 1] _(briar)_
+- [x] Call in the Big Guns [pitch 1] _(azalea)_
+- [x] Carrion Crown _(gravy)_
 - [x] Cartilage Crush [pitch 1] _(bravo)_
 - [x] Chokeslam [pitch 1] _(bravo)_
 - [x] Chokeslam [pitch 3] _(bravo)_
-- [ ] Cindering Foresight [pitch 1] — part, 1 clause(s) unread _(blaze)_
-- [ ] Cindering Foresight [pitch 2] — part, 1 clause(s) unread _(blaze)_
-- [ ] Cindering Foresight [pitch 3] — part, 1 clause(s) unread _(blaze)_
+- [x] Cindering Foresight [pitch 1] _(blaze)_
+- [x] Cindering Foresight [pitch 2] _(blaze)_
+- [x] Cindering Foresight [pitch 3] _(blaze)_
 - [x] Cinderskin Devotion [pitch 3] _(fai)_
 - [x] Clash of Agility [pitch 1] _(kayo)_
 - [x] Clash of Might [pitch 1] _(kayo)_
@@ -190,40 +200,48 @@ tokens 7/17 · pool cards 303/405
 - [x] Clash of Vigor [pitch 3] _(bravo)_
 - [x] Cloud Cover [pitch 1] _(briar)_
 - [x] Cold Snap [pitch 3] _(iyslander)_
-- [ ] Compass of Sunken Depths — part, 1 clause(s) unread _(gravy)_
+- [x] Compass of Sunken Depths _(gravy)_
 - [x] Concealed Object [pitch 3] _(lyath)_
-- [ ] Concoct Disorder [pitch 1] — none, 2 clause(s) unread _(arakni)_
-- [ ] Condemn to Slaughter [pitch 1] — part, 2 clause(s) unread _(viserai)_
-- [ ] Condemn to Slaughter [pitch 3] — part, 2 clause(s) unread _(viserai)_
-- [ ] Cosmo, Scroll of Ancestral Tapestry — none, 2 clause(s) unread _(enigma)_
+- [x] Concoct Disorder [pitch 1] _(arakni)_
+- [x] Condemn to Slaughter [pitch 1] _(viserai)_
+- [x] Condemn to Slaughter [pitch 3] _(viserai)_
+- [x] Corrupted Crown _(viseraibw)_
+- [x] Cosmo, Scroll of Ancestral Tapestry _(enigma)_
 - [x] Courageous Steelhand [pitch 1] _(boltyn)_
-- [ ] Crankshaft [pitch 1] — part, 1 clause(s) unread _(dash)_
-- [ ] Crankshaft [pitch 3] — part, 1 clause(s) unread _(dash)_
-- [ ] Crash and Bash [pitch 1] — none, 2 clause(s) unread _(bravo)_
-- [ ] Crow's Nest — part, 2 clause(s) unread _(azalea)_
-- [ ] Crown of Dichotomy — part, 1 clause(s) unread _(briar, viserai)_
+- [x] Crankshaft [pitch 1] _(dash)_
+- [x] Crankshaft [pitch 3] _(dash)_
+- [x] Crash and Bash [pitch 1] _(bravo)_
+- [x] Crow's Nest _(azalea)_
+- [x] Crown of Dichotomy _(briar, viserai, viseraibw)_
 - [x] Crucible of Aetherweave _(blaze, iyslander)_
 - [x] Crush the Weak [pitch 3] _(bravo)_
+- [x] Cullingsong Gloomblade [pitch 1] _(viseraibw)_
 - [x] Cutty Shark, Quick Clip [pitch 2] _(gravy)_
-- [ ] Danger Digits — part, 2 clause(s) unread _(arakni)_
-- [ ] Dawnblade — part, 2 clause(s) unread _(dorinthea)_
+- [x] Danger Digits _(arakni)_
+- [x] Dawnblade _(dorinthea)_
 - [x] Death Dealer _(azalea)_
 - [x] Debilitate [pitch 1] _(bravo)_
 - [x] Debilitate [pitch 3] _(bravo)_
-- [ ] Den of the Spider [pitch 1] — none, 1 clause(s) unread _(arakni)_
+- [x] Demonbound Gloomblade [pitch 1] _(viseraibw)_
+- [x] Demonbound Gloomblade [pitch 3] _(viseraibw)_
+- [x] Den of the Spider [pitch 1] _(arakni)_
 - [x] Disable [pitch 3] _(bravo)_
 - [x] Display Loyalty [pitch 1] _(fai)_
 - [x] Double Cross Strap _(fai)_
 - [x] Drag Down [pitch 1] _(lyath)_
 - [x] Dragon Power [pitch 3] _(fai)_
-- [ ] Drill Shot [pitch 1] — none, 2 clause(s) unread _(azalea)_
+- [x] Dream Weavers _(prism)_
+- [x] Drill Shot [pitch 1] _(azalea)_
 - [x] Drop the Anchor [pitch 1] _(azalea)_
 - [x] Dry Powder Shot [pitch 1] _(azalea)_
 - [x] Duty Bound Blitz [pitch 1] _(boltyn)_
 - [x] Duty Bound Blitz [pitch 2] _(boltyn)_
 - [x] Edge of Their Seats [pitch 3] _(bravo, lyath)_
 - [x] Edge of Their Seats [pitch 1] _(lyath)_
-- [ ] Edict of Steel [pitch 1] — part, 2 clause(s) unread _(boltyn)_
+- [x] Edict of Steel [pitch 1] _(boltyn)_
+- [x] Embrace Ursur [pitch 1] _(viseraibw)_
+- [x] Embrace Ursur [pitch 2] _(viseraibw)_
+- [x] Embrace Ursur [pitch 3] _(viseraibw)_
 - [x] Emeritus Scolding [pitch 3] _(blaze, iyslander)_
 - [x] Emeritus Scolding [pitch 1] _(blaze)_
 - [x] Emeritus Scolding [pitch 2] _(blaze)_
@@ -233,59 +251,75 @@ tokens 7/17 · pool cards 303/405
 - [x] Engulfing Light [pitch 1] _(boltyn)_
 - [x] Engulfing Light [pitch 2] _(boltyn)_
 - [x] Enigma Chimera [pitch 1] _(enigma)_
-- [x] Enigma Chimera [pitch 2] _(enigma)_
-- [ ] Entangling Shot [pitch 1] — none, 1 clause(s) unread _(azalea)_
+- [x] Enigma Chimera [pitch 3] _(enigma)_
+- [x] Entangling Shot [pitch 1] _(azalea)_
 - [x] Entwine Lightning [pitch 1] _(briar)_
 - [x] Fault Line [pitch 1] _(bravo)_
 - [x] Fender Bender [pitch 1] _(dash)_
+- [x] Figment of Hope [pitch 2] _(prism)_
 - [x] Fire Tenet: Strike First [pitch 1] _(fai)_
 - [x] Fire that Burns Within [pitch 1] _(fai)_
-- [ ] Flamecall Awakening [pitch 1] — part, 1 clause(s) unread _(fai)_
+- [x] Flamecall Awakening [pitch 1] _(fai)_
 - [x] Flat Trackers _(boltyn)_
 - [x] Flatten the Field [pitch 3] _(bravo)_
 - [x] Fluid Motion [pitch 3] _(enigma)_
 - [x] Flying High [pitch 3] _(gravy, viserai)_
-- [ ] Frailty Trap [pitch 1] — none, 1 clause(s) unread _(arakni)_
+- [x] Frailty Trap [pitch 1] _(arakni)_
 - [x] Frost Spike [pitch 3] _(iyslander)_
 - [x] Frosting [pitch 3] _(iyslander)_
 - [x] Fry [pitch 1] _(briar)_
 - [x] Full of Bravado [pitch 3] _(lyath)_
 - [x] Fyendal's Fighting Spirit [pitch 1] _(blaze, iyslander)_
+- [x] Galaxxi Black _(viseraibw)_
 - [x] Garland of Spring _(boltyn)_
 - [x] Gauntlets of Unity _(boltyn, dorinthea)_
-- [ ] Glisten [pitch 1] — none, 2 clause(s) unread _(boltyn)_
+- [x] Glisten [pitch 1] _(boltyn)_
 - [x] Goblet of Bloodrun Wine [pitch 3] _(dorinthea)_
 - [x] Golden Tipple [pitch 1] _(gravy)_
 - [x] Golden Tipple [pitch 2] _(gravy)_
 - [x] Golden Tipple [pitch 3] _(gravy)_
 - [x] Goon Beatdown [pitch 3] _(lyath)_
 - [x] Goon Tactics [pitch 3] _(lyath)_
-- [ ] Halo of Illumination — part, 2 clause(s) unread _(boltyn)_
+- [x] Halo of Illumination _(boltyn, prism)_
 - [x] Helm of Unity _(boltyn, dorinthea)_
+- [x] Herald of Hope [pitch 1] _(prism)_
+- [x] Herald of Hope [pitch 2] _(prism)_
+- [x] Herald of Hope [pitch 3] _(prism)_
+- [x] Herald of Judgment [pitch 2] _(prism)_
+- [x] Herald of Protection [pitch 1] _(prism)_
+- [x] Herald of Protection [pitch 2] _(prism)_
+- [x] Herald of Protection [pitch 3] _(prism)_
+- [x] Herald of Ravages [pitch 1] _(prism)_
+- [x] Herald of Ravages [pitch 3] _(prism)_
+- [x] Herald of Triumph [pitch 1] _(prism)_
+- [x] Herald of Triumph [pitch 3] _(prism)_
+- [x] Herald of Victoria [pitch 2] _(prism)_
 - [x] High Pitched Howl [pitch 1] _(kayo)_
 - [x] Hit and Run [pitch 3] _(dorinthea)_
 - [x] Hit the High Notes [pitch 1] _(viserai)_
 - [x] Homage to Ancestors [pitch 3] _(enigma)_
-- [ ] Hope Merchant's Hood — none, 1 clause(s) unread _(dash, fai)_
+- [x] Hope Merchant's Hood _(dash, fai)_
 - [x] Hot on Their Heels [pitch 1] _(fai)_
 - [x] Hyper Driver [pitch 1] _(dash)_
 - [x] Hyper Inflation [pitch 1] _(arakni)_
 - [x] Ice Bolt [pitch 1] _(iyslander)_
 - [x] Ice Bolt [pitch 3] _(iyslander)_
-- [ ] Ice Eternal [pitch 3] — part, 1 clause(s) unread _(iyslander)_
+- [x] Ice Eternal [pitch 3] _(iyslander)_
 - [x] Illuminate [pitch 1] _(boltyn)_
-- [ ] Inertia Trap [pitch 1] — none, 1 clause(s) unread _(arakni)_
+- [x] Inertia Trap [pitch 1] _(arakni)_
 - [x] Infect [pitch 1] _(arakni)_
 - [x] Infecting Shot [pitch 1] _(azalea)_
 - [x] Infecting Shot [pitch 2] _(azalea)_
+- [x] Iris of Reality _(prism)_
+- [x] Ironhide Gauntlet _(prism)_
 - [x] Ironrot Gauntlet _(dummy)_
 - [x] Ironrot Helm _(dummy)_
 - [x] Ironrot Legs _(dummy)_
 - [x] Ironrot Plate _(dummy)_
 - [x] Ironsong Response [pitch 1] _(dorinthea)_
 - [x] Ironsong Response [pitch 3] _(dorinthea)_
-- [ ] Jack Be Quick [pitch 1] — part, 1 clause(s) unread _(briar)_
-- [ ] Jittery Bones [pitch 3] — none, 2 clause(s) unread _(gravy)_
+- [x] Jack Be Quick [pitch 1] _(briar)_
+- [x] Jittery Bones [pitch 3] _(gravy)_
 - [x] Jump Start [pitch 1] _(dash)_
 - [x] Jump Start [pitch 2] _(dash)_
 - [x] Jump Start [pitch 3] _(dash)_
@@ -293,28 +327,31 @@ tokens 7/17 · pool cards 303/405
 - [x] Lace with Bloodrot [pitch 1] _(azalea)_
 - [x] Lace with Frailty [pitch 1] _(azalea)_
 - [x] Lace with Inertia [pitch 1] _(azalea)_
-- [ ] Lair of the Spider [pitch 1] — none, 1 clause(s) unread _(arakni)_
+- [x] Lair of the Spider [pitch 1] _(arakni)_
 - [x] Lava Burst [pitch 1] _(fai)_
+- [x] Lay Low [pitch 2] _(prism)_
 - [x] Lead with Speed [pitch 1] _(dorinthea)_
 - [x] Light the Way [pitch 1] _(boltyn)_
 - [x] Light the Way [pitch 2] _(boltyn)_
 - [x] Lightning Press [pitch 1] _(briar)_
 - [x] Lightning Surge [pitch 1] _(briar)_
 - [x] Limpit, Hop-a-long [pitch 2] _(gravy)_
-- [ ] Line Crossers — part, 1 clause(s) unread _(lyath)_
+- [x] Line Crossers _(lyath)_
 - [x] Look Tuff [pitch 1] _(blaze, enigma, iyslander)_
-- [ ] Loot the Arsenal [pitch 3] — part, 2 clause(s) unread _(gravy)_
-- [ ] Loot the Hold [pitch 3] — part, 1 clause(s) unread _(gravy)_
+- [x] Looking for a Scrap [pitch 1] _(viseraibw)_
+- [x] Loot the Arsenal [pitch 3] _(gravy)_
+- [x] Loot the Hold [pitch 3] _(gravy)_
+- [x] Luminaris, Celestial Fury _(prism)_
 - [x] Macho Grande [pitch 3] _(bravo)_
 - [x] Mage Master Boots _(gravy)_
-- [ ] Magmatic Carapace — part, 2 clause(s) unread _(bravo)_
-- [x] Malefic Incantation [pitch 1] _(viserai)_
-- [x] Malefic Incantation [pitch 2] _(viserai)_
+- [x] Magmatic Carapace _(bravo)_
+- [x] Malefic Incantation [pitch 1] _(viserai, viseraibw)_
+- [x] Malefic Incantation [pitch 2] _(viserai, viseraibw)_
 - [x] Mandible Claw _(kayo)_
 - [x] Manifest Muscle [pitch 3] _(enigma)_
 - [x] Mark of the Black Widow [pitch 1] _(arakni)_
 - [x] Mark of the Black Widow [pitch 3] _(arakni)_
-- [ ] Mark of the Funnel Web [pitch 1] — part, 1 clause(s) unread _(arakni)_
+- [x] Mark of the Funnel Web [pitch 1] _(arakni)_
 - [x] Mark of the Huntsman _(arakni)_
 - [x] Mark the Prey [pitch 1] _(arakni)_
 - [x] Mask of the Swarming Claw _(fai)_
@@ -324,77 +361,90 @@ tokens 7/17 · pool cards 303/405
 - [x] Mocking Blow [pitch 1] _(lyath)_
 - [x] Mocking Blow [pitch 2] _(lyath)_
 - [x] Mocking Blow [pitch 3] _(lyath)_
-- [ ] Mounting Anger [pitch 1] — part, 2 clause(s) unread _(fai)_
+- [x] Mounting Anger [pitch 1] _(fai)_
 - [x] Mournful Casket _(gravy)_
 - [x] Murderous Rabble [pitch 3] _(gravy)_
 - [x] Murkmire Grapnel [pitch 1] _(azalea)_
-- [ ] Night's Embrace [pitch 3] — none, 1 clause(s) unread _(arakni)_
+- [x] Murmuring Gloomblade [pitch 1] _(viseraibw)_
+- [x] Murmuring Gloomblade [pitch 3] _(viseraibw)_
+- [x] Night's Embrace [pitch 3] _(arakni)_
 - [x] Nimblism [pitch 1] _(azalea, briar)_
 - [x] Nimblism [pitch 2] _(briar)_
 - [x] Nip at the Heels [pitch 3] _(dorinthea, fai)_
-- [x] Nullrune Boots _(boltyn, bravo, viserai)_
+- [x] Nullrune Boots _(boltyn, bravo, viserai, viseraibw)_
 - [x] Nullrune Gloves _(bravo, dash, dorinthea, gravy, iyslander, kayo, viserai)_
 - [x] Nullrune Hood _(dash, dorinthea, enigma, iyslander, kayo, lyath)_
 - [x] Nullrune Robe _(arakni, boltyn, bravo, dorinthea, enigma, gravy, kayo, lyath)_
-- [ ] Oasis Respite [pitch 1] — part, 1 clause(s) unread _(dorinthea, enigma, lyath)_
+- [x] Oasis Respite [pitch 1] _(dorinthea, enigma, lyath)_
+- [x] Olde Leather Boots _(viseraibw)_
 - [x] On the Horizon [pitch 1] _(enigma, iyslander)_
 - [x] Open the Flood Gates [pitch 3] _(blaze)_
-- [ ] Orb-Weaver Spinneret [pitch 1] — part, 1 clause(s) unread _(arakni)_
+- [x] Orb-Weaver Spinneret [pitch 1] _(arakni)_
+- [x] Otherworldly Sins [pitch 1] _(viseraibw)_
 - [x] Out for Blood [pitch 1] _(dorinthea)_
 - [x] Out Pace [pitch 1] _(dash)_
 - [x] Overblast [pitch 1] _(dash)_
 - [x] Overpower [pitch 1] _(dorinthea)_
 - [x] Overpower [pitch 3] _(dorinthea)_
-- [ ] Oysten, Heart of Gold [pitch 2] — part, 1 clause(s) unread _(gravy)_
-- [ ] Pass Over [pitch 3] — part, 1 clause(s) unread _(enigma)_
-- [ ] Path of Same Ends [pitch 1] — part, 1 clause(s) unread _(briar)_
-- [ ] Phantasmal Haze [pitch 3] — part, 1 clause(s) unread _(enigma)_
+- [x] Oysten, Heart of Gold [pitch 2] _(gravy)_
+- [x] Pass Over [pitch 3] _(enigma)_
+- [x] Passing Mirage [pitch 3] _(prism)_
+- [x] Path of Same Ends [pitch 1] _(briar)_
+- [x] Phantasmal Haze [pitch 3] _(enigma, prism)_
 - [x] Phoenix Flame [pitch 1] _(fai)_
-- [ ] Photon Splicing [pitch 3] — part, 1 clause(s) unread _(blaze, iyslander)_
-- [ ] Pick Up the Point [pitch 1] — part, 1 clause(s) unread _(arakni)_
-- [ ] Plasma Barrel Shot — part, 2 clause(s) unread _(dash)_
+- [x] Photon Splicing [pitch 3] _(blaze, iyslander)_
+- [x] Pick Up the Point [pitch 1] _(arakni)_
+- [x] Pierce Reality [pitch 3] _(prism)_
+- [x] Plasma Barrel Shot _(dash)_
+- [x] Plundersong Gloomblade [pitch 1] _(viseraibw)_
 - [x] Polar Cap [pitch 1] _(iyslander)_
-- [ ] Portside Exchange [pitch 3] — part, 1 clause(s) unread _(gravy)_
+- [x] Portside Exchange [pitch 3] _(gravy)_
 - [x] Pouncing Paws _(fai)_
 - [x] Power Play [pitch 3] _(lyath)_
 - [x] Predatory Plating _(kayo)_
-- [ ] Preserve Tradition [pitch 3] — part, 1 clause(s) unread _(enigma)_
+- [x] Preserve Tradition [pitch 3] _(enigma)_
 - [x] Prey Spotters _(arakni)_
 - [x] Prime the Crowd [pitch 1] _(lyath)_
-- [ ] Pulping [pitch 1] — part, 1 clause(s) unread _(kayo)_
-- [ ] Pummel [pitch 1] — part, 1 clause(s) unread _(bravo)_
+- [x] Pull from Beyond [pitch 1] _(viseraibw)_
+- [x] Pull from Beyond [pitch 3] _(viseraibw)_
+- [x] Pulping [pitch 1] _(kayo)_
+- [x] Pummel [pitch 1] _(bravo)_
 - [x] Puncture [pitch 1] _(dorinthea)_
 - [x] Puncture [pitch 3] _(dorinthea)_
 - [x] Put in Context [pitch 3] _(dorinthea, enigma)_
 - [x] Pyroglyphic Protection [pitch 3] _(iyslander)_
 - [x] Quick Clicks _(azalea, briar)_
-- [ ] Radiant Touch — none, 1 clause(s) unread _(boltyn)_
-- [ ] Rally the Coast Guard [pitch 3] — part, 1 clause(s) unread _(kayo)_
+- [x] Radiant Touch _(boltyn)_
+- [x] Rally the Coast Guard [pitch 3] _(kayo)_
 - [x] Ravenous Rabble [pitch 1] _(azalea, briar)_
 - [x] Raydn, Duskbane _(boltyn)_
-- [ ] Re-Charge! [pitch 1] — part, 1 clause(s) unread _(dash)_
+- [x] Re-Charge! [pitch 1] _(dash)_
 - [x] Read the Glide Path [pitch 1] _(azalea)_
 - [x] Read the Runes [pitch 1] _(viserai)_
-- [ ] Reaper's Call [pitch 3] — part, 1 clause(s) unread _(arakni)_
+- [x] Reaper's Call [pitch 3] _(arakni)_
 - [x] Reaping Blade _(viserai)_
 - [x] Reduce to Runechant [pitch 1] _(viserai)_
-- [ ] Refraction Bolters — part, 2 clause(s) unread _(dorinthea)_
+- [x] Refraction Bolters _(dorinthea)_
 - [x] Reincarnate [pitch 3] _(kayo)_
 - [x] Release the Tension [pitch 1] _(azalea)_
 - [x] Rev Up [pitch 1] _(dash)_
 - [x] Ridge Rider Shot [pitch 1] _(azalea)_
 - [x] Riggermortis [pitch 2] _(gravy)_
-- [ ] Rise from the Ashes [pitch 1] — part, 1 clause(s) unread _(fai)_
-- [ ] Rising Resentment [pitch 1] — part, 2 clause(s) unread _(fai)_
+- [x] Rise from the Ashes [pitch 1] _(fai)_
+- [x] Rising Resentment [pitch 1] _(fai)_
 - [x] Rising Sun, Setting Moon [pitch 3] _(enigma)_
-- [ ] Roaring Beam [pitch 2] — part, 1 clause(s) unread _(boltyn)_
+- [x] Roaring Beam [pitch 2] _(boltyn)_
 - [x] Ronin Renegade [pitch 1] _(fai)_
 - [x] Rough Up [pitch 1] _(kayo)_
 - [x] Run Roughshod [pitch 3] _(kayo)_
 - [x] Run Through [pitch 2] _(dorinthea)_
 - [x] Rune Flash [pitch 1] _(viserai)_
 - [x] Runebleed Robe _(viserai)_
+- [x] Runechant of Lust [pitch 2] _(viseraibw)_
+- [x] Runechant of Sloth [pitch 2] _(viseraibw)_
+- [x] Runehold Release _(viseraibw)_
 - [x] Runerager Swarm [pitch 1] _(viserai)_
+- [x] Runic Disposition [pitch 1] _(viseraibw)_
 - [x] Runic Fellingsong [pitch 1] _(viserai)_
 - [x] Rush of Power [pitch 1] _(briar)_
 - [x] Sadistic Scowl [pitch 1] _(lyath)_
@@ -406,42 +456,43 @@ tokens 7/17 · pool cards 303/405
 - [x] Scar Tissue [pitch 1] _(arakni)_
 - [x] Scorpio, Comet Tail _(briar)_
 - [x] Scout the Periphery [pitch 1] _(azalea)_
-- [ ] Scuttle Toes — part, 1 clause(s) unread _(gravy)_
-- [ ] Searing Emberblade — part, 1 clause(s) unread _(fai)_
+- [x] Scuttle Toes _(gravy)_
+- [x] Searing Emberblade _(fai)_
 - [x] Searing Shot [pitch 1] _(azalea)_
 - [x] Second Strike [pitch 1] _(briar)_
 - [x] Second Tenet of Chi: Wind [pitch 3] _(enigma)_
 - [x] Seeker's Mitts _(blaze)_
+- [x] Seven Sin Nebula _(viseraibw)_
 - [x] Sharpen Steel [pitch 1] _(dorinthea)_
 - [x] Short Shrift [pitch 2] _(lyath)_
-- [ ] Shred [pitch 3] — none, 1 clause(s) unread _(arakni)_
+- [x] Shred [pitch 3] _(arakni)_
 - [x] Shrill of Skullform [pitch 1] _(viserai)_
 - [x] Shrill of Skullform [pitch 2] _(viserai)_
 - [x] Shrill of Skullform [pitch 3] _(viserai)_
-- [ ] Sigil of Silphidae [pitch 3] — part, 2 clause(s) unread _(viserai)_
+- [x] Sigil of Silphidae [pitch 3] _(viserai)_
 - [x] Sigil of Suffering [pitch 1] _(briar, viserai)_
-- [ ] Silent Stilettos — part, 2 clause(s) unread _(enigma)_
+- [x] Silent Stilettos _(enigma, prism)_
 - [x] Sizzle [pitch 1] _(briar)_
 - [x] Sledge of Anvilheim _(bravo)_
 - [x] Smash Instinct [pitch 3] _(kayo)_
-- [ ] Snapback [pitch 1] — part, 1 clause(s) unread _(blaze)_
+- [x] Snapback [pitch 1] _(blaze)_
 - [x] Snatch [pitch 1] _(boltyn, briar, fai)_
 - [x] Spears of Surreality [pitch 3] _(enigma)_
-- [x] Spectral Manifestations [pitch 1] _(enigma)_
-- [ ] Spectral Rider [pitch 3] — part, 1 clause(s) unread _(enigma)_
+- [x] Spectral Manifestations [pitch 1] _(enigma, prism)_
+- [x] Spectral Rider [pitch 3] _(enigma)_
 - [x] Spellblade Assault [pitch 1] _(viserai)_
 - [x] Spellblade Assault [pitch 3] _(viserai)_
 - [x] Spellfire Cloak _(blaze, iyslander)_
 - [x] Spike with Bloodrot [pitch 1] _(arakni)_
-- [ ] Spire Sniping [pitch 2] — none, 1 clause(s) unread _(azalea)_
+- [x] Spire Sniping [pitch 2] _(azalea)_
 - [x] Springboard Somersault [pitch 2] _(boltyn, dorinthea, enigma)_
 - [x] Sprout Strength [pitch 1] _(briar)_
-- [ ] Stains of the Redback [pitch 1] — part, 1 clause(s) unread _(arakni)_
-- [ ] Stalker's Steps — part, 1 clause(s) unread _(arakni)_
+- [x] Stains of the Redback [pitch 1] _(arakni)_
+- [x] Stalker's Steps _(arakni)_
 - [x] Stand Strong _(lyath)_
-- [ ] Star Fall — part, 1 clause(s) unread _(briar)_
+- [x] Star Fall _(briar)_
 - [x] Static Shock [pitch 1] _(briar)_
-- [ ] Staunch Response [pitch 1] — part, 1 clause(s) unread _(bravo)_
+- [x] Staunch Response [pitch 1] _(bravo)_
 - [x] Steelbraid Buckler _(bravo)_
 - [x] Stir the Aetherwinds [pitch 3] _(iyslander)_
 - [x] Stonewall Impasse _(lyath)_
@@ -467,37 +518,43 @@ tokens 7/17 · pool cards 303/405
 - [x] The Suspense is Killing Me [pitch 3] _(bravo, lyath)_
 - [x] Throttle [pitch 1] _(dash)_
 - [x] Throttle [pitch 3] _(dash)_
-- [ ] Throw Caution to the Wind [pitch 3] — part, 1 clause(s) unread _(gravy)_
-- [ ] Thunder Quake [pitch 3] — none, 1 clause(s) unread _(bravo)_
+- [x] Throw Caution to the Wind [pitch 3] _(gravy)_
+- [x] Thunder Quake [pitch 3] _(bravo)_
 - [x] Timesnap Potion [pitch 3] _(gravy)_
 - [x] Titan's Fist _(bravo, lyath)_
-- [ ] Toe the Line [pitch 1] — part, 1 clause(s) unread _(boltyn)_
-- [ ] Topsy Turvy — part, 1 clause(s) unread _(arakni)_
+- [x] Toe the Line [pitch 1] _(boltyn)_
+- [x] Topsy Turvy _(arakni)_
 - [x] Trot Along [pitch 3] _(dorinthea, viserai)_
-- [ ] Turn to Mindfire [pitch 1] — part, 2 clause(s) unread _(blaze)_
-- [ ] Two Sides to the Blade [pitch 1] — part, 1 clause(s) unread _(arakni)_
+- [x] Turn to Mindfire [pitch 1] _(blaze)_
+- [x] Two Sides to the Blade [pitch 1] _(arakni)_
 - [x] Under Loop [pitch 1] _(dash)_
 - [x] Unexpected Backhand [pitch 3] _(kayo)_
 - [x] Unmovable [pitch 1] _(enigma)_
 - [x] Unmovable [pitch 3] _(enigma)_
-- [ ] Up Sticks and Run [pitch 1] — part, 1 clause(s) unread _(arakni)_
-- [ ] Uphold Tradition — part, 1 clause(s) unread _(enigma)_
-- [ ] V of the Vanguard [pitch 2] — part, 1 clause(s) unread _(boltyn)_
+- [x] Up Sticks and Run [pitch 1] _(arakni)_
+- [x] Uphold Tradition _(enigma)_
+- [x] V of the Vanguard [pitch 2] _(boltyn)_
 - [x] Valiant Thrust [pitch 2] _(boltyn)_
-- [x] Vexing Malice [pitch 3] _(viserai)_
+- [x] Vexing Gloomblade [pitch 1] _(viseraibw)_
+- [x] Vexing Malice [pitch 3] _(viserai, viseraibw)_
 - [x] Villainous Pose [pitch 1] _(lyath)_
 - [x] Voltic Bolt [pitch 3] _(blaze, iyslander)_
 - [x] Voltic Bolt [pitch 1] _(blaze)_
 - [x] Walk in My Shoes [pitch 2] _(lyath)_
-- [ ] Waning Vengeance [pitch 1] — part, 1 clause(s) unread _(enigma)_
+- [x] Waning Vengeance [pitch 1] _(enigma)_
 - [x] Warrior's Valor [pitch 1] _(dorinthea)_
 - [x] Warrior's Valor [pitch 2] _(dorinthea)_
 - [x] Warrior's Valor [pitch 3] _(dorinthea)_
-- [ ] Washed Up Wave — part, 2 clause(s) unread _(gravy)_
-- [ ] Wax On [pitch 1] — none, 1 clause(s) unread _(fai)_
-- [ ] Waxing Specter [pitch 1] — part, 1 clause(s) unread _(enigma)_
-- [ ] Weave Lightning [pitch 1] — part, 1 clause(s) unread _(briar)_
+- [x] Wartune Herald [pitch 1] _(prism)_
+- [x] Wartune Herald [pitch 2] _(prism)_
+- [x] Wartune Herald [pitch 3] _(prism)_
+- [x] Washed Up Wave _(gravy)_
+- [x] Wave of Reality _(prism)_
+- [x] Wax On [pitch 1] _(fai)_
+- [x] Waxing Specter [pitch 1] _(enigma)_
+- [x] Weave Lightning [pitch 1] _(briar)_
 - [x] Wee Wrecking Ball [pitch 2] _(lyath)_
+- [x] Weeping Battleground [pitch 1] _(viseraibw)_
 - [x] Whisper of the Oracle [pitch 1] _(blaze)_
 - [x] Whisper of the Oracle [pitch 2] _(blaze)_
 - [x] Whisper of the Oracle [pitch 3] _(blaze)_
@@ -506,7 +563,7 @@ tokens 7/17 · pool cards 303/405
 - [x] Wild Ride [pitch 2] _(kayo)_
 - [x] Winter's Bite [pitch 3] _(iyslander)_
 - [x] Wounded Bull [pitch 1] _(blaze, iyslander)_
-- [ ] Wreck Havoc [pitch 1] — part, 1 clause(s) unread _(dorinthea)_
+- [x] Wreck Havoc [pitch 1] _(dorinthea)_
 - [x] Yo Ho Ho! [pitch 3] _(gravy)_
 - [x] Zealous Belting [pitch 1] _(bravo)_
 - [x] Zero to Sixty [pitch 1] _(dash)_

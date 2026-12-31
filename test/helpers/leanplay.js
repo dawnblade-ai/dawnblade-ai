@@ -23,7 +23,7 @@ const PKS = ["A".repeat(87), "B".repeat(87)];
 function negotiate(keys, o){
   o = o || {}; const pks = o.pks || PKS;
   const a = L.throwSeal(0, 0, "paper", seeded(3)), b = L.throwSeal(1, 0, "rock", seeded(4));
-  const bx = L.sideboard(0, picks(keys[0]), {}, seeded(5)), by = L.sideboard(1, picks(keys[1]), {}, seeded(6));
+  const st = o.starts || [], bx = L.sideboard(0, picks(keys[0]), {}, seeded(5), st[0]), by = L.sideboard(1, picks(keys[1]), {}, seeded(6), st[1]);   /* starts: each seat's `board.start` (J473) */
   let s = L.newLobby({lean: true});
   const msgs = [L.hello(0, "b", true, o.rules), L.hello(1, "b", true), L.hero(0, keys[0]), L.hero(1, keys[1]),
     a.seal, b.seal, a.open, b.open, L.seating(0, "first"), bx.seal, by.seal, bx.open, by.open];

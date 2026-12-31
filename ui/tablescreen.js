@@ -82,10 +82,11 @@ function TableScreen(p){
     if(h && s.pick && s.pick.pace < 0 && (now !== true || (d && d.depth && d.depth() > 0))){ tt.current = setTimeout(() => showTip(true), 120); return; }
     setTipK(x => !h || x === h || !(s.pick && s.pick.pace < 0) ? h : tq.current.fresh(TP.detect(s.state(), me, {})));
   };
-  /* J507: a turn you end under an open tip reads it: the foe was waiting on the tip, and nothing said so */
+  /* J507, J522: a move you hand over under an open tip reads it: the foe was waiting on the tip, and nothing said so. The MOVE, not the turn: End turn
+     first asks the foe for its pass, and a foe that waits on the tip never gives it */
   const upTip = useRef(null);
-  useEffect(() => { upTip.current = tipK ? s.state().turnPlayer : null; }, [tipK]);
-  const tipsNow = () => { if(!tut || !tq.current) return; if(upTip.current === me && s.state().turnPlayer !== me){ upTip.current = null; tq.current.done(); } try { tq.current.feed(TP.detect(s.state(), me, tmem.current)); } catch(e){} showTip(); };
+  useEffect(() => { upTip.current = tipK ? s.holder() : null; }, [tipK]);
+  const tipsNow = () => { if(!tut || !tq.current) return; if(upTip.current === me && s.holder() !== me){ upTip.current = null; tq.current.done(); } try { tq.current.feed(TP.detect(s.state(), me, tmem.current)); } catch(e){} showTip(); };
   /* both tries laid side by side, once the table has finished telling the turn; the foe waits from the moment it is owed until it is read */
   const bt = useRef(null), telling = useRef(false), f1 = useRef(null);
   const showBoth = told => { const d = root.DawnUIApp.director(); telling.current = true; clearTimeout(bt.current);

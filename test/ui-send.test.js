@@ -38,6 +38,7 @@ test("only the deal, the board, the moves and the end are in it, whatever the re
   const rec = {...RECS[0], board, deckSeed: "SECRET-deck", deckSeeds: ["SECRET-a"], key: "SECRET-key", names: ["SECRET-name"], clock: {rope: 75}, code: "SECRET-code", actions: RECS[0].actions.map(x => ({...x, n: 777123, d: 1, sig: "SECRET-sig"}))};
   const o = inside(await X.pack(rec, {...ENDS[0], who: "SECRET-who"}, {steady: true, me: "SECRET-me"}, env));
   assert.deepEqual(Object.keys(o).sort(), ["a", "b", "e", "f", "g", "h", "k", "m", "q", "s", "v", "w", "y"]); assert.deepEqual(Object.keys(o.b).sort(), ["cuts", "gearIdx"]); assert.doesNotMatch(JSON.stringify(o), /SECRET|777123/);
+  assert.equal(inside(await X.pack({...rec, board: {...board, start: -1}}, ENDS[0], {}, env)).b.start, -1);   /* J473: the card the hero starts with */
 });
 test("a link cut short, or with one character changed, is refused; what a messenger hangs on the end is not", async () => {
   const code = await X.pack(RECS[0], ENDS[0], {}, env), spot = ".2.10.30";

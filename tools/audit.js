@@ -85,7 +85,7 @@ const HERO_STATICS = [
   {key:"returnToBrood", re:/at the beginning of your end phase, return to the brood/,
    note:"an Agent of Chaos — its own end phase sends it home, and Arakni's clause fires again"},
   {key:"startItem", re:/start the game with a mechanologist item with cost 2 or less/,
-   note:"Dash — pregame item (auto-picked; pick UI pending)"},
+   note:"Dash — pregame item (chosen in the sideboard, `build.startOf`)"},
   /* FAI's clause 1, built v3.86 — Dash's shape one zone over, and the
      pool's only other "you may start the game with" line. The card's NAME
      is read off the printed text rather than stored, so the recognizer

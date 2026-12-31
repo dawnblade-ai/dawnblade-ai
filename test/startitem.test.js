@@ -31,7 +31,7 @@ const skip = !H.hasDb() && "no cached card database";
    shuffle no longer decides it (it would make the public pregame item a
    function of a seed the foe never sees). The list is the fixture: Dash's
    own list deals the Grenade; the Driver's line moved to the top deals the
-   Driver. (Making the "may" a board choice is an open item, QUEUE.) */
+   Driver. (The board's own choice, `start`, is driven in test/loadout.test.js.) */
 const opening = (seed, driverFirst) => {
   const W = SP.W, real = W.DECKS.dash;
   if(driverFirst){ const ls = real.split("\n"), i = ls.findIndex(l => /\|Hyper Driver\|/.test(l)), j = ls.findIndex(l => /\|Boom Grenade\|/.test(l));

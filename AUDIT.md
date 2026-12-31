@@ -1,6 +1,6 @@
 # DAWNBLADE POOL AUDIT
 
-Generated 2026-12-29T18:44:57.750Z · app v9.67 · data sage-v20 · db 852 records
+Generated 2026-12-31T01:54:21.816Z · app v9.77 · data sage-v20 · db 852 records
 
 ## Summary
 
@@ -107,7 +107,7 @@ Generated 2026-12-29T18:44:57.750Z · app v9.67 · data sage-v20 · db 852 recor
 - static: Viserai — Runeblade after a non-attack → Runechant
 
 ### Dash (Mechanologist)
-- static: Dash — pregame item (auto-picked; pick UI pending)
+- static: Dash — pregame item (chosen in the sideboard, `build.startOf`)
 
 ### Bravo, Flattering Showman (Guardian)
 - hero power: Turn a face-down card in your arsenal face-up [2r]

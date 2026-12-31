@@ -966,6 +966,26 @@ function equipPiece(gr){
   return gr;
 }
 
+/* THE CARD A HERO MAY START THE GAME WITH (J473, v9.77). Dash: "You may start the game with a Mechanologist item with cost 2 or less in the
+   arena." Fai: "You may start the game with a Phoenix Flame in your graveyard." Read off the printed line, naming no hero and no card.
+   CR 4.1.6b (verbatim, its first sentence): "If a meta-static ability effect allows the player to start the game with one or more cards in a
+      zone other than their deck, these cards are selected from their deck and placed face-down in their respective zones or in the single
+      face-down pile next to the hero."
+   THE CHOICE RIDES THE BOARD, as `start`: a deck entry's index, or -1 for "no card" (the "may"). No `start`, or one this deck no longer holds,
+   is the first entry the line allows: what every seat wore before, so a kept game and the computer's seat are unchanged. It is sealed with the
+   equipment and the cuts, in one step: CR 4.1.5 shows the equipment first, and that part gives way to the RULING (user, 2026-12-10: "we
+   shouldn't see our opponent's sideboard choices before the game starts").
+   -> null, or {zone: "arena" | "grave", all: [every entry the line allows], picks: [those the cuts leave], ei: the one that starts, or -1} */
+function startOf(h, d, db, b){
+  const saSet = (h.code||"").slice(0,3) || null, tx = clean((resolveHero(db, d.hero) || {}).tx || "").toLowerCase();
+  const item = /start the game with a mechanologist item with cost 2 or less/.test(tx), sg = tx.match(/you may start the game with an? (.+?) in your graveyard/);
+  if(!item && !sg) return null;
+  const all = d.deck.map((e, i) => i).filter(i => { const c = resolveEntry(db, d.deck[i], saSet) || {};
+    return item ? /\bmechanologist\b/i.test(c.tt||"") && /\bitem\b/i.test(c.tt||"") && (c.cost||0) <= 2 : String(c.name||"").toLowerCase() === sg[1].trim(); });
+  const cuts = (b && b.cuts) || {}, picks = all.filter(i => d.deck[i].q > (cuts[i]||0)), want = b ? b.start : undefined;
+  return {zone: item ? "arena" : "grave", all, picks, ei: want === -1 || !picks.length ? -1 : picks.indexOf(want) >= 0 ? want : picks[0]};
+}
+
 /* A SEAT IS A PLAYER PLAYING AS THEIR HERO (CR 1.1.1, 1.1.1a, 1.1.2, 1.1.2a, 1.1.2b): a build holds the hero, the
    card-pool, the life total and the tokens it can make; the game holds the play-space and the random source. Card text's
    "you" is the seat that controls the object. THE CARD-POOL (CR 1.1.3, 1.1.3b) is not checked here: Dawnblade's decks
@@ -998,20 +1018,14 @@ function buildSide(h, d, db, opts, rng, ctr){
      seed that made Dash's item (a random one of his eligible items) and the
      uid of Fai's Phoenix Flame a function of the seed the foe never sees —
      the lean carry drill parted the two copies at the deal. Taken from the
-     LIST, in list order, they are public and deterministic (Dash's "may"
-     answered by the list's first eligible item), and spliced out before
-     the shuffle so the deck holds them once. Numbered after the deck. */
-  const _htxl = clean(heroRec.tx||"").toLowerCase();
+     LIST, in list order, they are deterministic (`startOf`: the board's
+     choice, else the list's first), and spliced out before the shuffle
+     so the deck holds them once. Numbered after the deck. */
   let _si = null, _sgc = null;
-  if(/start the game with a mechanologist item with cost 2 or less/.test(_htxl)){
-    const ii = _flat.findIndex(c=>/\bitem\b/i.test(c.tt||"") && (c.cost||0)<=2);
-    if(ii>=0) _si = _flat.splice(ii,1)[0];
-  }
-  const _sg = _htxl.match(/you may start the game with an? (.+?) in your graveyard/);
-  if(_sg){
-    const want = _sg[1].trim();
-    const gi = _flat.findIndex(c => String(c.name||"").toLowerCase() === want);
-    if(gi >= 0) _sgc = _flat.splice(gi,1)[0];
+  const _st = startOf(h, d, db, o);
+  if(_st && _st.ei >= 0){
+    const at = d.deck.slice(0, _st.ei).reduce((n, e, i) => n + Math.max(0, e.q - (cuts[i]||0)), 0), c = _flat.splice(at, 1)[0];   /* its first copy */
+    if(_st.zone === "arena") _si = c; else _sgc = c;
   }
   const _pd = RNG.shuffle(rng, _flat);
   rng = _pd.rng;
@@ -1083,7 +1097,7 @@ function buildSide(h, d, db, opts, rng, ctr){
      returns a Phoenix Flame from there to hand, so without this he has to
      draw and spend one before the ability does anything at all.
 
-     THE NAME IS READ OFF THE PRINTED LINE (v3.21's rule), not hardcoded:
+     THE NAME IS READ OFF THE PRINTED LINE (v3.21's rule; `startOf`), not hardcoded:
      a second hero printing the same shape for a different card gets the
      right card, and this file names none.
 
@@ -1121,7 +1135,8 @@ function defaultBoard(h, d, db, old){
    is the one body that turns any such object into a legal board for THIS deck, never trusting it:
      gear  every index replayed through `applyPick` in order (the printed slot rules: four armour, two hands, a quiver only under a
            bow), so an index the deck does not hold, a repeat or an illegal pair cannot survive;
-     cuts  whole copies of a deck entry this list holds, never more than it prints, and never below the 40-card floor.
+     cuts  whole copies of a deck entry this list holds, never more than it prints, and never below the 40-card floor;
+     start the card the hero may start the game with (`startOf`), kept only when it is a choice: not what an untouched board starts with.
    No board (null) is the default board. */
 const DECK_FLOOR = 40;
 function boardFor(h, d, db, b){
@@ -1141,7 +1156,8 @@ function boardFor(h, d, db, b){
     if(take > 0){ cuts[k] = take; size -= take; }
   });
   /* in the order applied (quivers last), so the result replays to itself */
-  return {gearIdx: sel, cuts};
+  const st = b.start === undefined ? null : startOf(h, d, db, {cuts, start: b.start});
+  return {gearIdx: sel, cuts, ...(st && st.ei === b.start && st.all[0] !== b.start ? {start: b.start} : {})};
 }
 
 /* A CUT LIST BY NAME (M12): the recommended boards (`data/boards.js`, generated by tools/boards.js) name the copies they cut as
@@ -1300,8 +1316,11 @@ function buildMatch(spec, o){
     const h = o.heroes[key], d = o.decks[key];
     if(!h) throw new Error("buildMatch: no hero entry for " + key);
     if(!d) throw new Error("buildMatch: no deck for " + key);
-    /* a table without sideboards deals the default, whatever board a phone sent */
-    const b = buildSide(h, d, o.db, spec.rules && spec.rules.boards === false ? defaultBoard(h, d, o.db) : spec.boards[i] || {}, rng, ctr).b;
+    /* a table without sideboards deals the default, whatever board a phone sent. EVERY OTHER BOARD IS MADE LEGAL HERE (v9.77): the other
+       phone's comes off a wire, and until now only the page that sent it had checked it (eight pieces worn, or a deck cut under 40, was dealt).
+       Both phones, their replay and the server's all deal through this line, so all of them deal the same legal board. */
+    const sent = spec.boards[i] || {};
+    const b = buildSide(h, d, o.db, spec.rules && spec.rules.boards === false ? defaultBoard(h, d, o.db) : Array.isArray(sent.gearIdx) ? boardFor(h, d, o.db, sent) : sent, rng, ctr).b;
     return withShuf(spec.rules ? {...b, hp: lifeAt(spec.rules, i, b.hp)} : b, own && spec.seeds[i], !own && stranger);
   });
   return {builds, first: spec.first, seed: spec.seed,
@@ -1378,6 +1397,6 @@ const PASSIVE_TYPE = {
 return {ARMOR_Z, HAND_Z, gearSlots, applyPick, defaultPicks, equipPiece, boardPow,
   buildSide, buildSideDefault,
   halveCard,
-        buildSeed, buildMatch, lifeAt, buildVanilla, defaultBoard, boardFor, namedCuts, namedGear, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
+        buildSeed, buildMatch, lifeAt, buildVanilla, defaultBoard, boardFor, startOf, namedCuts, namedGear, DECK_FLOOR, heroAbilityLine, heroAbilities, facesOf, flipBackOf, isBackImg,
         agentsOf, PASSIVES, PASSIVE_TYPE};
 });

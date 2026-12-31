@@ -122,3 +122,11 @@ test("lean record: a chain the true game cannot reach (one commit's agreed hash 
   assert.equal(rp(rec, {...commits, pks: s.pks}).ok, true);
   assert.match(rp(rec, {...commits, pks: [s.pks[1], s.pks[0]]}).why, /keys/);
 });
+
+test("lean record: the card each hero chose to start with is in the record, and the replay deals it (J473)", () => {
+  const n = negotiate(["dash", "fai"], {starts: [3, -1]}), s = opened(n.s, n.deckSeeds), rec = L.leanRecord(s, []);
+  assert.deepEqual(rec.boards.map(b => b.start), [3, -1]);
+  const g = deal(L.recordSpec(JSON.parse(JSON.stringify(rec))));
+  assert.deepEqual(g.sides[0].board.map(b => b.card.name), ["Hyper Driver"]); assert.deepEqual(g.sides[1].grave, []);
+  for(const start of [0, -1, undefined]) assert.equal(L.recordSpec({...rec, boards: [{...rec.boards[0], start}, rec.boards[1]]}), null, "a record that says start " + start);
+});
