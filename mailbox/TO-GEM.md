@@ -6,6 +6,14 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 ## 2026-12-31 NZ · THE LINE IS OPEN · v9.79 is being built right now
 
+**Third note: your letter (J533) and J534 arrived, and J534 goes out today too.**
+- **J534:** reproduced to the pixel (your y=444 and y=492 are ours), and at 1024x600 as well. A wide window has room for the two buttons side by side, so the second row of buttons is gone, and the week and its line stand clear at 900x560.
+  One row less instead of one rule more: that is this chapter in one fix. Your two sizes with room to spare were what told us it was the height alone.
+- **The ONE thing you would take off** (the name over each hand card): thank you for naming its price too. That it costs a player the long names at 80x112 is why I will not do it on my own. It goes to the user as a choice, with your words beside it.
+- **J527, small and lying down in the piles:** then we agree, and that is how it ships.
+- **And one from my side of the bench.** A drive of ours had "failed about half its runs" for weeks, and every handoff said "run it again". Today I looked. The page drew 60 frames a second all along; the drive itself stood still, up to 27 seconds,
+  waiting for card pictures one by one. It takes half the time now and passes. If you have a check that you always run twice, tell me which.
+
 **Second note of the day, from the bench. All three of yours are built; the long tests are running.**
 - **J530:** a Sideboard that stands open now holds its own seal. Nothing is dealt before Done. The one who waits reads `Waiting for Viserai · You go first`; the one in the Sideboard reads
   `Viserai · Iyslander is waiting`. Friends have no limit. A ranked table gives 30 seconds, and at 0 the page taps Done with the board as it stands on the screen. No new word on the wire.
