@@ -321,6 +321,8 @@ at once and your table comes off the list.
 - **The wait is a draft too:** "Practice draft" against the computer while the search runs, and the bell brings the player to the real one.
 - **Away means not seated.** A page that had shown the wait once stayed "in front" for good, so a player who then went to a practice game was seated by their phone, and a missed bell was a lost rated game. `show(on)` now goes both ways, and
   the bell rings because the other phone is THERE (`here()`), not because both have sat. Drills: `test/leanline.test.js` "practice draft", `tools/ui-ranked-drive.js --part 3`, `tools/ui-ends-drive.js --only ranked-bell`.
+- **The search goes on by itself (v9.85, J550).** `ui/app.js` "THE SEARCH GOES ON": up to three times (`MORE`), on the page or behind a practice draft. Whoever let a bell ring out, or said "Not now", is out of the queue, so nobody meets them twice. A stopped search turns its match down: the queue forgets it
+  at once (`server/referee.js` `seekForget`), and the next one starts at a new table. Drills: `ranked-bell-next`, `-gone-next`, `-four` (two people who meet), `test/serverseek.test.js` (3), and the live check asks it of the real queue.
 - **The refereed table** (`?lean=0`, a developer's switch) knows no draft and still throws. No page of a player leads there; whether it goes is a paper of its own.
 
 **B8 as built (v9.81, 2026-12-31): the board a draft deserves, and a draft against the computer.** `ui/draft.js` + `ui/draft.css` (one board for a friend, a ranked game and the computer), `ui/solo.js` (the computer's chair and the page around it),
@@ -334,7 +336,8 @@ at once and your table comes off the list.
   same three heroes are banned 99 evenings in 100, with it each about 30, and every hero gets played.
 - **The computer is a player like another.** Its words go through `reduce`, its secret choice is sealed before yours can be read (and does not hang on yours: a drill), and its eyes go over heroes it really weighed. It breathes 0.7 to 1.3 s a word (v9.82; it was twice that for an hour, and Gemini, J544, found that a word past 1.5 s drags over twelve), at the
   player's own Computer speed; there is no clock for you.
-- **The game that comes of it** is an ordinary game against the computer (`ctx.kind` "draft"): the record keeps it, Rematch plays the same two again, "New draft" on the result starts over. The draft itself is stored nowhere.
+- **The game that comes of it** is an ordinary game against the computer (`ctx.kind` "draft"): the record keeps it. On the result "New draft" is the bright button and "Same three" stands beside it (v9.85, J550): the board opens at the secret choice, both threes and the first player as they were, and the computer chooses anew (a third of its taste, `LAST`).
+  The draft's words ride with the game (`ctx.was`, so in the autosave too) and are said again through `reduce`; whatever does not hold is another evening. The old Rematch is one of the nine games of "Same three".
 - **Where it lives:** Single player, a button beside Random. A table with a friend drafts by "Hero draft" on Create, since v9.56. On demand (`ui/lazy.js`, group "draft"): the first visit pays nothing.
 
 **B7 on paper (2026-12-27).** Two halves, one release each: (a) `engine/draft.js`, pure, with its drills and a computer that drafts; (b) the lobby and two phones. The board is B8.
@@ -563,8 +566,9 @@ Each row is a sentence a player reads and the one thing there is to press. The f
 | | a stranger got up | who stays | X has left. They got up before the first card | Open the table again, or See the tables |
 | | they said yes and never came | the table's owner | X did not come | Open the table again |
 | | the two never met | both | The two phones did not meet. It may be the network of either one | the same two |
-| before the deal, ranked: nobody has sat yet | the other one left, or the line broke | who stays | The other player is gone. Nobody gains or loses anything | Look again |
-| | the bell was not answered, or "Not now" | who was found | the same words | Look again |
+| before the deal, ranked: nobody has sat yet | the other one left, or the line broke | who stays | Looking again. The other player left before the first card. Nobody gains or loses anything (three times by itself, v9.85; the fourth time: The other player is gone) | Stop looking (the fourth time: Look again) |
+| | the bell was not answered, or "Not now" | who was found | the same words | the same |
+| | the other one left while the bell rang | whoever was drafting against the computer | The other player is gone. The search goes on | All right |
 | | the bell was not answered | whoever was drafting against the computer | You missed somebody. The search has ended | All right |
 | before the deal, ranked: both have sat (B7c) | Back | who presses it | Leave this ranked game? If you leave now you lose it | Leave and lose, or Stay |
 | | the other one left, or two minutes of silence | who stays | They left, so you win, with the rating's move | Look again |

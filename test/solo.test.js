@@ -30,6 +30,15 @@ test("the computer seals its choice before yours can be read, and never opens fi
   for(let s = 1; s <= 40; s++){ const by = i => evening(s, (d, can) => DR.stepOf(d).k === "choice" ? can[i] : can[0]).d, a = by(0), b = by(2); assert.deepEqual(a.log, b.log); assert.notEqual(DR.result(a).heroes[0], DR.result(b).heroes[0]); assert.equal(DR.result(a).heroes[1], DR.result(b).heroes[1], "seed " + s); }
 });
 
+test("the same three once more (J550): the board stands at the secret choice, word for word; the computer chooses anew; what does not hold is another evening", () => {
+  const said = d => ({ winner: d.winner, log: d.log.map(e => ({ seat: e.seat, x: e.x })) }), bare = d => d.log.map(e => [e.k, e.seat, e.x]); let other = 0;
+  for(let s = 1; s <= 40; s++){ const a = evening(s).d, was = JSON.parse(JSON.stringify(said(a))), ck = clock(), net = S.chair({ pool: KEYS, seed: "f" + s, was, table: T, rand: chance(s), env: ck });
+    assert.equal(DR.stepOf(net.draft()).k, "choice"); assert.deepEqual(bare(net.draft()), bare(a)); assert.deepEqual(net.draft().open, [null, null], "nobody has chosen yet");
+    const b = evening("f" + s, (d, can) => can[1], null, { was }).d; assert.deepEqual(bare(b), bare(a)); assert.equal(DR.result(b).first, DR.result(a).first, "who starts stays"); assert.equal(DR.result(b).heroes[0], DR.holds(a, 0)[1]); assert.ok(DR.holds(a, 1).includes(DR.result(b).heroes[1])); other += DR.result(a).heroes[1] !== DR.result(b).heroes[1]; }
+  assert.ok(other >= 5, "the computer does not always send the same hero again: " + other + " of 40");
+  const good = said(evening(3).d); for(const bad of [{ winner: 0, log: good.log.slice(0, 11) }, { winner: 1 - good.winner, log: good.log }, { winner: good.winner, log: good.log.map((e, i) => i === 11 ? { seat: e.seat, x: "nobody" } : e) }, { winner: 0, log: null }, { winner: 0 }, {}, { winner: 0, log: [null, 7] }]) assert.equal(S.chair({ pool: KEYS, seed: "g", was: bad, table: T, rand: chance(1), env: clock() }).draft().log.length, 0, JSON.stringify(bad).slice(0, 80));
+});
+
 test("its eyes: on heroes that are still open, only while the word is its own, and the last look is the hero it takes", () => {
   let looks = 0, others = 0;
   for(let s = 1; s <= 60; s++){ let was = null, n = 0;

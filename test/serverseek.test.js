@@ -129,6 +129,11 @@ function cancelFailures(server){
   const late = w.seek(B, {cancel: true});
   if(late.state !== "taken" || late.table !== b.table) bad.push("a taken seek was cancelled instead of sending the phone to its table: " + JSON.stringify(late));
   if(w.store.row(b.table).closed === true) bad.push("a taken seek's table was closed by a late cancel");
+  /* it was turned down all the same (v9.85): B's next search is a new one at a new table, and somebody meets them there */
+  const anew = w.seek(B);
+  if(anew.state !== "waiting" || anew.table === b.table) bad.push("a match turned down was handed back: " + JSON.stringify(anew));
+  const D = w.player("pd"), met = w.seek(D);
+  if(met.state !== "matched" || met.table !== anew.table) bad.push("the new search was not found: " + JSON.stringify(met));
   const none = w.seek(A, {cancel: true});
   if(none.state !== "none") bad.push("a cancel with no seek found something: " + JSON.stringify(none));
   return bad;
@@ -136,6 +141,7 @@ function cancelFailures(server){
 test("(3) cancel closes a waiting table; a taken seek is not cancelled and names its table", () => {
   assert.deepEqual(cancelFailures(SERVER), []);
   assert.ok(probe(() => cancelFailures(loadServer([["if(a.state === \"cancelled\") return then(seekDrop(a.table, who, deps), () => ({ok: true, state: \"cancelled\"}));", "if(a.state === \"cancelled\") return {ok: true, state: \"cancelled\"};"]]))).length > 0, "sabotage (cancel leaves the table open) must fail");
+  assert.ok(probe(() => cancelFailures(loadServer([["return then(seekForget(a.table, who, deps), () => ({ok: true, state: \"taken\", table: a.table}));", "return {ok: true, state: \"taken\", table: a.table};"]]))).some(x => /handed back/.test(x)), "sabotage (a match turned down stays theirs) must fail");
 });
 
 /* ---------------------------------------------------------------------------------------------- (4) */

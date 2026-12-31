@@ -157,15 +157,16 @@ function Standing(p){
     text=${st === "full" ? "Every place is taken. Your table goes on the list as soon as there is room." : st === "lost" ? "Your table goes back on the list by itself when the connection does." : `${p.word ? "Anyone who knows the password" : "Anyone"} may sit down. Play the computer meanwhile: a bell rings when somebody is here.`}
     onBack=${p.onBack} btns=${[Btn("pub-play", "Play the computer", p.onPlay), Btn("pub-close", "Close the table", p.onBack, true)]}><${HU.Brief} rules=${p.rules} seat=${0} who="They"/>${p.word ? html`<p class="pword" data-b="pub-word">Password<b>${p.word}</b></p>` : null}</${Wait}>`;
 }
-/* THE BELL. ring: {k: "open" | "link" | "search" | "missed" | "gone", name, till, ms}; `playing`: a practice game lies under it. A finger that was on its way
+/* THE BELL. ring: {k: "open" | "link" | "search" | "missed" | "gone" | "on" (they left, the search goes on), name, till, ms}; `playing`: a practice game lies under it. A finger that was on its way
    to a card must not answer for its player: the two buttons wake half a second after the sheet */
 var AWAKE = 600;
 function Bell(p){
   useTick(250);
   var r = p.ring, up = useState(false), T = F().Thumb;
   useEffect(function(){ var t = setTimeout(function(){ up[1](true); }, AWAKE); return function(){ clearTimeout(t); }; }, []);
-  var note = r.k === "missed" || r.k === "gone", n = r.till ? secs(r.till) : null;
+  var note = /^(missed|gone|on)$/.test(r.k), n = r.till ? secs(r.till) : null;
   var w = r.k === "missed" ? ["You missed somebody", r.search ? "An opponent was found and nobody answered, so the search has ended." : "They knocked and nobody answered, so your table came off the list."]
+    : r.k === "on" ? ["The other player is gone", "They left before the first card. The search goes on."]
     : r.k === "gone" ? r.search ? ["The other player is gone", "They left before the first card. Look again from Multiplayer."] : ["Your table has closed", "The connection was lost. Open it again from Multiplayer."]
     : [r.k === "link" ? "Your friend is here" : r.k === "search" ? "An opponent is here" : called(r.name) + " is here", (r.ranked ? "This is a ranked game. " : "") + (p.playing ? "Sit down with them? Your practice game is kept." : "Sit down with them?")];
   return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-modal="true" aria-label=${w[0]}>

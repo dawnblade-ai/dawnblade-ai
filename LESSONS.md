@@ -16063,3 +16063,13 @@ New Zealand Season 1 had begun, so the database halved their distance to 1200 fi
 failure's picture before the code: it showed the right screen.
 
 **Two WebKit walks with four phones each want the machine to themselves:** `ui-pub-drive` and `ui-draft-drive` at `--engine webkit` drove the load to 69 on four cores, and each lost one size that passed alone in two minutes.
+
+## v9.85: the drill that asked for the next one (2026-12-31)
+
+**A search that says "looking" can stand at a table nobody is sent to.** The page said "Looking again" and every drill of it was green, because each asked what the page SAID. The first drill that sent somebody new into the queue never saw the two meet. Three things were wrong, all older than the
+feature: (1) `seek_cancel` leaves a TAKEN seek to age out (60 s), so the next search was answered "taken" with the dead table; (2) after that minute the queue opened a new table and told the phone, and `findOpponent` heard "waiting" without looking at WHICH table; (3) the word "stop" and the next
+search went out together, and a stop that came second stopped the new one. Fixed in the function (`seekForget`: one DELETE of the player's own taken row, no SQL to run), in `ui/flow.js` (it moves when the queue names another table) and in `ui/app.js` (`quit`: the next ask waits for the stop).
+**How to apply:** a drill of a queue ends with two people who MEET, never with the words on the page of one of them; and every answer that names a table is compared with the table one sits at.
+
+**A choice by the table alone is the same choice every evening.** `mix` is a pure answer in 181 of 300 drafts, so the computer brought the same hero from the same six each time, and "Same three" would have held no surprise. A third of its taste in the secret choice costs half a game in a hundred
+(`tools/drafts.js --taste` says both numbers).

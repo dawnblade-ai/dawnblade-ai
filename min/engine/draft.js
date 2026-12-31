@@ -141,6 +141,7 @@ return(most||[]).find(h=>can.indexOf(h)>=0)||can[0];
 
 
 const TASTE=30;
+const LAST=3;
 const TURNS=240,NEAR=5,TOP=6;
 
 
@@ -161,10 +162,9 @@ return{x:a[k][0],rng:r.rng,eyes:a.filter((e,i)=>i!==k).slice(0,2).map(e=>e[0])};
 function draftAct(s,seat,table,rng,taste){
 const can=legal(s,seat),k=stepOf(s).k;if(!can.length)return{x:undefined,rng};
 if(k==="call"){const f=table.first==null?50:table.first,want=f>=52?["play-first","draft-second"]:f<=48?["play-second","draft-second"]:["draft-second","play-first"];return{x:want.find(x=>can.indexOf(x)>=0)||can[0],rng};}
-const W=reader(table),foe=holds(s,1-seat),mine=holds(s,seat);
-if(k==="choice"||k==="open"){const m=mix(mine.map(a=>foe.map(b=>W(a,b)))),r=RNG.next(rng);let x=r.v;for(let i=0;i<mine.length;i++){x-=m.p[i];if(x<0)return{x:mine[i],rng:r.rng};}return{x:mine[mine.length-1],rng:r.rng};}
+const likes=h=>taste&&taste[h]||0,W=reader(table),foe=holds(s,1-seat),mine=holds(s,seat);
+if(k==="choice"||k==="open"){const m=mix(mine.map(a=>foe.map(b=>W(a,b)+likes(a) / LAST))),r=RNG.next(rng);let x=r.v;for(let i=0;i<mine.length;i++){x-=m.p[i];if(x<0)return{x:mine[i],rng:r.rng};}return{x:mine[mine.length-1],rng:r.rng};}
 const out=new Set(banned(s)),left=s.pool.filter(h=>!out.has(h)),good=h=>left.reduce((n,o)=>n+(o===h?0:W(h,o)),0) / Math.max(1,left.length-1);
-const likes=h=>taste&&taste[h]||0;
 if(k==="ban")return near(left.map(h=>[h,good(h)-likes(h)]),rng);
 
 const more=left.filter(h=>foe.indexOf(h)<0).map(h=>[h,good(h)]).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).slice(0,HOLD-foe.length).map(e=>e[0]),all=foe.concat(more);

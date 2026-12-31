@@ -148,6 +148,11 @@ function makeStub(o){
           stats.seekWaits = (stats.seekWaits || 0) + 1; seekQ.clock = Date.now();
           return reply(200, seekQ.wait(JSON.parse(body).p_ranked));
         }
+        if(req.method === "DELETE" && url.pathname === "/rest/v1/seeks"){   /* v9.85: a player's own taken seek, turned down; anything wider is refused here */
+          const g = k => url.searchParams.get(k) || "", p = /^eq\.(.+)$/.exec(g("player_id")), t = /^eq\.(.+)$/.exec(g("table_id"));
+          if(!p || !t || g("taken_at") !== "not.is.null"){ stats.bad.push("seeks: a DELETE that is not one player's own taken seek"); return reply(400, {message: "bad delete"}); }
+          stats.forgets = (stats.forgets || 0) + 1; seekQ.seek({player: p[1], forget: t[1]}); return reply(204, null);
+        }
         if(req.method === "POST" && /^\/rest\/v1\/rpc\/seek_(step|cancel|count)$/.test(url.pathname)){   /* 009_seek.sql: the queue (the drills' fake queue, on this process's clock) */
           stats.seeks = (stats.seeks || 0) + 1;
           const a = JSON.parse(body), fn = url.pathname.split("_").pop();

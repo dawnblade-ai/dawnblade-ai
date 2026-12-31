@@ -1,3 +1,11 @@
+## v9.85 — The same three, once more
+
+Both ideas are Gemini's (J550), who was asked after the draft went out.
+
+- **After a drafted game: "New draft" is the bright button, and "Same three" stands beside it.** It opens the board at the last question, with your three and the computer's three as they were: who do you play now? The computer chooses anew, and in 69 of 100 drafts it can bring somebody else (it always brought the same hero before).
+- **A ranked search goes on by itself.** When the player who was found leaves before the first card, the page says "Looking again" and does, three times; then it asks. In the middle of a practice draft a short note says so and the draft goes on.
+- **"Look again" looked at an empty chair.** Found on the way, and older than this week: whoever had been found once was remembered as taken for a minute, so a new search within that minute was sent back to the old table and waited there alone, while the queue sent the next player to another one. A match that is turned down is forgotten at once now, and the page sits where the queue says.
+
 ## v9.84 — The computer knows today's decks
 
 - **The flip reads at one glance** (J548, Gemini, sitting down as a newcomer). What is already decided lies flat, and what you may tap is lit. It was the other way round, and she tapped the bright one first.

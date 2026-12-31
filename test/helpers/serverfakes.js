@@ -220,6 +220,7 @@ function withSeek(o){
     },
     age(ttl){ if(o.noAge) return; for(const [p, e] of q) if(e.seen < st.clock - ttl * 1000) q.delete(p); },
     seek(x){
+      if(typeof x.forget === "string"){ const m = q.get(x.player); if(m && m.taken && m.table === x.forget && !o.noForget) q.delete(x.player); return {state: "none"}; }   /* entry.template.ts: one DELETE of the player's own taken row */
       if(x.cancel === true){
         st.cancels++; st.age(x.ttl);
         const m = q.get(x.player);

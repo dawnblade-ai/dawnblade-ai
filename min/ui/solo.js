@@ -23,6 +23,8 @@ var NAME="The computer",ME=0,FOE=1;
 function chair(o){
 var env=o.env||root,rate=o.rate==null?1:o.rate,r0=RNG.next(RNG.make(o.seed)),t0=DR.tasteOf(o.pool,r0.rng),rng=t0.rng,taste=t0.taste;
 var d=DR.newDraft({pool:o.pool,winner:r0.v<.5?ME:FOE}),subs=[],look=null,open=[null,null],timers=[],over=false,busy="";
+
+if(o.was){var w=DR.newDraft({pool:o.pool,winner:o.was.winner}),all=!!w&&[].concat(o.was.log).every(function(e){var r=DR.reduce(w,DR.word(w,(e||{}).seat,(e||{}).x));w=r.state;return!r.error;});if(all&&DR.stepOf(w).k==="choice")d=w;}
 var tell=function(){subs.slice().forEach(function(f){f();});};
 var later=function(ms,f){timers.push(env.setTimeout(function(){if(!over)f();},Math.round(ms*rate)));};
 var put=function(m){var r=DR.reduce(d,m);if(r.error)return r.error.why;d=r.state;return null;};
@@ -55,10 +57,10 @@ dispose:function(){over=true;subs=[];timers.forEach(function(t){env.clearTimeout
 function Page(p){
 var P=root.htmPreact,html=P.html,tick=P.useState(0),ref=P.useRef(null),ended=P.useRef(false),S=root.DawnUISession,B=root.DawnUIDraft;
 
-if(!ref.current)ref.current=chair({pool:root.DawnUIFlow.catalog.list().map(function(h){return h.k;}),seed:p.seed,table:root.DAWN_MATCHUPS,rate:+p.pace===0&&p.pace!=null?0:S?S.paceNow(root)(null,{t:"play"}) / 2000:1,env:root});
+if(!ref.current)ref.current=chair({pool:root.DawnUIFlow.catalog.list().map(function(h){return h.k;}),seed:p.seed,was:p.was,table:root.DAWN_MATCHUPS,rate:+p.pace===0&&p.pace!=null?0:S?S.paceNow(root)(null,{t:"play"}) / 2000:1,env:root});
 var net=ref.current,d=net.draft(),done=DR.stepOf(d).k==="done";
 P.useEffect(function(){var off=net.on(function(){tick[1](function(n){return n+1;});});return function(){off();net.dispose();};},[]);
-P.useEffect(function(){if(!done||ended.current)return;ended.current=true;var t=root.setTimeout(function(){p.onDone(DR.result(net.draft()));},+p.pace===0&&p.pace!=null?0:BREATH.seen);return function(){root.clearTimeout(t);};},[done]);
+P.useEffect(function(){if(!done||ended.current)return;ended.current=true;var t=root.setTimeout(function(){var e=net.draft(),r=DR.result(e);p.onDone({heroes:r.heroes,first:r.first,was:{winner:e.winner,log:e.log.map(function(x){return{seat:x.seat,x:x.x};})}});},+p.pace===0&&p.pace!=null?0:BREATH.seen);return function(){root.clearTimeout(t);};},[done]);
 return html`<${B.Board} net=${net} name=${NAME} label="Computer" onBack=${p.onBack}/>`;
 }
 return{chair:chair,Page:Page,NAME:NAME,BREATH:BREATH};

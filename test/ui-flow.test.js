@@ -136,6 +136,14 @@ test("findOpponent: a match sits at once; a wait sits, asks again every beat, an
   assert.deepEqual(x.disposed, ["WXYZ"], "and lets the table go");
   assert.equal(h.table(), "WXYZ");
 });
+test("findOpponent: the queue names another table of our own (the old one had ended): the phone goes and sits there, and still asks on; the word that the search was stopped can be waited for", async () => {
+  const c = clock(), x = deps([{state: "taken", table: "OLDT", beat: 5000}, {state: "waiting", table: "NEWT", beat: 6000, typical: 15}, {state: "taken", table: "NEWT", beat: 7000}], c), got = [];
+  const h = F.findOpponent(x.d, {onSurface: (s, i) => got.push([s.t, i.matched, i.typical, i.table]), onFail: e => got.push(["fail", e.message])});
+  await flush(); await flush(); c.fire(); await flush(); await flush();
+  assert.deepEqual(got, [["OLDT", false, null, "OLDT"], ["NEWT", false, 15, "NEWT"]]); assert.deepEqual(x.disposed, ["OLDT"]); assert.equal(h.table(), "NEWT"); assert.equal(c.beat(), 6000, "it is a wait like the first one");
+  c.fire(); await flush(); assert.deepEqual(x.calls.at(-1), {table: "NEWT"}); assert.equal(got.length, 2, "somebody is on the way to the table we sit at");
+  const said = h.cancel(); assert.equal(typeof said.then, "function"); await said; assert.deepEqual(x.disposed, ["OLDT", "NEWT"]);
+});
 test("findOpponent: a failure to ask, to sit, or to ask again says so once; a cancel before the answer sits nowhere", async () => {
   let c = clock(), x = deps([new Error("unavailable")], c), got = [];
   F.findOpponent(x.d, {onSurface: () => got.push("sat"), onFail: e => got.push("fail " + e.message)});

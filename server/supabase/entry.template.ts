@@ -219,6 +219,11 @@ const mkSeek = (c: any) => async (x: any) => {
   try {
     const k = conf();
     const cancel = x.cancel === true;
+    if(typeof x.forget === "string"){   /* the player's own TAKEN seek, and only that one (v9.85): they have turned the match down */
+      const d = await fetch(k.url + "/rest/v1/seeks?player_id=eq." + encodeURIComponent(x.player) + "&table_id=eq." + encodeURIComponent(x.forget) + "&taken_at=not.is.null", {method: "DELETE", headers: {...k.headers, Prefer: "return=minimal"}});
+      if(!d.ok) throw new Error("seek forget " + d.status);
+      return {state: "none"};
+    }
     const r = await fetch(k.url + "/rest/v1/rpc/" + (cancel ? "seek_cancel" : "seek_step"), {method: "POST", headers: k.headers,
       body: JSON.stringify(cancel ? {p_player: x.player, p_ttl: x.ttl} : {p_player: x.player, p_ranked: x.ranked === true, ...(x.lean === true ? {p_lean: true} : {}), p_table: x.table == null ? null : x.table, p_ttl: x.ttl})});
     if(!r.ok) throw new Error("seek " + r.status);

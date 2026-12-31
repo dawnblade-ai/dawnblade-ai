@@ -1033,6 +1033,12 @@ function seekMine(code, who, deps, lean){
     return o.every(x => x == null || x === who.player) ? code : null;
   });
 }
+/* WHOEVER STOPS A SEARCH TURNS ITS MATCH DOWN (v9.85): a taken seek stayed theirs until it aged out, so a player who looked again within the minute was sent back to the
+   table of the opponent who had left, and waited there alone while the queue named another table. A failure here costs that minute and no more */
+function seekForget(code, who, deps){
+  const soft = e => { try { if(deps.log) deps.log(e); } catch(_){} return null; };
+  try { const r = deps.seek({player: who.player, forget: code}); return isP(r) ? r.then(() => null, soft) : null; } catch(e){ return soft(e); }
+}
 function seekDrop(code, who, deps){
   if(code == null || !ID_RE.test(code)) return null;
   const soft = e => { try { if(deps.log) deps.log(e); } catch(_){} return null; };
@@ -1091,7 +1097,7 @@ function opSeek(req, deps){
     if(req.cancel === true){
       return then(deps.seek({player: who.player, cancel: true, ttl: SEEK_TTL}), a => {
         if(!a || typeof a !== "object") throw new Error("seek answered nothing");
-        if(a.state === "taken" && typeof a.table === "string" && ID_RE.test(a.table)) return {ok: true, state: "taken", table: a.table};
+        if(a.state === "taken" && typeof a.table === "string" && ID_RE.test(a.table)) return then(seekForget(a.table, who, deps), () => ({ok: true, state: "taken", table: a.table}));
         if(a.state === "cancelled") return then(seekDrop(a.table, who, deps), () => ({ok: true, state: "cancelled"}));
         if(a.state === "none") return {ok: true, state: "none"};
         throw new Error("seek cancel answered something that is neither cancelled, taken nor none");

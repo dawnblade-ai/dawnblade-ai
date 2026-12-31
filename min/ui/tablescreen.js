@@ -206,6 +206,8 @@ s.askRematch().then(x=>{if(x&&x.state==="ready")go();},()=>setAsking(false));
 };
 
 const RD=kind==="pair"&&live.over?root.DawnUIRound:null,ri=RD?s.pair().info():null,ra=RD?RD.acts(ri,names[1]):null;
+
+const drafted=!!ctx&&ctx.kind==="draft",redraft=ctx=>exit({screen:"draft",seed:root.DawnUIApp.newSeed(),kind:"ai",ctx,pre:null});
 const again=hero=>{s.pair().ask(true);if(hero)want.current=hero;};
 return html`<div class=${"tablewrap"+(over.menu?" mopen":"")} style="display:contents">
     <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${root.DawnUIApp.director()} onMenu=${openMenu} onPad=${openPad} point=${call&&call.action&&call.action.uid!=null?call.action.uid:null} coach=${railOn&&open?{call:AG.asCall(ag.d,ag.home.me)}:call&&!tipK?{call,log:tut?()=>setOver({menu:"log",pad:false}):null}:null} pager=${pager} onPage=${(id,how)=>pageHistory(root,hist,id,how)} paused=${!!(p.held||over.menu||over.pad||live.over||dropped||linkBad||linkGone||(tut&&primer)||both)}/>
@@ -223,8 +225,8 @@ return html`<div class=${"tablewrap"+(over.menu?" mopen":"")} style="display:con
 :html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${()=>exit({screen:"f1"})}/>`):null}
       ${s.takeback&&s.takeback()&&!live.over?html`<${root.DawnUITakeBack.Ask} t=${s.takeback()} name=${names[1]} clock=${!!s.timer}/>`:null}
       ${live.over?html`<${K.Result} key="result" director=${root.DawnUIApp.director()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys?[s.heroKeys[me],s.heroKeys[1-me]]:null} how=${live.over.how} conceded=${conceded.current} clock=${clockLine} saved=${rec} back=${!!p.ended} beside=${ag?ag.home.pad:null} fork=${ag?ag.d.turn:null}
-        cap=${ra?[RD.score(ri,names[1]),RD.stand(ri,names[1])].filter(Boolean).join(" "):null} alt=${ra?{none:!ra.alt,...(ra.alt||{}),onClick:()=>ra.alt.id==="hero"?setPicking(true):s.pair().ask(false)}:ctx&&ctx.kind==="draft"?{label:"New draft",onClick:()=>exit({screen:"draft",seed:root.DawnUIApp.newSeed(),kind:"ai",ctx:null,pre:null})}:null}
-        rematchLabel=${ra?ra.main:kind==="none"?"New table":asking?"Asking "+names[1]+"…":"Rematch"} rematchBusy=${ra?ra.busy:!!asking}
+        cap=${ra?[RD.score(ri,names[1]),RD.stand(ri,names[1])].filter(Boolean).join(" "):null} alt=${ra?{none:!ra.alt,...(ra.alt||{}),onClick:()=>ra.alt.id==="hero"?setPicking(true):s.pair().ask(false)}:drafted?{none:!ctx.was,label:"Same three",onClick:()=>redraft(ctx)}:null}
+        rematchLabel=${drafted?"New draft":ra?ra.main:kind==="none"?"New table":asking?"Asking "+names[1]+"…":"Rematch"} rematchBusy=${ra?ra.busy:!!asking}
         extra=${ag?AG.kit({me:ag.home.me,first:firstEnd(ag.home),now:endOf(live.over,pad.current),foe:names[1],onAgain:()=>tryAgain(ag.home,ag.d),onBack:goBack,onLeave:()=>exit({screen:"f1"})}):rec&&CP?CP.resultKit({...rec,hooks:{
 onLadder:()=>exit({screen:"c4",from:"f1",ctx:null}),onCircuit:()=>exit({screen:"c6",ctx:null}),
 onPractice:()=>exit({screen:"f4",mode:"hero",seed:ctx.seed,urlFirst:ctx.first,hero:s.heroKeys[0],foe:s.heroKeys[1],kind:"ai",ctx,pre:null}),
@@ -233,7 +235,7 @@ onNext:ctx&&ctx.kind==="camp"?pk=>exit({screen:"f4",mode:"hero",hero:pk.me,foe:p
 onRematch:rematch,onLeave:()=>exit({screen:"f1"})}}):null}
         look=${(tut||kind==="local")&&s.replay&&!ag?{rec:(p.ended&&p.ended.rec)||s.replay(),foe:names[1],steady:!s.pick.search,...(p.ended?{res:p.ended.res,at:p.ended.at,turn:p.ended.turn,tab:p.ended.tab,tries:p.ended.tries}:{}),onTry:(d,res)=>tryAgain(homeOf(res),d),onWatch:(t,res,span)=>doors().watch(homeOf(res),t,span)}:s.kept&&s.kept()?{story:s.story,foe:names[1]}:null}
         guide=${kind==="local"&&s.heroKeys&&root.DawnUISession?{foe:root.DawnUILoadout?root.DawnUILoadout.foeName(s.heroKeys[1]):s.heroKeys[1],text:root.DawnUISession.guideNote(root,s.heroKeys[0],s.heroKeys[1]),onSave:t=>root.DawnUISession.setGuide(root,s.heroKeys[0],s.heroKeys[1],t)}:null}
-        onRematch=${rematch} onNew=${()=>exit({screen:"f3",mode:"foe",ctx:null,fixedFoe:null})} onLeave=${()=>exit({screen:"f1"})} onAsk=${(tut||kind==="local")&&!ag&&!p.ended?done=>setUnclear(()=>done):null}/>`:null}
+        onRematch=${drafted?()=>redraft(null):rematch} onNew=${()=>exit({screen:"f3",mode:"foe",ctx:null,fixedFoe:null})} onLeave=${()=>exit({screen:"f1"})} onAsk=${(tut||kind==="local")&&!ag&&!p.ended?done=>setUnclear(()=>done):null}/>`:null}
       ${live.over&&unclear?html`<${K.Menu} session=${s} view="ask" director=${root.DawnUIApp.director()} onTold=${()=>{root.DawnUIApp.told();unclear();}} onClose=${()=>setUnclear(null)}/>`:null}
     </div>${RD&&picking&&ri.hero?html`<div class="stage fl" style="z-index:101" data-b="hero-over"><${K.Heroes} key="again" mode="hero" current=${s.heroKeys[me]} sub="Another round" ban=${s.rules().ban} onBack=${()=>setPicking(false)} onPick=${k=>{setPicking(false);again(k);}}/></div>`:null}</div>`;
 }

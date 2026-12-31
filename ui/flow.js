@@ -204,17 +204,19 @@ function findOpponent(deps, hooks){
       if(stopped) return;
       deps.seek({table: table}).then(function(r){
         if(stopped) return null;
-        if(r.state === "waiting" || r.state === "taken") return loop(r.beat);
-        /* somebody else's table opened to us while we waited at our own (the referee closed ours): let ours go and sit at theirs */
-        if(r.state === "matched" && r.table !== table){
+        var theirs = r.state === "matched";
+        /* another table than the one we sit at: somebody else's opened to us, or our own had ended and the queue put us at a new one. Let the old one go and sit where the queue says */
+        if(r.table !== table){
           var old = surface; surface = null; table = r.table;
           if(old){ try { old.dispose(); } catch(e){} }
-          return deps.open(r.table, true).then(function(sf){
+          return deps.open(r.table, theirs).then(function(sf){
             surface = sf;
             if(stopped){ try { sf.dispose(); } catch(e){} return; }
-            hooks.onSurface(sf, {matched: true, typical: null, table: r.table});
+            hooks.onSurface(sf, {matched: theirs, typical: theirs ? null : r.typical || null, table: r.table});
+            if(!theirs) loop(r.beat);
           });
         }
+        if(!theirs) return loop(r.beat);
       }).then(null, function(e){ if(!stopped) hooks.onFail(e); });
     }, beat);
   }
@@ -232,8 +234,9 @@ function findOpponent(deps, hooks){
     /* STOP LOOKING / PLAY THE AI: the seek is cancelled (its table closes) and the surface is let go */
     cancel: function(){
       stopped = true; if(timer != null) deps.clearTimer(timer);
-      try { deps.seek({cancel: true}).then(null, function(){}); } catch(e){}
+      var said; try { said = deps.seek({cancel: true}).then(null, function(){}); } catch(e){}
       if(surface){ try { surface.dispose(); } catch(e){} }
+      return said;   /* settled once the queue has heard it */
     },
     table: function(){ return table; }
   };
@@ -454,7 +457,7 @@ function Waiting(p){
   else if(v === "phone") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "Your friend is here" : p.left ? "Your friend has left" : "Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said) ? html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>` : p.here ? "They are reading the rules" + (p.blind ? "." : " and choosing a hero.") : said || (p.left ? "This table still stands, and the same link opens it. " : "Send them the link. It opens this table. ")}${p.here ? "" : STAY}</p></div>
       <div class="codes">${code.split("").map(function(c){ return html`<b>${c}</b>`; })}</div>${said2}${seats(p.here ? p.blind ? "Reading" : "Choosing" : "Waiting")}</div>
       <div class="btns"><button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
-  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p>${p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."} ${p.ranked ? "Draft against" : "Play"} the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
+  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.more ? "Looking again" : p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p role="status">${p.more ? "The other player left before the first card. Nobody gains or loses anything." : p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."} ${p.ranked ? "Draft against" : "Play"} the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
       <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>${p.ranked ? "Practice draft" : "Play the computer"}</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
   else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${end.title}</h1><p>${end.text}</p></div></div>
       <div class="btns">${end.go ? html`<button class="btn" data-tap data-b=${end.go.id} onClick=${end.go.id === "reload" ? function(){ root.location.reload(); } : p.onAgain}>${end.go.label}</button>` : null}${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;

@@ -164,8 +164,9 @@ function Bell(p){
 useTick(250);
 var r=p.ring,up=useState(false),T=F().Thumb;
 useEffect(function(){var t=setTimeout(function(){up[1](true);},AWAKE);return function(){clearTimeout(t);};},[]);
-var note=r.k==="missed"||r.k==="gone",n=r.till?secs(r.till):null;
+var note= /^(missed|gone|on)$/.test(r.k),n=r.till?secs(r.till):null;
 var w=r.k==="missed"?["You missed somebody",r.search?"An opponent was found and nobody answered, so the search has ended.":"They knocked and nobody answered, so your table came off the list."]
+:r.k==="on"?["The other player is gone","They left before the first card. The search goes on."]
 :r.k==="gone"?r.search?["The other player is gone","They left before the first card. Look again from Multiplayer."]:["Your table has closed","The connection was lost. Open it again from Multiplayer."]
 :[r.k==="link"?"Your friend is here":r.k==="search"?"An opponent is here":called(r.name)+" is here",(r.ranked?"This is a ranked game. ":"")+(p.playing?"Sit down with them? Your practice game is kept.":"Sit down with them?")];
 return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></div><div class="sheet bell" role="alertdialog" aria-modal="true" aria-label=${w[0]}>

@@ -150,6 +150,10 @@ async function seekOverHttp(cfg, toks, row){
   row(!!rm && rm.ok === false && rm.refused === "rematch-playing", "rematch: the live function knows the op (asked before a game, it answers that the game is not over)", JSON.stringify(rm || j0).slice(0, 160));
   const cl = await post({ op: "close", table: a.table, identity: { token: toks[0] } });
   row(cl.ok === true, "seek: the matched table is closed afterwards", JSON.stringify(cl));
+  /* v9.85: whoever stops a search turns its match down, so a new search within the minute is a new one, not the old table */
+  const no1 = await post({ op: "seek", identity: { token: toks[0] }, cancel: true }), re = await post({ op: "seek", identity: { token: toks[0] } });
+  row(no1.ok === true && no1.state === "taken" && re.ok === true && re.table !== a.table, "seek: a match turned down is forgotten, and the next search starts anew", JSON.stringify([no1, re]));
+  if(re.ok && re.state === "waiting") await post({ op: "seek", identity: { token: toks[0] }, cancel: true });
 }
 /* v6.89: 011's seek_wait_log feeds "players usually find a match in about N s". This probe's own match (two scripted phones, ~0 s) is not a
    player's wait, so it is taken back out: the friendly rows of 2 s or less logged since the probe began (the log holds no player to match
