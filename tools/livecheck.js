@@ -20,6 +20,7 @@
    (f) recovery: the host's code, redeemed on that fresh phone, makes it the same player; typed again from another it is refused. play.html has
        no recovery sheet, so these go through its own server module (DawnServerTable). The host's one-run name ("Lc" + the clock in base 36)
        is the only mark a run leaves; the throwaway player of the redeeming phone is deleted by the redeem.
+   (g) a tournament's room: opened, sat down at, begun, a secret ban, left again.
    Exit 0 only when every check passes; otherwise 1 (and the line that failed says why).
 
    NEEDS: `playwright` (NODE_PATH, as tools/page.js; PW_CHROMIUM = a browser binary, optional). Behind an egress proxy it uses
@@ -341,6 +342,15 @@ async function serverPair(mk, cfg, liveName, got){
   for(const ph of phones){ const token = await phoneToken(ph.page).catch(() => null); await ph.ctx.close().catch(() => {}); if(token) await functionPost(cfg)({ op: "seek", cancel: true, identity: { token } }); }
   await forgetProbeWait(t0);
 }
+/* (g) A TOURNAMENT'S ROOM (B10, server/cuproom.js) over HTTPS, no sign-in: two sit down, it begins, a ban stays secret, a wrong key hears nothing, and both leave. One shut room stays behind for two days, as a closed table does. */
+async function cupOverHttp(cfg, row){
+  const post = q => functionPost(cfg)({ op: "cup", v: 1, ...q }), claim = () => require("crypto").randomBytes(16).toString("hex");
+  const a = await post({ do: "open", n: 4, name: "Livecheck A", claim: claim(), secs: 0 }); if(!row(a.ok === true && a.seat === 0 && !!a.key, "tournament: a room of four opens", a.ok ? "" : JSON.stringify(a))) return;
+  const b = await post({ do: "sit", cup: a.cup, name: "Livecheck B", claim: claim() }), A = { cup: a.cup, seat: 0, key: a.key }, B = { cup: a.cup, seat: b.seat, key: b.key }; row(b.ok === true && b.seat === 1 && !!b.key && b.key !== a.key, "tournament: the link's code brings a second player to a chair");
+  const no = await post({ do: "start", ...B }), go = await post({ do: "start", ...A }); row(no.refused === "host" && go.ok === true && go.room.chairs.filter(c => c && c.bot).length === 2, "tournament: only the host begins, and the computer takes the empty chairs", JSON.stringify([no.refused, go.refused]));
+  const hero = go.ok && go.room.state.pool[0], w = await post({ do: "say", ...A, w: { k: "ban", x: hero } }), l = await post({ do: "look", ...B }); row(w.ok === true && w.mine.ban && w.mine.ban.x === hero && l.ok === true && !!l.room.state.bans.c[0] && l.room.state.bans.o[0] == null && !l.mine.ban, "tournament: a ban is heard, and stays secret until all are in");
+  const bad = await post({ do: "look", ...A, key: b.key }), out1 = await post({ do: "say", ...B, w: { k: "out" } }), out2 = await post({ do: "say", ...A, w: { k: "out" } }), end = await post({ do: "look", ...A }); row(bad.refused === "auth" && out1.ok === true && end.refused === "no-cup", "tournament: another chair's key opens nothing, and the room shuts behind the last one", JSON.stringify([bad.refused, out1.ok, out2.ok, end.refused]));
+}
 async function recovery(C, D, liveName, got){
   const redeem = ph => atDoor(ph, "try { return {name: (await ST.recoveryRedeem(o, x)).name}; } catch(e){ return {why: e.why || String(e)}; }", got.code.toLowerCase().replace(/-/g, " "));
   await moduleUp(C);
@@ -358,6 +368,7 @@ async function twoPhones(cfg){
     if(THR > 1) await (await ph.ctx.newCDPSession(ph.page)).send("Emulation.setCPUThrottlingRate", { rate: THR }); return ph; };
   const tried = (what, f) => f().catch(e => row(false, what, String(e && e.message || e).split("\n")[0]));
   try {
+    await tried("tournament check", () => cupOverHttp(cfg, row));
     await Promise.all([linkPair(mk), serverPair(mk, cfg, liveName, got)]);
     const late = [], [C, D] = await Promise.all(["third", "fourth"].map(n => mk(late, n, PLAY("?screen=c4&pace=0")))); await moduleUp(D);
     /* one after another: they share the sign-ins, and the queue. The host's own seek stands as "taken" for a minute (SEEK_TTL), so the queue is asked with the guest and the fourth phone */
@@ -373,7 +384,7 @@ async function twoPhones(cfg){
   } finally { await browser.close().catch(() => {}); }
 }
 
-module.exports = { probeWaitQuery, ladderOverHttp, seekOverHttp, makeRow, wait, fetchT, launchBrowser, phoneToken, functionPost, pageAndScripts, health, PAGE_URL, siteText };
+module.exports = { probeWaitQuery, ladderOverHttp, seekOverHttp, cupOverHttp, makeRow, wait, fetchT, launchBrowser, phoneToken, functionPost, pageAndScripts, health, PAGE_URL, siteText };
 if(require.main === module) (async () => {
   const t0 = Date.now();
   console.log("livecheck " + PAGE_URL + "  (" + new Date().toISOString() + ")");
