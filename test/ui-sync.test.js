@@ -79,7 +79,7 @@ test("one copy of the version and the lists: data/site.js, loaded once and decla
 
 test("the mat pages: play.html links ui/mat.css and loads ui/mat.js before ui/table.js; the mat sheet reads no viewport unit", () => {
   const h = read("play.html");
-  assert.ok(h.includes('<link rel="stylesheet" href="ui/mat.css">'), "ui/mat.css is not linked");
+  assert.ok(h.includes('<link rel="stylesheet" href="ui/mat.css"'), "ui/mat.css is not linked");
   const ui = [...h.matchAll(/<script src="(ui\/[a-z.-]+)"/g)].map(m => m[1]);
   assert.ok(ui.includes("ui/mat.js") && ui.indexOf("ui/mat.js") < ui.indexOf("ui/table.js"), "ui/mat.js must load before ui/table.js");
   assert.ok(ui.indexOf("ui/card.js") < ui.indexOf("ui/mat.js"), "ui/card.js loads first (Face and Back)");

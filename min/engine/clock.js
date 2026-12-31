@@ -28,7 +28,6 @@
 
 
 
-
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./judge.js"),require("./priority.js"),require("./game.js"));
 else root.DawnClock=factory(root.DawnJudge,root.DawnPriority,root.DawnGame);
@@ -148,16 +147,6 @@ const clock=step(c,entry,r.state);
 const state=clock.light&&!r.state.lastLight?J.lastLight(r.state,{cup:clock.cup}):r.state;
 return{state,clock,error:null};
 }
-function foldLog(g,log,o){
-let c=openClock(g,o);
-for(let i=0;i<(log||[]).length;i++){
-const r=playEntry(g,c,log[i]);
-if(r.error)return{state:g,clock:c,error:r.error,at:i};
-g=r.state;c=r.clock;
-}
-return{state:g,clock:c,error:null,at:null};
-}
-
 const seconds=(c,ms)=>c.now?Math.max(0,Math.floor((ms>0?ms:0) / 1000)-T.FREE-c.now.spent):0;
 
 
@@ -223,5 +212,5 @@ log.push(e);g=r.state;c=r.clock;
 return{state:g,clock:c,log,error:c.now&&c.now.id===id&&!g.over?"the default went nowhere":null};
 }
 
-return{T,ROPES,allow,openClock,step,playEntry,foldLog,seconds,look,burn,most,late,playDefault};
+return{T,ROPES,allow,openClock,step,playEntry,seconds,look,burn,most,late,playDefault};
 });

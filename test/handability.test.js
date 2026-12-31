@@ -107,14 +107,14 @@ test("Rally the Coast Guard cannot be activated from hand while it is not defend
     "it survives on activateIf, which is why the route must ask it");
 
   const g = table([rally, {uid: "x1", name: "Spare", pitch: 1}]);
-  assert.equal(E.handAbilityOK({...g, actor: 0}, rally), false, "not defending — not available");
+  assert.equal(!E.handAbilityWhy({...g, actor: 0}, rally), false, "not defending — not available");
   assert.match(String(J.legal(g, {t: "activate", uid: "r1", from: "hand"}, 0)),
     /can't be activated — this card isn't defending/,
     "and the refusal names the PRINTED reason, not a board limitation");
 
   /* THE POSITIVE HALF, or this passes on a route that refuses it always. */
   const def = table([rally, {uid: "x1", name: "Spare", pitch: 1}], {blockH: ["r1"]});
-  assert.equal(E.handAbilityOK({...def, actor: 0}, rally), true,
+  assert.equal(!E.handAbilityWhy({...def, actor: 0}, rally), true,
     "declared as a defender, the printed condition is met");
 });
 
@@ -132,7 +132,7 @@ test("the whole gate is asked, not just the `defending` case", {skip}, () => {
   assert.ok(fx.handAbility, "it prints a hand ability");
   assert.equal(fx.activateIf.kind, "unreadable", "and a restriction the parser cannot read");
   const g = table([fake]);
-  assert.equal(E.handAbilityOK({...g, actor: 0}, fake), false,
+  assert.equal(!E.handAbilityWhy({...g, actor: 0}, fake), false,
     "an unread restriction must refuse — waving it through is the ability escaping its own limit");
   P.fxReset();
 });

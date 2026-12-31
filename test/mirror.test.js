@@ -195,37 +195,6 @@ test("go again is a GAIN on the shared path, for whichever seat is acting", () =
    Chest piece: equipped in every game she plays, dead in every one.
    =================================================================== */
 
-/* THE GATE IS A FUNCTION NOW, SO DRIVE IT.
-
-   Written as a grep for `activateInstant(gr.powCard,"hero",i)` this drill
-   went GREEN with the whole route disabled — replacing `if(instAb)` with
-   `if(false)` leaves the call text sitting right there for the scan to
-   find. A false PASS, which is worse than no drill, and exactly the trap
-   HANDOFF.md's rule 4b names. `parser.instantAbilityReady` was extracted
-   so the decision can be called instead of read. */
-test("instantAbilityReady: the printed facts, and only those", () => {
-  const P = require("../engine/parser.js");
-  const sd = used => ({weaponUsed: used || {}});
-  const piece = over => Object.assign({
-    uid: 7, pow: true, destroyed: false,
-    powCard: {uid: "gp7", _instant: true}
-  }, over || {});
-
-  assert.equal(P.instantAbilityReady(piece(), sd()), true, "a fresh instant ability is available");
-  assert.equal(P.instantAbilityReady(piece({destroyed: true}), sd()), false,
-    "a shattered piece has no ability left — Spellfire Cloak destroys itself to pay");
-  assert.equal(P.instantAbilityReady(piece({powCard: {uid: "gp7", _instant: false}}), sd()), false,
-    "an ACTION-speed ability is not legal in an instant window (CR 8.1.1 vs 8.1.6)");
-  assert.equal(P.instantAbilityReady(piece({pow: false}), sd()), false, "no ability, no route");
-  /* The flag is namespaced "gp"+uid so it cannot collide with the piece's
-     own swing; reading the bare uid would let a spent ability fire twice. */
-  assert.equal(P.instantAbilityReady(piece(), sd({gp7: true})), false, "already used this turn");
-  assert.equal(P.instantAbilityReady(piece(), sd({7: true})), true,
-    "the WEAPON's swing flag is a different limit and must not block the ability");
-  assert.equal(P.instantAbilityReady(null, sd()), false, "and it tolerates an empty slot");
-});
-
-
 test("engine/effects.js states no PHASE — that is the whole of the split", () => {
   const fs = require("fs"), path = require("path");
   const raw = fs.readFileSync(path.join(__dirname, "..", "engine", "effects.js"), "utf8");

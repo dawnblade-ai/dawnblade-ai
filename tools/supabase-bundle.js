@@ -45,9 +45,9 @@ const FN = "table";
    the phone's own channel to this function, the bug-report builder, the calendar, the list of open tables, a move taken back */
 const NOT_NEEDED = new Set(["engine/sparring.js", "engine/local.js", "engine/announce.js", "engine/room.js", "engine/pipe.js", "engine/servertable.js", "engine/report.js", "engine/nz.js", "engine/pub.js", "engine/back.js"]);
 
-/* …and what loads last, in this order: the judge's clock (B4), which the page does not load at all, and the lobby's signed words, which take the
-   clock as a factory argument (the page loads them too, without it: only the server times a word) */
-const SERVER_ONLY = ["engine/court.js", "engine/parley.js"];
+/* …and what loads last, in this order: the judge's table and his clock (B4), which the page does not load at all, and the lobby's signed words, which
+   take the clock as a factory argument (the page loads them too, without it: only the server times a word) */
+const SERVER_ONLY = ["engine/hub.js", "engine/court.js", "engine/parley.js"];
 
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -67,7 +67,7 @@ function cut(){
   const poolPath = "data/pool.js";
   if(all.indexOf(poolPath) < 0) throw new Error("play.html does not load data/pool.js");
   const engine = all.filter(f => f.startsWith("engine/") && !NOT_NEEDED.has(f) && SERVER_ONLY.indexOf(f) < 0).concat(SERVER_ONLY);
-  for(const must of ["engine/hub.js", "engine/judge.js", "engine/build.js", "engine/cards.js", "engine/wire.js", "engine/sha256.js", "engine/invariants.js", "engine/effects.js", "engine/lobby.js", "engine/house.js"])
+  for(const must of ["engine/judge.js", "engine/build.js", "engine/cards.js", "engine/wire.js", "engine/sha256.js", "engine/invariants.js", "engine/effects.js", "engine/lobby.js", "engine/house.js"])
     if(engine.indexOf(must) < 0) throw new Error("the page no longer loads " + must);
   const w = {}; new Function("window", dataScript())(w);
   const build = "v" + w.APP_VER + " · " + w.DATA_VER;                 /* DawnLobby.buildId(APP_VER, DATA_VER), engine/lobby.js */

@@ -21,6 +21,7 @@ const B   = require("../../engine/build.js");
 const G   = require("../../engine/game.js");
 const RNG = require("../../engine/rng.js");
 const INV = require("../../engine/invariants.js");
+const {wsAdapter} = require("./wires.js");
 const N   = require("../../engine/net.js");
 const L   = require("../../engine/lobby.js");
 const Hub = require("../../engine/hub.js");
@@ -69,10 +70,10 @@ function makeTable(o){
      direct calls. `o.makeHub(opts)` puts it elsewhere (tools/serverrun.js:
      a Durable-Object-shaped table inside a server-like isolate); with
      `o.ws` every phone reaches it over a WebSocket pair through
-     net.wsAdapter — `handle()` at the phone, `accept(hub)` at the judge
+     `wsAdapter` (wires.js) — `handle()` at the phone, `accept(hub)` at the judge
      (`o.accept(hub, socket)` when the hub lives elsewhere). */
   const makeHub = o.makeHub || (opts => Hub.createHub(opts));
-  const accept = o.accept || ((hub, sock) => N.wsAdapter(sock).accept(hub));
+  const accept = o.accept || ((hub, sock) => wsAdapter(sock).accept(hub));
   T.hub = makeHub(hubOpts);
   /* A WebSocketPair, as Workers and Deno hand one out: two ends that carry
      STRINGS (a non-string send throws), deliver in order through the queue,
@@ -98,7 +99,7 @@ function makeTable(o){
       if(o.ws){
         const [client, server] = socketPair();
         accept(T.hub, server);
-        const h = N.wsAdapter(client).handle();
+        const h = wsAdapter(client).handle();
         P.sock = client; P.h = h;
         h.listen(f => { if(P.up && P.h === h) P.receive(f); });
       } else {

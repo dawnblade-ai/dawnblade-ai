@@ -45,15 +45,20 @@
    `mapDbCard` derives it. That is CHECKED, not trusted: `slimRecord` refuses
    a record whose plain text the derivation does not give back exactly.
 
+   THE PRINTINGS (v9.80): upstream lists every printing a card ever had, 4,135 of them, and they were half of the file. `slimPool` keeps the
+   ones this game can show or ask by (`keptPrintings` says which four). The page loads a lighter copy still, min/data/pool.js
+   (tools/strip.js), and test/lightpool.test.js maps both to the same cards.
+
      node tools/pin-pool.js            # rewrite data/pool.js
      node tools/pin-pool.js --check    # exit 1 if it would change
      node tools/pin-pool.js --only "Line Crossers"   # take one card's live record, keep the rest
      node tools/pin-pool.js --add-staged  # a staged hero opened: add its staged records, keep the rest
-     node tools/pin-pool.js --slim     # put the pinned records through `slimRecord` (no fetch); --check exits 1 if not slim
+     node tools/pin-pool.js --slim     # put the pinned records through `slimPool` (no fetch); --check exits 1 if not slim
    ============================================================ */
 const fs = require("fs");
 const path = require("path");
 const G = require("../engine/game.js");
+const { SA_SETS } = require("../engine/cards.js");
 const { loadData } = require("../test/helpers/extract.js");
 
 const ROOT = path.join(__dirname, "..");
@@ -147,6 +152,31 @@ function slimRecord(c){
   return o;
 }
 
+/* THE PRINTINGS A RECORD KEEPS (v9.80). A picture is chosen by `cards.pickPrinting`: the code a list names, the hero's own Silver Age set, any
+   Silver Age set, the first printing upstream lists. And a back face is found by the print code it shares with its front (`build.facesOf`,
+   `flipBackOf`, `cards.buildMaps`). So a record keeps: its first picture · its first in each Silver Age set · every one a list names · every
+   one whose code another card carries too. A code upstream lists twice maps to the LAST of the two and a set to its FIRST, so those stay with it:
+   what is left maps to a part of the old maps, never to a different picture. Asking twice changes nothing, and `--slim --check` holds the file to it. */
+function namedCodes(W){
+  const out = new Set((W.HEROES || []).map(h => h.code));
+  for(const k of Object.keys(W.DECKS)){ const d = G.parseDeck(W.DECKS[k]); [d.hero, ...d.gear, ...d.deck].forEach(e => { if(e && e.code) out.add(e.code); }); }
+  return out;
+}
+function keptPrintings(prints, named, shared){
+  const pics = prints.filter(p => p.image_url), keep = new Set(pics.slice(0, 1));
+  for(const s of SA_SETS) pics.filter(p => p.set_id === s).slice(0, 1).forEach(p => keep.add(p));
+  pics.filter(p => named.has(p.id) || shared.has(p.id)).forEach(p => keep.add(p));
+  [...keep].forEach(k => { keep.add(pics.filter(p => p.id === k.id).pop()); keep.add(pics.find(p => p.set_id === k.set_id)); });
+  [...keep].forEach(k => keep.add(pics.filter(p => p.id === k.id).pop()));
+  return pics.filter(p => keep.has(p));
+}
+function slimPool(records, W){
+  const all = records.map(slimRecord), named = namedCodes(W), one = new Map(), shared = new Set();
+  for(const c of all) for(const p of c.printings || []){ if(one.has(p.id) && one.get(p.id) !== c) shared.add(p.id); one.set(p.id, c); }
+  for(const c of all) if(c.printings) c.printings = keptPrintings(c.printings, named, shared);
+  return all;
+}
+
 /* ---- A STAGED HERO OPENS (v6.46) ----------------------------------------
    RULING (user, 2026-11-15): a new precon joins the pool when the engine reads
    its whole list. Its text was pinned beforehand from an unmerged upstream
@@ -232,7 +262,7 @@ function build(db, W, staged){
   keep.sort((a, b) => (a.name === b.name)
     ? (a.pitch || 0) - (b.pitch || 0) || String(a.unique_id||"").localeCompare(String(b.unique_id||""))
     : a.name.localeCompare(b.name));
-  return keep.map(slimRecord);
+  return slimPool(keep, W);
 }
 
 /* THE FILE'S SHAPE. The wrapper is fixed text; the array between its
@@ -250,7 +280,7 @@ function serialize(pool){
 }
 
 /* `--add-staged`: the opening of a staged hero WITHOUT a full re-pin. Every
-   pinned record is kept byte for byte; the staged records the decks now need
+   pinned record keeps its text word for word; the staged records the decks now need
    (and the other face of a needed hero) are added, in the full build's order.
    No live download, so no unreviewed upstream drift rides along. */
 function addStaged(W){
@@ -258,7 +288,7 @@ function addStaged(W){
   const need = neededNames(W);
   const {took} = withStaged(pinned, need, readStaged());
   const fresh = took.map(slimRecord);
-  const pool = pinned.concat(fresh);
+  const pool = slimPool(pinned.concat(fresh), W);
   pool.sort((a, b) => (a.name === b.name)
     ? (a.pitch || 0) - (b.pitch || 0) || String(a.unique_id||"").localeCompare(String(b.unique_id||""))
     : a.name.localeCompare(b.name));
@@ -267,10 +297,10 @@ function addStaged(W){
 
 function main(){
   if(process.argv.includes("--slim")){
-    const pinned = require(OUT), text = serialize(pinned.map(slimRecord));
+    const pinned = require(OUT), text = serialize(slimPool(pinned, loadData()));
     if(process.argv.includes("--check")){
       if(fs.readFileSync(OUT, "utf8") === text){ console.log("data/pool.js is slim (" + pinned.length + " records)."); return; }
-      console.error("data/pool.js carries fields `KEEP` does not name: node tools/pin-pool.js --slim"); process.exit(1);
+      console.error("data/pool.js carries fields `KEEP` or printings `keptPrintings` does not name: node tools/pin-pool.js --slim"); process.exit(1);
     }
     fs.writeFileSync(OUT, text);
     console.log("Slimmed " + pinned.length + " records to " + (text.length / 1048576).toFixed(2) + " MB.");
@@ -308,7 +338,7 @@ function main(){
     /* The pinned file is the base and the named live records are laid over it (J200): it used to start from the live build, which let every
        token upstream had printed since the last full re-pin in beside the one card asked for (8 rode along with "Marked"). */
     const live = pool.filter(r => only.has(norm(r.name))), took = live.map(r => (r.name + " " + r.pitch).trim());
-    pool = pinned.filter(r => !only.has(norm(r.name))).concat(live);
+    pool = slimPool(pinned.filter(r => !only.has(norm(r.name))).concat(live), W);
     pool.sort((a, b) => (a.name === b.name) ? (a.pitch || 0) - (b.pitch || 0) : a.name.localeCompare(b.name));
     if(!took.length){ console.error("--only matched no record: " + [...only].join(", ")); process.exit(2); }
     console.log("Scoped re-pin: took the live record for " + took.join(", ") + "; every other record kept as pinned.");
@@ -329,4 +359,4 @@ function main(){
 }
 
 if(require.main === module) main();
-module.exports = {build, neededNames, tokenNames, slimPrinting, slimRecord, plainOf, KEEP, serialize, facesRaw, withStaged, addStaged, OUT, CACHE};
+module.exports = {build, neededNames, tokenNames, slimPrinting, slimRecord, slimPool, namedCodes, plainOf, KEEP, serialize, facesRaw, withStaged, addStaged, OUT, CACHE};

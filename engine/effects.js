@@ -11595,9 +11595,8 @@ const foeTurnNow = s => (s && s.turnPlayer != null && s.actor != null)
    It reads the ACTING side off the state, so a caller asking about a
    particular seat passes `{...g, actor: seat}`. */
 /* AND IT SAYS WHY (v5.14). `handAbilityWhy` is the body and answers the
-   refusal as a sentence; `handAbilityOK` is its negation, so the boolean
-   the trainer dims a tile on and the sentence judge refuses with cannot
-   disagree (`playZoneWhy` / `playableFromZone`'s shape, v4.91). The
+   refusal as a sentence, null when it is legal, so what dims a tile and what
+   judge refuses with cannot disagree. The
    generic wording stays for the cases that had it; only the wall gets its
    own words, because "can't be activated right now" names nothing. */
 function handAbilityWhy(s, c){
@@ -11631,7 +11630,6 @@ function handAbilityWhy(s, c){
     return busy;
   return null;
 }
-function handAbilityOK(s, c){ return !handAbilityWhy(s, c); }
 
 /* ---- IS THIS PRINTED ACTIVATION GATE SATISFIED? (v3.04) --------------
 
@@ -13242,5 +13240,5 @@ function payPolicy(live, sd){
 }
 
 return {EAR, traverse, makeEffects, fileWall, temperHold, victimPick,placeStartItem, jabTargets, arsNoOpWhy, DEFENDS_CONDS, defendsCondMet, CTX_KEYS, ACT_IF_KINDS, controlsAuraOf, PLAY_IF_KINDS, playIfOk, chainAtkOf, had6ThisTurn, defBuffOf, defenderByUid, defPerCount, powPer, tieGrantOf, lifeAhead, lifeBehind, CONDONHIT_CONDS, condOnHitKnown, leavePayout, CONDONLEAVE_CONDS, condOnLeaveMet, defendValue, defSelfMet, armNextTurn, restampHalving, returnStolen, pendPumped, attackBase, basePowOf, defLimitWhy, rxNoTargetWhy, pumpTargetWhy, playTargetWhy, ctrPutCands, rxPumpTotal, thawFrost, thawFreeze, resolveInertia, tickSuspense, sweepArena, sweepGear, thisWayMet, heaveOffer, heave, beginEndPhase, closeChainGrants, settleIntellect,
-        activateIfOk, handAbilityOK, handAbilityWhy, soakPolicy, payPolicy};
+        activateIfOk, handAbilityWhy, soakPolicy, payPolicy};
 });

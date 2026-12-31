@@ -15,6 +15,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
+const {loopback} = require("./helpers/wires.js");
 const N = require("../engine/net.js");
 const W = require("../engine/wire.js");
 const A = require("../engine/actions.js");
@@ -22,7 +23,7 @@ const A = require("../engine/actions.js");
 /* Two sessions, wired together. The host is seat 0 and the sequencer. */
 function pair(o){
   o = o || {};
-  const link = N.loopback();
+  const link = loopback();
   const events = {a: [], b: []};
   const mk = (end, seat, host) => {
     const s = N.createSession({
@@ -116,7 +117,7 @@ test("a build mismatch is refused at the handshake, not discovered in play", () 
   /* Different DATA_VER means different card data means a different game.
      Refusing here costs a message; discovering it on turn six costs the
      match, and there is nothing to point at when it happens. */
-  const link = N.loopback();
+  const link = loopback();
   const mk = (end, seat, host, build) => {
     const s = N.createSession({seat, host, reduce: A.reduce, legal: A.legal, build,
       state: host ? A.newMatch({seed: "v"}) : null, send: m => end.send(m)});
@@ -133,7 +134,7 @@ test("different card data is refused at the handshake too", () => {
   const g0 = A.newMatch({seed: "cat"});
   const mine = W.makeCatalog(g0.sides[0].deck);
   const theirs = W.makeCatalog(g0.sides[0].deck.map(c => ({...c, power: c.power + 1})));
-  const link = N.loopback();
+  const link = loopback();
   const mk = (end, seat, host, catalog) => {
     const s = N.createSession({seat, host, reduce: A.reduce, legal: A.legal, catalog,
       state: host ? g0 : null, send: m => end.send(m)});
@@ -364,7 +365,7 @@ test("a diverged peer takes a snapshot, not a log replay", () => {
 });
 
 test("a peer whose reducer disagrees stops trusting itself", () => {
-  const link = N.loopback();
+  const link = loopback();
   const state = A.newMatch({seed: "disagree", first: 0});
   const host = N.createSession({seat: 0, host: true, reduce: A.reduce, legal: A.legal,
     state, send: m => link.a.send(m)});

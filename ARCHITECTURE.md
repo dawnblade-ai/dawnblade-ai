@@ -146,7 +146,9 @@ node -e 'console.log(require("./data/pool.js").length)'
 
 It is a script, not a `.json`, because Safari and Chrome refuse `fetch()` of a
 local file over `file://`: the page loads it with a `<script src>` (it assigns
-`window.DAWN_POOL`), and under Node it is `module.exports`. `readPool()` in
+`window.DAWN_POOL`), and under Node it is `module.exports`. The page's own tag names
+`min/data/pool.js` (v9.80, `tools/strip.js`): the same cards with only the fields
+`mapDbCard` reads, held equal field for field by `test/lightpool.test.js`. `readPool()` in
 `test/helpers/extract.js` slices out the JSON array for a fresh copy.
 
 The page's loader (`engine/cards.js`, asked by `ui/session.js` `openDb`) maps the records into the engine's shape. There

@@ -633,11 +633,7 @@ function channel(o, T, code, seat, key, n0, firstFrames, scrub, keep, who){
       }
       throw fail("unavailable", "the table kept changing");
     },
-    /* v6.88: close one of THIS player's own open tables from here (the end screen's full-tables help): the same call as `closeTable`, over this table's wire and
-       sign-in. Resolves as closeTable does; rejects with its `.why`. */
-    closeOwn: c => closeTable({transport: T, identity: o.identity, sleep: o.sleep}, c),
     owned: () => owned,                  /* this seat is bound to this phone's player */
-    quietFor: () => (o.now || Date.now)() - lastIn,
     setHave(fn){ haveFn = fn; },
     heal,
     forget(){ try { if(keep) keep.set("srv." + code, null); } catch(_){} },
@@ -1069,6 +1065,6 @@ function defaultTransport(config, root_){
   return supabaseTransport(config);
 }
 
-return {TABLE_CODE_CHARS: CODE_CHARS, CODE_LEN, STATUS, SUPABASE_JS, normalize, isValid, topicFor, open, startTable, sitAt, reclaim, savedSeats, seek, looking, doorChoice, doorOpen,
+return {CODE_LEN, STATUS, SUPABASE_JS, normalize, isValid, topicFor, open, startTable, sitAt, reclaim, savedSeats, seek, looking, doorChoice, doorOpen,
         supabaseTransport, loadSupabase, defaultTransport, whoAmI, setName, ladder, recoveryMint, recoveryRedeem, closeTable, supabaseIdentity, defaultIdentity, sendReport};
 });

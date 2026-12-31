@@ -270,6 +270,14 @@ return{status:"ready",byNP,byName,byCode,count:cards.length};
 }
 
 
+let _pool=null,_poolDb=null;
+const poolDb=pool=>{
+if(!Array.isArray(pool))throw new Error("the card pool did not load");
+if(pool!==_pool){_poolDb=buildMaps(pool.filter(c=>c&&c.name).map(mapDbCard));_pool=pool;}
+return _poolDb;
+};
+
+
 
 
 
@@ -360,6 +368,6 @@ for(const k of(s.d||[]))delete out[k];
 return out;
 }
 
-return{setCDN,cdnImg,toNum,resolveEntry,resolveHero,mapDbCard,plainText,buildMaps,
+return{setCDN,cdnImg,toNum,resolveEntry,resolveHero,mapDbCard,plainText,buildMaps,poolDb,
 SA_SETS,pickPrinting,deckKeywords,crKeyword,slimCard,fatCard};
 });

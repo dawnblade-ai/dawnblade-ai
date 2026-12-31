@@ -1814,7 +1814,7 @@ probe("start-phase-passthrough", () => {
      RESTS THERE — so it has to be driven through a real turn handoff. */
   const start = S.makeGame({sides:[S.makeSide({id:0}), S.makeSide({id:1})]});
   assert.equal(start.phase, "start", "a fresh game no longer opens in the start phase");
-  assert.equal(P.canAct(start, 0), false, "seat 0 may act in the start phase");
+  assert.equal((P.speedAllowed(start, 0).length > 0), false, "seat 0 may act in the start phase");
 
   let g = table();
   while(g.arsenalFor != null) g = J.reduce(g, {t:"arsenal", uid:null}, g.arsenalFor).state;
@@ -2642,7 +2642,7 @@ probe("dummy-no-action-phase", () => {
   assert.equal(h.turnPlayer, 1, "the seat handoff no longer reaches seat 1");
   h = P.toPhase(h, "action");
   assert.equal(h.priority, 1, "seat 1 does not hold priority in its own action phase");
-  assert.equal(P.canAct(h, 1), true, "seat 1 may not act in its own action phase");
+  assert.equal((P.speedAllowed(h, 1).length > 0), true, "seat 1 may not act in its own action phase");
 });
 
 /* ============================================================

@@ -555,7 +555,6 @@ function pipParts(line){
   text(s.slice(at));
   return out;
 }
-const pipWords = line => pipParts(line).map(x => x[0]).join("");
 
 /* KNOWN-SLOT MARKS (HIDDEN HANDS, engine/view.js): what BOTH players saw of a
    card sitting in a private zone. `_kb` it went to the bottom of the deck
@@ -614,8 +613,8 @@ const markTop = deck => (deck || []).map((c, j) => j === 0 ? markKnown(c, "_kt")
    Nest's aim counter on the arrow it watched go in), and a state sweep
    cannot tell a counter put before the entry from one put after. No
    card in the pinned pool moves a permanent from the arena into an
-   arsenal — `parser.arsenalPutSource` reads every clause and
-   test/arsenalsrc.test.js fails the day one does, and `invariants.js`
+   arsenal (a zone outside the arena, CR 3.1.1a): test/arsenalsrc.test.js
+   reads every clause and fails the day one does, and `invariants.js`
    names a non-aim counter bag on an arsenal card (COUNTERS-INTO-ARSENAL).
    The stack and the combat chain keep counters by 3.0.9's own words.
    Pure; reads no card types. */
@@ -650,7 +649,7 @@ function resetLeavers(game){
 }
 
 return {parseDeck, gearDef, gearDeclareWhy, gearBlockApply, slotOf, HANDS, handsUsed, handsFree, equipWhy,
-  isSecondPerson, thirdPerson, svName, sv, spName, sp, typeAbbr, pipParts, pipWords,
+  isSecondPerson, thirdPerson, svName, sv, spName, sp, typeAbbr, pipParts,
         ARMOR_SLOTS, exposedZones, hasExposedZone,
         isAlly, allyBaseLife, allyLife, isAttackable,
         attackTargets, targetCanBeDefended, damageAlly, resetAllyLife,

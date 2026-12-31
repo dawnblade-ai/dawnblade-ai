@@ -405,7 +405,7 @@ B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1.
 
 **B1 as built (v9.24), where it says more than section 2** (`engine/clock.js`, its header is the reference; `test/clock.test.js`):
 - **A step is a decision.** An action that can be taken back (choosing a pitch, a blocker, opening a payment and cancelling it) keeps the same rope and the same free 2 s. The first payment in a decision leaves at least 30 s.
-- **A log entry is `[seat, action, seconds, isDefault]`.** `clock.playEntry` runs one entry through the reducer and the clock; `foldLog` a whole log; `playDefault` plays a default to its end; `burn` says candle, default or lost; `look` is what a screen draws.
+- **A log entry is `[seat, action, seconds, isDefault]`.** `clock.playEntry` runs one entry through the reducer and the clock; a whole log is folded entry by entry (`test/helpers/foldlog.js`); `playDefault` plays a default to its end; `burn` says candle, default or lost; `look` is what a screen draws.
 - **Both under 30 s stops both clocks that very second**, inside a step too, so neither falls to 0:00 there. The decision in progress keeps its rope and candles; 15 s begins with the next one.
 - **LAST LIGHT is no action** (a player ahead on life would send it): `playEntry` calls `judge.lastLight` when the seconds say so. A cup game level at the end plays on turn by turn, at most four, then the dice.
 - **A clock ending is `{winner, how: "clock"}`**, with `light: true` when Last Light decided it; level is `winner: null`. `timeout` can only lose the game of the seat that sends it.

@@ -23,7 +23,7 @@ test("seating: the throw decides the turn, and the start phase holds no priority
   assert.equal(a.phase, "start");
   assert.equal(a.priority, null, "nobody may hold priority in the start phase");
   assert.equal(P.holder(a), null);
-  assert.equal(P.canAct(a, 0), false);
+  assert.equal((P.speedAllowed(a, 0).length > 0), false);
 });
 
 test("seating: entering the action phase is what grants priority (CR 4.3.3)", () => {
@@ -83,7 +83,7 @@ test("priority: a finished game holds nobody (CR 1.11.1)", () => {
   const g = {...fresh(0), over:{win:true}};
   assert.equal(P.holder(g), null);
   assert.equal(P.hasPriority(g, 0), false);
-  assert.equal(P.canAct(g, 0), false);
+  assert.equal((P.speedAllowed(g, 0).length > 0), false);
 });
 
 /* ---- windows --------------------------------------------------------- */
@@ -269,15 +269,15 @@ test("stack: nobody may act in a window that has already closed", () => {
   const g = bothPass(active(0));
   assert.equal(P.windowClosed(g), true);
   assert.deepEqual(P.speedAllowed(g, g.priority), []);
-  assert.equal(P.canAct(g, 0), false);
-  assert.equal(P.canAct(g, 1), false);
+  assert.equal((P.speedAllowed(g, 0).length > 0), false);
+  assert.equal((P.speedAllowed(g, 1).length > 0), false);
 });
 
-test("stack: canAct never contradicts windowClosed, in any step", () => {
+test("stack: a closed window opens no play, in any step", () => {
   for(const step of P.STEPS){
     const g = bothPass({...active(0), step, attacker:0, chainOpen:true});
     for(const i of [0,1])
-      assert.ok(!(P.canAct(g, i) && P.windowClosed(g)),
+      assert.ok(!((P.speedAllowed(g, i).length > 0) && P.windowClosed(g)),
         "a closed window opened a play in step " + step);
   }
 });

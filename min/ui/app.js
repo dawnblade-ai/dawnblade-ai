@@ -29,10 +29,16 @@ else root.DawnUIApp=factory(root);
 
 
 
+
 const EARLY= /^(f1|sel|who|fail)$/;
 let arrived=!(root.document&&root.document.readyState==="loading");
 const onArrive=[];
-if(!arrived)root.document.addEventListener("DOMContentLoaded",()=>{arrived=true;onArrive.splice(0).forEach(f=>f());});
+if(!arrived)root.document.addEventListener("DOMContentLoaded",()=>{
+const come=()=>{arrived=true;onArrive.splice(0).forEach(f=>f());},still=[...root.document.querySelectorAll('link[data-late][media="print"]')];
+let left=still.length;if(!left)return come();
+const one=()=>{if(!--left)come();};
+still.forEach(l=>["load","error"].forEach(n=>l.addEventListener(n,one,{once:true})));
+});
 
 const whole=()=>!!(root.DAWN_POOL&&root.DawnJudge&&root.DawnSparring&&root.DawnLocal&&root.DawnUITable&&root.DawnUITableScreen&&root.DawnUIAnnounce&&root.DawnUIMenu);
 

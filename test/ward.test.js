@@ -603,25 +603,6 @@ test("DRIVEN AT THE TABLE: a real swing spends a real permanent", {skip}, () => 
     "CR 7.5.5 — `dealt` is the post-prevention number, or every rider fires off prevented damage");
 });
 
-/* ---- what the screen says --------------------------------------------- */
-
-test("`wardTotal` is the pool PLUS the permanents", {skip}, () => {
-  /* THREE SITES PUT A `ward N` PIP ON THE SCREEN and all three read the
-     side field, which now holds only the windowed family — so a seat
-     holding a Ward 3 aura showed NOTHING. A number on screen that
-     disagrees with what happens is the sev-2 category the player TRUSTS. */
-  H.db();
-  const spec = H.card("Waxing Specter", 1), arms = H.card("Uphold Tradition", 0);
-  const sd = S.makeSide({id: 0});
-  assert.equal(P.wardTotal(Object.assign({}, sd, {ward: 2})), 2, "the pool alone");
-  assert.equal(P.wardTotal(Object.assign({}, sd, {board: [auraEnt(spec, "b3")]})), 3,
-    "the permanent alone — the number that used to render as nothing");
-  assert.equal(P.wardTotal(Object.assign({}, sd, {ward: 2, board: [auraEnt(spec, "b3")],
-    gear: [{...arms, uid: 41}]})), 6, "and they are additive, because they are spent in turn");
-  assert.equal(P.wardTotal(Object.assign({}, sd, {gear: [{...arms, uid: 41, destroyed: true}]})), 0);
-});
-
-
 /* ---- the windowed family, and the writer that forgot it --------------- */
 
 test("`revWard` carries its printed window", {skip}, () => {
@@ -1034,10 +1015,6 @@ test("THE END PHASE takes every shield, and COUNTS them, or they outlive the tur
   const end = E.beginEndPhase(g, 0);
   assert.deepEqual(end.game.sides[0].wardNext, [], "an unspent shield and its rider expire with the turn");
   assert.ok((end.msgs || []).some(m => /unspent/.test(m)), "the sweep's own gate counted it");
-});
-
-test("`wardTotal` shows the shields too — the number on screen is what will be turned aside", () => {
-  assert.equal(P.wardTotal({ward: 1, wardNext: [{n: 3}, {n: 2}], board: [], gear: []}), 6);
 });
 
 test("PREMISE: every rider on a prevention rides on a ONE-EVENT op", {skip}, () => {

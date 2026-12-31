@@ -416,7 +416,6 @@ function openNetworked(o0, env){
     channel: () => srv ? {...(ch || {}), code: srv.code, rank: srv.rank, lean: srv.lean} : ch,
     /* this phone's own link: null before there is a channel. A server table answers its live status; a room, the last word its channel said */
     link: () => { try { if(server && ch && ch.status) return ch.status(); } catch(e){} return linkSt; },
-    linkWhy: () => { try { return ch && ch.closedWhy ? ch.closedWhy() : null; } catch(e){ return null; } },
     onLink: fn => { lks.add(fn); return () => lks.delete(fn); },
     /* a finished (or abandoned) game's seat must not be offered again: the key is deleted from this phone's store; a room has none to forget */
     forget: () => { try { if(line) line.forget(); if(ch && ch.forget) ch.forget(); } catch(e){} },

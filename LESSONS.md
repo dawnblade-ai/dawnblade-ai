@@ -16021,3 +16021,12 @@ picture with a blocking `curl`. Not one frame count or timeout was wrong. Now th
 
 **A mark on a card is also a mark in every kept game (the same day).** `hz` was carried through every screen, and a game read back from the shelf rebuilds its faces from names (`ui/shelf.js` `picturesOf`): there the split card stood up again. `test/ui-shelf.test.js` said so in the first full run, and the
 report was read only as far as the first name under "2 failures". **How to apply:** a new field on a face goes through `faceOf` (tally, again), `nextOf` and `picturesOf` (shelf). Read the COUNT of failures before the names.
+
+## v9.80: what the title waits for is a question about its own files (2026-12-31)
+
+A code search found 40 names nobody read, and all of them together weighed 1.4 KB. The two big weights were not dead at all: a card list written for the drills and sent to every phone (82 KB gzip, now 36), and sheets that dress the
+table standing in front of a title that never wears them (16 KB). **How to apply:** before cutting code to make room, list what is loaded by size (`node tools/weight.js`) and ask of each file who reads it FIRST, and when.
+A set's printings are read as a map (`prs`: the last one of a set wins, the first of a card is its picture), so "drop the duplicates" changed a card's picture until the rule kept the first and the last of each. A slimmer pool is proven by
+mapping both through `mapDbCard` and comparing everything, never by reading the rule again.
+A stylesheet can wait without moving: `media="print"` with an onload that turns it to the screen keeps its place in the cascade, where a tag moved to the end of the page wins ties it used to lose. A deferred script does NOT wait for such a
+sheet, so whoever opens the screens has to (`ui/app.js` `arrived`).

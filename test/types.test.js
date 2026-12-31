@@ -10,8 +10,8 @@
      1. `types.js` parses what the pool actually prints.
      2. `types.js` AGREES with the predicates already in the engine, card
         for card, and every disagreement is pinned with a reason. The
-        trainer asks type questions from five or six places; `rxAllowed`
-        exists because five copies of one question had drifted apart. A
+        trainer asked type questions from five or six places, and by v2.40
+        five copies of one question had drifted apart. A
         cross-check that runs on every card is how a sixth copy stops
         being able to drift silently. */
 const test = require("node:test");
@@ -20,6 +20,7 @@ const fs = require("fs");
 const path = require("path");
 const TY = require("../engine/types");
 const PR = require("../engine/parser");
+const isEq = c => TY.hasType(c, "Equipment"), kindOf = c => PR.fxParse(c).perm || "permanent";
 const GM = require("../engine/game");
 const C = require("../engine/cards");
 const { loadData } = require("./helpers/extract");
@@ -163,7 +164,7 @@ test("a class word is never filed as a type, slot, shape or hands", {skip}, () =
       if(TY.SUBTYPES.includes(cl))   bad.push(`${c.name}: subtype "${cl}" filed as a class`);
       if(RESERVED.test(cl))          bad.push(`${c.name}: slot/shape "${cl}" filed as a class`);
     }
-    if(TY.isEquipment(t) || TY.isWeaponType(t))
+    if(isEq(t) || TY.isWeaponType(t))
       assert.ok(t.classes.length > 0, `${c.name} [${c.tt}] lost every class word`);
   }
   assert.deepEqual(bad, []);
@@ -173,7 +174,7 @@ test("types.js agrees with game.js on every equipment slot", {skip}, () => {
   const dis = [];
   for(const c of pool()){
     const t = TY.cardType(c);
-    if(!TY.isEquipment(t) && !TY.isWeaponType(t)) continue;
+    if(!isEq(t) && !TY.isWeaponType(t)) continue;
     if(t.slot !== GM.slotOf(c).z) dis.push(`${c.name} [${c.tt}] types=${t.slot} slotOf=${GM.slotOf(c).z}`);
   }
   assert.deepEqual(dis, []);
@@ -268,8 +269,6 @@ test("the two Spiders are Defense Reactions, and their classes are only classes"
     assert.deepEqual(t.subtypes, ["Trap"]);
     assert.deepEqual(TY.playWindows(c), ["defense-reaction"],
       `${nm} is playable outside the defence window`);
-    assert.equal(TY.typeCostsAP(c, "defense-reaction"), false,
-      `${nm} charged an action point for a defence reaction`);
     /* the class words are CLASSES — deck legality and how other cards
        refer to it — never types */
     assert.ok(t.classes.length >= 2, `${nm} lost its class words: ${JSON.stringify(t.classes)}`);
@@ -303,7 +302,7 @@ test("a DOUBLE-FACED card is read by its FRONT face", {skip}, () => {
     assert.equal(TY.isInstant(c), false,
       `${c.name} was read as an instant — that is the back face`);
     assert.equal(TY.isAction(c), true, `${c.name}'s front face is an Action`);
-    assert.equal(TY.typeCostsAP(c, "action"), true,
+    assert.deepEqual(TY.playWindows(c), ["action"],
       `${c.name} would get a free action point — v2.39's bug, back again`);
   }
 });
@@ -322,7 +321,7 @@ test("Block cards have no play — only pitch and defend", {skip}, () => {
 
 test("equipment and weapons are not played from hand", {skip}, () => {
   for(const c of pool()){
-    if(!TY.isEquipment(c) && !TY.isWeaponType(c)) continue;
+    if(!isEq(c) && !TY.isWeaponType(c)) continue;
     assert.equal(TY.isPlayable(c), false, `${c.name} [${c.tt}] reads as playable`);
     assert.match(TY.noPlayReason(c), /worn|equipped and activated/);
   }
@@ -347,10 +346,10 @@ test("auras, items and allies resolve to the ARENA, not the graveyard", {skip}, 
   for(const c of perms){
     assert.equal(TY.destination(c), "arena", `${c.name} [${c.tt}] resolves to the graveyard`);
     /* + "figment" AT v6.47: a figment resolves into the arena as a permanent of its own kind (CR 8.2.16; test/figment.test.js). */
-    assert.ok(["ally", "aura", "figment", "item", "permanent"].includes(TY.permanentKind(c)), c.name + " has an unknown permanent kind");
+    assert.ok(["ally", "aura", "figment", "item", "permanent"].includes(kindOf(c)), c.name + " has an unknown permanent kind");
   }
   const kinds = {};
-  perms.forEach(c => { const k = TY.permanentKind(c); kinds[k] = (kinds[k] || 0) + 1; });
+  perms.forEach(c => { const k = kindOf(c); kinds[k] = (kinds[k] || 0) + 1; });
   for(const k of ["ally", "aura", "item"])
     assert.ok(kinds[k] > 0, `no ${k} in the pool — the arena routing is untested for it`);
 });
@@ -394,7 +393,7 @@ test("null is not zero: a card with no printed cost is not a free card", {skip},
   assert.deepEqual(playable, ["Ice Eternal", "Night's Embrace"],
     "the set of playable cards with no printed cost changed — check for an X cost");
   for(const c of noCost.filter(c => !TY.isPlayable(c)))
-    assert.ok(TY.isEquipment(c) || TY.isWeaponType(c) || TY.isBlock(c),
+    assert.ok(isEq(c) || TY.isWeaponType(c) || TY.isBlock(c),
       `${c.name} [${c.tt}] has no cost and no reason not to be played`);
 });
 
@@ -439,7 +438,7 @@ test("the pool's type census is what we think it is", {skip}, () => {
     instant:    n(TY.isInstant),
     attackRx:   n(TY.isAR),
     defenseRx:  n(TY.isDR),
-    equipment:  n(TY.isEquipment),
+    equipment:  n(isEq),
     weapon:     n(TY.isWeaponType),
     block:      n(TY.isBlock),
     attack:     n(TY.isAttack),
@@ -466,7 +465,7 @@ test("the census accounts for every card exactly once", {skip}, () => {
      A drill that added them would double-count and prove nothing. */
   const n = t => pool().filter(t).length;
   const byType = n(TY.isAction) + n(TY.isInstant) + n(TY.isAR) + n(TY.isDR)
-               + n(TY.isEquipment) + n(TY.isWeaponType) + n(TY.isBlock);
+               + n(isEq) + n(TY.isWeaponType) + n(TY.isBlock);
   const dual = pool().filter(c => TY.cardType(c).types.length > 1).length;
   assert.equal(byType - dual, pool().length,
     "a card is either typed twice by accident or not typed at all");

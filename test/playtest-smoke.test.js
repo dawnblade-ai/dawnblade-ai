@@ -12,10 +12,10 @@ test("the sw.js version is read the way sw.js writes it", () => {
   assert.strictEqual(P.verOfSw("nothing"), null);
 });
 
-test("a cache is complete only with the AI worker, all five net modules and a webfont", () => {
-  const ok = ["https://h/ui/worker/ai.js", ...["referee", "net", "lobby", "room", "hub"].map(n => "https://h/engine/" + n + ".js"), "https://fonts.gstatic.com/s/a.woff2"];
+test("a cache is complete only with the AI worker, all four net modules and a webfont", () => {
+  const ok = ["https://h/ui/worker/ai.js", ...["referee", "net", "lobby", "room"].map(n => "https://h/engine/" + n + ".js"), "https://fonts.gstatic.com/s/a.woff2"];
   assert.deepStrictEqual(P.missingFrom(ok), []);
-  assert.deepStrictEqual(P.missingFrom(ok.filter(u => !/hub\.js|ai\.js/.test(u))), ["ui/worker/ai.js", "engine/hub.js"]);
+  assert.deepStrictEqual(P.missingFrom(ok.filter(u => !/room\.js|ai\.js/.test(u))), ["ui/worker/ai.js", "engine/room.js"]);
   assert.deepStrictEqual(P.missingFrom(ok.filter(u => !/gstatic/.test(u))), ["fonts.gstatic.com webfonts"]);
 });
 

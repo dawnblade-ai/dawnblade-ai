@@ -28,11 +28,17 @@
 
 /* THE TITLE FIRST (V7): this file runs while the engine is still arriving (play.html's `defer` tags). The title, the hero select and WHO
    need none of it; every other screen waits for `arrived`, which the page itself says (DOMContentLoaded: every deferred script
-   has run). A page that is already parsed (a drive, a drill, no document) has everything. */
+   has run) and its `data-late` sheets with it (one still for paper is on its way). A page that is already parsed (a drive, a drill,
+   no document) has everything. */
 const EARLY = /^(f1|sel|who|fail)$/;
 let arrived = !(root.document && root.document.readyState === "loading");
 const onArrive = [];
-if(!arrived) root.document.addEventListener("DOMContentLoaded", () => { arrived = true; onArrive.splice(0).forEach(f => f()); });
+if(!arrived) root.document.addEventListener("DOMContentLoaded", () => {
+  const come = () => { arrived = true; onArrive.splice(0).forEach(f => f()); }, still = [...root.document.querySelectorAll('link[data-late][media="print"]')];
+  let left = still.length; if(!left) return come();
+  const one = () => { if(!--left) come(); };
+  still.forEach(l => ["load", "error"].forEach(n => l.addEventListener(n, one, {once: true})));
+});
 /* the ends of the load chain: a file that never came takes the files that read it with it */
 const whole = () => !!(root.DAWN_POOL && root.DawnJudge && root.DawnSparring && root.DawnLocal && root.DawnUITable && root.DawnUITableScreen && root.DawnUIAnnounce && root.DawnUIMenu);
 

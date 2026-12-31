@@ -92,7 +92,7 @@ test("no precon puts an arena-card in its deck (CR 4.1.6a)", () => {
     assert.ok(parsed.gear.length > 0, "fixture: " + h.k + " lists no arena-cards");
     for(const e of parsed.deck){
       const c = C.resolveEntry(d, e);
-      if(c && (TY.isEquipment(c) || TY.isWeaponType(c))) bad.push(h.k + ": " + c.name);
+      if(c && (TY.hasType(c, "Equipment") || TY.isWeaponType(c))) bad.push(h.k + ": " + c.name);
     }
   }
   assert.deepEqual(bad, []);

@@ -3,6 +3,7 @@
    logs, and LAST LIGHT. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const foldLog = require("./helpers/foldlog.js");
 const S = require("../tools/selfplay.js");
 const K = require("../engine/clock.js");
 const V = require("../engine/view.js");
@@ -258,7 +259,7 @@ test("one allowance from either seat's view, one fold on both phones' logs", () 
       steps++;
       if(g.over) break;
     }
-    const f = K.foldLog(whole, plain(log), {match: true});
+    const f = foldLog(whole, plain(log), {match: true});
     assert.equal(f.error === null || f.error === "the game is over", true, f.error); assert.deepEqual(f.clock, c); assert.deepEqual(f.state.over, g.over);
   }
   assert.ok(steps > 400, steps + " steps");
@@ -281,7 +282,6 @@ test("LAST LIGHT: the turn is finished, two more each, then higher life wins and
   assert.deepEqual(endTurns(hp(lit, 12, 9), 99).over.winner, 0);
   const draw = endTurns(hp(lit, 9, 9), 99);
   assert.deepEqual(draw.over, {winner: null, how: "clock", light: true});
-  assert.match(J.drawText(draw.over, draw.sides).note, /Last Light/);
   assert.ok(!endTurns(hp(g0, 9, 12), 9).over, "no light, no end");
   assert.equal(INV.check(end).filter(v => v.level !== "warn").length, 0);
 });

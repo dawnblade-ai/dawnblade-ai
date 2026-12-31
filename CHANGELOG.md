@@ -1,3 +1,10 @@
+## v9.80 — A lighter first visit
+
+- **The first visit downloads less:** 564 KB where it was 612, and 124 KB where it was 141 before the title answers a tap. The game looks and plays the same.
+- **The card list is less than half its size,** with the same cards, the same text and the same pictures in it (`min/data/pool.js`, written by `tools/strip.js` from the pinned pool; `test/lightpool.test.js` compares the two card by card). The pinned pool itself dropped the printings nothing can name or show (`sage-v21`).
+- **The title no longer waits for the table's style sheets.** Eight of them come behind it, and no screen that needs one opens before they are here.
+- **Code nothing read any more is gone** from the engine and the page. What only the tests used moved to the tests, and the judge's table is no longer sent to a phone: only the server runs it.
+
 ## v9.79 — Split cards lie down
 
 - **A split card lies on its side everywhere but in your hand** (J527, a player), so both halves read left to right: in the middle of the table, in a block, on the mats, in a pile, held up to read, in the deck list and in Look back.

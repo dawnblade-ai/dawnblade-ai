@@ -445,7 +445,6 @@ return made;
 return{
 hear:function(step){return play(beatsFor(step,viewer,view));},
 play:play,
-setViewer:function(v){viewer=v;},
 pile:pile,
 
 hold:function(on){director.hold(on);if(pile)pile.hold(on);},

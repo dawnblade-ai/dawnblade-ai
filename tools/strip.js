@@ -3,6 +3,7 @@
    tools/strip.js — THE LIGHT COPIES (v9.11). More than half of what a phone downloaded was this project's own comments. min/ holds a
    copy of every script and stylesheet play.html names there, with the comments and the spare spaces taken out and NOTHING else changed:
    no renaming, no reordering, and every line of code stays on its line, so an error on a phone names the line you open in the source.
+   One file is data and is packed instead: the card pool ("THE LIGHT POOL", below).
    (RULING, user, 2026-12-24: "I don't mind a build step at this phase - stripping comments sounds like it could be a good idea.")
 
    THE LIST IS play.html ITSELF: a tag that names min/ui/x.js means "ui/x.js, light". Nothing in min/ is ever edited; the sources are.
@@ -114,7 +115,34 @@ function css(src, name){
   }
   return W.done();
 }
-const light = (file, text) => /\.css$/.test(file) ? css(text, file) : js(text, file);
+/* THE LIGHT POOL (v9.80). data/pool.js is upstream's record word for word, for the drills and the desk tools; the page asks a record for what
+   `mapDbCard` (engine/cards.js) reads and nothing else. So the copy keeps those fields where they say something, one record a line, and writes a
+   printing as the name of its picture ("SEN031", "MST095-MV": the first six letters are its code, the first three its set; one that is not
+   shaped so is written out, code|picture|set). The wrapper hands every record its printings back in upstream's shape: no reader can tell.
+   test/lightpool.test.js maps both files and wants the same cards, field for field: this copy's own proof, where the others have Babel's. */
+const POOL = "data/pool.js";
+const READ = ["name", "pitch", "cost", "power", "defense", "health", "intelligence", "type_text", "types", "played_horizontally", "card_keywords", "granted_keywords", "functional_text"];
+function unpack(c, at){ return Object.assign(c, {printings: (c.printings || "").split(" ").filter(Boolean).map(p => { const o = p.split("|"); return o[1] ? {id: o[0], image_url: o[1], set_id: o[2]} : {id: p.slice(0, 6), image_url: at + p + ".webp", set_id: p.slice(0, 3)}; })}); }
+function pool(text){
+  const recs = JSON.parse(text.slice(text.indexOf("\n[") + 1, text.lastIndexOf("]") + 1)), n = {};
+  recs.forEach(c => (c.printings || []).forEach(p => { const d = String(p.image_url).replace(/[^/]*$/, ""); n[d] = (n[d] || 0) + 1; }));
+  const at = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
+  const lines = recs.map(c => {
+    const o = {};
+    READ.forEach(k => { const v = c[k]; if(v && !(Array.isArray(v) && !v.length)) o[k] = v; });
+    const pr = (c.printings || []).filter(p => p.image_url).map(p => {
+      const name = p.image_url.slice(at.length, -5), short = [unpack({printings: name}, at).printings[0]];
+      const t = name && JSON.stringify(short) === JSON.stringify([{id: p.id, image_url: p.image_url, set_id: p.set_id}]) ? name : [p.id, p.image_url, p.set_id].join("|");
+      if(/\s/.test(t) || JSON.stringify(unpack({printings: t}, at).printings) !== JSON.stringify([{id: p.id, image_url: p.image_url, set_id: p.set_id}])) throw new Error("strip: " + c.name + "'s printing cannot be written short: " + t);
+      return t;
+    });
+    if(pr.length) o.printings = pr.join(" ");
+    return JSON.stringify(o);
+  });
+  return "(function(root,at,R){const unpack=" + js(String(unpack)).trim() + ";R.forEach(c=>unpack(c,at));if(typeof module===\"object\"&&module.exports)module.exports=R;else root.DAWN_POOL=R;})(typeof window!==\"undefined\"?window:this,"
+    + JSON.stringify(at) + ",[\n" + lines.join(",\n") + "\n]);\n";
+}
+const light = (file, text) => file === POOL ? pool(text) : /\.css$/.test(file) ? css(text, file) : js(text, file);
 
 /* the sources play.html asks for light, in page order */
 function list(html){
@@ -153,6 +181,7 @@ function prove(dir){
   const norm = t => t.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\s+/g, " ").replace(/ ?([{};,]) ?/g, "$1").trim();
   const wrong = [];
   for(const f of list()){
+    if(f === POOL) continue;   /* data, not a program: test/lightpool.test.js */
     const a = fs.readFileSync(path.join(ROOT, f), "utf8"), b = fs.readFileSync(path.join(ROOT, DIR, f), "utf8");
     if(/\.css$/.test(f) ? norm(a) !== norm(b) : code(a) !== code(b)) wrong.push(f);
   }
@@ -167,14 +196,14 @@ function stamped(){
   const text = sw.replace(SW_RE, 'const VER = "' + m[1] + '";');
   return {text, current: text === sw};
 }
-module.exports = {js, css, light, list, diff, write, prove, stamped, DIR};
+module.exports = {js, css, pool, light, list, diff, write, prove, stamped, DIR};
 
 if(require.main === module){
   const at = process.argv.indexOf("--prove");
   if(at >= 0){
     const wrong = prove(process.argv[at + 1] || ".");
     if(wrong.length){ console.error("min/ is NOT the same program as the source: " + wrong.join(", ")); process.exit(1); }
-    console.log("min/: Babel reads every copy as the same program as its source (" + list().length + " files)");
+    console.log("min/: Babel reads every copy as the same program as its source (" + (list().length - 1) + " files; the pool is data: test/lightpool.test.js)");
   } else if(process.argv.includes("--check")){
     const d = diff();
     if(d.stale.length || d.extra.length){ console.error("min/ is stale (" + d.stale.map(s => s.file).concat(d.extra.map(f => "extra: " + f)).join(", ") + ") — run: node tools/strip.js"); process.exit(1); }

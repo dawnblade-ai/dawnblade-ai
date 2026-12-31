@@ -250,7 +250,6 @@ if(g.phase==="action"&&(g.step==="layer"||g.step==="resolution")&&i===g.turnPlay
 return(g.stack||[]).length?["instant"]:["action","instant"];
 return["instant"];
 }
-const canAct=(g,i)=>speedAllowed(g,i).length>0;
 
 
 const canDeclareDefenders=(g,i)=>
@@ -412,7 +411,7 @@ return{
 PHASES,STEPS,CLOSED_PHASES,CLOSED_STEPS,other,
 seat,holder,hasPriority,allPassed,give,reset,pass,
 stackEmpty,queueEmpty,windowClosed,passOutcome,actionPhaseEnds,
-speedAllowed,canAct,canDeclareDefenders,
+speedAllowed,canDeclareDefenders,
 attackingPlayer,defendingPlayer,
 declareAttack,toDefend,toReaction,toDamage,toResolution,
 toClose,breakChain,advance,toPhase,endTurn

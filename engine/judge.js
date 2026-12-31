@@ -38,7 +38,7 @@
    ---- IT RESTATES NO PRIORITY RULE ------------------------------------
 
    Every question about who may act right now is asked of
-   `engine/priority.js`: `canAct`, `speedAllowed`, `canDeclareDefenders`,
+   `engine/priority.js`: `speedAllowed`, `canDeclareDefenders`,
    `passOutcome`, `advance`, `endTurn`. There is no `mode`, no `bphase`
    and no second opinion. If priority.js is right, this is right.
 
@@ -105,8 +105,8 @@ const {gearDef, gearBlockApply} = GM;
 
 /* EVERY TYPE QUESTION GOES TO types.js. The trainer asks them with a
    scatter of ad-hoc regexes that have drifted from each other before —
-   `rxAllowed` exists because five hand-rolled copies of "may this be
-   played here" disagreed, and the drift showed up as a card that looked
+   five hand-rolled copies of "may this be
+   played here" disagreed in v2.40, and the drift showed up as a card that looked
    playable and did nothing when tapped. One parse, one answer.
 
    `_instant` is not a printed type: it is how build.js marks a powCard
@@ -115,7 +115,7 @@ const {gearDef, gearBlockApply} = GM;
 
    There is deliberately no `instantSpeed` helper beside these. One was
    defined here and never called, which is the shape that gets reached
-   for later by somebody who wanted `playWindowFor` or `typeCostsAP` —
+   for later by somebody who wanted `playWindowFor` —
    the same reasoning that deleted `DawnGame.shuffle` in v2.26 rather
    than leaving a shorter name next to the right one. */
 const isAttack = c => TY.isAttack(c);
@@ -1684,7 +1684,7 @@ function legalBody(g, a, seat){
     /* ---- AN ACTIVATED ABILITY ON A CARD IN HAND (v3.05) --------------
        "Instant - Discard this: Amp 1" — four pool cards across three
        heroes print one, and the route was built in `Battle` (v2.63), so
-       none of the four could be activated here. `handAbilityOK` is the
+       none of the four could be activated here. `handAbilityWhy` is the
        shared question and `activateHandAbility` the shared body. */
     /* AN ACTIVATED ABILITY OF A PRIVATE CARD (P5d). The rule: an ability works from a public card in the arena; a hand
        ability is the exception, because its cost ("Discard this") can only be paid from the hand. The layer it makes
@@ -1814,8 +1814,7 @@ function legalBody(g, a, seat){
          an empty pool the filter admits nothing, `buildPrompt` returns
          null and the sheet politely skips itself — having already burned
          the once-per-turn. Refusing by NAME is the difference between a
-         rule and a broken screen, and it is the same call `rxAllowed`
-         makes about arming a tap that does nothing.
+         rule and a broken screen: never arm a tap that does nothing.
 
          Asked of the SAME filter the queue site will build, so the two
          cannot disagree about which cards are legal choices. */
@@ -4549,10 +4548,7 @@ const winCheck = (g, by) => {
    THE TRAINER CALLS THIS BODY TOO (2026-11-01). `Battle`'s `setG` is the
    trainer's `reduce`: every state it commits passes through `stalemateCheck`
    first, so the tracker, the window and the draw are this one copy and the
-   trainer keeps no census of its own. The trainer's own results are `{win}`
-   shapes, which is why `drawText` asks for a `winner` that is exactly `null`:
-   a draw is the one result with that field set to nothing, and a `{win}` is
-   not one. */
+   trainer keeps no census of its own. */
 const STALEMATE_TURNS = 20;
 const LOOP_RING = 8;
 const STILL_ZONES = ["deck", "hand", "pitch", "grave", "banish", "soul", "board", "gear"];
@@ -4586,7 +4582,6 @@ function stillSig(g){
     + (!sd.arsenal ? "-" : _faceDownAt("arsenal", sd.arsenal) ? "#" : (sd.arsenal.uid != null ? sd.arsenal.uid : "-")) + "|" + (sd.intimidated || []).length
   ).join("||");
 }
-const decksSpent = g => (g.sides || []).every(sd => !(sd.deck || []).length);
 /* A piece's identity in the LOOP census: a token by its name (the serial in
    its uid is minted fresh every time one is made), anything else by uid. */
 const _loopId = e => {
@@ -4689,19 +4684,6 @@ function lightOut(g){
   return say({...n, over: {winner, how: "clock", light: true}, priority: null},
     winner == null ? LIGHT_DRAW : GM.sv(at(n, winner), "win") + " at Last Light, " + Math.max(a, b) + " life to " + Math.min(a, b) + ".");
 }
-/* What the result screen says about a finished game, so the table board, the
-   trainer and the drills read one copy. `null` for a game somebody won, and for
-   any result whose `winner` is not exactly `null` (the trainer's `{win}`). */
-function drawText(over, sides){
-  if(!over || over.winner !== null) return null;
-  if(over.how === "clock") return {status: LIGHT_DRAW, title: "A DRAW",
-          names: (sides[0] ? sides[0].name : "") + " and " + (sides[1] ? sides[1].name : ""),
-          note: "Time ran low for both, and Last Light ended with the heroes level on life."};
-  return {status: DRAW_LINE, title: "A DRAW",
-          names: (sides[0] ? sides[0].name : "") + " and " + (sides[1] ? sides[1].name : ""),
-          note: "Nothing has changed for ten turns each, so neither hero can win."};
-}
-
 /* ---- the reducer ------------------------------------------------------ */
 /* A LEAN SEAT RE-VIEWS AFTER EVERY STEP (M13 S2g): the reducer cannot forget a card both players saw once its
    mark goes stale (clearKnown), so a lean state (`lean` + `viewSeat`, the seat's own side whole) is re-masked the
@@ -5072,7 +5054,7 @@ function doPlay(g, a, seat){
 
    v2.39's hazard is closed by the declaration rather than by pretending
    the card is not an instant: Burn Up declared alone can only ever be
-   played in the action window, so `typeCostsAP` cannot be asked about it
+   played in the action window, so its price cannot be asked about
    in a free one. */
 function cardWindows(card, half){
   if(!PR.isSplit(card)) return TY.playWindows(card);
@@ -6852,7 +6834,7 @@ function moves(g, seat){
   return out;
 }
 
-return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, drawText, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
+return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
         playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, spectraOf, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn, defaultFor, lastLight,
         handFree: PR.handFree,

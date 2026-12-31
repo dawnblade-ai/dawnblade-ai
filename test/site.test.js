@@ -32,7 +32,7 @@ test("the AI worker's engine list is inside the site", () => {
   const { out } = built();
   const src = fs.readFileSync(path.join(ROOT, "ui/worker/ai.js"), "utf8");
   const list = (src.match(/var ENGINE = \[([\s\S]*?)\];/) || [])[1] || "";
-  const paths = [...list.matchAll(/"([^"]+)"/g)].map(x => path.posix.normalize(path.posix.join("min/ui/worker", x[1].replace("../../data/", "../../../data/"))));
+  const paths = [...list.matchAll(/"([^"]+)"/g)].map(x => path.posix.normalize(path.posix.join("min/ui/worker", x[1])));
   assert.ok(paths.length > 10, "found the worker's list");
   paths.forEach(p => assert.ok(fs.existsSync(path.join(out, p)), p + " is not in the site"));
 });

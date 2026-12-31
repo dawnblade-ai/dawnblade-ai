@@ -38,14 +38,8 @@ try{var o=JSON.parse(store(root.DawnUISession?root.DawnUISession.LAST_KEY:"dawnb
 }
 
 
-var _db=null,_cache={};
-function db(){
-if(_db)return _db;
-var C=root.DawnCards;
-C.setCDN(root.CDN);
-_db=C.buildMaps((root.DAWN_POOL||[]).filter(function(c){return c&&c.name;}).map(C.mapDbCard));
-return _db;
-}
+var _cache={};
+function db(){root.DawnCards.setCDN(root.CDN);return root.DawnCards.poolDb(root.DAWN_POOL||[]);}
 var catalog={
 list:function(){return root.HEROES||[];},db:db,
 byKey:function(k){return catalog.list().filter(function(h){return h.k===k;})[0]||null;},

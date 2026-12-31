@@ -352,9 +352,8 @@ nowhere), relays the write-once lobby, says hello as lobby seat 2 and commits to
 (lobby.js judge mode, LOBBY_V 3: BOTH players answer, `seed = H(judge's half | g0 g1)`), deals
 with the caller's `deal(spec)`, and runs `net.createJudgeSession` — `refereeHost` with BOTH
 seats remote, the body H2's host now shares. Both phones are plain referee guests. The judge's
-own screen shows the public view (`seatView(state, -1)`). room.js `openJudge` takes many
-channels on one code; a phone sitting down reads the first frame (`first()`) to tell a judge
-from a host. Drills: `test/judgetable.test.js` over `test/helpers/judgetable.js` (all 15 heroes
+own screen shows the public view (`seatView(state, -1)`). (A browser's own judge table, room.js `openJudge`, was
+never given a door and left at v9.80; the hub runs on the server.) Drills: `test/judgetable.test.js` over `test/helpers/judgetable.js` (all 15 heroes
 in eight judged games; each phone's view equals the referee's view of that seat after every
 commit; no frame names a uid hidden from its phone; player drop, judge drop, judge resumed from
 an older save; both phones verify). `test/blind.test.js` holds what each phone may see.

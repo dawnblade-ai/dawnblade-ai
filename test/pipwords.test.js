@@ -11,6 +11,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const G = require("../engine/game");
+const pipWords = line => G.pipParts(line).map(x => x[0]).join("");
 
 test("stat pips read as nouns, counted pips as counts", () => {
   const cases = [
@@ -25,12 +26,12 @@ test("stat pips read as nouns, counted pips as counts", () => {
     ["{c}{c}{c}: Create a Spectral Shield", "3 chi: Create a Spectral Shield"],
     ["no pips at all", "no pips at all"],
   ];
-  for(const [raw, want] of cases) assert.equal(G.pipWords(raw), want, raw);
+  for(const [raw, want] of cases) assert.equal(pipWords(raw), want, raw);
 });
 
 test("an icon the table does not know stays as printed, never a guessed word", () => {
-  assert.equal(G.pipWords("{x}{x}{r}, destroy this"), "{x}{x}1 resource, destroy this");
-  assert.equal(G.pipWords("{q} oddity"), "{q} oddity");
+  assert.equal(pipWords("{x}{x}{r}, destroy this"), "{x}{x}1 resource, destroy this");
+  assert.equal(pipWords("{q} oddity"), "{q} oddity");
 });
 
 test("each word names its icon, and plain text is merged", () => {

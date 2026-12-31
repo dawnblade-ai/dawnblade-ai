@@ -594,7 +594,7 @@ const RX_DECK_SEARCH = /^(you may )?search your deck for (.+), (?:reveal it, put
 /* AND "PUT IT INTO THE ARENA" (v6.47, Prism, Advent of Thrones: "search your deck for a
    figment, put it into the arena, then shuffle"). No reveal is printed, and none is needed:
    a card in the arena is public. It goes to `to: "arena"`, which `applyPrompt` files as a
-   permanent of its own kind (`types.permanentKind`), never as an item (CR 8.2.16b: a
+   permanent of its own kind (`fxParse(card).perm`), never as an item (CR 8.2.16b: a
    figment that enters the arena becomes a permanent). */
 /* SHUFFLE-AND-REDRAW (Hope Merchant's Hood) — and "ANY NUMBER OF" IS IN
    THE ANCHOR, not left to the subject reader. `pickSubject` answers NULL
@@ -8152,7 +8152,7 @@ function fxParse(card){
      never-parse-ahead-of-wiring rule holding the line while only the
      parser could read it.
 
-     IT IS CONSUMED NOW, on both boards: `effects.handAbilityOK` and
+     IT IS CONSUMED NOW, on both boards: `effects.handAbilityWhy` and
      `effects.activateHandAbility` are the shared route, and judge.js
      activates one with `{t:"activate", uid, from:"hand"}`. So the clause
      is marked read, which is what that comment was waiting for.
@@ -9677,24 +9677,6 @@ function wardAsk(sd, left, only){
   return [...shown.filter(x => x.uid === first.uid), ...shown.filter(x => x.uid !== first.uid)];
 }
 
-/* WHAT THIS SIDE CAN PREVENT RIGHT NOW — the pool PLUS its permanents.
-
-   THREE PLACES PUT A `ward N` PIP ON THE SCREEN and all three read the
-   side field, which since v4.34 holds only the WINDOWED family. A seat
-   holding a Ward 3 Waxing Specter would have shown nothing at all — and a
-   number on screen that disagrees with what actually happens is the sev-2
-   category the player TRUSTS (v3.39: a resource the player cannot see is
-   one they cannot plan around).
-
-   The two really are additive: the pool is spent first and the permanents
-   after it, so their sum is the damage this seat turns aside. */
-function wardTotal(sd){
-  if(!sd) return 0;
-  /* …plus the one-event shields (v5.06): what they turn aside of the next hit */
-  return (sd.ward || 0) + (sd.wardNext || []).reduce((a, x) => a + ((x && x.n) || 0), 0)
-       + wardBearers(sd).reduce((a, x) => a + x.ward, 0);
-}
-
 /* CAN THIS BOARD AURA ATTACK RIGHT NOW, AND FOR HOW MUCH? (v3.84)
 
    The aura's half of Cosmo's static, and the one reader all three callers
@@ -9814,27 +9796,6 @@ function tapsToActivate(tx){
     .find(l => /^(?:once per turn )?(?:action|instant)\s*[-—]/i.test(l)) || "";
   const cost = (line.split(":")[0] || "");
   return /\{t\}/i.test(cost);
-}
-/* IS THIS PIECE'S ACTIVATED ABILITY AVAILABLE AT INSTANT SPEED, RIGHT NOW?
-   Printed facts only: the speed off its own ability line, the piece still
-   in play, and the once-per-turn / tap flag not yet set.
-
-   It deliberately does NOT ask the WINDOW — priority.js owns that (CR
-   8.1.6) — and does NOT ask the printed `activateIf` gate, because that
-   reads board state the parser has no business knowing. Both are asked
-   beside it by the caller.
-
-   EXTRACTED SO IT CAN BE DRIVEN. As a `const instAb = …` inside the render
-   it could only ever be pinned by grepping the source, and a grep for the
-   call it guards stays green when the gate is replaced by `if(false)` —
-   which is precisely how a drill went green against a disabled route
-   during this change. Pin the gate, not the identifier; better still,
-   make the gate a function a drill can call. */
-function instantAbilityReady(gr, sd){
-  if(!gr || !gr.pow || gr.destroyed) return false;
-  if(!gr.powCard || !gr.powCard._instant) return false;
-  const used = (sd && sd.weaponUsed) || {};
-  return !used["gp" + gr.uid];
 }
 function perTurnCleared(sd){
   const used = (sd && sd.weaponUsed) || {};
@@ -10017,7 +9978,7 @@ const isInstantT = c => /\binstant\b/i.test(frontFace(c)) && !/reaction/i.test(f
    five separate spots across index.html and effects.js — the pitch-zone
    check, the graveyard check, the play-gate, the discard pool and an
    inline find. That is the same shape as the five hand-rolled copies of
-   "may this be played here" that `rxAllowed` replaced in v2.40, and it
+   "may this be played here" that one reader replaced in v2.40, and it
    drifts the same way.
 
    It is not a constant, because a hero can change it. KAYO prints:
@@ -10911,39 +10872,13 @@ const playsAsInstant = (c, o) => {
 /* AN ATTACK REACTION IS A REACTION (P5g1): it plays in the attacking seat's reaction window (`types.playWindows`).
    Driven in test/cr8a.test.js.
    CR 8.1.2c (verbatim): "An attack reaction card/activated ability is considered to be a reaction card/ability." */
-/* ---- WHICH CARD FITS WHICH WINDOW (CR 8.1.2a / 8.1.3a / 8.1.6) ------
-   CR 8.1.2a — an attack reaction "can only be played/activated by a
-   player who controls the attack during the Reaction Step of combat."
-   CR 8.1.3a — a defense reaction "can only be played/activated by a
-   player who controls a hero as an attack-target during the Reaction
-   Step of combat."
-   CR 8.1.6 — an instant is legal in any window where you hold priority.
-
-   So the reaction step is TWO windows, not one: the attacking player may
-   play attack reactions, the defending player defense reactions, and
-   neither may play the other's. `win` is a window name straight out of
-   priority.js's `speedAllowed`, which already splits them by attacker —
-   this answers the card half of the same question.
-
-   The `fx.ops.length` test on an instant is a TRAINER concern, not a
-   rules one: an instant the parser reads nothing from would arm the tap
-   and then do nothing, which is a dead tap rather than a refusal. It is
-   the one thing here that is not a citation. */
-function rxAllowed(c, win){
-  if(!c) return false;
-  const inst = isInstantT(c) && fxParse(c).ops.length > 0;
-  if(win === "attack-reaction")  return isAR(c) || inst;
-  if(win === "defense-reaction") return isDR(c) || inst;
-  return inst;
-}
-
-/* ---- AND THE LINK CAN CLOSE THE DEFENCE WINDOW (v4.60) --------------
+/* ---- THE LINK CAN CLOSE THE DEFENCE WINDOW (v4.60) ------------------
    "Defense reactions can't be played to this chain link." — Widowmaker
    x3, Azalea's; "Defense reaction cards can't be played this chain
    link." — Wreck Havoc x3, Dorinthea's. Nine records print the family
    and six of them are these two cards, live in two precon lists.
 
-   `rxAllowed` above answers the CARD half of "may this be played here"
+   The CARD half of "may this be played here" is its printed type (`types.playWindows`)
    and cannot answer this one: the restriction is a fact about the OPEN
    LINK, not about the card being played. So it takes the attacking card
    as its own argument — the caller's answer, like the wall (v3.11), the
@@ -11042,12 +10977,8 @@ function drxBarWhy(link, c, from){
    the window at `doPlay` and carries it through the payment, so the answer
    cannot change while the player pitches.
 
-   `types.js`'s `typeCostsAP` asks the same question off the structured
-   type array and is the authority on what a card IS. It is deliberately
-   not called from here: parser.js is loaded before types.js, and the two
-   agree on every case that can actually reach this line — the disagreement
-   is only for a reaction card in the ACTION window, which `playWindowFor`
-   never returns. */
+   `types.js` is the authority on what a card IS and is deliberately not
+   called from here: parser.js is loaded before it. */
 /* WHICH WINDOW AN ACTIVATED ABILITY HAPPENS IN (v3.63).
 
    Three flavours, and the FLAG is the answer: `build.js` stamps `_instant`
@@ -11057,7 +10988,7 @@ function drxBarWhy(link, c, from){
    ONE BODY BECAUSE FOUR SITES ASK IT — judge's hero branch, judge's
    equipment branch, and both of the trainer's gear taps. Two of those were
    already hand-rolled ternaries kept in step by hand, which is how
-   `rxAllowed` came to exist: five copies of "may this be played here" had
+   v2.40 found five copies of "may this be played here" that had
    drifted, and the drift showed up as a card that looked playable and did
    nothing when tapped. */
 const abWindow = ab => ab && ab._attackRx ? "attack-reaction"
@@ -11161,28 +11092,6 @@ const isToken = c => {
    CR 3.1.2a (verbatim): "A card is considered to be in the arena if it is in any of the arena zones, and it is not a
       sub-card under permanent." */
 const ARENA_ZONES = ["board", "gear"];
-/* WHERE DOES A CLAUSE THAT PUTS A CARD INTO AN ARSENAL TAKE IT FROM? (S-item close-out)
-   `game.js resetLeavers` sweeps counters off a card that entered the hand, deck, pitch,
-   graveyard, banished zone or soul (CR 3.0.9), but deliberately not the arsenal: a counter
-   can be put on a face-up card already there (Crow's Nest), and a sweep cannot tell that
-   counter from one carried in. That is safe only while no card moves a PERMANENT from the
-   arena into an arsenal. This reader is the guard (test/arsenalsrc.test.js): for one clause
-   that puts or returns a card into an arsenal it answers "hand", "deck", "arena" or
-   "unknown" — null for a clause that does no such thing. Every pinned-pool clause reads
-   "hand" or "deck"; the drill fails the day one reads anything else.
-   CR 3.1.1a (verbatim): "The arsenal, banished, deck, graveyard, hand, pitch, and stack
-   zones are not part of the arena." — so a card put into an arsenal has left the arena. */
-function arsenalPutSource(text){
-  const c = norm(String(text || ""));
-  if(!/\b(?:put|puts|return|returns)\b/.test(c) || !/\b(?:into|in|to) (?:your|their|its owner s|target hero s|an?) (?:face (?:up|down) )?arsenal\b/.test(c)) return null;
-  /* a trigger ON a put ("when this is put face-up into your arsenal", Crow's Nest's
-     "whenever an arrow is put ...") reacts to a move some other clause makes */
-  if(/\bwhen(?:ever)? (?:this|it|an? [a-z]+) (?:is|are) put\b/.test(c)) return null;
-  if(/\bfrom (?:your|their) hand\b/.test(c)) return "hand";
-  if(/\btop card of (?:your|their) deck\b|\bfrom (?:your|their) deck\b/.test(c)) return "deck";
-  if(/\byou control\b|\bin the arena\b|\bpermanent\b|\b(?:aura|item|ally|equipment|weapon|token)\b/.test(c)) return "arena";
-  return "unknown";
-}
 /* THE FACE A CARD HAS OFF THE ARENA (v6.47). CR 9.1.3b: a flip-card's "front-face is active
    until a rule or effect would make its back-face active. If the card would then become a
    new card, its front-face is active again" — and a card leaving the arena becomes a new
@@ -11772,7 +11681,7 @@ return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeap
   PER_COUNT, DEF_PER, perCountKey, chainHits, pickSubject, attackQual, markRed, costCtx, qualMatches, abWindow, defCap, defCounts, defCapWhy, defCapRxWhy, isBlockCard,
         nextTurnTax, nextTurnDebuff, nextTurnHas, nextTurnBars, qualLabel, qualColour, CLASS_TALENT_WORDS, attackTail, isSplit, splitHalves, splitFx, splitCostsAP, isNonAtkActionCard, isActionCard, costOffFor, heaveOf,
         classifyClause, fxParse, fxReset, playableFromZone, playZoneWhy, addCostWhy, isArrowCard, boostPays, playsAsInstant, asInstantCond, asInstantMet, arcAmount, parseHeroPower, parseHandAbility, runeRed, boardRed, effCost, isActivation, isActionPaid, costTaxes, handAbilityTax,
-        DECL_OPS, dracLinks, dracNow, dracLinksNow, weaponCost, payTrigger, OFFER_TRIGGERS, allyAttack, auraWeaponGrant, wardValue, wardBearers, wardDefault, wardAsk, wardTotal, auraAttackOf, abilityGa, attackLineGa, perTurnCleared, tapsToActivate, instantAbilityReady, hasKw, isAR, isDR, isRx, isInstantT, costsAP, routeCostsAP, rxAllowed, drxBarred, drxBarWhy, noEquipDefendWhy, rxPump,
+        DECL_OPS, dracLinks, dracNow, dracLinksNow, weaponCost, payTrigger, OFFER_TRIGGERS, allyAttack, auraWeaponGrant, wardValue, wardBearers, wardDefault, wardAsk, auraAttackOf, abilityGa, attackLineGa, perTurnCleared, tapsToActivate, hasKw, isAR, isDR, isRx, isInstantT, costsAP, routeCostsAP, drxBarred, drxBarWhy, noEquipDefendWhy, rxPump,
         idleCounterWipes, rustedThrough, bloodDebt, usurps, usurpTarget, usurpTargets, usurpOffer, isRunechantCard,
         isAtkActionCard, phantasmPops, zonePow, pow6, kwGated, hasKwNow, printedKw, arsGrantMet,
         crankCost, fusionOffer, handVeiled, chargeOffer,
@@ -11780,6 +11689,6 @@ return {norm, noopFeedText, noopIsQuiet, isAttack, arcAnyTarget, isArrow, isWeap
         isFrailty, frailtyCount,
         arcaneBarrier, spellvoid, spellvoidX, linksControlled, arcaneSoaks,
         ARS_PUT, ARS_STAMP, arsCap, arsCount, arsFree, arsEmpty,
-        chiValue, chiSum, chiFloating, pitchExcessWhy, chiCeiling, payCeiling, PITCH_CEIL, leanScope, leanPh, handFree, isDeclaredDefender, rxDefenders, PLAY_ROUTES, isCardPlay, isNonAtkActionPlay, abChiCost, abSoulCost, soulPutNote, soulPutThisTurn, abSelfBanish, abDestroyBoard, abDiscardCost, abFlipUp, abPickSpec, abTargetSpec, swingSpentWhy, abPickBound, handPitch, abSourceUid, abCtrGateFails, ctrLabel, deckTopTo, isCloaked, abilitiesLive, boardEntryNamed, boardCostTargets, boardCostOffer, isEphemeral, isToken, ceasesToExist, offArenaFace, PLAY_GRANT_STAMPS, spendPlayGrant, ARENA_ZONES, arsenalPutSource, isHandWipe, gyFirstGaKw, gyFirstGaSource,
+        chiValue, chiSum, chiFloating, pitchExcessWhy, chiCeiling, payCeiling, PITCH_CEIL, leanScope, leanPh, handFree, isDeclaredDefender, rxDefenders, PLAY_ROUTES, isCardPlay, isNonAtkActionPlay, abChiCost, abSoulCost, soulPutNote, soulPutThisTurn, abSelfBanish, abDestroyBoard, abDiscardCost, abFlipUp, abPickSpec, abTargetSpec, swingSpentWhy, abPickBound, handPitch, abSourceUid, abCtrGateFails, ctrLabel, deckTopTo, isCloaked, abilitiesLive, boardEntryNamed, boardCostTargets, boardCostOffer, isEphemeral, isToken, ceasesToExist, offArenaFace, PLAY_GRANT_STAMPS, spendPlayGrant, ARENA_ZONES, isHandWipe, gyFirstGaKw, gyFirstGaSource,
         CARD_OVERRIDES};
 });

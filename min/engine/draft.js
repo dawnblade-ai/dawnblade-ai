@@ -42,7 +42,7 @@ if(typeof module==="object"&&module.exports)module.exports=factory(require("./sh
 else root.DawnDraft=factory(root.DawnSHA,root.DawnRNG);
 })(typeof self!=="undefined"?self:this,function(SHA,RNG){
 
-const MIN_POOL=9,BANS=4,HOLD=3;
+const MIN_POOL=9,HOLD=3;
 
 const WORDS=[["call","w"],["call","o"],["ban",0],["ban",1],["ban",0],["ban",1],["pick",0],["pick",1],["pick",0],["pick",1],["pick",0],["pick",1]];
 const DRAFT=["draft-first","draft-second"],PLAY=["play-first","play-second"],CALLS=DRAFT.concat(PLAY);
@@ -164,5 +164,5 @@ const more=left.filter(h=>foe.indexOf(h)<0).map(h=>[h,good(h)]).sort((a,b)=>b[1]
 return near(can.map(h=>{const m=mine.concat(h);return[h,mix(m.map(a=>all.map(b=>W(a,b)))).v+good(h) / 5];}),rng);
 }
 
-return{MIN_POOL,BANS,HOLD,WORDS,CALLS,newDraft,stepOf,waitingOn,legal,reduce,word,chooseFor,canOpen,defaultFor,holds,banned,mirrors,drafter,starter,result,mix,draftAct};
+return{MIN_POOL,HOLD,WORDS,CALLS,newDraft,stepOf,waitingOn,legal,reduce,word,chooseFor,canOpen,defaultFor,holds,banned,mirrors,drafter,starter,result,mix,draftAct};
 });

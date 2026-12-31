@@ -28,6 +28,7 @@ const B = require("../engine/build.js");
 const C = require("../engine/cards.js");
 const G = require("../engine/game.js");
 const J = require("../engine/judge.js");
+const {loopback} = require("./helpers/wires.js");
 const N = require("../engine/net.js");
 const SP = require("../engine/sparring.js");
 const IV = require("../engine/invariants.js");
@@ -182,7 +183,7 @@ function playOut(o){
   o = o || {};
   const {peers} = negotiate(o);
   const {g} = gameFrom(L.matchSpec(peers[0], peers.seedH));
-  const lb = N.loopback();
+  const lb = loopback();
   const ev = [];
   /* REFEREE MODE (HIDDEN HANDS H2): the host holds the game, the guest a view */
   const mk = (seat, host, state, end) => N.createSession({

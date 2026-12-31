@@ -210,8 +210,8 @@ function speedAllowed(g, i){
   /* A CLOSED WINDOW OPENS NOTHING. Once everyone has passed on an empty
      stack the step is over and the caller must advance it; `pass` leaves
      priority resting with the last passer so it does not bounce forever,
-     and without this that player would still read as able to act. Keeps
-     `canAct` from contradicting `windowClosed`. */
+     and without this that player would still read as able to act. So a closed
+     window and an open play cannot both be true. */
   if(windowClosed(g)) return [];
   if(g.step === "reaction"){
     /* The reaction SPLIT follows the attacker — that is which kind of card
@@ -250,9 +250,8 @@ function speedAllowed(g, i){
     return (g.stack || []).length ? ["instant"] : ["action","instant"];
   return ["instant"];
 }
-const canAct = (g,i) => speedAllowed(g,i).length > 0;
 /* Defenders are declared free and simultaneously — no priority involved,
-   so this is a separate question from `canAct`. */
+   so this is a separate question from `speedAllowed`. */
 const canDeclareDefenders = (g,i) =>
   !g.over && g.step === "defend" && i === defendingPlayer(g);
 
@@ -280,7 +279,7 @@ function declareAttack(g, attacker){
    priority in this step. Declaring is not playing (CR 7.3.2) — it is a
    game-state action performed at the start of the step, free and
    simultaneous — so it is not a priority action at all. That is exactly
-   why `canDeclareDefenders` is a separate question from `canAct`.
+   why `canDeclareDefenders` is a separate question from `speedAllowed`.
 
    This module used to hand priority to the defender here, which reads
    naturally ("we're waiting on them to block") but is not the rule. */
@@ -412,7 +411,7 @@ return {
   PHASES, STEPS, CLOSED_PHASES, CLOSED_STEPS, other,
   seat, holder, hasPriority, allPassed, give, reset, pass,
   stackEmpty, queueEmpty, windowClosed, passOutcome, actionPhaseEnds,
-  speedAllowed, canAct, canDeclareDefenders,
+  speedAllowed, canDeclareDefenders,
   attackingPlayer, defendingPlayer,
   declareAttack, toDefend, toReaction, toDamage, toResolution,
   toClose, breakChain, advance, toPhase, endTurn

@@ -26,6 +26,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const L = require("../engine/lobby.js");
+const {loopback} = require("./helpers/wires.js");
 const N = require("../engine/net.js");
 const A = require("../engine/actions.js");
 
@@ -56,7 +57,7 @@ test("the lobby FAULTS on a release skew when the card data is identical", () =>
 
 test("net.js refuses the same pair at its own handshake", () => {
   const drive = (hostBuild, guestBuild) => {
-    const link = N.loopback();
+    const link = loopback();
     const mk = (end, seat, host, build) => {
       const s = N.createSession({seat, host, reduce: A.reduce, legal: A.legal, build,
         state: host ? A.newMatch({seed: "b"}) : null, send: m => end.send(m)});

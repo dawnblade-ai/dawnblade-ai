@@ -106,18 +106,18 @@ test("an attack reaction is a reaction: it is played in the reaction step and re
 test("equipment and weapons are arena-cards, equipped from the card-pool at the start; an equipment permanent may defend (CR 8.1.4, 8.1.4a, 8.1.4b, 8.1.9, 8.1.9a)", {skip}, () => {
   const g = match({seed: "cr8a-gear"});
   for(const s of g.sides){
-    assert.ok(s.gear.some(x => TY.isEquipment(x)), "no equipment equipped at the start");
+    assert.ok(s.gear.some(x => TY.hasType(x, "Equipment")), "no equipment equipped at the start");
     assert.ok(s.gear.some(x => TY.isWeaponType(x)), "no weapon equipped at the start");
-    assert.ok(!s.deck.concat(s.hand).some(x => TY.isEquipment(x) || TY.isWeaponType(x)), "an arena-card was dealt into the deck or hand");
+    assert.ok(!s.deck.concat(s.hand).some(x => TY.hasType(x, "Equipment") || TY.isWeaponType(x)), "an arena-card was dealt into the deck or hand");
   }
-  assert.equal(TY.noPlayReason(g.sides[0].gear.find(x => TY.isEquipment(x))), "equipment is worn, not played");
+  assert.equal(TY.noPlayReason(g.sides[0].gear.find(x => TY.hasType(x, "Equipment"))), "equipment is worn, not played");
   /* a hero-target attack: the equipment piece may be declared */
   const {g: g0, atk, seat, def} = withAlly("cr8a-defend");
   let n = H.answerAll(H.drain(J.reduce(g0, {t: "play", uid: atk.uid, from: "hand", target: "hero"}, seat).state));
   n = J.reduce(n, {t: "pass"}, n.priority).state;
   n = J.reduce(n, {t: "pass"}, n.priority).state;
   assert.equal(n.step, "defend");
-  const gr = n.sides[def].gear.find(x => TY.isEquipment(x) && G.gearDef(x) > 0);
+  const gr = n.sides[def].gear.find(x => TY.hasType(x, "Equipment") && G.gearDef(x) > 0);
   assert.ok(gr, "fixture: no defending equipment");
   assert.equal(J.legal(n, {t: "defend", uid: gr.uid}, def), null, "an equipment permanent could not be declared as a defender");
 });
@@ -188,7 +188,7 @@ test("an aura and an item enter the arena as permanents; a defending one is not 
   const item = pc(pool.find(c => (c.types || []).includes("Item") && !(c.types || []).includes("Token")).name);
   for(const [c, k] of [[aura, "aura"], [item, "item"]]){
     assert.equal(TY.destination(c), "arena", c.name + " resolved somewhere other than the arena");
-    assert.equal(TY.permanentKind(c), k);
+    assert.equal(PR.fxParse(c).perm, k);
   }
   assert.equal(PR.ceasesToExist(aura, "grave"), false, "a defending aura card would vanish instead of going to the graveyard");
 });

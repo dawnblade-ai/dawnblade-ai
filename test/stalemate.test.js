@@ -24,8 +24,7 @@
    point of damage; the position that is left is the dead one).
 
    ASSERTED ON STATE (over, turn, still), never on prose, except where the line
-   IS the observable: the draw's own feed line, which the result screen reads
-   through `drawText`.
+   IS the observable: the draw's own feed line.
    ============================================================ */
 const test = require("node:test");
 const assert = require("node:assert");
@@ -161,15 +160,8 @@ test("each thing a seat can change is movement, and an untap is not", () => {
 
 test("the draw is said plainly, in words with no identifiers, and every reader handles it", () => {
   const end = drive(deadStart(), null, 800);
-  const t = J.drawText(end.over, end.sides);
-  assert.ok(t, "a draw has a text");
-  assert.equal(t.status, "Draw — nothing can change any more, so neither hero can win.");
-  /* the line IS the observable here: the feed carries exactly the status line */
-  assert.ok(end.feed.includes(t.status), "the feed says it");
-  for(const w of [t.status, t.title, t.names, t.note])
-    assert.ok(!/[_{}<>]|\bwinner\b|\bstalemate\b|\bstill\b|\bnull\b|\bv\d/.test(w), "no identifier in player text: " + w);
-  assert.equal(J.drawText({winner: 0, how: "life"}, end.sides), null, "a win has no draw text");
-  assert.equal(J.drawText(null, end.sides), null);
+  /* the line IS the observable here */
+  assert.ok(end.feed.includes("Draw — nothing can change any more, so neither hero can win."), "the feed says it");
   /* the readers: the ladder counts it as a draw, the wire carries it, the report keeps it */
   assert.equal(S.ladderLine(10, 0, ["a-b-1"], 150), "GAMES 10 · stalls 0 · draws 1 (a-b-1) · avg turns 15.0");
   const W = require("../engine/wire.js");

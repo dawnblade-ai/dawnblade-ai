@@ -22,7 +22,7 @@ async function pair(bus, secret, tune){
 }
 
 test("a key is 128 bits of hex, and the channel's name gives away neither it nor the table", () => {
-  const k = P.newKey(); assert.ok(P.canSeal()); assert.ok(P.isKey(k)); assert.ok(!P.isKey("K7QM") && !P.isKey(null) && !P.isKey(k + "0")); assert.notEqual(k, P.newKey());
+  const k = P.newKey(); assert.ok(P.canSeal()); assert.match(k, /^[0-9a-f]{32}$/); assert.notEqual(k, P.newKey());
   assert.match(P.topicOf(k), /^friend:[0-9a-f]{64}$/); assert.ok(!P.topicOf(k).includes(k));
   assert.equal(P.lib({secret: null, channel: () => {}}), null, "no secret, no pipe"); assert.equal(P.lib({secret: k}), null, "nor without a channel");
 });

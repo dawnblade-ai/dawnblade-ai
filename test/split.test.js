@@ -415,7 +415,7 @@ test("with NO action point, the card is still offered for its instant half", {sk
     "…while the undeclared card is affordable, because one half is free");
 
   /* THE CALL SITE IS PINNED BY READING IT, and the reason is worth
-     writing down: `typeCostsAP` and `splitCostsAP` give the SAME answer
+     writing down: reading the bare type and `splitCostsAP` give the SAME answer
      in every state reachable today, because `speedAllowed` opens the
      instant window alongside the action one in the action phase, and the
      `some` finds the free one either way. That coincidence is not a rule

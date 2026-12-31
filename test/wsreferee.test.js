@@ -1,5 +1,5 @@
 /* test/wsreferee.test.js — HIDDEN HANDS H3, INCREMENT 2: THE REFEREE BEHIND
-   net.wsAdapter, PROVEN IN A SERVER-LIKE RUNTIME (HIDDEN-HANDS.md §3(c), §6).
+   A SOCKET, PROVEN IN A SERVER-LIKE RUNTIME (HIDDEN-HANDS.md §3(c), §6).
 
    The judge's table (hub.js) does not care what carries its frames. Here:
      1. a judged game where BOTH phones reach the judge over WebSocket pairs
@@ -20,6 +20,7 @@
    different seed is a different game (the equality can fail).
    Deno runs this file and the other referee drills unchanged:
    tools/serverrun.js. */
+const {wsAdapter} = require("./helpers/wires.js");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const T = require("./helpers/judgetable.js");
@@ -64,7 +65,7 @@ test("OVER WEBSOCKETS — both phones reach the judge through wsAdapter (strings
 test("IN A SERVER-LIKE ISOLATE — no window, document, require, process or Buffer; the page's own scripts; the judge holds the deck there", () => {
   for(const k of ["window", "document", "require", "module", "process", "Buffer", "global"])
     assert.equal(ISO.iso.runtime[k], "undefined", k + " is absent in the isolate");
-  assert.ok(ISO.iso.scripts.includes("engine/hub.js") && ISO.iso.scripts.includes("engine/referee.js") && ISO.iso.scripts.includes("data/pool.js"));
+  assert.ok(ISO.iso.scripts.includes("engine/referee.js") && ISO.iso.scripts.includes("data/pool.js"));
   clean(SERVER, "isolate");
 });
 
@@ -118,8 +119,8 @@ test("THE ADAPTER — handle() buffers until listened to and first() peeks witho
   const a = mk(), b = mk(); a.other = b; b.other = a;
   const drain = () => { while(q.length) q.shift()(); };
   const hub = Hub.createHub({code: "WS01", build: T.BUILD, deal: T.dealSpec, reduce: J.reduce, legal: J.legal, rand: T.seeded("ad")});
-  const h = N.wsAdapter(a).handle();
-  N.wsAdapter(b).accept(hub);
+  const h = wsAdapter(a).handle();
+  wsAdapter(b).accept(hub);
   drain();
   let first = null;
   h.first().then(f => { first = f; });
@@ -135,6 +136,6 @@ test("THE ADAPTER — handle() buffers until listened to and first() peeks witho
     assert.equal(h.status(), "closed");
     /* SABOTAGE: a socket that is not open sends nothing */
     const c = mk(), d = mk(); c.other = d; d.other = c; c.readyState = 0;
-    N.wsAdapter(c).send({x: 1}); assert.equal(q.length, 0);
+    wsAdapter(c).send({x: 1}); assert.equal(q.length, 0);
   });
 });

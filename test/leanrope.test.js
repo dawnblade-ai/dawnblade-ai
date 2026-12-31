@@ -4,6 +4,7 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("fs"), path = require("path");
 const P = require("./helpers/leanplay.js"), {table, same, SP, J} = require("./helpers/leanreturn.js");
+const {loopback} = require("./helpers/wires.js");
 const K = require("../engine/clock.js"), L = require("../engine/lobby.js"), N = require("../engine/net.js"), V = require("../engine/view.js"), W = require("../engine/wire.js");
 const T = K.T, MATCH = L.RANKED_RULES;
 const KEYS = require("../tools/selfplay.js").W.HEROES.map(h => h.k);
@@ -18,7 +19,7 @@ const opened = () => { const {s, deckSeeds} = P.negotiate(["kayo", "dash"], {rul
 
 /* two phones that both ignore the clock play a game; at each decision `bend(seat, truth, clock)` may say what the mover sends instead: {a, s, d} */
 function lax(keys, bend, max){
-  const {s: lob, deckSeeds} = P.negotiate(keys, {rules: MATCH}), c = wall(), lb = N.loopback(), ends = [lb.a, lb.b]; let truth = P.truthOf(lob, deckSeeds), n = 0, bent = 0;
+  const {s: lob, deckSeeds} = P.negotiate(keys, {rules: MATCH}), c = wall(), lb = loopback(), ends = [lb.a, lb.b]; let truth = P.truthOf(lob, deckSeeds), n = 0, bent = 0;
   const ss = [0, 1].map(seat => LAX.createSession({seat, host: seat === 0, lean: true, state: V.leanCopy(P.deal(L.matchSpec(lob, {seat, deckSeed: deckSeeds[seat]})), seat), reduce: J.reduce, legal: J.legal, seal: J.seal,
     clock: L.clockOf(lob.rules), wall: c.now, stamp: J.ownReveals, common: V.common, pack: P.slim, unpack: P.fat, send: m => ends[seat].send(m)}));
   ends[0].session = ss[0]; ends[1].session = ss[1]; ss[1].join();

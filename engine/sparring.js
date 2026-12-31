@@ -1825,7 +1825,7 @@ function actRule(g, seat, o){
 
      THE HEURISTIC IS PRINTED NUMBERS AND CR FACTS ONLY, as everything
      here is. `legal` decides whether a card may be played in this window
-     at all — `rxAllowed`, the printed target restriction, the cost — so
+     at all — its type, the printed target restriction, the cost — so
      this proposes and the judge disposes.
 
      ONE PER CHAIN LINK. Without a cap the seat empties its hand into a

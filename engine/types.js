@@ -19,8 +19,8 @@
    `isAttack`, `isAR`, `isDR`, `isInstantT`, `slotOf`, `isWeapon` — each
    reading the same printed string a slightly different way. That is
    survivable while the questions are few and it is exactly how a card
-   ends up legal in one place and illegal in another. `rxAllowed` exists
-   because FIVE hand-rolled copies of "may this be played here" had
+   ends up legal in one place and illegal in another. By v2.40 FIVE
+   hand-rolled copies of "may this be played here" had
    drifted apart, and the drift showed up as a card that looked playable
    and did nothing when tapped.
 
@@ -278,7 +278,6 @@ const isAction   = c => hasType(c, "Action");
 const isInstant  = c => hasType(c, "Instant");
 const isAR       = c => hasType(c, "Attack Reaction");
 const isDR       = c => hasType(c, "Defense Reaction");
-const isEquipment= c => hasType(c, "Equipment");
 const isWeaponType = c => hasType(c, "Weapon");
 const isBlock    = c => hasType(c, "Block");
 const isAttack   = c => hasSubtype(c, "Attack");
@@ -329,8 +328,7 @@ const isPlayable = c => {
      Deciding this from the window table instead of lengthening NO_PLAY is
      what stops the two from disagreeing — a type added to one list and
      forgotten in the other is precisely the drift this module exists to
-     end, and it is how `rxAllowed`'s five hand-rolled copies got out of
-     step with each other. */
+     end. */
   return playWindows(t).length > 0;
 };
 
@@ -363,18 +361,6 @@ function playWindows(c){
   return w;
 }
 
-/* CR 8.1.1 / 8.1.6 — an ACTION card costs an action point to play; an
-   instant and a reaction do not. A dual-typed card costs one only when
-   it is being played AS an action, which is why the window is an
-   argument rather than a property of the card. */
-function typeCostsAP(c, window){
-  const t = T(c);
-  if(window && window !== "action") return false;
-  if(t.types.includes("Action")) return true;
-  /* an equipment ability carrying "Instant - …" is marked by the builder */
-  return false;
-}
-
 /* WHERE IT GOES WHEN IT RESOLVES.
 
      an ATTACK goes onto the combat chain and is filed at the close step
@@ -405,20 +391,9 @@ function destination(c){
   return "grave";
 }
 
-/* The board entry kind, for a permanent. game.js's ally helpers key off
-   `kind === "ally"`, so the names have to agree. */
-function permanentKind(c){
-  const t = T(c);
-  if(isAllyCard(t)) return "ally";
-  if(isAura(t)) return "aura";
-  if(isItem(t)) return "item";
-  if(hasSubtype(t, "Figment")) return "figment";
-  return "permanent";
-}
-
 return {CARD_TYPES, SUBTYPES, PERMANENT_SUBTYPES, SLOT_WORDS, NO_PLAY,
         cardType, frontFace, hasType, hasSubtype,
-        isAction, isInstant, isAR, isDR, isEquipment, isWeaponType, isBlock,
+        isAction, isInstant, isAR, isDR, isWeaponType, isBlock,
         isAttack, isPermanent, isAllyCard, isAura, isItem,
-        isPlayable, noPlayReason, playWindows, typeCostsAP, destination, permanentKind};
+        isPlayable, noPlayReason, playWindows, destination};
 });

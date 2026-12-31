@@ -114,9 +114,7 @@ return{hero,foe,seed,first,pace,search:q.search!=="0",askPitch:q.pitch!=="0"};
 
 
 function openDb(env){
-const pool=env.DAWN_POOL;
-if(!Array.isArray(pool))throw new Error("the card pool did not load");
-const db=env.DawnCards.buildMaps(pool.filter(c=>c&&c.name).map(env.DawnCards.mapDbCard));
+const db=env.DawnCards.poolDb(env.DAWN_POOL);
 env.DawnJudge.setDb(db);
 return db;
 }

@@ -313,7 +313,7 @@ test("exactly ONE pool piece prints both an attack and an ability", {skip}, () =
      the other 32. */
   let both = [], abOnly = 0;
   for(const c of pool){
-    if(!(T.isEquipment(c) || T.isWeaponType(c))) continue;
+    if(!(T.hasType(c, "Equipment") || T.isWeaponType(c))) continue;
     const gr = {...c, uid: 1}; P.fxReset(); B.equipPiece(gr);
     if(!gr.pow) continue;
     if(P.isWeapon(gr)) both.push(c.name); else abOnly++;

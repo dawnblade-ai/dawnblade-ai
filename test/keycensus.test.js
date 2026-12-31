@@ -304,7 +304,7 @@ test("driven: a card legal in a window is charged for THAT window", {skip}, () =
 
    IT IS A LEAD LIST, NOT A FINDING LIST (v3.17). Most asymmetries are
    legitimate: the trainer renders a UI and judge is a reducer, so
-   `norm`, `clean` and `instantAbilityReady` belong to one and
+   `norm` and `clean` belong to one and
    `defCounts` and `splitCostsAP` to the other. What the drill pins is
    the SETS, so a reader crossing the line is a deliberate edit.
    ------------------------------------------------------------------ */

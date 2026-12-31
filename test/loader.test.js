@@ -244,10 +244,10 @@ test("only Equipment and Weapons resolve to pitch 0, and every one of them does"
   for(const card of pool()) (card.pitch > 0 ? nonzero : zero).push(card);
 
   for(const c of zero)
-    assert.ok(TY.isEquipment(c) || TY.isWeaponType(c),
+    assert.ok(TY.hasType(c, "Equipment") || TY.isWeaponType(c),
       c.name + " resolved to pitch 0 and is not equipment — it can no longer pay for anything");
   for(const c of nonzero)
-    assert.ok(!TY.isEquipment(c) && !TY.isWeaponType(c),
+    assert.ok(!TY.hasType(c, "Equipment") && !TY.isWeaponType(c),
       c.name + " is equipment and carries a pitch value");
   /* 73 -> 78 AT v6.46: his five new pieces (Seven Sin Nebula, Corrupted Crown, Runehold Release,
      Olde Leather Boots, Galaxxi Black).

@@ -416,7 +416,6 @@ fault:()=>faultWhy,
 channel:()=>srv?{...(ch||{}),code:srv.code,rank:srv.rank,lean:srv.lean}:ch,
 
 link:()=>{try{if(server&&ch&&ch.status)return ch.status();}catch(e){}return linkSt;},
-linkWhy:()=>{try{return ch&&ch.closedWhy?ch.closedWhy():null;}catch(e){return null;}},
 onLink:fn=>{lks.add(fn);return()=>lks.delete(fn);},
 
 forget:()=>{try{if(line)line.forget();if(ch&&ch.forget)ch.forget();}catch(e){}},

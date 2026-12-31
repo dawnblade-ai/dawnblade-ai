@@ -151,7 +151,7 @@ for(const nm of SELF_COST) test("AT THE TABLE: " + nm + " declared as a defender
   assert.equal(J.legal(g, act, 0), nm + " is defending this chain link — discarding it would withdraw the block");
   const out = J.reduce(g, act, 0);
   assert.ok(out.error, "`reduce` agrees with `legal`");
-  assert.equal(E.handAbilityOK({...g, actor: 0}, c), false, "and the trainer dims the tile off the same reader");
+  assert.equal(!E.handAbilityWhy({...g, actor: 0}, c), false, "and the trainer dims the tile off the same reader");
   /* CONTROL: undeclared, the same card in the same window activates —
      the refusal is about the WALL, not the window or the card. */
   const ok = J.reduce(window([c, spare], []), act, 0);
@@ -181,7 +181,7 @@ test("Rally the Coast Guard's \"discard A card\", gated \"while defending\", sta
   const rally = {...H.card("Rally the Coast Guard", 1), uid: "RC"};
   const spare = {...H.card("Wounding Blow", 1), uid: "SP"};
   assert.equal(J.legal(window([rally, spare], ["RC"]), {t: "activate", uid: "RC", from: "hand"}, 0), null);
-  assert.equal(E.handAbilityOK({...window([rally, spare], ["RC"]), actor: 0}, rally), true);
+  assert.equal(!E.handAbilityWhy({...window([rally, spare], ["RC"]), actor: 0}, rally), true);
 });
 
 test("THE POLICY never proposes pitching a defender — a refusal is always a bug in the policy", () => {

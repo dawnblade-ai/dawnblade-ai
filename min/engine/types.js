@@ -278,7 +278,6 @@ const isAction=c=>hasType(c,"Action");
 const isInstant=c=>hasType(c,"Instant");
 const isAR=c=>hasType(c,"Attack Reaction");
 const isDR=c=>hasType(c,"Defense Reaction");
-const isEquipment=c=>hasType(c,"Equipment");
 const isWeaponType=c=>hasType(c,"Weapon");
 const isBlock=c=>hasType(c,"Block");
 const isAttack=c=>hasSubtype(c,"Attack");
@@ -330,7 +329,6 @@ if(t.types.every(x=>NO_PLAY.indexOf(x)>=0))return false;
 
 
 
-
 return playWindows(t).length>0;
 };
 
@@ -367,18 +365,6 @@ return w;
 
 
 
-function typeCostsAP(c,window){
-const t=T(c);
-if(window&&window!=="action")return false;
-if(t.types.includes("Action"))return true;
-
-return false;
-}
-
-
-
-
-
 
 
 
@@ -405,20 +391,9 @@ if(isPermanent(t))return "arena";
 return "grave";
 }
 
-
-
-function permanentKind(c){
-const t=T(c);
-if(isAllyCard(t))return "ally";
-if(isAura(t))return "aura";
-if(isItem(t))return "item";
-if(hasSubtype(t,"Figment"))return "figment";
-return "permanent";
-}
-
 return{CARD_TYPES,SUBTYPES,PERMANENT_SUBTYPES,SLOT_WORDS,NO_PLAY,
 cardType,frontFace,hasType,hasSubtype,
-isAction,isInstant,isAR,isDR,isEquipment,isWeaponType,isBlock,
+isAction,isInstant,isAR,isDR,isWeaponType,isBlock,
 isAttack,isPermanent,isAllyCard,isAura,isItem,
-isPlayable,noPlayReason,playWindows,typeCostsAP,destination,permanentKind};
+isPlayable,noPlayReason,playWindows,destination};
 });

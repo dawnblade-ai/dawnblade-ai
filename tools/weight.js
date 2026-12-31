@@ -54,6 +54,9 @@ function measure(page) {
   /* a sheet for a wide window (`media="(min-width:…)"`, v9.20): a phone fetches it last and draws without waiting for it. It still counts in the total */
   var wre = /<link rel="stylesheet" href="([^"]+)" media="\(min-width:\d+px\)">/g;
   while ((dm = wre.exec(html))) late[dm[1]] = 1;
+  /* a sheet that waits for the engine's screens (`data-late`, v9.80) */
+  var lre2 = /<link rel="stylesheet" href="([^"]+)" media="print" data-late /g;
+  while ((dm = lre2.exec(html))) late[dm[1]] = 1;
   var early = files.filter(function (x) { return /\.(js|css)$/.test(x.file) && !late[x.file]; }), esum = function (k) { return early.reduce(function (a, x) { return a + x[k]; }, 0); };
   var title = { files: early, raw: esum("raw") + Buffer.byteLength(html), gz: esum("gz") + zlib.gzipSync(html).length };
   return { page: page, title: title, files: files, count: files.length, raw: sum("raw"), gz: sum("gz"), later: { files: later, raw: lsum("raw"), gz: lsum("gz") } };

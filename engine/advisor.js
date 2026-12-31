@@ -116,8 +116,8 @@ function advView(g, seat){
   /* CR 7.3.2 — declaring defenders is free and simultaneous, which is why
      it is a different question from holding priority (CR 7.3.3 gives that
      to the TURN player in the very same step). Ask priority.js rather than
-     restating it: five hand-rolled copies of "may this be played here" is
-     how `rxAllowed` came to exist. */
+     restating it: five hand-rolled copies of "may this be played here"
+     once disagreed (v2.40). */
   if(PRI.canDeclareDefenders(g, me))
     return {window:"block", incoming: g.pend ? (g.pend.total || 0) : 0};
   /* Your own attack is on the chain and the reaction window is open. The

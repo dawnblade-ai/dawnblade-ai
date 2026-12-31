@@ -7,6 +7,7 @@
    and a forged commit parts the guest for good. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const {loopback} = require("./helpers/wires.js");
 const N = require("../engine/net.js");
 const V = require("../engine/view.js");
 const Wr = require("../engine/wire.js");
@@ -24,7 +25,7 @@ function table(k0, k1, seed, first, hostSeat, o){
   const P = [seed + ":p0", seed + ":p1"];
   const truth = {...S.match(k0, k1, seed, first, null, P), lean: true};
   const copy = s => LC.lean({...S.match(k0, k1, seed, first, null, P.map((x, i) => i === s ? x : "stranger" + i)), lean: true}, s);
-  const lb = N.loopback(), ev = [[], []];
+  const lb = loopback(), ev = [[], []];
   const mk = (s, end, stamp) => N.createSession({seat: s, host: s === hostSeat, lean: true, state: copy(s),
     reduce: J.reduce, legal: J.legal, seal: J.seal, stamp: stamp || J.ownReveals, common: V.common, pack: slim, unpack: fat,
     send: m => end.send(m), onEvent: e => ev[s].push(e)});

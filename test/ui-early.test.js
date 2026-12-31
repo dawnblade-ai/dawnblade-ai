@@ -70,8 +70,36 @@ test("a screen the engine draws waits for it, in the loading line's words", () =
   assert.ok(/Shuffling up the decks…/.test(html) && /Shuffling up the decks…/.test(fs.readFileSync(path.join(ROOT, "ui/app.js"), "utf8")));
 });
 test("no stylesheet stands before the loading line, and the fonts hold nothing back", () => {
-  const line = html.indexOf('class="boot-wait"'), sheets = [...html.matchAll(/<link rel="stylesheet" href="min\/ui\/[a-z]+\.css">/g)];
+  const line = html.indexOf('class="boot-wait"'), sheets = [...html.matchAll(/<link rel="stylesheet" href="min\/ui\/[a-z]+\.css"[^>]*>/g)];
   assert.ok(sheets.length >= 14);
   sheets.forEach(m => assert.ok(m.index > line && m.index < html.indexOf("<script src="), m[0]));
   assert.match(html, /<link href="https:\/\/fonts\.googleapis\.com[^>]*media="print" onload="this\.media='all'">/);
+});
+
+/* THE LATE SHEETS (v9.80): eight sheets dress only what the engine draws, so they hold nothing back. Two promises: no file that runs before the
+   engine can draw an element one of them dresses (or it would stand there undressed), and no engine screen opens before the last is here. */
+const LATE = [...html.matchAll(/<link rel="stylesheet" href="min\/(ui\/[a-z]+\.css)" media="print" data-late onload="this\.media='all'" onerror="this\.media='all'">/g)].map(m => m[1]);
+/* the selectors of a sheet that an eager file's own words could make (every class in one stands in that file), and those that name no class */
+function reached(sheet, files){
+  const css = fs.readFileSync(path.join(ROOT, "min", sheet), "utf8").replace(/url\([^)]*\)/g, "").replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
+  const sels = [...css.matchAll(/(?:^|[{};])\s*([^{}@;]+)\{/g)].flatMap(m => m[1].split(/,(?![^(]*\))/)).map(s => s.trim()).filter(Boolean), out = new Set();
+  for(const f of files){ const words = new Set(fs.readFileSync(path.join(ROOT, "min", f), "utf8").match(/[\w-]+/g));
+    sels.forEach(s => { const c = [...s.replace(/:(?:not|is|where)\([^)]*\)/g, "").matchAll(/\.([\w-]+)/g)].map(m => m[1]).filter(x => x !== "stage" && x !== "fl"); if(c.every(x => words.has(x))) out.add(s); }); }
+  return {n: sels.length, out: [...out]};
+}
+test("a late sheet dresses nothing that is drawn before the engine is here", () => {
+  assert.ok(LATE.length >= 8, "the late sheets were found: " + LATE.join(" "));
+  for(const s of LATE){ const r = reached(s, eager.filter(f => f.startsWith("ui/"))); assert.ok(r.n > 20, s + ": " + r.n + " selectors read"); assert.deepEqual(r.out, [], s + " dresses something the title, the hero select or WHO can draw: load it without `data-late`"); }
+  /* and it can tell: the hero select stands on two of the sheets that do hold the title back */
+  for(const s of ["ui/table.css", "ui/circuit.css"]){ assert.ok(!LATE.includes(s)); assert.ok(reached(s, ["ui/select.js"]).out.length > 0, s); }
+});
+test("no engine screen opens before the last late sheet is here, and one that never comes holds nothing back for good", () => {
+  const src = fs.readFileSync(path.join(ROOT, "ui/app.js"), "utf8"), ears = [], links = [1, 2].map(() => ({l: {}, addEventListener(n, f){ this.l[n] = f; }}));
+  const from = src.indexOf("let arrived ="), code = src.slice(from, src.indexOf("/* the ends of the load chain", from)); assert.ok(from > 0 && code.includes("data-late"));
+  const boot = still => vm.runInNewContext("(function(root){ " + code + " return {here: () => arrived, ask: f => arrived ? f() : onArrive.push(f)}; })")(
+    {document: {readyState: "loading", addEventListener: (n, f) => { assert.equal(n, "DOMContentLoaded"); ears.push(f); }, querySelectorAll: q => { assert.equal(q, 'link[data-late][media="print"]'); return still; }}});
+  let asked = 0; const a = boot(links); a.ask(() => asked++);
+  ears.pop()(); assert.equal(a.here(), false, "the scripts are here and two sheets are not");
+  links[0].l.load(); assert.equal(a.here(), false); links[1].l.error(); assert.equal(a.here(), true); assert.equal(asked, 1);
+  const b = boot([]); b.ask(() => asked++); assert.equal(b.here(), false); ears.pop()(); assert.equal(asked, 2, "nothing left to wait for");
 });

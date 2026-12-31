@@ -1,7 +1,7 @@
 /* test/helpers/isolate.js — A SERVER-LIKE RUNTIME FOR THE REFEREE (HIDDEN HANDS H3).
 
    HIDDEN-HANDS.md §6 asks that the referee be proven server-side, behind
-   net.wsAdapter, with the drills unchanged — and that no account or provider
+   a socket (wires.js's `wsAdapter`), with the drills unchanged — and that no account or provider
    be needed to prove it. This builds the runtime a Cloudflare Worker or a
    Durable Object gives a script, inside node's `vm`, and nothing more:
 
@@ -18,7 +18,7 @@
    the UMD files attach to `self` exactly as they do in a browser. Then a
    Durable-Object-shaped `TableObject` (written below, in the isolate's own
    source) builds the card database the way the page does, opens a judged
-   table (hub.js) and takes each WebSocket through `DawnNet.wsAdapter(sock)
+   table (hub.js) and takes each WebSocket through `DrillWires.wsAdapter(sock)
    .accept(hub)`. Everything that crosses into or out of it is a JSON STRING
    on a socket, as on a real wire.
 
@@ -59,7 +59,7 @@ const TABLE_OBJECT = `
       this.hub = DawnHub.createHub({code: o.code || "SRVR", build: o.build, deal, reduce: DawnJudge.reduce, legal: DawnJudge.legal,
         check: DawnInvariants.errors, rand: o.rand || null, resume: o.resume || null, onEvent: o.onEvent || null});
     }
-    webSocket(server){ return DawnNet.wsAdapter(server).accept(this.hub); }
+    webSocket(server){ return DrillWires.wsAdapter(server).accept(this.hub); }
   }
   self.TableObject = TableObject;
   self.__deal = deal;    /* the server drills (server/referee.js) deal with the same database */
@@ -81,6 +81,7 @@ function makeIsolate(o){
   new Function("window", dataScript())(w);
   sb.__DATA = JSON.parse(JSON.stringify({HEROES: w.HEROES, DECKS: w.DECKS}));
   for(const f of pageScripts().filter(f => SERVER_ONLY.indexOf(f) < 0)) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);
+  run(fs.readFileSync(path.join(__dirname, "wires.js"), "utf8"), "wires.js");
   run(TABLE_OBJECT, "table-object.js");
   /* the hosted referee (SERVER S1) is not a page script: a plain script after them */
   for(const f of SERVER_ONLY) run(fs.readFileSync(path.join(ROOT, f), "utf8"), f);

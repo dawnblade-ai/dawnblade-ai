@@ -34,7 +34,7 @@ if(typeof module==="object"&&module.exports)module.exports=factory(require("./sh
 else root.DawnPipe=factory(root.DawnSHA);
 })(typeof self!=="undefined"?self:this,function(SHA){
 
-const PIPE_V=1,KEY_RE= /^[0-9a-f]{32}$/;
+const PIPE_V=1;
 
 
 
@@ -45,7 +45,6 @@ const web=()=>typeof crypto!=="undefined"&&crypto&&crypto.subtle&&crypto.getRand
 
 const canSeal=()=>!!web()&&typeof btoa==="function"&&typeof TextEncoder==="function";
 const newKey=()=>SHA.nonce();
-const isKey=k=>KEY_RE.test(String(k==null?"":k));
 const topicOf=secret=>"friend:"+SHA.sha256("dawnblade-pipe-topic|"+secret);
 const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);};
 const unb64=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u;};
@@ -183,5 +182,5 @@ if(!everJoined){everJoined=true;clearTimeout(joinT);E.fire("open",me.id);}else l
 };
 }
 
-return{PIPE_V,TUNE,canSeal,newKey,isKey,topicOf,sealer,lib};
+return{PIPE_V,TUNE,canSeal,newKey,topicOf,sealer,lib};
 });

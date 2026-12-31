@@ -511,13 +511,5 @@ return violations.map(v=>
 (v.severity==="error"?"✗ ":"! ")+v.code+" — "+v.msg).join("\n");
 }
 
-
-
-function assertClean(game,label){
-const bad=errors(game);
-if(bad.length)throw new Error("invariant violation"+(label?" after "+label:"")+":\n"+describe(bad));
-return game;
-}
-
-return{CR_ZONES,LIST_ZONES,census,check,errors,clean,describe,assertClean};
+return{CR_ZONES,LIST_ZONES,census,check,errors,clean,describe};
 });

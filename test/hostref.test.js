@@ -14,6 +14,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const S = require("../tools/selfplay.js");
 const {J, SP, W} = S;
+const {loopback} = require("./helpers/wires.js");
 const N = require("../engine/net.js");
 const R = require("../engine/referee.js");
 const V = require("../engine/view.js");
@@ -49,7 +50,7 @@ function table(k0, k1, o){
   const seed = SHA.seedOf(sc.seedH, g1.g);
   const g0 = deal(k0, k1, seed, o.first || 0);
   const catalog = catalogOf(g0);
-  const link = N.loopback();
+  const link = loopback();
   const ev = {a: [], b: []};
   const mk = (end, seat, host, extra) => {
     const s = N.createSession({seat, host, referee: true, reduce: J.reduce, legal: J.legal, check: INV.errors, catalog,
@@ -144,7 +145,7 @@ test("SABOTAGE — without the seal no confirm on the log names its picks or its
 
 test("SABOTAGE — the same scan over a lockstep session (both phones hold the game) finds the leak", () => {
   const g0 = deal("kayo", "azalea", "lockstep-sab", 0);
-  const link = N.loopback();
+  const link = loopback();
   const host = N.createSession({seat: 0, host: true, reduce: J.reduce, legal: J.legal, state: g0, send: m => link.a.send(m)});
   const guest = N.createSession({seat: 1, host: false, reduce: J.reduce, legal: J.legal, send: m => link.b.send(m)});
   link.a.session = host; link.b.session = guest;
@@ -210,7 +211,7 @@ test("HOST DROP — the game pauses, the guest cannot act or take over; the host
   /* the same deal again, with the host dropping in the middle */
   const g0 = ref.start(ref.seed);
   const cat = catalogOf(g0);
-  const link = N.loopback(), ev = [];
+  const link = loopback(), ev = [];
   const mkHost = restore => { const s = N.createSession({seat: 0, host: true, referee: true, reduce: J.reduce, legal: J.legal, catalog: cat,
     state: g0, restore, send: m => link.a.send(m)}); link.a.session = s; return s; };
   let host = mkHost(null);
@@ -268,7 +269,7 @@ test("RECONNECT — a guest that lost its phone mid-game rejoins on one (chunked
   const t = table("viserai", "kayo");
   for(let i = 0; i < 150 && step(t); i++) {}
   /* a brand-new guest session on a new channel */
-  const link = N.loopback(), ev = [];
+  const link = loopback(), ev = [];
   const g2 = N.createSession({seat: 1, host: false, referee: true, reduce: J.reduce, legal: J.legal, catalog: t.catalog,
     send: m => link.b.send(m), onEvent: e => ev.push(e)});
   link.b.session = g2;
@@ -325,7 +326,7 @@ test("SABOTAGE — a lying reveal fails: another seedH, a doctored log, a host t
   /* a host that ignored the guest's half and dealt from a seed of its own choosing */
   const cheat = table("fai", "dash");
   const stacked = deal("fai", "dash", "host-chose-this", 0);
-  const link = N.loopback();
+  const link = loopback();
   const h = N.createSession({seat: 0, host: true, referee: true, reduce: J.reduce, legal: J.legal, catalog: cheat.catalog, state: stacked, send: m => link.a.send(m)});
   const g = N.createSession({seat: 1, host: false, referee: true, reduce: J.reduce, legal: J.legal, catalog: cheat.catalog, send: m => link.b.send(m)});
   link.a.session = h; link.b.session = g; g.join();

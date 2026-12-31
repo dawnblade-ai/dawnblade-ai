@@ -194,7 +194,6 @@ function queue(opts){
     fresh: function(now){ while(q.length && CHOICE[q[0]] && (now || []).indexOf(q[0]) < 0) delete shown[q.shift()]; return off ? null : q[0] || null; },
     done: function(){ var k = q.shift(); if(k) seen.push(k); return k || null; },
     off: function(){ off = true; q = []; },
-    isOff: function(){ return off; },
     /* at the game's end: what was seen and dismissed is quiet in a later tutorial */
     commit: function(){ seen.forEach(function(k){ st.set(K_TIP(k), "1"); }); return seen.slice(); },
     shown: function(){ return Object.keys(shown); }

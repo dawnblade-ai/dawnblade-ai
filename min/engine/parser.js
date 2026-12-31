@@ -9688,24 +9688,6 @@ return[...shown.filter(x=>x.uid===first.uid),...shown.filter(x=>x.uid!==first.ui
 
 
 
-function wardTotal(sd){
-if(!sd)return 0;
-
-return(sd.ward||0)+(sd.wardNext||[]).reduce((a,x)=>a+((x&&x.n)||0),0)
-+wardBearers(sd).reduce((a,x)=>a+x.ward,0);
-}
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -9814,27 +9796,6 @@ const line=String(tx||"").split(/\n+/).map(l=>clean(l))
 .find(l=> /^(?:once per turn )?(?:action|instant)\s*[-—]/i.test(l))||"";
 const cost=(line.split(":")[0]||"");
 return /\{t\}/i.test(cost);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function instantAbilityReady(gr,sd){
-if(!gr||!gr.pow||gr.destroyed)return false;
-if(!gr.powCard||!gr.powCard._instant)return false;
-const used=(sd&&sd.weaponUsed)||{};
-return!used["gp"+gr.uid];
 }
 function perTurnCleared(sd){
 const used=(sd&&sd.weaponUsed)||{};
@@ -10929,32 +10890,6 @@ return asInstantMet(fxParse(c).asInstant,o);
 
 
 
-function rxAllowed(c,win){
-if(!c)return false;
-const inst=isInstantT(c)&&fxParse(c).ops.length>0;
-if(win==="attack-reaction")return isAR(c)||inst;
-if(win==="defense-reaction")return isDR(c)||inst;
-return inst;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -11019,10 +10954,6 @@ return bar.from
 :c.name+" is a defence reaction, and "+bar.src+onto
 +" says none can be played to this chain link.";
 }
-
-
-
-
 
 
 
@@ -11161,28 +11092,6 @@ return /\btoken\b/i.test(frontFace(c));
 
 
 const ARENA_ZONES=["board","gear"];
-
-
-
-
-
-
-
-
-
-
-
-function arsenalPutSource(text){
-const c=norm(String(text||""));
-if(!/\b(?:put|puts|return|returns)\b/.test(c)||!/\b(?:into|in|to) (?:your|their|its owner s|target hero s|an?) (?:face (?:up|down) )?arsenal\b/.test(c))return null;
-
-
-if(/\bwhen(?:ever)? (?:this|it|an? [a-z]+) (?:is|are) put\b/.test(c))return null;
-if(/\bfrom (?:your|their) hand\b/.test(c))return "hand";
-if(/\btop card of (?:your|their) deck\b|\bfrom (?:your|their) deck\b/.test(c))return "deck";
-if(/\byou control\b|\bin the arena\b|\bpermanent\b|\b(?:aura|item|ally|equipment|weapon|token)\b/.test(c))return "arena";
-return "unknown";
-}
 
 
 
@@ -11772,7 +11681,7 @@ return{norm,noopFeedText,noopIsQuiet,isAttack,arcAnyTarget,isArrow,isWeapon,num,
 PER_COUNT,DEF_PER,perCountKey,chainHits,pickSubject,attackQual,markRed,costCtx,qualMatches,abWindow,defCap,defCounts,defCapWhy,defCapRxWhy,isBlockCard,
 nextTurnTax,nextTurnDebuff,nextTurnHas,nextTurnBars,qualLabel,qualColour,CLASS_TALENT_WORDS,attackTail,isSplit,splitHalves,splitFx,splitCostsAP,isNonAtkActionCard,isActionCard,costOffFor,heaveOf,
 classifyClause,fxParse,fxReset,playableFromZone,playZoneWhy,addCostWhy,isArrowCard,boostPays,playsAsInstant,asInstantCond,asInstantMet,arcAmount,parseHeroPower,parseHandAbility,runeRed,boardRed,effCost,isActivation,isActionPaid,costTaxes,handAbilityTax,
-DECL_OPS,dracLinks,dracNow,dracLinksNow,weaponCost,payTrigger,OFFER_TRIGGERS,allyAttack,auraWeaponGrant,wardValue,wardBearers,wardDefault,wardAsk,wardTotal,auraAttackOf,abilityGa,attackLineGa,perTurnCleared,tapsToActivate,instantAbilityReady,hasKw,isAR,isDR,isRx,isInstantT,costsAP,routeCostsAP,rxAllowed,drxBarred,drxBarWhy,noEquipDefendWhy,rxPump,
+DECL_OPS,dracLinks,dracNow,dracLinksNow,weaponCost,payTrigger,OFFER_TRIGGERS,allyAttack,auraWeaponGrant,wardValue,wardBearers,wardDefault,wardAsk,auraAttackOf,abilityGa,attackLineGa,perTurnCleared,tapsToActivate,hasKw,isAR,isDR,isRx,isInstantT,costsAP,routeCostsAP,drxBarred,drxBarWhy,noEquipDefendWhy,rxPump,
 idleCounterWipes,rustedThrough,bloodDebt,usurps,usurpTarget,usurpTargets,usurpOffer,isRunechantCard,
 isAtkActionCard,phantasmPops,zonePow,pow6,kwGated,hasKwNow,printedKw,arsGrantMet,
 crankCost,fusionOffer,handVeiled,chargeOffer,
@@ -11780,6 +11689,6 @@ isRunechant,runeCount,isAura,auraCount,isFrostbite,frostCount,
 isFrailty,frailtyCount,
 arcaneBarrier,spellvoid,spellvoidX,linksControlled,arcaneSoaks,
 ARS_PUT,ARS_STAMP,arsCap,arsCount,arsFree,arsEmpty,
-chiValue,chiSum,chiFloating,pitchExcessWhy,chiCeiling,payCeiling,PITCH_CEIL,leanScope,leanPh,handFree,isDeclaredDefender,rxDefenders,PLAY_ROUTES,isCardPlay,isNonAtkActionPlay,abChiCost,abSoulCost,soulPutNote,soulPutThisTurn,abSelfBanish,abDestroyBoard,abDiscardCost,abFlipUp,abPickSpec,abTargetSpec,swingSpentWhy,abPickBound,handPitch,abSourceUid,abCtrGateFails,ctrLabel,deckTopTo,isCloaked,abilitiesLive,boardEntryNamed,boardCostTargets,boardCostOffer,isEphemeral,isToken,ceasesToExist,offArenaFace,PLAY_GRANT_STAMPS,spendPlayGrant,ARENA_ZONES,arsenalPutSource,isHandWipe,gyFirstGaKw,gyFirstGaSource,
+chiValue,chiSum,chiFloating,pitchExcessWhy,chiCeiling,payCeiling,PITCH_CEIL,leanScope,leanPh,handFree,isDeclaredDefender,rxDefenders,PLAY_ROUTES,isCardPlay,isNonAtkActionPlay,abChiCost,abSoulCost,soulPutNote,soulPutThisTurn,abSelfBanish,abDestroyBoard,abDiscardCost,abFlipUp,abPickSpec,abTargetSpec,swingSpentWhy,abPickBound,handPitch,abSourceUid,abCtrGateFails,ctrLabel,deckTopTo,isCloaked,abilitiesLive,boardEntryNamed,boardCostTargets,boardCostOffer,isEphemeral,isToken,ceasesToExist,offArenaFace,PLAY_GRANT_STAMPS,spendPlayGrant,ARENA_ZONES,isHandWipe,gyFirstGaKw,gyFirstGaSource,
 CARD_OVERRIDES};
 });

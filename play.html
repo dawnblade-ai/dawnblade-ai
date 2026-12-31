@@ -58,22 +58,24 @@
 <noscript><p style="margin:0;padding:80px 24px 0;text-align:center;font:500 16px/1.5 system-ui,sans-serif;color:#cfcabd">Dawnblade is a game that runs in your browser, and it needs JavaScript. Turn it on for this page, then open it again.</p><style>.boot-wait{display:none}</style></noscript>
 <div id="app"><p class="boot-wait" style="margin:0;padding:120px 24px 0;text-align:center;font:500 15px/1.4 system-ui,sans-serif;color:#8a9aa3">Shuffling up the decks…</p></div>
 <!-- the sheets stand BELOW the loading line, so it is drawn as soon as this file is here (V7: in the head they held a blank screen for all 14);
-     a sheet still holds back every script and every element after it, so nothing is ever drawn unstyled -->
+     a sheet still holds back every script and every element after it, so nothing is ever drawn unstyled. One marked `data-late` (v9.80) holds
+     nothing back: a browser fetches a sheet for paper last, and it turns to the screen as it arrives, in this same place in the order. Those are the
+     sheets of what the engine draws, and ui/app.js opens no such screen before the last of them is here (test/ui-early.test.js) -->
 <link rel="stylesheet" href="min/ui/tokens.css">
 <link rel="stylesheet" href="min/ui/shell.css">
 <link rel="stylesheet" href="min/ui/table.css">
-<link rel="stylesheet" href="min/ui/mat.css">
+<link rel="stylesheet" href="min/ui/mat.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
 <link rel="stylesheet" href="min/ui/flow.css">
-<link rel="stylesheet" href="min/ui/loadout.css">
-<link rel="stylesheet" href="min/ui/sheets.css">
-<link rel="stylesheet" href="min/ui/hero.css">
-<link rel="stylesheet" href="min/ui/announce.css">
-<link rel="stylesheet" href="min/ui/strike.css">
-<link rel="stylesheet" href="min/ui/change.css">
+<link rel="stylesheet" href="min/ui/loadout.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
+<link rel="stylesheet" href="min/ui/sheets.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
+<link rel="stylesheet" href="min/ui/hero.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
+<link rel="stylesheet" href="min/ui/announce.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
+<link rel="stylesheet" href="min/ui/strike.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
+<link rel="stylesheet" href="min/ui/change.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
 <link rel="stylesheet" href="min/ui/circuit.css">
 <link rel="stylesheet" href="min/ui/select.css">
 <link rel="stylesheet" href="min/ui/feel.css">
-<link rel="stylesheet" href="min/ui/result.css">
+<link rel="stylesheet" href="min/ui/result.css" media="print" data-late onload="this.media='all'" onerror="this.media='all'">
 <link rel="stylesheet" href="min/ui/wide.css" media="(min-width:700px)">
 <!-- a phone held sideways (ui/shell.css "HELD SIDEWAYS"): not a part of the app, so it stands over the loading line too -->
 <p class="upright" role="status"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="4"/><path d="M21 39h6"/></svg>Turn your phone</p>
@@ -87,7 +89,6 @@
 <link rel="dawn-later" data-group="net" href="min/engine/parley.js">
 <link rel="dawn-later" data-group="net" href="min/engine/pipe.js">
 <link rel="dawn-later" data-group="net" href="min/engine/room.js">
-<link rel="dawn-later" data-group="net" href="min/engine/hub.js">
 <link rel="dawn-later" data-group="net" href="min/engine/pub.js">
 <link rel="dawn-later" data-group="net" href="min/ui/settle.js">
 <link rel="dawn-later" data-group="net" href="min/ui/parley.js">
@@ -118,7 +119,7 @@
 <link rel="dawn-later" data-group="rope" href="min/ui/rope.css">
 <link rel="dawn-later" data-group="app" href="app.webmanifest">
 <script src="min/data/site.js"></script>
-<script src="data/pool.js" defer></script>
+<script src="min/data/pool.js" defer></script>
 <script src="data/crkw.js" defer></script>
 <script src="data/boards.js" defer></script>
 <script src="min/engine/rng.js" defer></script>

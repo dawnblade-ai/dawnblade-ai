@@ -2,6 +2,7 @@
    record drill, test/serverlean.test.js): `negotiate` runs the lean lobby to "ready", `play` steps two lean sessions to the end. */
 const assert = require("node:assert/strict");
 const L = require("../../engine/lobby.js");
+const {loopback} = require("./wires.js");
 const N = require("../../engine/net.js");
 const V = require("../../engine/view.js");
 const B = require("../../engine/build.js");
@@ -47,7 +48,7 @@ function play(keys, o){
   o = o || {};
   const {s: lob, deckSeeds} = negotiate(keys, o);
   let truth = truthOf(lob, deckSeeds);
-  const lb = N.loopback(), ends = [lb.a, lb.b];
+  const lb = loopback(), ends = [lb.a, lb.b];
   const ss = [0, 1].map(seat => N.createSession({seat, host: seat === 0, lean: true,
     state: V.leanCopy(deal(L.matchSpec(lob, {seat, deckSeed: deckSeeds[seat]})), seat),
     reduce: J.reduce, legal: J.legal, seal: J.seal, clock: L.clockOf(lob.rules), wall: Array.isArray(o.wall) ? o.wall[seat] : o.wall, stamp: (o.stamp && o.stamp[seat]) || J.ownReveals, common: V.common,

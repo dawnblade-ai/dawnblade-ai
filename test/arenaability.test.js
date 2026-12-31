@@ -403,7 +403,7 @@ test("the arena activation census is pinned, both halves", {skip}, () => {
   const taps = new Set(), noDestroy = new Set();
   for(const c of all){
     if(TY.destination(c) !== "arena") continue;
-    if(TY.permanentKind(c) === "ally") continue;
+    if(TY.isAllyCard(c)) continue;
     if(!/(?:once per turn )?(?:attack reaction|action|instant)\s*[-—]/i.test(c.tx || "")) continue;
     const pw = PR.parseHeroPower(c.tx || "", true);
     if(!pw){ refuses.add(c.name); continue; }

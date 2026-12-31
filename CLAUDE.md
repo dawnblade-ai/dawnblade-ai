@@ -45,13 +45,13 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
 ## The one hard constraint — no bundler, and one build step
 
 **`min/` is GENERATED** (`node tools/strip.js`; RULING, user, 2026-12-24): play.html loads comment-free copies of `ui/`,
-`engine/` and `data/site.js`, line for line. Edit the sources, rerun the tool, commit both (`test/strip.test.js`); a new tag names `min/…`.
+`engine/`, `data/site.js` and `data/pool.js`, line for line. Edit the sources, rerun the tool, commit both (`test/strip.test.js`); a new tag names `min/…`.
 No bundler, no ES modules, no framework CLI, no dependency. Pages serves the repo, it is played
 on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>` tags at exact versions.
 
 - Engine modules are plain UMD scripts (`engine/*.js`) loaded by `<script src>`; `parser.js` first. play.html loads
   `ui/*.js` the same way (`test/ui-sync.test.js` guards its order; split a full file by re-exporting, as `ui/model.js`).
-  A new tag is `defer` unless the TITLE reads it (v9.10; `test/ui-early.test.js`, `tools/ui-early-drive.js`).
+  A new tag is `defer` unless the TITLE reads it, a new sheet `data-late` unless the title wears it (`test/ui-early.test.js`, `tools/ui-early-drive.js`).
 - **`data/site.js`** = the one copy of `APP_VER`, `DATA_VER`, the switches, `HEROES`, `DECKS`: the page, the server bundle and every drill
   (`loadData`) read it. After an edit: `node tools/strip.js` (`min/`, and `sw.js`'s stamp).
 - play.html's tag list IS the engine list: `tools/supabase-bundle.js` reads it, and a module must load after what its factory takes (`test/sync.test.js`, `test/supabasebundle.test.js`).
@@ -64,7 +64,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 (`classifyClause`, `fxParse`). A new effect = teach the parser to read its text, never special-case a name.
 
 - **Pinned pool only** (RULING, user, 2026-11-02): `data/pool.js` (written by `tools/pin-pool.js`, never authored) is
-  what the page loads and every drill reads (`readPool()` for a fresh copy). Re-pin on purpose: `node tools/audit.js
+  what every drill reads (`readPool()` for a fresh copy); the page loads its light copy, `min/data/pool.js`, same cards (`test/lightpool.test.js`). Re-pin on purpose: `node tools/audit.js
   --refresh`, read `test/drift.test.js` (the only live-wire drill), `node tools/pin-pool.js`; `node tools/pin-crkw.js --check`.
 - Upstream prints contractions both ways: `parser.js`'s `SYNONYMS` levels idioms (never meaning) — anchor on LEVELLED text.
 - **`DATA_VER`** keys the build id: bump on loader schema, card-field or pool-source change. One reader:
@@ -80,7 +80,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 - `APP_VER` +0.01 per release (`data/site.js`, then `node tools/strip.js`), its comment ONE sentence; summary at the top of `CHANGELOG.md`.
 - Validate (below), then **`git push origin <sha>:main` is the deploy** (one worker pushes main at a time). Then
   `node tools/livecheck.js` (exit 1 on any failure), and verify every loaded script + `.nojekyll` is in the commit:
-  `for f in $(git show origin/main:play.html | grep -oE '"min/[^"]+' | tr -d '"') data/pool.js data/crkw.js data/boards.js index.html .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`
+  `for f in $(git show origin/main:play.html | grep -oE '"min/[^"]+' | tr -d '"') data/crkw.js data/boards.js index.html .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`
 - **The server function must match the page** after any `APP_VER`/`DATA_VER`/engine/data change: `node
   tools/supabase-deploy.js --dry-run`, then for real; commit `DEPLOYED.json`; `node tools/supabase-bundle.js --check`.
   The access token is never in the repo or chat (the proxy injects it).

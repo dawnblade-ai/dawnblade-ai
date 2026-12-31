@@ -1818,7 +1818,6 @@ return ab.name+" costs "+_ec+" to activate and you cannot raise it";}
 
 
 
-
 {
 const pk=(PR.fxParse(ab).ops||[]).find(op=>op[0]==="pickPrompt"&&op[1]&&op[1].ctrSpend);
 if(pk){
@@ -4550,9 +4549,6 @@ return g;
 
 
 
-
-
-
 const STALEMATE_TURNS=20;
 const LOOP_RING=8;
 const STILL_ZONES=["deck","hand","pitch","grave","banish","soul","board","gear"];
@@ -4586,7 +4582,6 @@ sd.hp+"|"+STILL_ZONES.map(z=>HIDDEN_ZONES.has(z)?"n"+(sd[z]||[]).length
 +(!sd.arsenal?"-":_faceDownAt("arsenal",sd.arsenal)?"#":(sd.arsenal.uid!=null?sd.arsenal.uid:"-"))+"|"+(sd.intimidated||[]).length
 ).join("||");
 }
-const decksSpent=g=>(g.sides||[]).every(sd=>!(sd.deck||[]).length);
 
 
 const _loopId=e=>{
@@ -4689,19 +4684,6 @@ n=say({...g,rng:d.rng},"Level on life to the last. The dice decide.");winner=d.v
 return say({...n,over:{winner,how:"clock",light:true},priority:null},
 winner==null?LIGHT_DRAW:GM.sv(at(n,winner),"win")+" at Last Light, "+Math.max(a,b)+" life to "+Math.min(a,b)+".");
 }
-
-
-
-function drawText(over,sides){
-if(!over||over.winner!==null)return null;
-if(over.how==="clock")return{status:LIGHT_DRAW,title:"A DRAW",
-names:(sides[0]?sides[0].name:"")+" and "+(sides[1]?sides[1].name:""),
-note:"Time ran low for both, and Last Light ended with the heroes level on life."};
-return{status:DRAW_LINE,title:"A DRAW",
-names:(sides[0]?sides[0].name:"")+" and "+(sides[1]?sides[1].name:""),
-note:"Nothing has changed for ten turns each, so neither hero can win."};
-}
-
 
 
 
@@ -6852,7 +6834,7 @@ add({t:"activate",from:"hero",uid:"hpow"});
 return out;
 }
 
-return{seal,reveals,ownReveals,unreveal,canRespond,STALEMATE_TURNS,LOOP_RING,STILL_ZONES,stillSig,loopSig,recapStep,stalemateCheck,clearKnown,drawText,ACTIONS,newMatch,legal,moves,reduce,settle,strike,closeChain,
+return{seal,reveals,ownReveals,unreveal,canRespond,STALEMATE_TURNS,LOOP_RING,STILL_ZONES,stillSig,loopSig,recapStep,stalemateCheck,clearKnown,ACTIONS,newMatch,legal,moves,reduce,settle,strike,closeChain,
 playableWhy,drawTo,winCheck,linkNow,linkKwsNow,agentsNow,hitNow,hitDmgNow,defValueNow,abTargetAnswer,targets,spectraOf,targetOf,targetSpec,boardAttackOf,boardAbilityOf,abWindowOf,defActGainNow,keepsActionPoint,traverseOffer,freePick,cyclePick,riderPick,riderLead,arsenalAttack,arsenalUsable,arsenalPayable,arsenalPower,playGate,gateColourWanted,gateReserve,gateRaises,chargePitchWanted,soulCostAnswer,boardCostAnswer,usurpAnswer,usurpWorth,banCostAnswer,banCostWorth,abAmpTakers,abIsWeapon,abAttacks,ctrPickTakers,condGaNow,arsTurnPays,cloakFor,markFirst,arenaUseful,allyPumpFirst,defendsNow,drCoverNow,foePumpOdds,DEFENDS_OPS,pumpsNow,pumpShortNow,grantedInstant,oppTurnTrigger,oppTurnTriggerPlay,tokenPiece,grantReserve,abPieceForRes,abSpendsPiece,abPieceResGain,boostShare,grantTakers,grantedSwings,landsNothing,instantNextTakers,weaponPumpOf,gaNextPiece,nonAtkHeld,discardDrawPiece,lifeGainOf,linkGoesAgain,gaAbilityRedundant,payBuysGoAgain,lookChoice,arcaneOf,chargeView,effPowerNow,handNow,chargeMore,
 actorOf,act,foe,at,put,bAct,bOf,say,toGrave,mint,paySum,chiNeed,pendingOf,waitingOn,defaultFor,lastLight,
 handFree:PR.handFree,

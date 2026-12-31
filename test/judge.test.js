@@ -599,7 +599,7 @@ test("a card played mid-window reopens it — the attacker answers a defence rea
   assert.equal(n.step, "reaction", "the defence reaction advanced the step by itself");
   assert.deepEqual(n.passed, [false, false],
     "the pass record survived a play — 'in succession' was broken and nobody noticed");
-  assert.ok(P.canAct(n, atkSeat),
+  assert.ok((P.speedAllowed(n, atkSeat).length > 0),
     "the attacker got no window to answer the defence reaction played at them");
   assert.equal(n.priority, n.turnPlayer, "priority did not return to the turn player (CR 4.2.2)");
 });
@@ -649,13 +649,13 @@ test("CR 4.3.4 — endTurn does not skip the opponent's last priority window", {
   let g = match({seed: "endturn-window"});
   const tp = g.turnPlayer, op = P.other(tp);
   assert.equal(g.priority, tp);
-  assert.ok(!P.canAct(g, op), "the opponent already holds a window before the turn player acts");
+  assert.ok(!(P.speedAllowed(g, op).length > 0), "the opponent already holds a window before the turn player acts");
 
   const n = J.reduce(g, {t: "endTurn"}, tp).state;
   assert.equal(n.phase, "action", "the turn ended without the opponent ever holding priority");
   assert.equal(n.turnPlayer, tp, "the seat changed hands on one seat's say-so");
   assert.equal(n.priority, op, "priority did not slide to the opponent");
-  assert.ok(P.canAct(n, op), "the opponent still cannot act — the window is a formality");
+  assert.ok((P.speedAllowed(n, op).length > 0), "the opponent still cannot act — the window is a formality");
   assert.deepEqual(P.speedAllowed(n, op), ["instant"],
     "CR 4.3.4 gives the non-turn player an instant-speed window here");
 
@@ -692,7 +692,7 @@ test("in the defend step the TURN-PLAYER holds priority and the DEFENDER declare
   const def = P.defendingPlayer(n);
   assert.notEqual(def, n.turnPlayer);
   assert.ok(P.canDeclareDefenders(n, def), "the defender cannot declare in its own defend step");
-  assert.ok(!P.canAct(n, def) || P.speedAllowed(n, def).length === 0,
+  assert.ok(P.speedAllowed(n, def).length === 0,
     "the defender was handed the priority window as well");
   /* Declaring is free and does not need priority — CR 7.3.2. */
   const blk = n.sides[def].gear.find(x => G.gearDef(x) > 0);

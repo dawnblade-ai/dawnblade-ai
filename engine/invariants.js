@@ -247,7 +247,7 @@ function check(game){
   /* ---- a card in the arsenal carries no counters from the arena -------
      The arsenal is the one reset zone `resetLeavers` does not sweep (a counter can be put
      on a face-up card already there), which is safe only while no card moves a permanent
-     from the arena into an arsenal (`parser.arsenalPutSource`, test/arsenalsrc.test.js).
+     from the arena into an arsenal (test/arsenalsrc.test.js reads every clause).
      The only counter the pool puts on an arsenal card is Crow's Nest's aim counter, so a
      bag holding any other kind on the arsenal card came in with it: the day a route
      appears, this names it. */
@@ -511,13 +511,5 @@ function describe(violations){
     (v.severity === "error" ? "✗ " : "! ") + v.code + " — " + v.msg).join("\n");
 }
 
-/* For drills and for the trainer's dev guard: throw with a readable
-   report rather than returning a list nobody looks at. */
-function assertClean(game, label){
-  const bad = errors(game);
-  if(bad.length) throw new Error("invariant violation" + (label ? " after " + label : "") + ":\n" + describe(bad));
-  return game;
-}
-
-return {CR_ZONES, LIST_ZONES, census, check, errors, clean, describe, assertClean};
+return {CR_ZONES, LIST_ZONES, census, check, errors, clean, describe};
 });

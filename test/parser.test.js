@@ -1937,55 +1937,6 @@ test("isInstantT reads the FRONT face of a double-faced type line", () => {
   assert.equal(P.isAR({name:"AR drill", tt:"Generic Attack Reaction"}), true);
 });
 
-/* ===================================================================
-   A REACTION BELONGS TO THE REACTION STEP — CR 8.1.2a / 8.1.3a.
-
-   The reaction step is TWO windows, not one: the attacking player may
-   play attack reactions, the defending player defense reactions, and
-   neither may play the other's. Before v2.40 `tryPlay` accepted a
-   reaction straight out of the ACTION phase (23 pool cards — Reduce to
-   Runechant minting a runechant on your own turn), and the attack
-   window also admitted any non-attack carrying a pump, which let three
-   plain action cards in.
-
-   `speedAllowed` splits the windows by attacker; `rxAllowed` answers
-   the card half. These pin the card half.
-   =================================================================== */
-
-test("rxAllowed — the attacking player's window takes attack reactions, not defense ones", () => {
-  const ar = {name:"Ironsong Response", pitch:1, tt:"Warrior Attack Reaction", kw:["Reprise"],
-    tx:"Reprise - If the defending hero has defended with a card from their hand this chain link, target weapon attack gains +3{p}."};
-  const dr = {name:"Reduce to Runechant", pitch:1, tt:"Runeblade Defense Reaction", kw:[],
-    tx:"Reduce to Runechant costs {r} less to play for each Runechant you control.\nCreate a Runechant token."};
-  assert.equal(P.rxAllowed(ar, "attack-reaction"), true);
-  assert.equal(P.rxAllowed(dr, "attack-reaction"), false, "CR 8.1.3a — a defense reaction belongs to the defending player");
-  assert.equal(P.rxAllowed(dr, "defense-reaction"), true);
-  assert.equal(P.rxAllowed(ar, "defense-reaction"), false, "CR 8.1.2a — an attack reaction belongs to the attacking player");
-});
-
-test("rxAllowed — an instant is legal in either window (CR 8.1.6), an action in neither", () => {
-  const inst = {name:"Frost Spike", pitch:3, tt:"Ice Wizard Instant", kw:[],
-    tx:"Create a Frostbite token in an exposed head, chest, arms, or legs zone."};
-  assert.equal(P.rxAllowed(inst, "attack-reaction"), true);
-  assert.equal(P.rxAllowed(inst, "defense-reaction"), true);
-  /* Flying High is a plain Generic Action that pumps. The old attack-window
-     test was `!isAttack(c) && fx.self>0`, which admitted it — no action card
-     is legal in the reaction step. Hit and Run and Cutty Shark were the
-     other two. */
-  const act = {name:"Flying High", pitch:1, tt:"Generic Action", kw:["Go again"],
-    tx:"Your next attack this turn gets go again. If it's red, it gets +1{p}.\nGo again"};
-  assert.equal(P.rxAllowed(act, "attack-reaction"), false, "a plain action card is not an attack reaction");
-  assert.equal(P.rxAllowed(act, "defense-reaction"), false);
-});
-
-test("rxAllowed — an instant the parser reads nothing from is a dead tap, not an offer", () => {
-  /* the one non-citation in the rule: an unscripted instant would arm the
-     tap and then do nothing. Refusing it is a trainer decision, not a CR one. */
-  const blank = {name:"rxAllowed Drill Blank Instant", pitch:2, tt:"Generic Instant", kw:[], tx:"Transmogrify the fortress."};
-  assert.equal(P.fxParse(blank).ops.length, 0);
-  assert.equal(P.rxAllowed(blank, "attack-reaction"), false);
-});
-
 test("isDR / isRx read the printed type, and fx.dr is the same answer", () => {
   const dr = {name:"isDR Drill Defense", pitch:3, tt:"Generic Defense Reaction", kw:[], tx:"Go again"};
   const ar = {name:"isDR Drill Attack", pitch:1, tt:"Warrior Attack Reaction", kw:[], tx:"Target attack gains +2{p}."};

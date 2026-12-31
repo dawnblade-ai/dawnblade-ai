@@ -1314,8 +1314,7 @@ log:()=>H.ref.log(),
 over:()=>H.ref.over(),
 stats:H.stats,
 persist:H.persist,
-violations:()=>H.ref.violations(),
-isJudge:()=>true
+violations:()=>H.ref.violations()
 };
 }
 
@@ -1326,101 +1325,6 @@ const decodeSaved=(s,catalog)=>{
 if(!s||s.v!==W.WIRE_V)throw new Error("net: a saved game from another wire version cannot resume");
 return{seq:s.seq,log:s.log||[],state:W.decode(s.wire,{catalog})};
 };
-
-
-
-
-
-
-
-function loopback(){
-const ends={};
-const mk=name=>{
-const e={
-name,peer:null,session:null,drop:false,delay:false,
-held:[],log:[],
-send(m){
-const wire=JSON.parse(JSON.stringify(m));
-e.log.push(wire);
-if(e.drop)return;
-if(e.delay){e.held.push(wire);return;}
-if(e.peer&&e.peer.session)e.peer.session.receive(wire);
-},
-
-flush(){
-const q=e.held;e.held=[];
-for(const m of q)if(e.peer&&e.peer.session)e.peer.session.receive(m);
-}
-};
-return e;
-};
-ends.a=mk("a");ends.b=mk("b");
-ends.a.peer=ends.b;ends.b.peer=ends.a;
-return ends;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function wsAdapter(socket){
-const open=()=>socket.readyState===1||socket.readyState==null;
-const send=m=>{if(open())socket.send(JSON.stringify(m));};
-const on=(ev,fn)=>{
-if(typeof socket.addEventListener==="function")socket.addEventListener(ev,fn);
-else{const prev=socket["on"+ev];socket["on"+ev]=e=>{if(prev)prev(e);fn(e);};}
-};
-const parse=ev=>{try{const d=ev&&ev.data!==undefined?ev.data:ev;return JSON.parse(typeof d==="string"?d:String(d));}catch(_){return null;}};
-return{
-send,
-attach(session){
-on("message",ev=>{const m=parse(ev);if(m)session.receive(m);});
-return session;
-},
-handle(){
-let sink=null,backlog=[],status=open()?"connected":"connecting",onClose=null;
-on("message",ev=>{const m=parse(ev);if(!m)return;if(sink)sink(m);else backlog.push(m);});
-on("open",()=>{status="connected";});
-on("close",()=>{if(status!=="closed"){status="closed";if(onClose)onClose();}});
-return{
-send,
-listen(fn){sink=fn||null;if(sink&&backlog.length){const q=backlog;backlog=[];q.forEach(m=>sink(m));}},
-
-
-
-first(){
-return new Promise(res=>{
-if(backlog.length)return res(backlog[0]);
-const prev=sink;let done=false;
-sink=m=>{backlog.push(m);if(!done){done=true;sink=prev;res(m);}};
-});
-},
-onClose(fn){onClose=fn;},
-close(){status="closed";try{socket.close();}catch(_){}},
-status:()=>status
-};
-},
-accept(hub){
-const link=hub.connect({send,close:()=>{try{socket.close();}catch(_){}}});
-on("message",ev=>{const m=parse(ev);if(m)link.receive(m);});
-const gone=()=>link.closed();
-on("close",gone);on("error",gone);
-return link;
-}
-};
-}
 
 
 
@@ -1506,5 +1410,5 @@ chain:{fold:d.L.chainStep,want:rec.chain}});
 
 
 
-return{PROTO,MSG,JOURNAL,CHUNK,createSession,createJudgeSession,auditLean,auditRecord,loopback,wsAdapter,encodeSaved,decodeSaved};
+return{PROTO,MSG,JOURNAL,CHUNK,createSession,createJudgeSession,auditLean,auditRecord,encodeSaved,decodeSaved};
 });

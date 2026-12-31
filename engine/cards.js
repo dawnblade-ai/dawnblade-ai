@@ -268,6 +268,14 @@ function buildMaps(cards){
   });
   return {status:"ready", byNP, byName, byCode, count:cards.length};
 }
+/* THE POOL AS THE CARD DATABASE, built once whoever asks first (v9.80): the hero sheet, the sideboard, the hero select and the table each
+   built their own out of the same records. Read only, like the records themselves; another pool is another database. */
+let _pool = null, _poolDb = null;
+const poolDb = pool => {
+  if(!Array.isArray(pool)) throw new Error("the card pool did not load");
+  if(pool !== _pool){ _poolDb = buildMaps(pool.filter(c => c && c.name).map(mapDbCard)); _pool = pool; }
+  return _poolDb;
+};
 
 /* ---- THE KEYWORDS A DECK USES (v6.60) --------------------------------
    The hero sheet's "Keywords" row: every keyword the list's cards use, counted
@@ -360,6 +368,6 @@ function fatCard(s, db){
   return out;
 }
 
-return {setCDN, cdnImg, toNum, resolveEntry, resolveHero, mapDbCard, plainText, buildMaps,
+return {setCDN, cdnImg, toNum, resolveEntry, resolveHero, mapDbCard, plainText, buildMaps, poolDb,
         SA_SETS, pickPrinting, deckKeywords, crKeyword, slimCard, fatCard};
 });

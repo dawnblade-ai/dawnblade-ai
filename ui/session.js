@@ -114,9 +114,7 @@ function choose(q, heroes, last){
 
 /* the card pool as the page's own loader builds it (mapDbCard -> buildMaps), registered with the judge */
 function openDb(env){
-  const pool = env.DAWN_POOL;
-  if(!Array.isArray(pool)) throw new Error("the card pool did not load");
-  const db = env.DawnCards.buildMaps(pool.filter(c => c && c.name).map(env.DawnCards.mapDbCard));
+  const db = env.DawnCards.poolDb(env.DAWN_POOL);
   env.DawnJudge.setDb(db);
   return db;
 }

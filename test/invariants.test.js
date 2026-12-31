@@ -219,15 +219,6 @@ test("DEAD-BUT-RUNNING warns when a hero is at 0 with no result set", () => {
 });
 
 /* ---- the API -------------------------------------------------------- */
-test("assertClean throws with a readable report and passes clean states", () => {
-  assert.doesNotThrow(() => I.assertClean(g(), "fresh game"));
-  const st = g();
-  const c = card(9, "Twin Bite");
-  st.sides[0].hand = [c]; st.sides[0].grave = [c];
-  assert.throws(() => I.assertClean(st, "takeIt"), /invariant violation after takeIt/);
-  assert.throws(() => I.assertClean(st), /CARD-IN-TWO-ZONES/);
-});
-
 test("warnings alone never make a state unclean", () => {
   const st = g();
   st.sides[1].hp = 0;                       /* DEAD-BUT-RUNNING — warn only */

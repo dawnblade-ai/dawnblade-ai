@@ -1,6 +1,7 @@
 /* THE PRACTICE CLOCK (ui/rope.js, B5, v9.29; docs/MULTIPLAYER.md "B5 as built"), headless: the page's own session with a clock the test moves. A silent
    player loses by the third default in every hero's chair and the judge refuses nothing; what stops the clock and what does not; a kept game finds its
    clock again; the record of a timed game is the game. The page itself is tools/ui-rope-drive.js, the rules of time test/clock.test.js. */
+const foldLog = require("./helpers/foldlog.js");
 const test = require("node:test"), assert = require("node:assert/strict");
 const R = require("../tools/reports.js"); globalThis.self = globalThis; globalThis.DawnLocal = require("../engine/local.js");
 globalThis.DawnClock = globalThis.DawnClock || require("../engine/clock.js");
@@ -53,7 +54,7 @@ test("the record of a timed game is the game: the plain reducer lands on the sam
   const start = S.openLocal({query: {pace: "0", search: "0"}, resume: {...rec, actions: []}, apart: true}, env).state();
   let g = start; for(const x of rec.actions){ const r = J.reduce(g, x.a, x.s); assert.equal(r.error, null); g = r.state; }
   assert.equal(W.hash(g), W.hash(s.state()));
-  const f = K.foldLog(start, rec.actions.map(x => [x.s, x.a, x.n || 0, x.d || 0]), rec.clock);
+  const f = foldLog(start, rec.actions.map(x => [x.s, x.a, x.n || 0, x.d || 0]), rec.clock);
   assert.equal(f.error, null); assert.deepEqual(f.clock.seats, s.timer.clock().seats);
   s.dispose();
   /* Look back at a game lost on time: its last entry is the clock's, not a choice the player made */

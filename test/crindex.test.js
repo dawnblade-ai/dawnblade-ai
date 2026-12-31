@@ -94,7 +94,7 @@ test("crindex — the verdict counts are pinned", () => {
      1.15.3 — a card that leaves the arena becomes a new object and its counters
      cease to exist (game.js resetLeavers, test/ctrreset.test.js). */
   /* 88 -> 89 and 78 -> 79 guarded AT the arsenal close-out: CR 3.1.1a, the zones outside the
-     arena (parser.arsenalPutSource, test/arsenalsrc.test.js). */
+     arena (test/arsenalsrc.test.js). */
   /* 89 -> 91 and 79 -> 81 guarded AT v6.38: CR 8.3.11 and 8.3.11a, Blood Debt and its
      public-source rule (parser.bloodDebt, effects.beginEndPhase, test/blooddebt.test.js). */
   /* 91 -> 93 and 81 -> 83 guarded AT v6.39: CR 8.3.49 and 8.3.49a, Usurp

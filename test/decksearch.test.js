@@ -375,17 +375,15 @@ test("the sheet opens at the first DRAIN, and for this card that is unobservable
 
      AND IT IS UNOBSERVABLE FOR THE ONE CARD THAT USES IT, measured rather
      than assumed: the found card is a Phoenix Flame, an ATTACK ACTION CARD,
-     which `rxAllowed` refuses in BOTH reaction windows — so its controller
+     which no reaction window takes — so its controller
      could not have played it any earlier than the resolution step, which is
      after the drain either way. A card the search could use sooner would
      make the delay real, and this drill would then be the place that says
      so. */
   const pf = mk("Phoenix Flame", null, 1);
   assert.match(pf.tt, /Action - Attack/, "the found card is an attack action card");
-  assert.equal(P.rxAllowed(pf, "attack-reaction"), false,
-    "so it cannot be played in the attacker's reaction window…");
-  assert.equal(P.rxAllowed(pf, "defense-reaction"), false,
-    "…nor the defender's — the delay costs its controller no line of play");
+  assert.deepEqual(require("../engine/types.js").playWindows(pf), ["action"],
+    "so neither reaction window takes it — the delay costs its controller no line of play");
 });
 
 /* ---- 5. THE OWNER-PRIVATE SHUFFLE STREAM (M13 S3c, v7.80) -------------

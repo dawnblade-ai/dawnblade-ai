@@ -29,7 +29,7 @@ test("the cut is deterministic and its build line is the page's own DawnLobby.bu
 test("what is loaded: the engine in the page's own order, straight copies; the AI seat, the local table and the page's own channel are left out", () => {
   const m = B.cut(), page = B.pageScripts().filter(f => f.startsWith("engine/"));
   const loaded = m.manifest.loaded;
-  assert.deepEqual(loaded.filter(f => f.startsWith("engine/")), page.filter(f => !B.NOT_NEEDED.has(f) && !B.SERVER_ONLY.includes(f)).concat(["engine/court.js", "engine/parley.js"]), "page order, minus the unneeded, then the server's own");
+  assert.deepEqual(loaded.filter(f => f.startsWith("engine/")), page.filter(f => !B.NOT_NEEDED.has(f) && !B.SERVER_ONLY.includes(f)).concat(["engine/hub.js", "engine/court.js", "engine/parley.js"]), "page order, minus the unneeded, then the server's own");
   /* a module that runs before one it takes as a factory argument gets `undefined`, and says so only at the first ranked lobby */
   let deps = 0;
   loaded.filter(f => f.startsWith("engine/")).forEach((f, i, all) => { const line = /else\s+root\.\w+\s*=\s*factory\(([\s\S]*?)\);/.exec(fs.readFileSync(path.join(ROOT, f), "utf8"));

@@ -30,7 +30,7 @@
    ---- WHAT IT IS AND IS NOT -------------------------------------------
 
    IS:  a real driver of engine/priority.js. Every priority decision here
-        comes from calling that module — `canAct`, `speedAllowed`,
+        comes from calling that module — `speedAllowed`,
         `passOutcome`, `advance`, `endTurn`. Nothing about who may act is
         restated. If priority.js is right, this is right; if this desyncs,
         the transport is at fault.
@@ -127,7 +127,7 @@ const say    = (g, msg) => ({...g, feed: [...(g.feed || []), msg]});
       sequencing, so a buggy or stale guest cannot push a bad action into
       the shared log. Same predicate both ends — one description.
 
-   2. It never restates a priority rule. `canAct`, `speedAllowed` and
+   2. It never restates a priority rule. `speedAllowed` and
       `canDeclareDefenders` come from priority.js; this only asks the
       zone questions priority.js deliberately owns nothing about. */
 function legal(g, a, seat){

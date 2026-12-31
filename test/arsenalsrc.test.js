@@ -10,7 +10,7 @@
    `game.js resetLeavers` clears counters on every reset zone but the arsenal (Crow's Nest
    puts an aim counter on a card already there, and a sweep cannot tell that from a counter
    carried in). That is sound only while no card moves an arena card into an arsenal. This
-   drill reads every clause of the pinned pool with `parser.arsenalPutSource` and fails the
+   drill reads every clause of the pinned pool with `arsenalPutSource` (below) and fails the
    day one does, and `invariants.js` names a non-aim bag on an arsenal card.
    ============================================================ */
 const test = require("node:test");
@@ -19,12 +19,25 @@ const P = require("../engine/parser.js");
 const I = require("../engine/invariants.js");
 const pool = require("../data/pool.js");
 
+/* Where a clause takes the card it puts into an arsenal from: "hand", "deck", "arena", "unknown" when it puts one and does not say, null
+   when it puts none (a trigger ON a put is not a put). parser.js held this until v9.80; nothing but this drill ever asked. */
+const norm = P.norm;
+function arsenalPutSource(text){
+  const c = norm(String(text || ""));
+  if(!/\b(?:put|puts|return|returns)\b/.test(c) || !/\b(?:into|in|to) (?:your|their|its owner s|target hero s|an?) (?:face (?:up|down) )?arsenal\b/.test(c)) return null;
+  if(/\bwhen(?:ever)? (?:this|it|an? [a-z]+) (?:is|are) put\b/.test(c)) return null;
+  if(/\bfrom (?:your|their) hand\b/.test(c)) return "hand";
+  if(/\btop card of (?:your|their) deck\b|\bfrom (?:your|their) deck\b/.test(c)) return "deck";
+  if(/\byou control\b|\bin the arena\b|\bpermanent\b|\b(?:aura|item|ally|equipment|weapon|token)\b/.test(c)) return "arena";
+  return "unknown";
+}
+
 const clauses = r => String(r.functional_text || "").split(/(?<=\.)\s+|\n+/);
 
 test("every pinned-pool clause that puts a card into an arsenal takes it from the hand or the deck", () => {
   const seen = {}, bad = [];
   for(const r of pool) for(const cl of clauses(r)){
-    const v = P.arsenalPutSource(cl);
+    const v = arsenalPutSource(cl);
     if(!v) continue;
     (seen[v] = seen[v] || new Set()).add(r.name);
     if(v !== "hand" && v !== "deck") bad.push(r.name + " :: " + cl.trim());
@@ -35,13 +48,13 @@ test("every pinned-pool clause that puts a card into an arsenal takes it from th
 });
 
 test("the reader: arena, hand, deck, a trigger on a put, and a clause that puts nothing", () => {
-  assert.equal(P.arsenalPutSource("Return target aura you control to your arsenal."), "arena");
-  assert.equal(P.arsenalPutSource("Put an item you control face-down into your arsenal."), "arena");
-  assert.equal(P.arsenalPutSource("You may put an arrow from your hand face-up into your arsenal."), "hand");
-  assert.equal(P.arsenalPutSource("Put the top card of your deck face-up into your arsenal."), "deck");
-  assert.equal(P.arsenalPutSource("When this is put face-up into your arsenal, it gets go again this turn."), null);
-  assert.equal(P.arsenalPutSource("Put a card from somewhere into your arsenal."), "unknown");
-  assert.equal(P.arsenalPutSource("Draw a card."), null);
+  assert.equal(arsenalPutSource("Return target aura you control to your arsenal."), "arena");
+  assert.equal(arsenalPutSource("Put an item you control face-down into your arsenal."), "arena");
+  assert.equal(arsenalPutSource("You may put an arrow from your hand face-up into your arsenal."), "hand");
+  assert.equal(arsenalPutSource("Put the top card of your deck face-up into your arsenal."), "deck");
+  assert.equal(arsenalPutSource("When this is put face-up into your arsenal, it gets go again this turn."), null);
+  assert.equal(arsenalPutSource("Put a card from somewhere into your arsenal."), "unknown");
+  assert.equal(arsenalPutSource("Draw a card."), null);
 });
 
 test("invariants: an arsenal card carrying a non-aim counter bag is an error; an aim counter is not", () => {

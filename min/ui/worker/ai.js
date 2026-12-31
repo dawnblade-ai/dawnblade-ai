@@ -22,11 +22,9 @@ var ENGINE=[
 var loaded=false;
 function load(cdn){
 if(loaded)return;
-var light= /\/min\/ui\/worker\//.test(String(root.location&&root.location.pathname));
-importScripts.apply(root,ENGINE.map(function(f){return light&&f.indexOf("../../data/")===0?"../"+f:f;}));
+importScripts.apply(root,ENGINE);
 if(cdn)root.DawnCards.setCDN(cdn);
-var db=root.DawnCards.buildMaps(root.DAWN_POOL.filter(function(c){return c&&c.name;}).map(root.DawnCards.mapDbCard));
-root.DawnJudge.setDb(db);
+root.DawnJudge.setDb(root.DawnCards.poolDb(root.DAWN_POOL));
 loaded=true;
 }
 root.onmessage=function(ev){

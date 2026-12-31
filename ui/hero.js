@@ -22,16 +22,7 @@ const html = P.html;
 const PITCH = {1: ["red", "Red"], 2: ["yellow", "Yellow"], 3: ["blue", "Blue"]};
 const firstName = n => String(n || "").split(",")[0];
 
-/* the card database as the page's loader builds it (memoized per pool: opening the sheet is the first time a phone needs it) */
-let _dbFor = null, _db = null;
-function dbOf(env){
-  if(_dbFor !== env.DAWN_POOL || !_db){
-    env.DawnCards.setCDN(env.CDN);
-    _db = env.DawnCards.buildMaps((env.DAWN_POOL || []).filter(c => c && c.name).map(env.DawnCards.mapDbCard));
-    _dbFor = env.DAWN_POOL;
-  }
-  return _db;
-}
+const dbOf = env => { env.DawnCards.setCDN(env.CDN); return env.DawnCards.poolDb(env.DAWN_POOL || []); };
 
 /* one card per name and pitch, with its copies: [{card, n}] */
 function group(entries, R){

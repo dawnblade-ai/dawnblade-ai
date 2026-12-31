@@ -633,11 +633,7 @@ throw fail(WHY_OF[r.refused]||"unavailable","refused: "+r.refused);
 }
 throw fail("unavailable","the table kept changing");
 },
-
-
-closeOwn:c=>closeTable({transport:T,identity:o.identity,sleep:o.sleep},c),
 owned:()=>owned,
-quietFor:()=>(o.now||Date.now)()-lastIn,
 setHave(fn){haveFn=fn;},
 heal,
 forget(){try{if(keep)keep.set("srv."+code,null);}catch(_){}},
@@ -1069,6 +1065,6 @@ if(!config||config.on!==true)return{post:()=>Promise.reject(transportErr()),subs
 return supabaseTransport(config);
 }
 
-return{TABLE_CODE_CHARS:CODE_CHARS,CODE_LEN,STATUS,SUPABASE_JS,normalize,isValid,topicFor,open,startTable,sitAt,reclaim,savedSeats,seek,looking,doorChoice,doorOpen,
+return{CODE_LEN,STATUS,SUPABASE_JS,normalize,isValid,topicFor,open,startTable,sitAt,reclaim,savedSeats,seek,looking,doorChoice,doorOpen,
 supabaseTransport,loadSupabase,defaultTransport,whoAmI,setName,ladder,recoveryMint,recoveryRedeem,closeTable,supabaseIdentity,defaultIdentity,sendReport};
 });

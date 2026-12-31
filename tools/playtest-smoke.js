@@ -15,7 +15,7 @@
      cold     Slow 3G (CDP 400 kbps, 2000 ms latency, empty cache): ms to "Shuffling up the decks…", ms to the Title, non-image failed requests
      lazy     the `dawn-later` net group: the FIRST vs the SECOND tap that needs it: "Two phones" (its table's rules, then a hero, then the wait) and "Sit down" for Find an opponent
               (server / PeerJS hosts are BLOCKED here: this never joins a real table, queue or ladder)
-     sw       Cache Storage holds ui/worker/ai.js, the five net modules and fonts.gstatic.com files; offline reload shows the Title with zero
+     sw       Cache Storage holds ui/worker/ai.js, the four net modules and fonts.gstatic.com files; offline reload shows the Title with zero
               non-image net::ERR_FAILED; Big Shoulders Display and Spline Sans are LOADED fonts (no system fallback)
      hold     a quick tap on a data-hold button says "Hold" and acts on nothing; a real pointer hold (down, hold_ms + 300, up) acts; a real
               Tab to the button + Enter, and again + Space, each act
@@ -35,9 +35,9 @@ if(require.main === module && process.env.HTTPS_PROXY && !process.env.NODE_USE_E
 }
 
 /* ---------------- pure helpers (test/playtest-smoke.test.js) ---------------- */
-const NET = ["referee", "net", "lobby", "room", "hub"];
+const NET = ["referee", "net", "lobby", "room"];
 const verOfSw = text => { const m = /const VER = "([^"]+)"/.exec(text || ""); return m ? m[1] : null; };
-/* what a cache must hold: the AI worker, the five net modules, at least one webfont; -> the names that are missing */
+/* what a cache must hold: the AI worker, the four net modules, at least one webfont; -> the names that are missing */
 function missingFrom(urls){
   urls = urls || [];
   const need = ["ui/worker/ai.js"].concat(NET.map(n => "engine/" + n + ".js")), out = need.filter(f => !urls.some(u => u.indexOf("/" + f) >= 0));
@@ -189,13 +189,13 @@ async function main(){
       const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="sit"]', way = phones ? '[data-b="door-link"]' : '[data-b="door-ranked"]';
       const hero = async () => { await p.tap('[data-b="tile-kayo"]', {timeout: 15000}); await p.waitForSelector('[data-b="sit"]', {timeout: 15000}); };
       if(!phones){ await p.tap(way); await hero(); }
-      const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnHub && window.DawnNet && window.DawnLobby && window.DawnReferee));
+      const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby && window.DawnReferee));
       row("net group loaded before the first tap", String(await loaded()), (await loaded()) === false);
-      /* a tap's cost is two numbers: how soon the screen answers, and how soon the five modules are in (the part a slow line stretches) */
+      /* a tap's cost is two numbers: how soon the screen answers, and how soon the four modules are in (the part a slow line stretches) */
       const tap = async () => { const t = Date.now(); await p.tap(phones ? way : next); await p.waitForSelector(next, {state: phones ? "visible" : "detached", timeout: 30000}); const shown = Date.now() - t;
-        const ready = await p.waitForFunction(() => !!(window.DawnRoom && window.DawnHub && window.DawnNet && window.DawnLobby && window.DawnReferee), null, {timeout: mode === "phones" ? 30000 : 3000, polling: 20}).then(() => Date.now() - t, () => null);
+        const ready = await p.waitForFunction(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby && window.DawnReferee), null, {timeout: mode === "phones" ? 30000 : 3000, polling: 20}).then(() => Date.now() - t, () => null);
         return {shown, ready}; };
-      const say = r => r.shown + " ms to the next screen; " + (r.ready == null ? "modules not requested" : r.ready + " ms until the five modules are in");
+      const say = r => r.shown + " ms to the next screen; " + (r.ready == null ? "modules not requested" : r.ready + " ms until the four modules are in");
       const first = await tap(); await sleep(800);
       row("first tap", say(first) + (mode === "online" ? " (the server answers first on this path: nothing to load while it is blocked)" : ""), mode === "phones" ? first.ready != null : true);
       if(phones){   /* the whole way to the wait; Back from there lands on the table's rules (v9.45) */
@@ -219,7 +219,7 @@ async function main(){
     ver = ver || await p.evaluate(() => window.APP_VER);
     const urls = await p.evaluate(async v => { await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("the service worker never became ready (60 s)")), 60000))]); return (await (await caches.open("dawnblade-" + v)).keys()).map(r => r.url); }, ver);
     const miss = missingFrom(urls), fonts = urls.filter(u => u.indexOf("https://fonts.gstatic.com/") === 0).length;
-    row("dawnblade-" + ver + " holds the AI worker, the five net modules, the webfonts", miss.length ? "missing: " + miss.join(", ") : urls.length + " files (" + fonts + " webfonts)", miss.length === 0);
+    row("dawnblade-" + ver + " holds the AI worker, the four net modules, the webfonts", miss.length ? "missing: " + miss.join(", ") : urls.length + " files (" + fonts + " webfonts)", miss.length === 0);
     if(!await p.evaluate(() => !!navigator.serviceWorker.controller)){ await p.reload({waitUntil: "load"}); await title(p); }
     row("this page is controlled by the worker", String(await p.evaluate(() => !!navigator.serviceWorker.controller)), await p.evaluate(() => !!navigator.serviceWorker.controller));
     await c.setOffline(true);

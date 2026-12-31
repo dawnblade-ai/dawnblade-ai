@@ -29,14 +29,7 @@ const firstName = n => String(n || "").split(/[ ,]/)[0];
 const GUIDE_MAX = 600;   /* ui/session.js GUIDE_MAX: the note's length cap */
 function foeName(k){ if(k === "dummy") return "the Dummy"; const h = (root.HEROES || []).find(x => x.k === k); return h ? firstName(h.n) : String(k); }
 
-/* the card database, built once (the flow's own when it is on the page) */
-let _db = null;
-function dbOf(env){
-  if(env.DawnUIFlow && env.DawnUIFlow.catalog && env.DawnUIFlow.catalog.db) return env.DawnUIFlow.catalog.db();
-  if(_db) return _db;
-  const C = env.DawnCards; C.setCDN(env.CDN);
-  return (_db = C.buildMaps((env.DAWN_POOL || []).filter(c => c && c.name).map(C.mapDbCard)));
-}
+const dbOf = env => { env.DawnCards.setCDN(env.CDN); return env.DawnCards.poolDb(env.DAWN_POOL || []); };
 function parts(k, env){
   const h = (env.HEROES || []).find(x => x.k === k);
   if(!h || !env.DECKS || !env.DECKS[k]) return null;

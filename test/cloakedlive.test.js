@@ -57,11 +57,9 @@ test("dealt face-down, its Ward is not a ward bearer; turned up, it is", {skip},
   assert.equal(P.wardValue(down), 1, "premise: it prints Ward 1");
   const sdDown = {gear: [down], board: []};
   assert.deepEqual(P.wardBearers(sdDown), [], "a face-down piece's Ward is OFF");
-  assert.equal(P.wardTotal(sdDown), 0, "and the number on screen agrees");
   const up = Object.assign({}, down, {_faceDown: false});
   const sdUp = {gear: [up], board: []};
   assert.deepEqual(P.wardBearers(sdUp).map(x => x.uid), [up.uid], "face-up, it is live");
-  assert.equal(P.wardTotal(sdUp), 1);
 });
 
 test("DRIVEN: damage goes straight through a face-down Uphold, and is soaked once it is up", {skip}, () => {

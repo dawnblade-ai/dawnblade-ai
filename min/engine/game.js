@@ -555,7 +555,6 @@ at=m.index+m[0].length;
 text(s.slice(at));
 return out;
 }
-const pipWords=line=>pipParts(line).map(x=>x[0]).join("");
 
 
 
@@ -650,7 +649,7 @@ return sides?Object.assign({},game,{sides}):game;
 }
 
 return{parseDeck,gearDef,gearDeclareWhy,gearBlockApply,slotOf,HANDS,handsUsed,handsFree,equipWhy,
-isSecondPerson,thirdPerson,svName,sv,spName,sp,typeAbbr,pipParts,pipWords,
+isSecondPerson,thirdPerson,svName,sv,spName,sp,typeAbbr,pipParts,
 ARMOR_SLOTS,exposedZones,hasExposedZone,
 isAlly,allyBaseLife,allyLife,isAttackable,
 attackTargets,targetCanBeDefended,damageAlly,resetAllyLife,

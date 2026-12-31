@@ -208,7 +208,6 @@ var mv=g.kind==="ranked"&&g.rating?html`<${Mv} d=${g.rating.to-g.rating.from}/>`
 var end=p.mode==="list"?html`<span class="rgt">${kept(g)?html`<svg class="kept" viewBox="0 0 24 24" role="img" aria-label="Can be watched again" data-b="kept"><path d="M8 4.5v15l12-7.5z" fill="currentColor"/></svg>`:null}${mv}<span class="tm">${clock(g.at)}</span></span>`:mv;
 return html`<${Tag} class="gm" data-tap=${p.onClick?"":undefined} data-b="game" onClick=${p.onClick}><span class=${"rs "+r[0]}>${r[1]}</span><span class="sp"><div class="tt">${hname(g.me)}<i>vs</i>${hname(g.foe)}</div><div class="ss">${rowSub(g,p.mode,p.now)}</div></span>${end}<//>`;
 }
-function HeroOrder(){return heroes().map(function(h){return h.k;});}
 
 
 

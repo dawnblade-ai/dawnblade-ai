@@ -11599,7 +11599,6 @@ const foeTurnNow=s=>(s&&s.turnPlayer!=null&&s.actor!=null)
 
 
 
-
 function handAbilityWhy(s,c){
 const busy=(c&&c.name||"this")+"'s ability can't be activated right now";
 if(!s||!c||s.over)return busy;
@@ -11631,7 +11630,6 @@ if(ha.cost==="card"&&!P.handFree(sd,c).length)
 return busy;
 return null;
 }
-function handAbilityOK(s,c){return!handAbilityWhy(s,c);}
 
 
 
@@ -13242,5 +13240,5 @@ return true;
 }
 
 return{EAR,traverse,makeEffects,fileWall,temperHold,victimPick,placeStartItem,jabTargets,arsNoOpWhy,DEFENDS_CONDS,defendsCondMet,CTX_KEYS,ACT_IF_KINDS,controlsAuraOf,PLAY_IF_KINDS,playIfOk,chainAtkOf,had6ThisTurn,defBuffOf,defenderByUid,defPerCount,powPer,tieGrantOf,lifeAhead,lifeBehind,CONDONHIT_CONDS,condOnHitKnown,leavePayout,CONDONLEAVE_CONDS,condOnLeaveMet,defendValue,defSelfMet,armNextTurn,restampHalving,returnStolen,pendPumped,attackBase,basePowOf,defLimitWhy,rxNoTargetWhy,pumpTargetWhy,playTargetWhy,ctrPutCands,rxPumpTotal,thawFrost,thawFreeze,resolveInertia,tickSuspense,sweepArena,sweepGear,thisWayMet,heaveOffer,heave,beginEndPhase,closeChainGrants,settleIntellect,
-activateIfOk,handAbilityOK,handAbilityWhy,soakPolicy,payPolicy};
+activateIfOk,handAbilityWhy,soakPolicy,payPolicy};
 });

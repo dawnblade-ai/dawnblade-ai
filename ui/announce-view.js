@@ -445,7 +445,6 @@ function createAnnouncer(o){
   return {
     hear: function(step){ return play(beatsFor(step, viewer, view)); },
     play: play,
-    setViewer: function(v){ viewer = v; },
     pile: pile,
     /* a finger resting on the table keeps the card AND the words: every notice's clock stops with the beat's */
     hold: function(on){ director.hold(on); if(pile) pile.hold(on); },

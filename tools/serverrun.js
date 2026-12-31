@@ -20,7 +20,7 @@
    2. A WORKERS-SHAPED ISOLATE (test/helpers/isolate.js): web globals only —
       no window, document, require, process or Buffer — with the page's own
       scripts loaded as plain scripts and a Durable-Object-shaped table that
-      takes WebSockets through net.wsAdapter(sock).accept(hub). Eight judged
+      takes WebSockets through wsAdapter(sock).accept(hub). Eight judged
       games, all fifteen heroes, both phones over sockets, scanned exactly as
       test/judgetable.test.js scans the in-process judge: each phone's view
       against the referee's view of that seat after every commit, every

@@ -9,9 +9,10 @@
    tablet in the browser, or a server — and BOTH phones become guests. This
    module is what sits on that device. It owns no transport: it takes
    connections (anything with `send(frame)`) and returns, for each, the
-   `receive(frame)` to feed. room.js hands it PeerJS channels in the browser;
-   net.wsAdapter's `accept` hands it WebSockets on a server. The same code,
-   unchanged, either way — that is the H3 proof.
+   `receive(frame)` to feed. The hosted table (server/referee.js) hands it a
+   row at a time; `wsAdapter`'s `accept` (test/helpers/wires.js) hands it
+   WebSockets. The same code, unchanged, either way — that is the H3 proof.
+   No page loads it (v9.80): only the server bundle and the drills do.
 
    ---- WHAT IT DOES ------------------------------------------------------
      SEATS      a new connection is offered the first seat nobody has sat

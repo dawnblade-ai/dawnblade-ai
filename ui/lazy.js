@@ -1,6 +1,6 @@
 /* ============================================================
-   ui/lazy.js — DawnUILazy: LOAD ON DEMAND (S3, v8.60). The multiplayer modules (engine/referee.js, net.js, lobby.js, room.js,
-   hub.js) are not <script> tags on play.html: a first visit that only plays the AI never downloads them. play.html names them as
+   ui/lazy.js — DawnUILazy: LOAD ON DEMAND (S3, v8.60). The multiplayer modules (engine/referee.js, net.js, lobby.js,
+   room.js) are not <script> tags on play.html: a first visit that only plays the AI never downloads them. play.html names them as
    <link rel="dawn-later" data-group="net" href="..."> in the order they must load; a browser fetches nothing for an unknown
    rel, sw.js still precaches every href (offline keeps working), and tools/weight.js counts them apart from the first visit.
      load(group, env) -> Promise   appends the group's scripts (async=false keeps their order) and style sheets once; a failure can be tried again
