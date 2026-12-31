@@ -54,8 +54,8 @@ test("the count changes nothing: the game it dealt again is the game that was pl
   COUNTS.forEach((c, i) => assert.equal(env.DawnWire.hash(c.end), env.DawnWire.hash(GAMES[i].end)));
 });
 test("the mock's game gives the mock's figures (Fai against Dash, seed 124, the search in both seats)", () => {
-  const g = PLAY.match("fai", "dash", 124, 0), actions = [];
-  const r = PLAY.play(g, 4000, {act: (n, s) => SP.act(n, s, {search: true}), observe: (b, a, act, seat) => actions.push({s: seat, a: act})}), c = T.count({actions}, env, g), [f, d] = c.seats, one = x => Math.round(x * 10) / 10;
+  /* the game of the mock, move for move as v9.82 played it: the figures are a promise about that game, not about how Fai plays today */
+  const R = require("./helpers/roads.js"), road = R.of("mock"), g = R.deal(road), actions = road.acts.map(x => ({s: x[0], a: x[1]})), r = {game: R.walk("mock")}, c = T.count({actions}, env, g), [f, d] = c.seats, one = x => Math.round(x * 10) / 10;
   assert.deepEqual([c.over.winner, c.turn, c.life, c.loose], [0, 11, [1, 0], [0, 0]]);
   assert.deepEqual([one(f.through / f.turns), one(d.through / d.turns)], [3.3, 3.8]); assert.deepEqual([one(f.sent / f.turns), one(d.sent / d.turns)], [9, 7]);
   assert.deepEqual([f.blocked, d.blocked], [16, 33]); assert.deepEqual([f, d].map(s => one(T.per(T.worth(s), s.used))), [2.5, 3]);

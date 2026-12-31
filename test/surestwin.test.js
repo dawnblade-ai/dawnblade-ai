@@ -19,7 +19,8 @@ function winsOn(g, seat, a, deals){
     if(n.over && n.over.winner === seat) w++; }
   return w;
 }
-const g = reach("fai", "dash", "wq-fai-dash-20", 0, 185), seat = 1, was = LA.win, deals = LA.dets + was;
+/* Fai against Dash (match seed "wq-fai-dash-20", 185 moves) as v9.82 played it: move for move, so that no later lesson of Fai's moves the position (J413 did) */
+const g = require("./helpers/roads.js").walk("surest"), seat = 1, was = LA.win, deals = LA.dets + was;
 const ask = v => { LA.win = v; try { return SP.act(g, seat, O); } finally { LA.win = was; } };
 
 test("two lines win on the first deal: the one that wins on more deals is played", () => {
