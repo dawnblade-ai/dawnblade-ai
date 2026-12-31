@@ -16,7 +16,7 @@
      supabase/config.toml                      a one-function project: [functions.table] verify_jwt = false
      supabase/functions/table/index.ts         the Deno entry (server/supabase/entry.template.ts + the load list)
      supabase/functions/table/src/engine/*.js  STRAIGHT COPIES of the engine files the referee loads, in load order
-     supabase/functions/table/src/server/referee.js   a straight copy of server/referee.js
+     supabase/functions/table/src/server/*.js   straight copies of server/referee.js and server/cuproom.js
      supabase/functions/table/src/data/pool.ts        data/pool.js, byte for byte, inside `export default function(window){…}`
      supabase/functions/table/src/data/page-data.ts   data/site.js (APP_VER, DATA_VER, CDN, HEROES, DECKS), same wrapping
      table.single.ts                           ONE self-contained file: the same code inline, for pasting into the dashboard
@@ -47,7 +47,9 @@ const NOT_NEEDED = new Set(["engine/sparring.js", "engine/local.js", "engine/ann
 
 /* …and what loads last, in this order: the judge's table and his clock (B4), which the page does not load at all, and the lobby's signed words, which
    take the clock as a factory argument (the page loads them too, without it: only the server times a word) */
-const SERVER_ONLY = ["engine/hub.js", "engine/court.js", "engine/parley.js"];
+const SERVER_ONLY = ["engine/hub.js", "engine/court.js", "engine/parley.js", "engine/cup.js"];
+/* the server's own files and the table its computers draft from, after all of them */
+const OWN = ["data/matchups.js", "server/cuproom.js", "server/referee.js"];
 
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -73,7 +75,7 @@ function cut(){
   const build = "v" + w.APP_VER + " · " + w.DATA_VER;                 /* DawnLobby.buildId(APP_VER, DATA_VER), engine/lobby.js */
   const tpl = fs.readFileSync(TEMPLATE, "utf8");
   const src = {};
-  for(const f of engine.concat(["server/referee.js", poolPath])) src[f] = read(f);
+  for(const f of engine.concat(OWN, [poolPath])) src[f] = read(f);
   src["page-data"] = dataScript();
   const digest = sha(JSON.stringify([tpl, engine, Object.keys(src).sort().map(k => [k, sha(src[k])])]));
 
@@ -84,17 +86,17 @@ function cut(){
   const files = {};            /* relative path -> text, the folder variant */
 
   /* ---- the folder variant ---- */
-  const imports = engine.map(f => "import " + q("./src/" + f) + ";").concat(['import ' + q("./src/server/referee.js") + ";",
+  const imports = engine.map(f => "import " + q("./src/" + f) + ";").concat(OWN.map(f => "import " + q("./src/" + f) + ";"), [
     'import runPool from "./src/data/pool.ts";', 'import runData from "./src/data/page-data.ts";']).join("\n");
   files["index.ts"] = head(tpl).replace("__ENGINE_LOAD__", imports);
   for(const f of engine) files["src/" + f] = src[f];
-  files["src/server/referee.js"] = src["server/referee.js"];
+  for(const f of OWN) files["src/" + f] = src[f];
   files["src/data/pool.ts"] = "// @ts-nocheck\n// GENERATED: data/pool.js, byte for byte, inside a function (its `this`/`window` is whatever is passed).\n" + wrapFn(src[poolPath], "window");
   files["src/data/page-data.ts"] = "// @ts-nocheck\n// GENERATED: data/site.js (" + buildLine + "), byte for byte, inside a function.\n" + wrapFn(src["page-data"], "window");
 
   /* ---- the single file: every script inline, in a function of its own (no eval) ---- */
   const inline = [];
-  for(const f of engine.concat(["server/referee.js"]))
+  for(const f of engine.concat(OWN))
     inline.push("/* ---- " + f + " ---- */\n(function(){\n" + src[f] + "\n}).call(globalThis);");
   inline.push("/* ---- data/pool.js ---- */\nfunction runPool(window){\n" + src[poolPath] + "\n}");
   inline.push("/* ---- data/site.js ---- */\nfunction runData(window){\n" + src["page-data"] + "\n}");
@@ -110,7 +112,7 @@ function cut(){
   out[FN + ".single.ts"] = single;
   const bytes = s => Buffer.byteLength(s);
   const folderBytes = Object.entries(out).filter(([k]) => k.startsWith("supabase/functions/")).reduce((a, [, v]) => a + bytes(v), 0);
-  const manifest = {build, appVer: w.APP_VER, dataVer: w.DATA_VER, digest, loaded: engine.concat(["server/referee.js", poolPath]),
+  const manifest = {build, appVer: w.APP_VER, dataVer: w.DATA_VER, digest, loaded: engine.concat(OWN, [poolPath]),
     sizes: {singleFile: bytes(single), folderTotal: folderBytes, entry: bytes(files["index.ts"])},
     files: Object.entries(out).map(([k, v]) => ({path: k, bytes: bytes(v), sha256: sha(v)}))};
   out["BUNDLE.json"] = JSON.stringify(manifest, null, 2) + "\n";
@@ -165,4 +167,4 @@ function main(argv){
   return 0;
 }
 if(require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = {SERVER_ONLY, cut, pageScripts, dataScript, NOT_NEEDED, FN};
+module.exports = {SERVER_ONLY, OWN, cut, pageScripts, dataScript, NOT_NEEDED, FN};

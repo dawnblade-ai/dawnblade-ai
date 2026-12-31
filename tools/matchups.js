@@ -321,7 +321,7 @@ const tableFile = (t, ver) => `/* WHAT THE COMPUTER DRAFTS FROM (engine/draft.js
 (function(root, rec){
   if(typeof module === "object" && module.exports) module.exports = rec;
   else root.DAWN_MATCHUPS = rec;
-})(typeof window !== "undefined" ? window : this, {ver: "${ver}", games: ${t.games}, first: ${t.first},
+})(typeof self !== "undefined" ? self : this, {ver: "${ver}", games: ${t.games}, first: ${t.first},
 heroes: ${JSON.stringify(t.heroes)},
 w: [
 ${t.w.map(r => JSON.stringify(r)).join(",\n")}

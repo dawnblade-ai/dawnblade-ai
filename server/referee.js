@@ -189,9 +189,9 @@
      and the other seat's name is never sent to anyone.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/hub.js"), require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/invariants.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"), require("../engine/heads.js"), require("../engine/court.js"), require("../engine/parley.js"));
-  else root.DawnServer = factory(root.DawnHub, root.DawnWire, root.DawnJudge, root.DawnInvariants, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView, root.DawnHeads, root.DawnCourt, root.DawnParley);
-})(typeof self!=="undefined" ? self : this, function(Hub, W, J, INV, SHA, L, N, V, HD, Court, P){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/hub.js"), require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/invariants.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"), require("../engine/heads.js"), require("../engine/court.js"), require("../engine/parley.js"), require("./cuproom.js"));
+  else root.DawnServer = factory(root.DawnHub, root.DawnWire, root.DawnJudge, root.DawnInvariants, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView, root.DawnHeads, root.DawnCourt, root.DawnParley, root.DawnCupRoom);
+})(typeof self!=="undefined" ? self : this, function(Hub, W, J, INV, SHA, L, N, V, HD, Court, P, Rooms){
 
 /* the stored row's own version: 1 (S1) -> 2 (S3: `claims`, the join tokens) -> 3 (S4.1: `owners`, `names`, `retired`) -> 4 (S5.1: a RANKED
    table: `ranked`, `ratings`, `result`; written only by a ranked create, so a v6.31 function refuses it as `wire` — a rollback can never
@@ -1543,6 +1543,7 @@ function serve(req, deps){
   if(req.op === "recovery-mint") return opMintCode(req, deps);
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
   if(req.op === "report") return opReport(req, deps);
+  if(req.op === "cup") return Rooms.handle(req, deps, {newId});      /* a tournament between people: a file of its own (cuproom.js) */
   if(typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
   const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "sit" ? opSit : req.op === "say" ? opSay : req.op === "submit" ? opRecord : req.op === "call" ? opCall : null;
   if(!fn) return no("bad-request");

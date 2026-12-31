@@ -4,7 +4,7 @@
 (function(root, rec){
   if(typeof module === "object" && module.exports) module.exports = rec;
   else root.DAWN_MATCHUPS = rec;
-})(typeof window !== "undefined" ? window : this, {ver: "9.83", games: 6528, first: 52,
+})(typeof self !== "undefined" ? self : this, {ver: "9.83", games: 6528, first: 52,
 heroes: ["kayo","iyslander","viserai","dash","bravo","azalea","dorinthea","fai","enigma","arakni","blaze","boltyn","briar","gravy","lyath","viseraibw","prism"],
 w: [
 [50,63,87,85,64,70,81,81,75,97,76,92,39,89,96,94,55],
