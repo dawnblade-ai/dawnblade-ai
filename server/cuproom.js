@@ -12,11 +12,13 @@
      say    {cup, seat, key, w}                  a word: {k:"ban", x|null} · {k:"pick", n, x:[..], auto?} · {k:"choice", x}
                                                  {k:"end", i, n, win, life?, turn?, how?}   how game i ended, from one of its two players (from anybody, where two computers played)
                                                  {k:"out"}   I am going. Before the start the chair is free again
-                                                 {k:"put", who}   the host's: that chair is empty from here on     {k:"rule", i, n, win}   the host's: two players do not agree
+                                                 {k:"here", i, n, at: 0|1|2}   I sit at my table: gone again, waiting, or my end of the line stands (the host's, before the other phone calls it)
+                 {k:"claim", i, n}   I have sat there for WAIT, and nobody has come: I go through
+                 {k:"put", who}   the host's: that chair is empty from here on     {k:"rule", i, n, win}   the host's: who goes through, where two do not agree or one is gone
      look   {cup, seat, key}                     where it stands
-   THE ANSWER: {ok, ver, room, mine}. `room` is what everybody may know: {cup, n, host, secs, chairs:[{name, bot}|null], state, left, over}: `state` is engine/cup.js's own, in which a
-   sealed word is a seal; `left` the ms this step has still. `mine` is this chair's alone: {ban?, choice?} what I said and nobody may see yet, {table: {i, n, tag, host}} where I play now:
-   from `tag` both phones make the same friends' table, and `host` opens it (it goes first).
+   THE ANSWER: {ok, ver, room, mine}. `room` is what everybody may know: {cup, n, host, secs, chairs:[{name, bot}|null], state, near, left, over}: `state` is engine/cup.js's own, in which a
+   sealed word is a seal; `near` who sits at a table that is not over: {i: [0|1|2, 0|1|2]}, its two players in the bracket's order; `left` the ms this step has still. `mine` is this chair's alone: {ban?, choice?} what I said and nobody may see yet, {table: {i, n, tag, host}} where I play now:
+   from `tag` both phones make the same friends' table, and `host` opens it (it goes first); `wait`: the ms until I may say {k:"claim"}, null while they sit there too.
    A PUSH goes to every chair on its own channel after every change, sealed with that chair's key as a table's frames are: {ver, frames:[{ch:"cup", m: room}], mac}. Never `mine`.
 
    THE SECRET WORDS. A phone tells the server its ban and its choice; the server seals it, keeps the opening in the row, and opens all of them at once when the last one is in. So a
@@ -31,7 +33,7 @@
   else root.DawnCupRoom = factory(root.DawnSHA, root.DawnRNG, root.DawnDraft, root.DawnCup, root.DAWN_MATCHUPS);
 })(typeof self !== "undefined" ? self : this, function(SHA, RNG, DR, C, RATES){
 
-const V = 1, SECS = [30, 0], GRACE = 4000, BREATH = 1400, AGAIN = 24, NAME = 24, ID_RE = /^[A-Z0-9]{4,12}$/, CLAIM_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const V = 1, SECS = [30, 0], GRACE = 4000, BREATH = 1400, WAIT = 180000, AGAIN = 24, NAME = 24, ID_RE = /^[A-Z0-9]{4,12}$/, CLAIM_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const rowId = code => "cup-" + code, none = n => new Array(n).fill(null), int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, clone = v => JSON.parse(JSON.stringify(v));
 /* two secrets are compared by their hashes, so that the time it takes tells nothing */
 const sameKey = (a, b) => typeof a === "string" && typeof b === "string" && a.length < 200 && SHA.sha256("cup-key|" + a) === SHA.sha256("cup-key|" + b);
@@ -71,17 +73,24 @@ function late(row, now, rand){
   run(row, was, now, rand); return true;
 }
 
+/* ---- who sits at which table: {i: {n, s: {seat: {at, since}}}} ---- */
+function sat(row, i, n, seat){ const x = (row.near || {})[i]; return x && x.n === n && x.s[seat] || null; }
+function nearOf(row){ const out = {}; if(row.cup) for(const g of C.bracket(row.cup)) if(g.live){ const l = g.seats.map(x => (sat(row, g.i, g.try, x) || {at: 0}).at); if(l[0] || l[1]) out[g.i] = l; } return out; }
+
 /* ---- what a chair is told ---- */
 function room(row, now){
   const s = row.cup, on = !!s && drafting(s);
-  return {cup: row.code, n: row.n, host: row.host, secs: row.secs, chairs: row.chairs.map(c => c && {name: c.name || null, bot: !!c.bot}), state: s, left: on && row.secs ? Math.max(0, row.at + row.secs * 1000 - now) : null, over: !!s && C.stepOf(s).k === "done"};
+  return {cup: row.code, n: row.n, host: row.host, secs: row.secs, chairs: row.chairs.map(c => c && {name: c.name || null, bot: !!c.bot}), state: s, near: nearOf(row), left: on && row.secs ? Math.max(0, row.at + row.secs * 1000 - now) : null, over: !!s && C.stepOf(s).k === "done"};
 }
-function mine(row, seat){
+function mine(row, seat, now){
   const out = {}, s = row.cup; if(!s) return out;
   for(const k of ["ban", "choice"]){ const w = (row.hid[k] || [])[seat]; if(w && !s[k === "ban" ? "bans" : "choice"].o[seat]) out[k] = {x: w.x}; }
-  const g = C.gameFor(s, seat); if(g && g.seats.every(x => person(row.chairs[x]))) out.table = {i: g.i, n: g.try, tag: SHA.hmac(row.secret, "cup-table|" + g.i + "|" + g.try), host: g.seats[g.first]};
+  const g = C.gameFor(s, seat); if(g && g.seats.every(x => person(row.chairs[x]))) out.table = {i: g.i, n: g.try, tag: SHA.hmac(row.secret, "cup-table|" + g.i + "|" + g.try), host: g.seats[g.first], wait: waited(row, g, seat, now)};
   return out;
 }
+
+/* the ms a player who sits at a table alone has still to wait before the other is given up; null: nobody waits */
+function waited(row, g, seat, now){ const me = sat(row, g.i, g.try, seat), them = sat(row, g.i, g.try, g.seats.find(x => x !== seat)); return !me || !me.at || them && them.at ? null : Math.max(0, me.since + WAIT - now); }
 
 /* ---- the words ---- */
 const no = (refused, why) => ({no: {ok: false, refused, ...(why ? {why} : {})}}), told = e => !e || e.dup ? null : no("word", e.why);
@@ -90,7 +99,7 @@ function leave(row, who){
   if(row.cup){ const e = told(put(row, C.outWord(who))); if(e) return e; } else row.chairs[who] = null;
   if(!nextHost(row)) row.shut = true; return null;
 }
-function word(row, seat, w, rand){
+function word(row, seat, w, now, rand){
   if(!w || typeof w !== "object") return no("bad-request"); if(w.k === "out") return leave(row, seat);
   if(w.k === "put") return seat !== row.host ? no("host") : !int(w.who, 0, row.n - 1) || w.who === seat || !person(row.chairs[w.who]) ? no("bad-request") : leave(row, w.who);
   const s = row.cup; if(!s) return no("word", "it has not begun"); const st = C.stepOf(s);
@@ -100,20 +109,28 @@ function word(row, seat, w, rand){
     return told(speak(row, seat, w.x, false, rand));
   }
   if(w.k === "pick"){ const m = {t: "cup", k: "pick", seat, n: w.n, x: w.x}; if(w.auto === 1) m.auto = 1; return told(put(row, m)); }
+  if(w.k === "here" || w.k === "claim"){
+    const g = C.gameFor(s, seat); if(!g || g.i !== w.i || g.try !== w.n || !g.seats.every(x => person(row.chairs[x]))) return no("word", "that is not your table"); const x = row.near && row.near[g.i], l = x && x.n === g.try ? x : {n: g.try, s: {}}, was = l.s[seat];
+    if(w.k === "claim") return waited(row, g, seat, now) !== 0 ? no("early") : told(put(row, {t: "cup", k: "end", i: g.i, n: g.try, by: "judge", win: seat, how: "away"}));
+    if(!int(w.at, 0, 2)) return no("bad-request"); if(was ? was.at === w.at : !w.at) return null;
+    /* whoever gets up gives the other the whole time to wait for them again; a line that stands keeps the hour its player sat down */
+    if(w.at) l.s[seat] = {at: w.at, since: was && was.at ? was.since : now}; else { delete l.s[seat]; for(const y of Object.values(l.s)) y.since = now; }
+    row.near = {...(row.near || {}), [g.i]: l}; return null;
+  }
   if(w.k !== "end" && w.k !== "rule") return no("bad-request"); if(!int(w.i, 0, row.n - 2)) return no("bad-request"); if(w.k === "rule" && seat !== row.host) return no("host");
   const g = C.bracket(s)[w.i]; if(!g) return no("word", "no game has begun");
   const both = g.seats.every(x => x != null && !person(row.chairs[x])), m = by => { const o = {t: "cup", k: "end", i: w.i, n: w.n, by, win: w.win === undefined ? undefined : w.win}; for(const k of ["life", "turn", "how"]) if(w[k] != null) o[k] = w[k]; return o; };
   const e = told(put(row, m(both || w.k === "rule" ? "judge" : seat))); if(e) return e;
   /* the computer has no phone: where one sat, its player's word is enough */
-  const now = C.bracket(row.cup)[w.i], bot = !both && w.k === "end" ? g.seats.find(x => x != null && x !== seat && !person(row.chairs[x])) : null;
-  return bot != null && now.live && now.try === g.try && w.n === g.try ? told(put(row, m(bot))) : null;
+  const g2 = C.bracket(row.cup)[w.i], bot = !both && w.k === "end" ? g.seats.find(x => x != null && x !== seat && !person(row.chairs[x])) : null;
+  return bot != null && g2.live && g2.try === g.try && w.n === g.try ? told(put(row, m(bot))) : null;
 }
 
 /* ---- one request ---- */
 /* tools: {newId(deps)}, the referee's own */
 async function handle(req, deps, tools){
   const bad = (r, x) => ({ok: false, refused: r, ...(x || {})}), time = () => deps.now ? deps.now() : Date.now(), rand = deps.rand ? deps.rand() : undefined; if(req.v !== V) return bad("wire");
-  const answer = (row, ver, seat, now, x) => ({ok: true, ver, ...(x || {}), room: room(row, now), mine: mine(row, seat)});
+  const answer = (row, ver, seat, now, x) => ({ok: true, ver, ...(x || {}), room: room(row, now), mine: mine(row, seat, now)});
   const push = async (row, ver, now) => { const frames = [{ch: "cup", m: clone(room(row, now))}], id = rowId(row.code);
     await Promise.all(row.chairs.map(async (c, i) => { if(person(c)) try { await deps.broadcast(SHA.seatTopic(id, i, c.key), {ver, frames, mac: SHA.frameMac(c.key, id, i, ver, frames)}); } catch(e){ if(deps.log) deps.log(e); } })); };
 
@@ -144,7 +161,7 @@ async function handle(req, deps, tools){
     if(req.do === "start"){
       if(seat !== row.host) refused = no("host"); else if(!row.cup){ row.chairs = row.chairs.map(c => c || {bot: true}); row.cup = C.newCup({id: row.code + "-" + row.made, n: row.n, pool: row.pool}); row.at = now; run(row, "", now, rand); }
     }
-    if(req.do === "say"){ const was = row.cup ? stepId(row.cup) : ""; refused = word(row, seat, req.w, rand); if(!refused && row.cup) run(row, was, now, rand); }
+    if(req.do === "say"){ const was = row.cup ? stepId(row.cup) : ""; refused = word(row, seat, req.w, now, rand); if(!refused && row.cup) run(row, was, now, rand); }
     if(JSON.stringify(row) === before) return refused ? refused.no : answer(row, got.version, seat, now, more);
     const p = await deps.store.put(rowId(req.cup), row, got.version); if(!p || !p.ok) continue;
     if(!row.shut) await push(row, p.version, now);
@@ -152,5 +169,5 @@ async function handle(req, deps, tools){
   }
   return bad("conflict", {retry: true});
 }
-return {handle, rowId, V, SECS, GRACE, BREATH};
+return {handle, rowId, V, SECS, GRACE, BREATH, WAIT};
 });

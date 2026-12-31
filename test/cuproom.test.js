@@ -15,7 +15,7 @@ function hall(o){
     const me = i => ({cup: a.cup, seat: ph[i].seat, key: ph[i].key}); return {code: a.cup, ph, me, say: (i, w) => go({do: "say", ...me(i), w}), look: i => go({do: "look", ...me(i)}), start: i => go({do: "start", ...me(i || 0)}), row: () => st.row(R.rowId(a.cup)), pushes: () => bus.log.filter(e => true)}; };
   return {st, bus, t, go, fill, rnd, logs};
 }
-const ROOM = ["cup", "n", "host", "secs", "chairs", "state", "left", "over"];   /* all that everybody is told: a new key is a decision */
+const ROOM = ["cup", "n", "host", "secs", "chairs", "state", "near", "left", "over"];   /* all that everybody is told: a new key is a decision */
 const pickOf = (rnd, l) => l[Math.floor(rnd() * l.length)];
 /* every person says what it owes, in an order chance makes, until the bracket stands */
 async function draft(h, c, people, seen){
@@ -84,6 +84,16 @@ test("how a game ended: two agree, or one says I lost; where they do not agree t
   const wrong = c.ph.findIndex((p, i) => i !== 0); assert.equal((await c.say(wrong, {k: "rule", i: 0, n: 0, win: a})).refused, "host"); assert.ok((await c.say(0, {k: "rule", i: 0, n: 0, win: null})).ok); assert.equal(g()[0].try, 1, "the host has it played again");
   const t1 = await tag(a); assert.ok(t1.n === 1 && t1.tag !== t0.tag, "at another table"); assert.ok((await c.say(b, {k: "end", i: 0, n: 1, win: a})).ok); assert.equal(g()[0].win, a, "I lost: enough"); assert.equal(await tag(a), undefined, "until the other game is over");
 });
+test("a table is sat down at: both are told, the line is said to stand, and whoever waits alone for three minutes goes through", async () => {
+  const h = hall({seed: "near"}), c = await h.fill(4, 4); await c.start(); await draft(h, c, 4); const [a, b] = C.bracket(c.row().cup)[0].seats, other = C.bracket(c.row().cup)[1].seats[0], at = (i, k, n) => c.say(i, {k: "here", i: 0, n: n || 0, at: k}), near = async () => (await c.look(other)).room.near;
+  assert.deepEqual(await near(), {}); assert.equal((await c.look(a)).mine.table.wait, null, "nobody waits yet"); const r = await at(a, 1); assert.deepEqual([r.room.near, r.mine.table.wait], [{0: [1, 0]}, R.WAIT]);
+  assert.equal((await at(other, 1)).refused, "word", "not your table"); assert.equal((await at(a, 1, 1)).refused, "word"); assert.equal((await at(a, 3)).refused, "bad-request");
+  h.t.now += R.WAIT - 1; assert.equal((await c.say(a, {k: "claim", i: 0, n: 0})).refused, "early"); await at(b, 1); h.t.now += 9e5; assert.equal((await c.say(a, {k: "claim", i: 0, n: 0})).refused, "early", "they sit there"); assert.equal((await c.look(a)).mine.table.wait, null);
+  await at(a, 2); assert.deepEqual(await near(), {0: [2, 1]}, "the line stands: they may call"); await at(b, 0); assert.equal((await c.look(a)).mine.table.wait, R.WAIT, "they got up: a whole wait again"); assert.equal((await c.say(b, {k: "claim", i: 0, n: 0})).refused, "early", "nobody claims a table they do not sit at");
+  h.t.now += R.WAIT; assert.ok((await c.say(a, {k: "claim", i: 0, n: 0})).ok); const g = C.bracket(c.row().cup)[0]; assert.deepEqual([g.win, g.how], [a, "away"]); assert.deepEqual(await near(), {}, "a table that is over is empty");
+  /* a draw: the next try is another table, and nobody sits there yet */
+  const [x, y] = C.bracket(c.row().cup)[1].seats, z = {k: "here", i: 1, n: 0, at: 1}; await c.say(x, z); for(const i of [x, y]) await c.say(i, {k: "end", i: 1, n: 0, win: null}); assert.deepEqual((await c.look(a)).room.near, {}); assert.equal((await c.say(x, z)).refused, "word");
+});
 test("leaving: before the start the chair is free again and the next one is host; afterwards the others go on; the last one shuts the room", async () => {
   const h = hall({seed: "leave"}), c = await h.fill(4, 3); assert.ok((await c.say(0, {k: "out"})).ok); assert.equal(c.row().host, 1); assert.equal(c.row().chairs[0], null); assert.equal((await c.look(0)).refused, "auth");
   assert.equal((await h.go({do: "sit", cup: c.code, name: "New", claim: "claim-of-phone-007"})).seat, 0); assert.ok((await c.start(1)).ok);
@@ -92,7 +102,7 @@ test("leaving: before the start the chair is free again and the next one is host
 });
 test("a stranger's words: whatever is sent, the room answers in words, stays whole and gives nothing away", async () => {
   const h = hall({seed: "junk"}), c = await h.fill(4, 4); await c.start(); const junk = [null, 0, "x", [], {}, {k: "ban"}, {k: "ban", x: "nobody"}, {k: "ban", x: ["kayo"]}, {k: "pick", n: 0, x: ["kayo", "kayo"]}, {k: "pick", n: 99, x: null}, {k: "choice", x: "kayo"}, {k: "end", i: 0, n: 0, win: 0}, {k: "end", i: -1}, {k: "end", i: 2, n: 0, win: 9, life: "x"},
-    {k: "rule", i: 0, n: 0, win: 77}, {k: "put", who: "1"}, {k: "put", who: 99}, {k: "seal", at: "ban", c: "0".repeat(64)}, {k: "open"}, {k: "__proto__"}];
+    {k: "rule", i: 0, n: 0, win: 77}, {k: "put", who: "1"}, {k: "put", who: 99}, {k: "seal", at: "ban", c: "0".repeat(64)}, {k: "open"}, {k: "__proto__"}, {k: "here"}, {k: "here", i: 0, n: 0, at: "1"}, {k: "claim", i: 0, n: 0}, {k: "claim"}];
   const walk = async () => { const was = JSON.stringify(c.row()); for(const w of junk) for(const i of [0, 1]){ const r = await c.say(i, w); assert.ok(r.ok || /^(word|bad-request|host)$/.test(r.refused), JSON.stringify([w, r])); if(!r.ok) assert.ok(!r.room, "a refusal carries nothing"); } assert.equal(JSON.stringify(c.row()), was, "and nothing moved"); };
   await walk(); await draft(h, c, 4); junk.splice(11, 1); await walk();
   for(const q of [{do: "open", n: 5, name: "A", claim: "claim-of-phone-000"}, {do: "open", n: 4, name: "", claim: "claim-of-phone-000"}, {do: "open", n: 4, name: "A".repeat(25), claim: "claim-of-phone-000"}, {do: "open", n: 4, name: "A", claim: "short"}, {do: "open", n: 4, name: "A", claim: "claim-of-phone-000", secs: 3}, {do: "sit", cup: "../x", name: "A", claim: "claim-of-phone-000"}, {do: "dance", cup: c.code}, {}]) assert.equal((await h.go(q)).refused, "bad-request", JSON.stringify(q));

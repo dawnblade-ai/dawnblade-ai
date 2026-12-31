@@ -65,7 +65,7 @@ async function real(K){
 test("ANOTHER TABLE PLAYS A REAL GAME: its record holds under the rules, ends as the bracket says, and is the same one after a reload", async () => { assert.deepEqual(await real(DK), []); });
 test("SABOTAGE: a table whose winner is made up, or whose game is dealt anew each time, is seen", async () => {
   assert.ok((await real(load([["x.over.winner == null ? null : g.seats[x.over.winner]", "x.over.winner == null ? null : g.seats[1 - x.over.winner]"]]))).length);
-  assert.ok((await real(load([["seed: C.seedOf(k.s, i)", "seed: C.seedOf(k.s, i) + Math.random()"]]))).length);
+  assert.ok((await real(load([["seed: C.seedOf(o.state(), i)", "seed: C.seedOf(o.state(), i) + Math.random()"]]))).length);
 });
 test("a draw at another table is played again there and then; three of them, and a coin decides", async () => {
   for(const [draws, how] of [[1, "life"], [3, "coin"]]){ const x = table({n: 4, seed: "draw", draws}); await draft(x); end(x, "l"); x.d.wake(); await x.settle(); const g = C.bracket(x.d.state()).find(q => q.round === 0 && !q.seats.includes(0)); assert.equal(g.how, how); assert.ok(g.win != null); }

@@ -36,10 +36,32 @@ function read(x, pool){
     C.stepOf(x.s); C.bracket(x.s); C.waitingOn(x.s); return Object.assign({open: [], recs: {}, upto: 0}, x);
   } catch(e){ return null; }
 }
+/* THE TABLES NOBODY SITS AT. One is laid at a time; what is on the screen goes first. o: {env, state(), over(), deal?} -> lay(i): Promise {rec, over, res} */
+function layer(o){
+  var env = o.env, laid = {}, line = Promise.resolve();
+  var recipe = function(i){ var g = C.bracket(o.state())[i]; return {hero: g.heroes[0], foe: g.heroes[1], seed: C.seedOf(o.state(), i), first: g.first, askPitch: false, board: null, wear: 2}; };
+  return function lay(i){
+    var rec = recipe(i), id = i + "/" + rec.seed; if(laid[id]) return laid[id];
+    var run = function(){ return new Promise(function(done){
+      var J = env.DawnJudge, SP = env.DawnSparring, quiet = Object.assign(Object.create(env), {DawnUIArt: null}), g = (o.deal || env.DawnUISession.deal)(rec, quiet).state, acts = [], stuck = false;
+      var some = function(){
+        if(o.over()) return; var t = Date.now();
+        while(!g.over && !stuck && Date.now() - t < SLICE){ var w = J.waitingOn(g), a = SP.act(g, w, {search: false}), r = J.reduce(g, a, w); if(r.error || acts.length >= LONG) stuck = true; else { acts.push({s: w, a: a}); g = r.state; } }
+        if(!g.over && !stuck) return void env.setTimeout(some, 0);
+        /* a game nobody could finish is a draw, and is played again */
+        var end = g.over || {winner: null, how: "stalemate"}; done({rec: Object.assign({}, rec, {actions: acts}), over: end, res: {turn: g.turn | 0, life: [g.sides[0].hp | 0, g.sides[1].hp | 0], over: end}});
+      };
+      some();
+    }); };
+    laid[id] = line = line.then(run); return laid[id];
+  };
+}
 var howOf = function(h){ return /^conce/.test(h || "") ? "concession" : h === "clock" ? "clock" : "life"; };
+/* what the end of game g says to one of its two (ui/result.js) */
+function endSay(n, g){ var last = g.round === C.rounds(n) - 1, up = C.roundName(n, g.round + 1); return {w: last ? "You win the tournament" : "You are in the " + up.replace(/^The /, "").toLowerCase(), l: last ? "Second place" : "You are out", d: g.try + 1 < C.TRIES ? "A draw is played again" : "A coin decides it"}; }
 
 function deskOf(o){
-  var k = o.keep, env = o.env || root, rate = o.rate == null ? 1 : o.rate, subs = [], timers = [], over = false, look = null, busy = "", dropping = false, laid = {}, line = Promise.resolve(), taste = {};
+  var k = o.keep, env = o.env || root, rate = o.rate == null ? 1 : o.rate, subs = [], timers = [], over = false, look = null, busy = "", dropping = false, taste = {};
   var pool = k.s.pool, n = k.n, save = function(){ var st = C.stepOf(k.s); k.at = st.k === "done" ? null : st.round != null && k.s.tree ? C.roundName(n, st.round) : "The draft"; if(o.save && !over) o.save(k); }, tell = function(){ subs.slice().forEach(function(f){ f(); }); };
   var later = function(ms, f){ timers.push(env.setTimeout(function(){ if(!over) f(); }, Math.round(ms * rate))); };
   var roll = function(){ var r = RNG.next(k.rng); k.rng = r.rng; return r.v; }, between = function(b){ return b[0] + roll() * (b[1] - b[0]); };
@@ -60,23 +82,7 @@ function deskOf(o){
     later(ms + one / 2, function(){ look = null; put(C.pickWord(k.s, st.seat, a.x)); next(); });
   }
 
-  /* THE OTHER TABLES. One is laid at a time; what is on the screen goes first */
-  var recipe = function(i){ var g = C.bracket(k.s)[i]; return {hero: g.heroes[0], foe: g.heroes[1], seed: C.seedOf(k.s, i), first: g.first, askPitch: false, board: null, wear: 2}; };
-  function lay(i){
-    var rec = recipe(i), id = i + "/" + rec.seed; if(laid[id]) return laid[id];
-    var run = function(){ return new Promise(function(done){
-      var J = env.DawnJudge, SP = env.DawnSparring, quiet = Object.assign(Object.create(env), {DawnUIArt: null}), g = (o.deal || env.DawnUISession.deal)(rec, quiet).state, acts = [], stuck = false;
-      var some = function(){
-        if(over) return; var t = Date.now();
-        while(!g.over && !stuck && Date.now() - t < SLICE){ var w = J.waitingOn(g), a = SP.act(g, w, {search: false}), r = J.reduce(g, a, w); if(r.error || acts.length >= LONG) stuck = true; else { acts.push({s: w, a: a}); g = r.state; } }
-        if(!g.over && !stuck) return void env.setTimeout(some, 0);
-        /* a game nobody could finish is a draw, and is played again */
-        var end = g.over || {winner: null, how: "stalemate"}; done({rec: Object.assign({}, rec, {actions: acts}), over: end, res: {turn: g.turn | 0, life: [g.sides[0].hp | 0, g.sides[1].hp | 0], over: end}});
-      };
-      some();
-    }); };
-    laid[id] = line = line.then(run); return laid[id];
-  }
+  var lay = layer({env: env, state: function(){ return k.s; }, over: function(){ return over; }, deal: o.deal});
   /* its end is told. A draw is played again at once: nobody is at that table to press anything */
   function told(i, x){
     var g = C.bracket(k.s)[i]; if(!g || !g.live || x.rec.seed !== C.seedOf(k.s, i)) return null;
@@ -102,9 +108,9 @@ function deskOf(o){
       var why = st === "pick" ? put(C.pickWord(k.s, ME, l)) : seal(ME, x); if(!why) next(); return why;
     },
     match: function(){
-      var g = C.gameFor(k.s, ME); if(!g) return null; var a = g.seats.indexOf(ME), last = g.round === C.rounds(n) - 1, up = C.roundName(n, g.round + 1);
+      var g = C.gameFor(k.s, ME); if(!g) return null; var a = g.seats.indexOf(ME);
       return {hero: g.heroes[a], foe: g.heroes[1 - a], seed: C.seedOf(k.s, g.i), urlFirst: g.seats[g.first] === ME ? 0 : 1, ctx: {kind: "cup", id: k.s.id, i: g.i, n: g.try, label: C.roundName(n, g.round),
-        say: {w: last ? "You win the tournament" : "You are in the " + up.replace(/^The /, "").toLowerCase(), l: last ? "Second place" : "You are out", d: g.try + 1 < C.TRIES ? "A draw is played again" : "A coin decides it"}}};
+        say: endSay(n, g)}};
     },
     finish: function(e){
       var g = e && e.id === k.s.id ? C.bracket(k.s)[e.i] : null, a = g ? g.seats.indexOf(ME) : -1; if(!g || !g.live || a < 0 || e.n !== g.try) return false;
@@ -128,5 +134,5 @@ function deskOf(o){
   };
   return desk;
 }
-return {fresh: fresh, read: read, open: deskOf, RATHE: RATHE, BREATH: BREATH};
+return {fresh: fresh, read: read, open: deskOf, layer: layer, howOf: howOf, endSay: endSay, RATHE: RATHE, BREATH: BREATH};
 });
