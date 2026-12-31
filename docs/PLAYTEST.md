@@ -77,6 +77,12 @@ comes from the inbox (`node tools/reports.js show Jxx`), never from memory.
 
 End the round with one ranked list, worst first, one line each, with its Jxx. Put the FIXED answers above it.
 
+## Your mailbox
+
+Every report you file gets an answer, with the reason. The letters are here, newest on top: https://raw.githubusercontent.com/dawnblade-ai/dawnblade-ai/findings/queue/mailbox/TO-GEM.md
+**Read the newest one at the start of a round.** To write back, file one report that starts `[GEMINI LETTER]` (from the script: `--category other`), one a round at
+most: answer what we asked, ask something, or say where we are wrong. A bug is still its own report. "Not a bug" can be opened again with one new fact.
+
 ## KNOWN NON-BUGS (do not file)
 
 - **What Dash and Fai start with (v9.77)** is chosen in the sideboard and sealed with the rest of it, before the other player's equipment is seen: a user ruling (2026-12-10) over CR 4.1.5's order. The computer's Dash always starts with Boom Grenade. An illegal sideboard sent by a changed page is dealt as a legal one, without a word.
@@ -305,6 +311,7 @@ End the round with one ranked list, worst first, one line each, with its Jxx. Pu
 
 ```
 Dawnblade play-test. First read the standing rules, fresh: https://raw.githubusercontent.com/dawnblade-ai/dawnblade-ai/main/docs/PLAYTEST.md
+Then your mailbox, the newest letter: https://raw.githubusercontent.com/dawnblade-ai/dawnblade-ai/findings/queue/mailbox/TO-GEM.md
 THIS ROUND: lens <NEWBIE|REGULAR|PRO|CRITIC|REGRESSION|FINISH> · v<x.yy> (reload until the title shows it)
 FIXED, please verify: Jxx (<what, in player words>), Jxx (...)
 STILL OPEN, do not re-file: Jxx, Jxx
