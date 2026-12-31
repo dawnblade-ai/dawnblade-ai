@@ -16018,3 +16018,6 @@ And a check of "what lands where" that samples animation frames measures the mac
 **A flake is a bug nobody has looked at (the same day).** `ui-desktop-drive.js:81` failed half its runs for weeks and was in the handoff as "rerun". The page drew 60 frames a second the whole time; the DRIVE stood still, up to 27 s, because `ui-drive.js` fetched each card
 picture with a blocking `curl`. Not one frame count or timeout was wrong. Now the fetch does not block and a refused picture is asked for once: the drive takes 53 s, not 100, and passes.
 **How to apply:** when a wait times out, print what the page says at that moment (frames drawn, `performance.now()`) beside the drive's own clock. If the two disagree, look at the drive.
+
+**A mark on a card is also a mark in every kept game (the same day).** `hz` was carried through every screen, and a game read back from the shelf rebuilds its faces from names (`ui/shelf.js` `picturesOf`): there the split card stood up again. `test/ui-shelf.test.js` said so in the first full run, and the
+report was read only as far as the first name under "2 failures". **How to apply:** a new field on a face goes through `faceOf` (tally, again), `nextOf` and `picturesOf` (shelf). Read the COUNT of failures before the names.

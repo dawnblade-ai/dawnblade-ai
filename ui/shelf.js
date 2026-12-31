@@ -65,7 +65,7 @@ function openCount(o, face){
     over: o.over, turn: o.turn, life: o.life, loose: o.loose, unnamed: o.unnamed, line: o.line.map(function(p){ return {i: p[0], life: [p[1], p[2]]}; }), left: o.left, next: o.next.map(function(i){ return faces[i]; })};
 }
 /* the cards the player would have drawn next (Look back's last card) */
-function nextOf(c){ return c.next || (c.end.sides[0].deck || []).slice(0, c.end.sides[0].int || 4).map(function(x){ return {name: x.name, pitch: x.pitch | 0, img: x.img || null}; }); }
+function nextOf(c){ return c.next || (c.end.sides[0].deck || []).slice(0, c.end.sides[0].int || 4).map(function(x){ return Object.assign({name: x.name, pitch: x.pitch | 0, img: x.img || null}, x.hz ? {hz: true} : null); }); }
 
 /* ---- the shelf ---- */
 function when(id){ return parseInt(String(id).split(".").pop(), 36) || 0; }
@@ -97,12 +97,12 @@ function open_(id, env){
 /* the pictures of both decks as they are dealt today; a token's, or a card that left, out of the card pool */
 function picturesOf(rec, AG, env){
   var by = {}, C = env.DawnCards, F = root.DawnUIFlow, db = null, TL = env.DawnUITally || root.DawnUITally;
-  try { AG.dealt(rec, env).sides.forEach(function(sd){ Object.keys(sd).forEach(function(k){ [].concat(sd[k] || []).forEach(function(x){ var c = x && x.card ? x.card : x; if(c && c.name && c.img){ var n = TL.plain(c.name); by[n + "|" + (c.pitch | 0)] = c.img; by[n] = by[n] || c.img; } }); }); }); } catch(e){}
+  try { AG.dealt(rec, env).sides.forEach(function(sd){ Object.keys(sd).forEach(function(k){ [].concat(sd[k] || []).forEach(function(x){ var c = x && x.card ? x.card : x; if(c && c.name && c.img){ var n = TL.plain(c.name); by[n + "|" + (c.pitch | 0)] = c; by[n] = by[n] || c; } }); }); }); } catch(e){}
   try { db = F && F.catalog && F.catalog.db ? F.catalog.db() : null; } catch(e){}
   return function(name, pitch){
-    var img = by[name + "|" + pitch] || by[name] || null;
-    if(!img && db && C) try { var r = C.resolveEntry(db, {name: name, p: pitch, code: null, q: 1}); img = r && r.resolved && r.img || null; } catch(e){}
-    return {name: name, pitch: pitch, img: img};
+    var c = by[name + "|" + pitch] || by[name] || null;
+    if(!c && db && C) try { var r = C.resolveEntry(db, {name: name, p: pitch, code: null, q: 1}); c = r && r.resolved ? r : null; } catch(e){}
+    return Object.assign({name: name, pitch: pitch, img: c && c.img || null}, c && c.hz ? {hz: true} : null);   /* a split card lies on its side here too (J527) */
   };
 }
 

@@ -22,8 +22,8 @@ test("a record comes back the same, and small", () => {
 });
 test("its numbers come back the same: every turn, hit, card and total, and the highlights they make", () => {
   for(const rec of RECS){
-    const c = T.count(rec, env0), pics = {}; c.turns.forEach(t => t.hits.forEach(h => pics[h.name] = h.face.img)); c.seats.forEach(s => Object.values(s.rows).forEach(r => pics[r.name] = r.face.img)); H.nextOf(c).forEach(x => pics[x.name] = pics[x.name] || x.img);
-    const b = H.openCount(json(H.packCount(c, env0)), (name, pitch) => ({name, pitch, img: pics[name] || null}));
+    const c = T.count(rec, env0), pics = {}; c.turns.forEach(t => t.hits.forEach(h => pics[h.name] = h.face)); c.seats.forEach(s => Object.values(s.rows).forEach(r => pics[r.name] = r.face)); H.nextOf(c).forEach(x => pics[x.name] = pics[x.name] || x);
+    const b = H.openCount(json(H.packCount(c, env0)), (name, pitch) => Object.assign({}, pics[name], {name, pitch, img: (pics[name] || {}).img || null}));
     assert.deepEqual(b.seats, json(c.seats)); assert.deepEqual(b.line, json(c.line)); assert.deepEqual([b.over, b.turn, b.life, b.loose], json([c.over, c.turn, c.life, c.loose]));
     const bare = json(c.turns); bare.forEach(t => t.at = null); assert.deepEqual(json(b.turns), bare); assert.deepEqual(b.left, json([0, 1].map(i => T.left(c.end, i, env0)))); assert.deepEqual(b.next.map(x => x.name), H.nextOf(c).map(x => x.name));
     assert.deepEqual(json(M.momentsOf(b, "Zed")), json(M.momentsOf(c, "Zed")));
@@ -42,6 +42,11 @@ test("a game this version plays out differently shows what was counted then, and
   x = edit(o => { o.c.life = real.life; o.c.turn = 99; }); assert.equal(x.old, true, "another turn"); x = edit(o => { o.c.turn = real.turn; o.c.over = {winner: real.over.winner ? 0 : 1}; }); assert.equal(x.old, true, "another winner"); x = edit(o => { o.c.over = real.over; }); assert.equal(x.old, false, "the same again");
   x = edit(o => { o.r.actions[4] = [0, 99999]; }); assert.equal(x.old, true, "a move the rules refuse today"); assert.equal(x.res.turn, real.turn);
   env.localStorage.setItem(H.KEY + k, "{not json"); assert.equal(H.open(k, env), null, "damaged: nothing, not a crash");
+});
+test("a split card in a kept game still lies on its side, and no other card does (J527)", () => {
+  const env = on(), r = RECS[2], k = id(r, 1e12); H.keep(k, r, env); const o = JSON.parse(env.localStorage.getItem(H.KEY + k)); o.c.turn = 99; env.localStorage.setItem(H.KEY + k, JSON.stringify(o));
+  const x = H.open(k, env), rows = x.res.seats.flatMap(s => Object.values(s.rows)); assert.equal(x.old, true, "read from the kept numbers");
+  const split = rows.filter(q => / \/\/ /.test(q.name)); assert.ok(split.length, "Briar played one"); assert.deepEqual(rows.filter(q => !!q.face.hz !== / \/\/ /.test(q.name)).map(q => q.name), []);
 });
 test("thirty and no more, oldest out; the same game twice is one", () => {
   const env = on(), r = {...RECS[0]}; env.localStorage.setItem("dawnblade.circuit", "the record"); for(let i = 0; i < 33; i++) env.localStorage.setItem(H.KEY + id(r, 1e12 + i * 6e4), "{}");
