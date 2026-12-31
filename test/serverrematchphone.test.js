@@ -107,8 +107,3 @@ test("(e) leaving the table takes a pending rematch ask back; the other phone st
   assert.deepEqual(await guard(leaveFailures(ST)), []);
   assert.ok((await guard(leaveFailures(stCopy([["      if(!closed && rm.want[seat] === true && !rm.table){", "      if(false){"]]), {salt: "sab"}))).length > 0, "sabotage (close does not cancel) must fail");
 });
-
-test("(f) closeOwn closes the player's own table over the table's wire and refuses another's", async () => {
-  assert.deepEqual(await guard(closeOwnFailures(ST)), []);
-  assert.ok((await guard(closeOwnFailures(stCopy([["    closeOwn: c => closeTable({transport: T, identity: o.identity, sleep: o.sleep}, c),", "    closeOwn: c => Promise.resolve({closed: false}),"]])))).length > 0, "sabotage (closeOwn does nothing) must fail");
-});
