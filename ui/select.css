@@ -31,7 +31,7 @@
 .stage.fl .sel .vs .nm b{font:800 clamp(17px,4.7vw,20px)/22px var(--f-display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .sel .vs .v{flex:none;font:800 18px/18px var(--f-display);color:var(--brass-hi);text-transform:uppercase}
 .stage.fl .sel .ask{flex:none;display:flex;justify-content:space-between;padding:6px var(--gut) 6px}
-.stage.fl .sel .ask .cp{color:var(--won);position:relative;z-index:1}
+.stage.fl .sel .ask .cp{color:var(--ink-0);position:relative;z-index:1}
 .stage.fl .sel .ask .cp::after{content:"";position:absolute;inset:-14px -10px -16px}   /* J235: 44 px to tap; the portrait under it gives up its top 10 */
 .stage.fl .sel .tn small,.stage.fl .sel .nm small{display:block;font:700 13px/13px var(--f-display);letter-spacing:.02em;text-transform:none;color:var(--ink-1)}
 .stage.fl .sel .nm b.two{line-height:19px}
@@ -73,4 +73,13 @@ html[data-band=compact] .stage.fl .sel .vs .por{width:38px;height:38px}
 .stage.fl .sel .cupdoor{min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--mat-2);box-shadow:inset 0 0 0 1.5px var(--brass);color:var(--brass-hi)}
 .stage.fl .sel .cupdoor b{font:800 clamp(17px,4.9vw,22px)/24px var(--f-display);letter-spacing:.05em;text-transform:uppercase}
 .stage.fl .sel .cupdoor span{font:600 14px/16px var(--f-text);color:var(--ink-1)}
-.stage.fl .sel .cupdoor:active{transform:scale(.98)}
+.stage.fl .sel .cupdoor:active,.stage.fl .sel .daydoor:active{transform:scale(.98)}
+/* today's challenge (J563): both its heroes, a brass slash between them, among the portraits; each stands a quarter aside, so its face is in its own half */
+.stage.fl .sel .daydoor{position:relative;min-width:44px;min-height:44px;overflow:hidden;border-radius:12px;background:var(--brass);color:var(--brass-hi)}
+.stage.fl .sel .daydoor i{position:absolute;top:0;bottom:0;left:-24%;width:100%;background-color:#26343a;background-size:auto 208%;background-position:50% 21%;clip-path:polygon(0 0,83% 0,63% 100%,0 100%)}
+.stage.fl .sel .daydoor i.b{left:24%;clip-path:polygon(38% 0,100% 0,100% 100%,18% 100%)}
+.stage.fl .sel .daydoor::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(to top,rgba(8,11,13,.96),rgba(8,11,13,.6) 34%,transparent 62%);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.stage.fl .sel .daydoor b{position:absolute;left:0;right:0;bottom:6px;z-index:1;font:800 clamp(15px,4.2vw,19px)/18px var(--f-display);letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.stage.fl .sel .daydoor .rs{position:absolute;right:3px;top:3px;z-index:1;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--mat-0);font:800 13px/20px var(--f-display);color:var(--ink-0)}
+.stage.fl .sel .daydoor .rs.w{color:var(--won)}
+.stage.fl .sel .daydoor .rs.l{color:var(--damage)}

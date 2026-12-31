@@ -233,7 +233,7 @@ return html`<div class=${"tablewrap"+(over.menu?" mopen":"")} style="display:con
         cap=${cup&&cup.say?cup.say[live.over.winner==null?"d":rel(live.over.winner)===0?"w":"l"]:ra?[RD.score(ri,names[1]),RD.stand(ri,names[1])].filter(Boolean).join(" "):null} alt=${cup?{none:true}:ra?{none:!ra.alt,...(ra.alt||{}),onClick:()=>ra.alt.id==="hero"?setPicking(true):s.pair().ask(false)}:drafted?{none:!ctx.was,label:"Same three",onClick:()=>redraft(ctx)}:null}
         rematchLabel=${cup?"Tournament":drafted?"New draft":ra?ra.main:kind==="none"?"New table":asking?"Asking "+names[1]+"…":"Rematch"} rematchBusy=${ra?ra.busy:!!asking}
         extra=${ag?AG.kit({me:ag.home.me,first:firstEnd(ag.home),now:endOf(live.over,pad.current),foe:names[1],onAgain:()=>tryAgain(ag.home,ag.d),onBack:goBack,onLeave:()=>exit({screen:"f1"})}):rec&&CP?CP.resultKit({...rec,hooks:{
-onLadder:()=>exit({screen:"c4",from:"f1",ctx:null}),onCircuit:()=>exit({screen:"c6",ctx:null}),
+onLadder:()=>exit({screen:"c4",from:"f1",ctx:null}),onSolo:()=>exit({screen:"sel",ctx:null}),
 onPractice:()=>exit({screen:"f4",mode:"hero",seed:ctx.seed,urlFirst:ctx.first,hero:s.heroKeys[0],foe:s.heroKeys[1],kind:"ai",ctx,pre:null}),
 onShare:t=>{try{root.navigator.clipboard.writeText(t);}catch(e){}},
 onNext:ctx&&ctx.kind==="camp"?pk=>exit({screen:"f4",mode:"hero",hero:pk.me,foe:pk.foe,kind:"ai",ctx:{kind:"camp",first:!!pk.first,from:ctx&&ctx.from||null},selFirst:!!pk.first,urlFirst:pk.first?0:1,fixedFoe:null,pre:null,seed:root.DawnUIApp.newSeed(),choice:null}):null,

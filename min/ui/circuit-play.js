@@ -200,51 +200,12 @@ kit.plate=html`<${Pt.Sprite}/><${Beats} beats=${beats} label=${daily?"Today’s 
 if(daily&&g){
 var rec=s.marks.days[g.day];
 kit.acts={a:{label:"Share",onClick:function(){h.onShare&&h.onShare(shareText(g.day,rec));}},
-c:daily.r==="w"?{label:"Back to the Circuit",onClick:h.onCircuit}:{label:"Practice this deal",onClick:h.onPractice}};
+c:daily.r==="w"?{label:"Single player",onClick:h.onSolo}:{label:"Practice this deal",onClick:h.onPractice}};
 }else if(camp&&nx&&h.onNext){
 
 kit.acts={a:{label:"Rematch",onClick:h.onRematch},b:{label:"Leave",onClick:h.onLeave},c:{label:"Next opponent",onClick:function(){h.onNext(nx);}}};
 }
 return kit;
-}
-
-
-
-
-function C6(p){
-var nav=p.nav,Pt=PT(),html_=html,Vw=V(),s=Vw.useStore(),net=Vw.net(),Ic=Pt.Ic;
-Pt.useNet();
-var day=today(),deal=CC().dailyDeal(day,root.HEROES||[]),rec=s.marks.days[day],hs=root.HEROES||[],camp=CC().campaign(s,hs),st=CC().streak(s,day);
-var srv=Vw.serverNow(),you=srv&&srv.you&&srv.you.games>0?srv.you:null,offline=net.state==="fail"&&!!srv&&!srv.live;
-var last=Object.keys(s.marks.days).sort().filter(function(d){return d<day;}).pop();
-
-var strk=st.cur>=1?html_`<div class="strk" data-b="streak">Day ${st.cur} streak</div>`
-:last?html_`<div class="t13" style="margin-top:3px">Last played ${Math.round((Date.parse(day)-Date.parse(last)) / 86400000)} days ago.</div>`:null;
-var path=srv?Vw.ratingPath(you,srv.mine):null;
-var pill=rec?html_`<span class=${"pill "+(rec.r==="w"?"w":rec.r==="l"?"l":"d")}>${Ic(rec.r==="w"?"check":"x",14)} ${rec.r==="w"?"Won":rec.r==="l"?"Lost":"Drew"} · turn ${rec.turns}</span>`:html_`<span class="pill br">Not played yet</span>`;
-
-var dots=hs.map(function(h){var r=camp.hero[h.k]||{green:0,total:0};return html_`<i class=${r.total&&r.green===r.total?"c":r.green?"n":""}></i>`;});
-var rowsDone=hs.filter(function(h){var r=camp.hero[h.k];return r&&r.total&&r.green===r.total;}).length;
-var nx=CC().pickUnbeaten(s,hs);
-var primary=!rec?{label:"Play today’s challenge",go:function(){nav.go("c8");}}:nx?{label:"Random unbeaten match",go:function(){nav.fight(nx);}}:{label:"Play",go:nav.toPlay};
-var standing;
-if(you)standing=html_`<div class="row" style="margin-top:8px;gap:${offline?10:12}px"><span class="nn m" style=${offline?"color:var(--ink-1)":""}>${you.rating}</span><span class="sp">${offline?html_`<div class="t13">As of ${Vw.agoLong(Date.now()-srv.at)} ago. The server is not answering.</div>`:html_`<div class="ttl3">${you.listed&&you.rank!=null?"#"+you.rank+" on the ladder":"Rated, not yet listed"}</div>`}</span>${!offline&&path?html_`<${Pt.Mv} d=${path.move}/>`:null}${Ic("next",22)}</div>`;
-else standing=html_`<div class="row" style="margin-top:8px;gap:12px"><span class="ttl3">Not rated yet</span><span class="sp"></span>${Ic("next",22)}</div>`;
-return html_`<div class="scr cx c6" data-b="c6"><${Pt.Sprite}/><div class="frame">
-    <${Pt.Hdr} title="The circuit" onBack=${nav.toTitle}/>
-    <div class="vw"><div class="col6">
-      <button class="card k1 cx-card lead btnlike" data-tap data-b="daily" onClick=${function(){nav.go("c8");}}>
-        <div class="row"><h2 class="ct br">Today’s challenge</h2><span class="sp"></span>${pill}</div>
-        <div class="row" style="margin-top:12px;gap:12px"><span class="vs"><${Pt.Pt} k=${deal.me} s=${52} cls="you" pos="50% 18%"/><${Pt.Pt} k=${deal.foe} s=${52} cls="opp" pos="50% 18%"/></span><span class="sp"><div class=${"ttl2"+((Pt.hname(deal.me)+Pt.hname(deal.foe)).length>12?" long":"")}>${Pt.hname(deal.me)} <span style="color:var(--ink-2)">vs</span> ${Pt.hname(deal.foe)}</div>${strk}</span>${Ic("next",22)}</div>
-        <div class="mono i1 ft" data-b="resets">${rec?"Next deal in ":"Resets in "}${resetIn()}</div></button>
-      <button class="card k2 cx-card btnlike" data-tap data-b="field-door" onClick=${function(){nav.go("c7");}}>
-        <div class="row"><h2 class="ct">The field</h2><span class="sp"></span><span class="mono i1">${rowsDone} of ${hs.length} heroes done</span></div>
-        <div style="margin-top:12px"><div class="dots17" role="img" aria-label=${rowsDone+" of "+hs.length+" heroes have won every matchup"}>${dots}</div></div>
-        <div class="row" style="margin-top:12px;gap:12px"><span class="sp"><div class="mono br">${camp.total&&!camp.open.length?"Campaign cleared":"Your campaign"}</div><div class="ttl3">${camp.green} of ${camp.total} matchups won</div></span>${Ic("next",22)}</div></button>
-      <button class="card k3 cx-card btnlike" data-tap data-b="standing" onClick=${function(){nav.go("c4");}}><div class="row"><h2 class="ct">Your standing</h2><span class="sp"></span><span class="mono i1">${you?you.wins+" won · "+you.losses+" lost":""}</span></div>${standing}</button>
-      <div class="tilerow"><button class="tilel" data-tap data-b="record" onClick=${function(){nav.go("c1");}}>${Ic("pad",22)}<span class="ttl3" style="font-size:17px">Your record</span></button>
-        <button class="tilel" data-tap data-b="heroes" onClick=${function(){nav.go("c2");}}>${Ic("heroes",22)}<span class="ttl3" style="font-size:17px">Heroes</span></button></div></div>
-    <div class="hub"><button class="btn" data-tap data-b="primary" onClick=${primary.go}>${primary.label}</button></div></div></div></div>`;
 }
 
 
@@ -281,7 +242,7 @@ var line=sel?html`<span class="ttl3">${Pt.hname(sel.me)} <span style="color:var(
 :html`<span class="mono i1">${all?"Every matchup is won. Replay any of them.":"Pick a match"}</span>`;
 var random=function(){var pk=C.pickUnbeaten(s,hs);if(pk)nav.fight(pk);};
 return html`<div class="scr cx c7" data-b="c7"><${Pt.Sprite}/><div class="frame">
-    <${Pt.Hdr} title="The field" onBack=${function(){p.from==="sel"?nav.toSel():nav.go("c6");}}/>
+    <${Pt.Hdr} title="The field" onBack=${nav.toRecord}/>
     <div class="vw"><div class="bar2" data-b="field-bar"><span class="mono i1">${all?"Campaign cleared · ":""}${camp.green} of ${camp.total} won</span><span class="tr"><i style=${"transform:scaleX("+frac.toFixed(3)+")"}></i></span></div>
       <div class="fsc" ref=${sc} data-b="field"><div class="fld" style=${cols}>${grid}</div></div>
       <div class="fsel" data-b="field-pick">${line}</div>
@@ -327,9 +288,8 @@ body=html`<div class="stack two"><${Faces} deal=${deal} sh=${true}/><div class="
       <div class="hub two"><button class="btn sec sp" style="min-width:0" data-tap data-b="practice" onClick=${function(){nav.daily(true);}}>Practice this deal</button></div>
       <div class="hub"><button class="btn" data-tap data-b="copy" onClick=${copy}>${msg?null:Ic("copy",22)}${msg||"Copy my result"}</button></div>`;
 }
-return html`<div class="scr cx c8" data-b="c8"><${Pt.Sprite}/><div class="frame"><${Pt.Hdr} sub=${sub} title="Today’s challenge" onBack=${function(){nav.go("c6");}}/><div class="vw">${body}</div></div></div>`;
+return html`<div class="scr cx c8" data-b="c8"><${Pt.Sprite}/><div class="frame"><${Pt.Hdr} sub=${sub} title="Today’s challenge" onBack=${nav.toPlay}/><div class="vw">${body}</div></div></div>`;
 }
-
 
 
 
@@ -364,7 +324,7 @@ function dailySeating(first,foeName){
 return{label:"The coin",text:first===0?"You go first":foeName+" goes first",first:first,choices:null,ready:true,coin:true};
 }
 
-return{C5:null,C6:C6,C7:C7,C8:C8,finish:finish,gameOf:gameOf,recordGame:recordGame,beatsOf:beatsOf,resultKit:resultKit,RankedPlate:RankedPlate,Beats:Beats,
+return{C5:null,C7:C7,C8:C8,finish:finish,gameOf:gameOf,recordGame:recordGame,beatsOf:beatsOf,resultKit:resultKit,RankedPlate:RankedPlate,Beats:Beats,
 shareText:shareText,weekStrip:weekStrip,dailyStats:dailyStats,resetIn:resetIn,dateWord:dateWord,today:today,
 tilePips:tilePips,peekPips:peekPips,sitLabel:sitLabel,dailySeating:dailySeating};
 });

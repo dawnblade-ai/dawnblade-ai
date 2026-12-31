@@ -165,9 +165,9 @@ const hero=has(q.get("hero"))?q.get("hero"):has(last.hero)?last.hero:cat.list()[
 const foe=has(q.get("foe"))&&q.get("foe")!==hero?q.get("foe"):has(last.foe)&&last.foe!==hero?last.foe:cat.draw(hero);
 const urlFirst=q.get("first")==="1"?1:q.get("first")==="0"?0:null;
 const base={screen:"f1",hero,foe,kind:"ai",seed:newSeed(),choice:null,urlFirst,mode:"hero",game:0,v:q.get("v")||"phone",
-peek:q.get("peek")||null,ctx:null,fixedFoe:null,from:null,sheet:q.get("sheet")||null,query:null,menu:false,rules:false,session:null,pre:null,net:null,netErr:null,typical:null,roomCode:null,park:null,pub:null,mate:null,seatAs:null,row:null,ask:null,any:false,ranked:false,room:false,call:null,pace:q.get("pace"),join:String(q.get("join")||"").trim().toUpperCase()||null,key:hash?root.DawnUIFriend.linkKey(hash):null,guest:false};
+peek:q.get("peek")||null,ctx:null,fixedFoe:null,from:null,sheet:q.get("sheet")||null,side:q.get("side")==="people"?"people":"solo",query:null,menu:false,rules:false,session:null,pre:null,net:null,netErr:null,typical:null,roomCode:null,park:null,pub:null,mate:null,seatAs:null,row:null,ask:null,any:false,ranked:false,room:false,call:null,pace:q.get("pace"),join:String(q.get("join")||"").trim().toUpperCase()||null,key:hash?root.DawnUIFriend.linkKey(hash):null,guest:false};
 const sc=q.get("screen");
-if(/^f[134]$|^f9$|^c[1-8]$|^sel$|^who$|^house$|^doors$|^pub$|^draft$|^cup$/.test(sc||""))return{...base,screen:sc,...(sc==="sel"?{selStep:q.get("step")||"hero"}:q.get("seed")?{seed:q.get("seed")}:{})};
+if(/^f[134]$|^f9$|^c[123478]$|^sel$|^who$|^house$|^doors$|^pub$|^draft$|^cup$/.test(sc||""))return{...base,screen:sc,...(sc==="sel"?{selStep:q.get("step")||"hero"}:q.get("seed")?{seed:q.get("seed")}:{})};
 
 const gift=root.DawnUIFriend.gameOf(hash);
 

@@ -1,5 +1,10 @@
 # SCREENS-CIRCUIT — the meta layer: your record, the road, the daily challenge, the ladder (CRESCENDO design team)
 
+> **v9.89 (J563, the user: "remove the circuit button. Make the records for single/multi exist behind those buttons. Squeeze the daily challenge into the single player side"):**
+> the Circuit's own page (C6, `circuit-6-home.html`) is gone. The record has two sides: against the computer behind Single player (You · Heroes · Games, the Field its first card),
+> against people behind Multiplayer (You · Games, the ladder). Today's challenge is a tile on the hero select. What this file says of C6, of one record for both, and of C1's and C3's
+> mockups is history; the rules of the store (P1 to P10) stand.
+
 Mockups: `mockups/circuit-1…9-*.html` (static, `tokens.css` + `flow.css`; `?v=` picks a state, `?w=375&h=548` another phone, `?noframe` full-bleed;
 every page is clickable into the F-screens and back). All boxes are `x, y, w, h` in CSS px inside the content frame at **393×660**, as SCREENS-FLOW.md.
 Rules that bind every screen here are SCREENS-FLOW.md's: the stage never scrolls, only the regions named below scroll (overscroll contained),

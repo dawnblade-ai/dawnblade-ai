@@ -58,7 +58,7 @@ async function main(){
     ["title", "?screen=f1"], ["settings", "?screen=f1", tap("gear")], ["rules", "?screen=f1", tap("rules")], ["who", "?screen=who"], ["the opening", "?screen=f1", async p => { await tap("sword")(p); for(let i = 0; i < 4; i++) await p.keyboard.press("ArrowRight"); await need('[data-b="story-enter"]')(p); await p.waitForTimeout(2600); }], ["select", "?screen=sel&hero=iyslander&foe=kayo"],
     ["heroes", "?screen=f3"], ["preview", "?screen=f3&peek=iyslander"], ["sit down", "?screen=f4&hero=iyslander&foe=viserai&first=0", p => p.waitForTimeout(2600)],
     ["sideboard", "?screen=f4&hero=iyslander&foe=viserai&first=0", async p => { await p.waitForTimeout(2600); await tap("gear")(p); await need('[data-b="loadout"]')(p); }],
-    ["waiting", "?screen=f9&v=phone"], ["quiet", "?screen=f9&v=quiet"], ["c1", "?screen=c1"], ["c2", "?screen=c2"], ["c3", "?screen=c3"], ["c6", "?screen=c6"], ["c7", "?screen=c7"], ["c8", "?screen=c8"],
+    ["waiting", "?screen=f9&v=phone"], ["quiet", "?screen=f9&v=quiet"], ["c1", "?screen=c1"], ["c2", "?screen=c2"], ["c3", "?screen=c3"], ["c1p", "?screen=c1&side=people"], ["c7", "?screen=c7"], ["c8", "?screen=c8"],
     ["table", TABLE], ["a card selected", "?hero=kayo&foe=viserai&seed=5&first=0&pace=0&tips=0", async p => { await p.locator(".handrow .cd.hand").first().click({ timeout: 6000 }); await p.waitForTimeout(500); }],
     ["menu", TABLE, tap("hub-left")], ["concede", TABLE, async p => { await tap("hub-left")(p); await tap("row-concede")(p); }], ["pad", TABLE, tap("hub-right")],
     ["your mat", TABLE, js("DawnUIApp.pager().go('you')")], ["their mat", TABLE, js("DawnUIApp.pager().go('opp')")],

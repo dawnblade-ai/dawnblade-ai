@@ -284,9 +284,27 @@ var gs=games.filter(qualifies).sort(function(a,b){return a.at-b.at;}),last=null,
 for(var i=gs.length-1;i>=0;i--){var r=gs[i].result;if(last===null){last=r;n=1;}else if(r===last)n++;else break;}
 return last?{kind:last,n:n}:null;
 }
+
+var SIDES={solo:AIK.concat(["dummy"]),people:["friend","ranked"]};
+function sideOf(kind){return SIDES.people.indexOf(kind)>=0?"people":"solo";}
+
+function sideBests(store,side){
+var gs=store.games.filter(function(g){return sideOf(g.kind)===side&&qualifies(g);}),b=store.marks.best,out={fastWin:null,closeWin:null,run:runOf(gs)};
+var gone=function(x){return!!x&&side==="solo"&&!store.games.some(function(g){return g.at===x.at&&g.me===x.me;});};
+gs.forEach(function(g){
+if(g.result!=="w"||g.how!=="life")return;
+if(!out.fastWin||g.turns<out.fastWin.turns)out.fastWin=g;
+if(g.life[0]>=1&&(!out.closeWin||g.life[0]<out.closeWin.life[0]))out.closeWin=g;
+});
+var fast=out.fastWin&&{turns:out.fastWin.turns,me:out.fastWin.me,foe:out.fastWin.foe},close=out.closeWin&&{life:out.closeWin.life[0],me:out.closeWin.me,foe:out.closeWin.foe};
+if(gone(b.fastWin)&&(!fast||b.fastWin.turns<fast.turns))fast=b.fastWin;
+if(gone(b.closeWin)&&(!close||b.closeWin.life<close.life))close=b.closeWin;
+if(side==="solo"&&!store.games.some(function(g){return sideOf(g.kind)==="people";}))out.run=Math.max(out.run,b.run);
+return{fastWin:fast,closeWin:close,run:out.run};
+}
 function bests(store,extra){
 var b=store.marks.best,peak=b.peak?b.peak.rating:null;
-if(extra&&isFinite(extra.rating)&&(peak==null||extra.rating>peak))peak=+extra.rating;
+if(extra&&extra.rating!=null&&isFinite(extra.rating)&&(peak==null||extra.rating>peak))peak=+extra.rating;
 var dummy=null;
 if(extra&&isObj(extra.best))Object.keys(extra.best).forEach(function(k){if(dummy==null||extra.best[k]<dummy)dummy=extra.best[k];});
 return{fastWin:b.fastWin,closeWin:b.closeWin,run:b.run,peak:peak,streak:store.marks.streak.best,dummy:dummy};
@@ -409,5 +427,5 @@ return{store:s,events:events};
 return{KEY:KEY,CACHE_KEY:CACHE_KEY,FOLD:FOLD,RANKS:RANKS,empty:empty,load:load,save:save,record:record,
 cellKey:cellKey,campaignGame:campaignGame,cells:cells,field:field,matchRecord:matchRecord,campaign:campaign,pickUnbeaten:pickUnbeaten,
 dailyDeal:dailyDeal,dayOf:dayOf,prevDay:prevDay,tallies:tallies,mastery:mastery,road:road,streak:streak,
-bests:bests,curRun:curRun,runOf:runOf,legacyRead:legacyRead,cleanGame:cleanGame,cleanStore:cleanStore};
+bests:bests,sideOf:sideOf,sideBests:sideBests,curRun:curRun,runOf:runOf,legacyRead:legacyRead,cleanGame:cleanGame,cleanStore:cleanStore};
 });

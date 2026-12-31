@@ -275,8 +275,7 @@ return html`<div class=${"scr f1"+(fresh?" fresh":"")} data-b="title">
 :p.resume?cta("resume","Resume",p.resume.go,"Resume your game: "+first(p.resume.hero)+" against "+first(p.resume.foe))
 :fresh?cta("lead-tut","Tutorial",p.onTrain,"Start here: the Tutorial, a mirror match with the coach at your side"):single()}
         ${p.mine&&!p.back&&!fresh?cta("my-table",p.mine,p.onMine,null,true):p.back||p.resume||fresh?single(true):cta("multi","Multiplayer",p.onMulti,null,true)}</div>
-      <div class="row3">${fresh?null:html`<button class="link" data-tap data-b="circuit" onClick=${p.onCircuit}><${Sheen}/>The Circuit</button>`}
-        ${fresh||(p.resume&&!p.mine)?html`<button class="link" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`:null}<button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Sheen}/>Learn</button></div>
+      <div class="row3">${fresh||(p.resume&&!p.mine)?html`<button class="link" data-tap data-b="multi" onClick=${p.onMulti}><${Sheen}/>Multiplayer</button>`:null}<button class="link" data-tap data-b="rules" onClick=${p.onRules}><${Sheen}/>Learn</button></div>
       <div class="foot" data-b="notice">Fan-made. Not affiliated with Legend Story Studios</div>
     </div><div class="bg hot"><button class="sun" aria-label="Change the table's color" data-tap data-b="sun" onClick=${p.onSun}></button></div></div>`;
 }
@@ -287,7 +286,7 @@ function Doors(p){
 var m=p.modes||{},n=p.count||0;
 var B=function(id,text,small,on,ok){return html`<button class="btn" disabled=${!ok} data-tap data-b=${"door-"+id} onClick=${on}><span>${text}${small?html`<small>${small}</small>`:null}</span></button>`;};
 return html`<div class="scr doors" data-b="doors"><div class="frame">
-    <div class="hdr" style="height:76px"><h1>Multiplayer</h1></div>
+    <div class="hdr" style="height:76px"><h1>Multiplayer</h1><button class="lab rec" data-tap data-b="door-record" onClick=${p.onRecord}>Your record ›</button></div>
     <div class="dbody">
       <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked","Draft",null,p.onRanked,!!m.server&&!p.busy)}</div></section>
       <section class="door pb">${n?html`<span class="fact" data-b="door-count">${n} table${n===1?"":"s"} open</span>`:null}<h2>Pub</h2>

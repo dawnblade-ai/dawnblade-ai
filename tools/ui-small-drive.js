@@ -2,7 +2,7 @@
 /* ============================================================
    tools/ui-small-drive.js — THE LAST ROW AND THE LONG NAME (v9.58; J379, J380, J381, J382, J384). A screen that stacks boxes of fixed
    heights can end under its own bottom bar on a short phone, and a nine-letter name can be cut, or push what stands beside it. At every size:
-     CIRCUIT  C6 and C8: every row of the page ends above the bottom bar
+     DAILY    C8: every row of the page ends above the bottom bar
      SELECT   every hero as the foe: its name is whole in the slot and in the record's line
      HAND     its right edge fades while cards wait past it, and only then (J417)
      HEADER   the longest names at the table: the turn medal stands in the middle, the hand count and both portraits are on the glass
@@ -16,9 +16,8 @@ const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : proc
 const SIZES = ["320x568", "360x640", "375x548", "375x667", "393x852", "430x932"].filter(s => !arg("--vp") || s === arg("--vp")).map(s => s.split("x").map(Number));
 const ROWS = () => {
   const bar = Math.min(...[...document.querySelectorAll(".hub,.cx-back")].map(e => e.getBoundingClientRect()).filter(r => r.height).map(r => r.top));
-  const rows = [...document.querySelector(".col6,.stack").children].map(e => [e.dataset.b || e.className || "text", Math.round(e.getBoundingClientRect().bottom)]);
-  const left = document.querySelector('[data-b="resets"]');   /* J396: the time left is on the page wherever the page is */
-  if(left && !left.getBoundingClientRect().height) return ["the time left is not shown"];
+  const rows = [...document.querySelector(".stack").children].map(e => [e.dataset.b || e.className || "text", Math.round(e.getBoundingClientRect().bottom)]);
+  if(!/resets in \d+ h \d+ m/i.test(document.querySelector(".c8 .hdr").textContent)) return ["the time left is not shown"];   /* J396 */
   return rows.length < 3 ? ["only " + rows.length + " rows"] : rows.filter(r => r[1] > bar).map(r => `${r[0]} ends at ${r[1]}, the bar starts at ${bar}`); };
 const NAMES = () => [...document.querySelectorAll('[data-b="sel-rec"] .lab,[data-b="vs"] .nm b,[data-b="vs"] .nm small')].filter(e => e.scrollWidth > e.clientWidth + 1)
   .map(e => `"${e.innerText.replace(/\s+/g, " ")}" is ${e.scrollWidth} px in ${e.clientWidth}`);
@@ -55,7 +54,6 @@ const PLAYED = () => { if(!localStorage.getItem("dawnblade.circuit")) localStora
         await P.waitForFunction(() => { const s = document.querySelector(".stage"); return s.clientWidth === innerWidth && Math.abs(s.clientHeight - innerHeight) < 2; }, null, { timeout: 8000 }); await P.waitForTimeout(150); await body(P, `${w}x${h}`); }
       if(errors.length) say(q, errors.slice(0, 3)); await context.close(); };
     await Promise.all([
-      each("?screen=c6", '[data-b="c6"]', async (P, t) => say(t + " The Circuit", await P.evaluate(ROWS))),
       each("?screen=c8", '[data-b="c8"]', async (P, t) => say(t + " Today's challenge", await P.evaluate(ROWS))),
       each("?screen=sel&hero=viseraibw&foe=dorinthea", '[data-b="sel-rec"]', async (P, t) => { const bad = [];
         await P.evaluate(() => document.querySelector('[data-b="vs-foe"]').click()); await P.waitForTimeout(60);

@@ -77,7 +77,7 @@ async function size(browser, vp){
     /* and a player who has sat down before */
     await page.evaluate(() => { window.DawnUISession.clearSave(window); window.DawnUIFlow.store("dawnblade.crescendo.last", JSON.stringify({ hero: "fai", foe: "kayo" })); });
     await page.goto(URL0 + "?pace=0"); await see("title"); await page.waitForTimeout(400);
-    await look([b_("play"), b_("multi"), b_("circuit"), b_("rules"), b_("sun"), b_("sword")], "a returning player has the Circuit and Learn"); await tap("rules"); await look([b_("rules-tutorial"), b_("rules-close")], "Learn has the Tutorial at its foot"); await page.keyboard.press("Escape"); ok(await gone("rules-sheet"), "Escape closes Learn");
+    await look([b_("play"), b_("multi"), b_("rules"), b_("sun"), b_("sword")], "a returning player has the two doors and Learn"); ok(!(await page.$(b_("circuit"))), "and no Circuit (J563)"); await tap("rules"); await look([b_("rules-tutorial"), b_("rules-close")], "Learn has the Tutorial at its foot"); await page.keyboard.press("Escape"); ok(await gone("rules-sheet"), "Escape closes Learn");
   } catch(e){ bad.push(n + ": " + String(e && e.message || e).split("\n").slice(0, 3).join(" ")); }
   errors.forEach(e => bad.push(n + ": " + e)); await context.close(); console.log((bad.some(x => x.startsWith(n)) ? "FAIL " : "ok   ") + n);
 }

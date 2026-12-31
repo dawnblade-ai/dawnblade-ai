@@ -47,7 +47,7 @@ anything filed. "Done" is a finding too: say it only for a stop you walked throu
 
 1. First open (the title, a private tab)   2. The Tutorial, to its end   3. Hero select and the sideboard   4. The opening turns
 5. Attacking: play, pay, react   6. Defending   7. The end of a turn: arsenal, pitch order   8. The computer as an opponent
-9. The Coach's call (in the Tutorial)   10. The win or loss, and Look back   11. The Circuit: today's challenge and the campaign   12. The Menu and
+9. The Coach's call (in the Tutorial)   10. The win or loss, and Look back   11. Single player: the Daily tile, and your record (the campaign's Field is its first card)   12. The Menu and
 Fine-tune   13. Leaving mid-game and coming back (Resume)   14. A second visit, offline   15. The look, motion and sound as one thing
 
 Then: **the three things to fix first**, worst first, and one sentence: *would you send this to a friend who plays Flesh and Blood?*
@@ -95,7 +95,7 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - (v9.63) On a phone with no finished game the hero select shows no matchup count and no First / Second record; the very first tutorial shows how you win and no strategy; "Who's playing?" on the way to a table asks only the name (the ID and the backup open from the name on the title). "Random" picks a matchup you have not won.
 - The `?` among Settings' colors is one you find by playing. It says no more on purpose.
 - The chain's numbered dots carry no word, and screens carry no line saying what to tap when the buttons are named. File it only if you could not tell what a thing does after touching it.
-- An unplayed hero in The Circuit shows no record, and a card in Look back shows its sentence only after its row is tapped.
+- An unplayed hero under Heroes (your record in Single player) shows no record, and a card in Look back shows its sentence only after its row is tapped.
 
 **The computer's passes (v9.69; J424 to J426)**
 - **One pass is not a decision to take the hit.** With a card or a reaction still waiting to resolve, a pass only lets it resolve, and the seat is asked again; and a pass while blocks are declared may keep a defense reaction for the next step.
@@ -164,7 +164,7 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 
 **The first visit (v9.22)**
 - (v9.64) The sword under the title answers a tap on its hilt and the first half of its blade only: it is there to be found, not a menu row (J416).
-- LESS IS MORE (v9.60) is on purpose: the title and the menus explain nothing. The opening plays once per device (a private tab shows it again; the sword on the title and Settings > The opening replay it). The sun on the title changes the table's color. A "?" among the colors in Settings is a color to be found, not a missing picture. A first visit has Multiplayer and Learn; later the Circuit and Learn. The Tutorial stands in Learn.
+- LESS IS MORE (v9.60) is on purpose: the title and the menus explain nothing. The opening plays once per device (a private tab shows it again; the sword on the title and Settings > The opening replay it). The sun on the title changes the table's color. A "?" among the colors in Settings is a color to be found, not a missing picture. A first visit has Multiplayer and Learn; later Learn alone, for the record stands behind the two big buttons (v9.89); before that the Circuit and Learn. The Tutorial stands in Learn.
 - A friend's link is `play.html?join=CODE#k=<a long key>` (v9.26): send it whole. "Joining your friend" may stand for up to 20 seconds: the direct way is tried first, then the server's channel. A link to a table nobody has open ends on "Could not reach the other phone" after about 8 seconds: that is right, the host's page must be open.
 - "Was anything unclear?" shows after the first three finished games on a device, then never again, or never again once a note was sent. A note from there starts `[UNCLEAR`.
 
@@ -238,7 +238,8 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
   tap or a swipe closes one; a finger resting on one stops every clock. Times and count are the player's, in Menu > Fine-tune (v8.99).
 - Auto pitch and auto pass are off until switched on there. Auto pass never ends your turn and does nothing against a person.
 - An over-pitch is refused only when a pitched card was not needed in ANY order: red then blue for a cost of 3 is legal (CR 1.14.3b).
-- Identical tokens and auras are one card each while the row holds them, and stack into one card "x N" only past that (v8.96).
+- Copies of one card in the arena stand as a fan with their number on it (x 3), and lie as one card with its number only when the row is full (v9.89, J564, J565).
+- **There is no Circuit any more** (v9.89, J563): the record against the computer is "Your record" on the hero select, the one against people is "Your record" on Multiplayer. A phone that has finished no game has neither that word nor the Daily tile on the hero select.
 
 - On a screen 600 px high or less a first-time tip is its title and one short line, and a tap on the words opens the rest (v9.20). Taller phones show the whole tip.
 - "Spending equipment" waits for a later attack than "Blocking": one lesson a hit (v9.20).

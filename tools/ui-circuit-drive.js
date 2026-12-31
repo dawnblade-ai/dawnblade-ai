@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /* ============================================================
-   THE CIRCUIT DRIVE — CRESCENDO's meta layer (ui/circuit-view.js, ui/circuit-play.js, the hooks in ui/flow.js and ui/app.js) in Chromium AND
+   THE RECORD DRIVE — CRESCENDO's meta layer (ui/circuit-view.js, ui/circuit-play.js, the hooks in ui/select.js, ui/flow.js and ui/app.js) in Chromium AND
    WebKit, at 375x548 · 393x660 · 430x932 · 393x852.
 
    BOXES   each Circuit screen of play.html is matched box for box to its mockup (docs/crescendo/mockups/circuit-N-*.html?v=…&noframe, the same
            viewport): the named elements (the mockup's own classes) compared within TOL px. The app is fed a FIXTURE the way a phone would be: a
            Circuit store written by ui/circuit.js's own `record`, the server cache, and a fake server transport (window.__dawnServerTransport,
            the seam engine/servertable.js reads). A box the app draws differently ON PURPOSE is listed under DIFFERENCES.
+           The record's two sides (J563, v9.89) were never drawn as mockups: C1 and C3 are counted (`has`) and held to the phone's rules.
    PHONE   every screen: no page scroll, taps >= 44x44, no text under 11 px; every Back in the bottom 40% (ALPHA §3, v7.40).
-   FLOWS   the real thing, by taps: the daily (C6 -> C8 -> F4 fixed -> table -> concede -> F7 + plate -> the store holds the official loss, the
-           Circuit's C8 shows it), THE FIELD (C7 -> a half -> F4 "You chose" -> table), a Dummy game recorded as "plain", erase, and the
+   FLOWS   the real thing, by taps: the daily (the select's tile -> C8 -> F4 fixed -> table -> concede -> F7 + plate -> the store holds the official loss, the
+           record and C8 show it), PEOPLE (the doors -> their record -> the ladder, and back), THE FIELD (C7 -> a half -> F4 "You chose" -> table), a Dummy game recorded as "plain", erase, and the
            result plate's ranked / beats variants mounted through the real F7 Result component with a model (the plate's own pure kit).
    RUN     node tools/ui-circuit-drive.js [--chromium-only] [--verbose] [--only boxes|flows] [--screen C1] [--shots DIR] [--art]
    DEPS    as tools/ui-flow-drive.js (PAGE_DEPS, NODE_PATH, /opt/pw-webkit).
@@ -82,19 +83,25 @@ const initFor = (o) => ({ store: o.store || null, cache: o.cache || null, mode: 
 /* ---------- what is compared ---------- */
 const S = (...a) => a;
 const FULL = { store: fixtureStore(), cache: CACHE };
-const TOP = S(".cx-back", ".hdr h1", ".cx-seg", ".cx-seg button");
+const ONE = JSON.stringify(Object.assign({}, CC.record(CC.empty("d_one"), mk(1, "ai", "iyslander", "kayo", "w", 6, [11, 0], NOW - DAY), H).store, { flag: undefined }));   /* a phone that has played: the daily and the record are there from the first game on */
+const TOP = S(".cx-back", ".cx-seg", ".cx-seg button");   /* the head's own words changed with the two sides */
+const PEOPLE = "&side=people";
 const SCREENS = [
-  { id: "C1 you", mock: "circuit-1-record.html?v=you", app: "?screen=c1", root: ".c1", fx: FULL, sel: S(...TOP, ".cx-card", ".scin > .cx-card:first-child .nn", ".mv.big", ".rowl", ".tile2", ".gm", ".link2", ".btn.sec.sm") },
-  { id: "C1 new", mock: "circuit-1-record.html?v=new", app: "?screen=c1", root: ".c1", fx: {}, sel: S(...TOP, ".cx-card", ".empty", ".hub .btn") },
-  { id: "C1 signedout", mock: "circuit-1-record.html?v=signedout", app: "?screen=c1", root: ".c1", fx: { store: FULL.store }, sel: S(...TOP, ".scin > .cx-card:first-child", ".scin > .cx-card:first-child .nn", ".scin > .cx-card:first-child .btn.sec.sm") },
+  { id: "C1 solo", app: "?screen=c1", root: ".c1", fx: FULL, has: { ".cx-seg button": 3, ".cx-card": 3, '[data-b="field-door"]': 1, ".dots17 i": H.length, ".rowl": 2, ".tile2": 4, ".gm": 5, '[data-b="erase"]': 1, '[data-b="see-ladder"],[data-b="ladder"]': 0, ".mv": 0 } },
+  { id: "C1 people", app: "?screen=c1" + PEOPLE, root: ".c1", fx: FULL, has: { ".cx-seg button": 2, ".cx-card": 2, '[data-b="ranked-card"]': 1, '[data-b="ladder"]': 1, '[data-b="field-door"]': 0, ".rowl": 2, ".tile2": 4, ".gm": 2, '[data-b="erase"]': 0 } },
+  { id: "C1 new", app: "?screen=c1", root: ".c1", fx: {}, has: { ".empty": 1, '[data-b="field-door"]': 1, ".hub .btn": 1, ".tile2": 0 } },
+  { id: "C1 new people", app: "?screen=c1" + PEOPLE, root: ".c1", fx: {}, has: { ".empty": 1, '[data-b="see-ladder"]': 1, ".hub .btn": 1, ".tile2": 0 } },
+  { id: "C1 signedout", app: "?screen=c1" + PEOPLE, root: ".c1", fx: { store: FULL.store }, has: { ".empty": 0, '[data-b="see-ladder"]': 1, '[data-b="ladder"]': 0 } },
   { id: "C1 manage", mock: "circuit-1-record.html?v=manage", app: "?screen=c1", root: ".c1", fx: FULL, steps: [["save"]], sel: S(".scrimf", ".sheet.cs", ".sheet .ttl2", ".sheet .btn") },
   { id: "C1 erase", mock: "circuit-1-record.html?v=erase", app: "?screen=c1", root: ".c1", fx: FULL, steps: [["erase"]], sel: S(".scrimf", ".sheet.cs", ".sheet .ttl2", ".sheet .btn") },
   { id: "C2 list", mock: "circuit-2-heroes.html?v=list", app: "?screen=c2", root: ".c2", fx: FULL, sel: S(...TOP, ".hrow", ".pips", ".dayh") },
   { id: "C2 sheet", mock: "circuit-2-heroes.html?v=sheet", app: "?screen=c2", root: ".c2", fx: FULL, steps: [["hero-iyslander"]], sel: S(".scrimf", ".sheet.cs", ".ban", ".ban .ib", ".thr", ".fg .f", ".sitbar .btn") },
   { id: "C2 empty", mock: "circuit-2-heroes.html?v=empty", app: "?screen=c2", root: ".c2", fx: {}, sel: S(...TOP, ".cx-card", ".hrow") },
-  { id: "C3 all", mock: "circuit-3-games.html?v=all", app: "?screen=c3", root: ".c3", fx: FULL, sel: S(...TOP, ".fchips", ".fc", ".dayh", ".gm") },
-  { id: "C3 ranked", mock: "circuit-3-games.html?v=ranked", app: "?screen=c3", root: ".c3", fx: FULL, steps: [["chip-ranked"]], sel: S(...TOP, ".fchips", ".note", ".gm"), skip: { ".gm": "the fixture's local ranked receipt joins the server's ten (eleven rows, the mockup has six)" } },
-  { id: "C3 empty", mock: "circuit-3-games.html?v=empty", app: "?screen=c3", root: ".c3", fx: {}, sel: S(...TOP, ".fchips", ".cx-card", ".hub .btn") },
+  { id: "C3 solo", app: "?screen=c3", root: ".c3", fx: FULL, has: { ".fc": 4, ".gm": 8 } },   /* All, Daily, and from before: a Road and a Dummy game are kept */
+  { id: "C3 people", app: "?screen=c3" + PEOPLE, root: ".c3", fx: FULL, has: { ".fc": 3, ".gm": 2 } },
+  { id: "C3 friends", app: "?screen=c3" + PEOPLE, root: ".c3", fx: FULL, steps: [["chip-friend"]], has: { ".gm": 1 } },
+  { id: "C3 ranked", app: "?screen=c3" + PEOPLE, root: ".c3", fx: FULL, steps: [["chip-ranked"]], has: { ".note": 1, ".gm": 11 } },   /* the server's ten and this phone's own receipt */
+  { id: "C3 empty", app: "?screen=c3", root: ".c3", fx: {}, has: { ".fc": 2, ".empty": 1, ".hub .btn": 1 } },
   { id: "C3 detail", mock: "circuit-3-games.html?v=detail", app: "?screen=c3", root: ".c3", fx: FULL, steps: [["game"]], sel: S(".scrimf", ".sheet.cs", ".sheet .rs", ".sheet .btn"), skip: { ".sheet.cs": "the app's detail sheet is as tall as the game's own lines (an AI game with a deal to replay has the mockup's five lines and two buttons; the first row is a different game)" } },
   { id: "C4 you", mock: "circuit-4-ladder.html?v=you", app: "?screen=c4", root: ".c4", fx: { mode: "ok" }, sel: S(".cx-back", ".hdr h1", ".cx-seg", ".cx-card", ".nn", ".lr") },
   { id: "C4 provisional", mock: "circuit-4-ladder.html?v=provisional", app: "?screen=c4", root: ".c4", fx: { mode: "provisional" }, sel: S(".cx-seg", ".cx-card", ".lr") },
@@ -103,8 +110,6 @@ const SCREENS = [
   { id: "C4 empty", mock: "circuit-4-ladder.html?v=empty", app: "?screen=c4", root: ".c4", fx: { mode: "empty" }, sel: S(".cx-seg", ".cx-card", ".empty", ".hub .btn") },
   { id: "C4 loading", mock: "circuit-4-ladder.html?v=loading", app: "?screen=c4", root: ".c4", fx: { mode: "hang" }, sel: S(".cx-seg", ".lr", ".skel") },
   { id: "C4 fail", mock: "circuit-4-ladder.html?v=fail", app: "?screen=c4", root: ".c4", fx: { mode: "fail" }, sel: S(".cx-seg", ".note", ".hub .btn") },
-  { id: "C6 circuit", mock: "circuit-6-home.html?v=midway", app: "?screen=c6", root: ".c6", fx: FULL, sel: S(".cx-back", ".hdr h1", ".card", ".k1 .pt", ".dots17", ".tilel", ".hub .btn") },
-  { id: "C6 fresh", mock: "circuit-6-home.html?v=fresh", app: "?screen=c6", root: ".c6", fx: {}, sel: S(".card", ".dots17", ".tilel", ".hub .btn") },
   { id: "C7 field", mock: "circuit-7-field.html?v=fresh", app: "?screen=c7", root: ".c7", fx: {}, sel: S(".hdr h1", ".bar2", ".bar2 .tr", ".fsc", ".fq.corner", ".fq.fhd", ".fq.frw", ".fhalf", ".fsel", ".hub .btn") },
   { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } }
 ];
@@ -115,25 +120,26 @@ async function openApp(pw, browser, engine, vp, url, fx, errors){
   return D.openPage(pw, browser, engine, vp, PLAY + url, errors, OPT.art, new Function(wrapped));
 }
 async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
-  const errors = [], bad = [];
-  const mk0 = await D.openPage(pw, browser, engine, vp, MOCK(sc.mock) + (sc.mock.includes("?") ? "&" : "?") + "noframe", errors, false, null);
-  await settle(mk0.page, 400);
-  const sel = sc.sel.filter(s => !(sc.skip && sc.skip[s] === ""));
-  const M = await mk0.page.evaluate(MEASURE, { root: sc.root, sel });
-  await mk0.context.close();
+  const errors = [], bad = [], sel = (sc.sel || []).filter(s => !(sc.skip && sc.skip[s] === ""));
+  let M = null;
+  if (sc.mock) {
+    const mk0 = await D.openPage(pw, browser, engine, vp, MOCK(sc.mock) + (sc.mock.includes("?") ? "&" : "?") + "noframe", errors, false, null);
+    await settle(mk0.page, 400); M = await mk0.page.evaluate(MEASURE, { root: sc.root, sel }); await mk0.context.close();
+  }
   const a = await openApp(pw, browser, engine, vp, sc.app, sc.fx, errors);
-  let L = null, phone = [];
+  let L = null, phone = [], n = 0;
   try {
     await settle(a.page, 500);
     for (const st of sc.steps || []) { await tapB(a.page, st[0]); await a.page.waitForTimeout(150); }
     await settle(a.page, 400);
-    L = await a.page.evaluate(MEASURE, { root: sc.root, sel });
+    if (sc.mock) L = await a.page.evaluate(MEASURE, { root: sc.root, sel });
+    for (const k of Object.keys(sc.has || {})) { n++; const c = await a.page.evaluate(([r, k]) => document.querySelectorAll(k.split(",").map(x => r + " " + x).join()).length, [sc.root, k]); if (c !== sc.has[k]) bad.push(`${k}: ${c}, want ${sc.has[k]}`); }
     phone = await a.page.evaluate(PHONE, sc.root);
     (await a.page.evaluate(F.ZONE, { prim: [], back: false })).bad.forEach(b => phone.push("thumb zone (ALPHA §3): " + b));   /* Back never at the top */
     if (OPT.shots) { require("fs").mkdirSync(OPT.shots, { recursive: true }); await a.page.screenshot({ path: path.join(OPT.shots, `${sc.id.replace(/\W+/g, "-")}-${engine}-${vp[0]}.png`) }); }
   } catch (e) { bad.push("could not reach the screen: " + e.message.split("\n")[0]); }
   await a.context.close();
-  let worst = 0, n = 0, wn = "";
+  let worst = 0, wn = "";
   if (L) {
     if (M.missing || L.missing) bad.push(`${sc.root} missing (${M.missing ? "mockup" : "app"})`);
     else for (const s of sel) {
@@ -153,13 +159,16 @@ async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
 const STORE = page => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("dawnblade.circuit") || "null"); } catch (e) { return null; } });
 async function flows(pw, browser, engine, vp){
   const errors = [], bad = [], steps = [], ok = s => steps.push(s);
-  const a = await openApp(pw, browser, engine, vp, "?screen=c6", {}, errors), page = a.page;
+  const a = await openApp(pw, browser, engine, vp, "?screen=sel", { store: ONE }, errors), page = a.page;
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); ok(what); } catch (e) { bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   try {
     await settle(page, 300);
-    await need('[data-b="c6"]', "The Circuit (C6)");
+    await need('[data-b="sel-daily"]', "today's challenge is a tile among the portraits");
     const daily = await page.evaluate(() => { const D = window.DawnCircuit; return D.dailyDeal(D.dayOf(), window.HEROES); });
-    await tapB(page, "daily"); await need('[data-b="c8"]', "C6 -> Today's challenge (C8)");
+    const tile = await page.evaluate(() => { const e = document.querySelector('[data-b="sel-daily"]'), r = e.getBoundingClientRect(); return { say: e.getAttribute("aria-label"), faces: e.querySelectorAll("i.hero").length, w: r.width, h: r.height, mark: !!e.querySelector(".rs") }; });
+    if (tile.faces !== 2 || tile.w < 44 || tile.h < 44 || tile.mark || !/^Today's challenge: .+ against .+[^,]$/.test(tile.say)) bad.push("the daily's tile: " + JSON.stringify(tile));
+    await tapB(page, "sel-daily"); await need('[data-b="c8"]', "the tile -> Today's challenge (C8)");
+    await tapB(page, "back"); await need('[data-b="select"]', "C8's Back -> the select"); await tapB(page, "sel-daily"); await need('[data-b="c8"]', "and in again");
     await tapB(page, "play"); await need('[data-b="sitdown"]', "C8 -> F4 (fixed)");
     const f4 = await page.evaluate(() => ({ hits: document.querySelectorAll(".f4 .hit").length, gear: !!document.querySelector('[data-b="gear"]'), label: (document.querySelector('[data-b="sit-label"]') || {}).textContent, slab: (document.querySelector('[data-b="slab"]') || {}).textContent, swap: document.querySelectorAll(".f4 .swap").length }));
     if (f4.hits || f4.swap) bad.push("the daily's F4 is not fixed: " + JSON.stringify(f4));
@@ -178,19 +187,24 @@ async function flows(pw, browser, engine, vp){
     await tapB(page, "continue"); await need('[data-b="plate"]', "the pad shows the plate");
     const rec = await STORE(page);
     const day = await page.evaluate(() => window.DawnCircuit.dayOf());
-    if (!rec || rec.games.length !== 1 || rec.games[0].kind !== "daily" || rec.games[0].result !== "l" || rec.games[0].how !== "concession" || !rec.marks.days[day] || rec.games[0].seed !== daily.seed) bad.push("the store did not take the official loss: " + JSON.stringify(rec && rec.games));
-    else ok("the store holds ONE game: the daily, lost by concession, official, with the deal's seed");
+    if (!rec || rec.games.length !== 2 || rec.games[1].kind !== "daily" || rec.games[1].result !== "l" || rec.games[1].how !== "concession" || !rec.marks.days[day] || rec.games[1].seed !== daily.seed) bad.push("the store did not take the official loss: " + JSON.stringify(rec && rec.games));
+    else ok("the store holds ONE game more: the daily, lost by concession, official, with the deal's seed");
     const bt = await page.evaluate(() => [...document.querySelectorAll('.acts2 .btn')].map(b => b.textContent.trim()).join("|"));
     if (!/^Look back\|Share\|Leave\|Practice this deal$/.test(bt)) bad.push("daily-loss buttons: " + bt);
     await tapB(page, "leave"); await need('[data-b="title"]', "LEAVE -> title");
-    await page.evaluate(() => { history.replaceState(null, "", "?screen=c6"); });
-    await tapB(page, "circuit"); await need('[data-b="c6"]', "title -> The Circuit (C6)");
-    await tapB(page, "record"); await need('[data-b="c1"]', "C6 -> Your record (C1)");
-    if ((await page.evaluate(() => document.querySelectorAll(".c1 .gm").length)) !== 1) bad.push("C1 does not list the game just recorded");
+    await tapB(page, "play"); await need('[data-b="select"]', "title -> Single player");
+    const lost = await page.evaluate(() => { const e = document.querySelector('[data-b="sel-daily"]'); return [e.getAttribute("aria-label").split(", ")[1], (e.querySelector(".rs") || {}).textContent]; });
+    if (lost.join() !== "lost,L") bad.push("the played daily's tile says " + lost.join());
+    await tapB(page, "sel-record"); await need('[data-b="c1"][data-side="solo"]', "the select -> Your record (C1)");
+    if ((await page.evaluate(() => document.querySelectorAll(".c1 .gm").length)) !== 2) bad.push("C1 does not list the game just recorded");
     await tapB(page, "tab-c3"); await need('[data-b="c3"]', "C1 -> Games (C3)");
     await tapB(page, "game"); await need('[data-b="detail-sheet"]', "C3 -> the game's detail");
     await tapB(page, "replay"); await need('[data-b="sitdown"]', "PLAY THIS DEAL AGAIN -> F4");
     await tapB(page, "back"); await need('[data-b="c8"]', "F4 back -> C8 (the daily's own door)");
+    /* a win's third button is the way on: the select it came from */
+    const on = await page.evaluate(() => { let went = 0; const D = window.DawnCircuit, s = D.load(), d = D.dayOf(), g = { id: "k", kind: "daily", day: d, me: "kayo", foe: "fai", result: "w", turns: 7, life: [5, 0] };
+      s.marks.days[d] = { r: "w", turns: 7, life: 5, me: "kayo", foe: "fai" }; const k = window.DawnUICircuitPlay.resultKit({ kind: "daily", game: g, store: s, events: [{ t: "daily", r: "w", turns: 7 }], hooks: { onSolo: () => went++ } }); k.acts.c.onClick(); return [k.acts.c.label, went]; });
+    if (on.join() !== "Single player,1") bad.push("a won daily's way on: " + on.join()); else ok("a won daily goes back to Single player");
   } catch (e) { if (e.message !== "stop") bad.push(String(e.message).split("\n")[0]); }
   errors.forEach(e => bad.push(e));
   await a.context.close();
@@ -214,8 +228,8 @@ async function fieldFlow(pw, browser, engine, vp){
        set top:2px on the bottom-anchored Back, which leapt to the top and lost its own tap. Sabotaged (the rule restored): this fails. */
     const bb = await page.$eval('.c7 [data-b="back"]', e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await page.mouse.move(bb[0], bb[1]); await page.mouse.down(); await page.waitForTimeout(80); await page.mouse.up();
-    await need('[data-b="c6"]', "C7 Back pressed for real -> C6 (J39)", 4000);
-    await tapB(page, "field-door"); await need('[data-b="c7"]', "C6 -> the field again");
+    await need('[data-b="c1"][data-side="solo"]', "C7 Back pressed for real -> the record (J39)", 4000);
+    await tapB(page, "field-door"); await need('[data-b="c7"]', "the record -> the field again");
     await tapB(page, "half-kayo-enigma-2");
     const pick = await page.evaluate(() => document.querySelector('[data-b="field-pick"]').textContent);
     if (!/Kayo/.test(pick) || !/Enigma/.test(pick) || !/go second/i.test(pick)) bad.push(`the pick line reads "${pick}"`);
@@ -237,11 +251,39 @@ async function fieldFlow(pw, browser, engine, vp){
     /* ERASE */
     await page.evaluate(() => { const E = window.DawnUIApp; });
     await tapB(page, "leave"); await need('[data-b="title"]', "leave");
-    await tapB(page, "circuit"); await need('[data-b="c6"]', "title -> C6");
-    await tapB(page, "record"); await need('[data-b="c1"]', "C1"); await tapB(page, "erase"); await tapB(page, "erase-all");
+    await tapB(page, "play"); await need('[data-b="sel-record"]', "title -> Single player");
+    await tapB(page, "sel-record"); await need('[data-b="c1"]', "C1"); await tapB(page, "erase"); await tapB(page, "erase-all");
     await page.waitForTimeout(200);
     const after = await page.evaluate(() => [localStorage.getItem("dawnblade.circuit"), document.querySelectorAll(".c1 .empty").length]);
     if (after[0] !== null || after[1] !== 1) bad.push("erase left " + JSON.stringify(after)); else ok("ERASE cleared the store; C1 reads 'starts here'");
+    await tapB(page, "back"); await need('[data-b="select"]', "the record's Back -> the select");
+    if (await page.evaluate(() => !!document.querySelector('[data-b="sel-daily"],[data-b="sel-record"]'))) bad.push("a phone with no game yet is offered a record or a daily"); else ok("with no game yet the select is heroes alone");
+  } catch (e) { if (e.message !== "stop") bad.push(String(e.message).split("\n")[0]); }
+  errors.forEach(e => bad.push(e));
+  await a.context.close();
+  return { bad, steps };
+}
+
+/* PEOPLE (J563): the record against people stands behind Multiplayer: the doors -> C1 -> Games -> the ladder, and every Back goes the way it came; a game against the computer is on neither page */
+async function peopleFlow(pw, browser, engine, vp){
+  const errors = [], bad = [], steps = [], ok = s => steps.push(s);
+  const a = await openApp(pw, browser, engine, vp, "?screen=doors&pub=0", FULL, errors), page = a.page;
+  const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); ok(what); } catch (e) { bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
+  const kinds = () => page.evaluate(() => [...document.querySelectorAll(".cx .gm .ss")].map(e => /AI|Training|Daily|Road/.test(e.textContent) ? "solo" : "people").join());
+  try {
+    await settle(page, 300); await need('[data-b="door-record"]', "the doors name the record");
+    const r = await page.evaluate(() => { const e = document.querySelector('[data-b="door-record"]').getBoundingClientRect(), h = document.querySelector(".doors h1").getBoundingClientRect(); return { h: e.height, w: e.width, right: innerWidth - e.right, off: Math.abs((e.top + e.bottom) / 2 - (h.top + h.bottom) / 2) }; });
+    if (r.h < 44 || r.w < 44 || r.right < 0 || r.off > 2) bad.push("the record's word at the doors: " + JSON.stringify(r));
+    await tapB(page, "door-record"); await need('[data-b="c1"][data-side="people"]', "the doors -> the record against people");
+    if (await kinds() !== "people,people") bad.push("C1's games: " + await kinds());
+    await tapB(page, "tab-c3"); await need('[data-b="c3"][data-side="people"]', "-> their games"); if (await kinds() !== "people,people") bad.push("C3's games: " + await kinds());
+    await tapB(page, "tab-c1"); await need('[data-b="c1"][data-side="people"]', "-> and back"); await tapB(page, "ladder"); await need('[data-b="c4"]', "-> the ladder");
+    await tapB(page, "back"); await need('[data-b="c1"][data-side="people"]', "the ladder's Back -> the record it was opened from");
+    await tapB(page, "back"); await need('[data-b="doors"]', "the record's Back -> the doors");
+    await tapB(page, "back"); await need('[data-b="title"]', "the doors' Back -> the title");
+    const links = await page.evaluate(() => [...document.querySelectorAll(".f1 .row3 .link")].map(e => e.textContent.trim()).join("|")); if (links !== "Learn") bad.push("the title's links: " + links);
+    await tapB(page, "play"); await need('[data-b="sel-record"]', "-> Single player"); await tapB(page, "sel-record"); await need('[data-b="c1"][data-side="solo"]', "-> the record against the computer");
+    if (/people/.test(await kinds())) bad.push("C1 solo's games: " + await kinds());
   } catch (e) { if (e.message !== "stop") bad.push(String(e.message).split("\n")[0]); }
   errors.forEach(e => bad.push(e));
   await a.context.close();
@@ -294,7 +336,7 @@ async function main(){
           r.bad.slice(0, verbose ? 999 : 5).forEach(b => console.log("        " + b));
         }
       }
-      if (!only || only === "flows") for (const [nm, fn] of [["daily flow", flows], ["field flow", fieldFlow], ["season flow", seasonFlow]].filter(x => !flt || x[0].startsWith(flt))) {
+      if (!only || only === "flows") for (const [nm, fn] of [["daily flow", flows], ["field flow", fieldFlow], ["people flow", peopleFlow], ["season flow", seasonFlow]].filter(x => !flt || x[0].startsWith(flt))) {
         const r = await fn(pw, browser, engine, [393, 660]);
         if (r.bad.length) failed = true;
         console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${nm.padEnd(15)} 393x660  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);

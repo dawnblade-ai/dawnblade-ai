@@ -1,10 +1,12 @@
 /* ============================================================
-   CRESCENDO — ui/circuit-view.js  ·  DawnUICircuitView: THE CIRCUIT's record screens C1-C4 and the parts every Circuit screen shares
+   CRESCENDO — ui/circuit-view.js  ·  DawnUICircuitView: THE RECORD's screens C1-C4 and the parts they share with C5-C8
    (docs/crescendo/SCREENS-CIRCUIT.md · mockups/circuit-1 … circuit-4 · ui/circuit.css is the mockups' own sheet, so a box in the
    mockup is the same box here). The rules and the store are ui/circuit.js (DawnCircuit); the SERVER's numbers are engine/servertable.js's
    `ladder` (the very call the classic page's SrvLadder makes) — nothing here computes a rating or a standing.
 
-     C1 Your record · C2 Heroes and mastery · C3 Games · C4 The ladder         + the shared parts (sprite, header, seg, pips, move chip,
+   TWO SIDES (J563): `side` "solo" = against the computer, behind Single player; "people" = friends and ranked, behind Multiplayer.
+
+     C1 Your record · C2 Heroes and mastery (solo) · C3 Games · C4 The ladder         + the shared parts (sprite, header, seg, pips, move chip,
      game row, portrait), the store handle (`store`/`commit`), the server read (`ladderLoad`, with its cache) and the Circuit's words.
    The sibling file ui/circuit-play.js holds C5-C8 and the F-screen hooks; it reaches these parts as DawnUICircuitView.parts.
 
@@ -182,7 +184,14 @@ function Seg(p){
   return html`<div class=${"cx-seg" + (p.two ? " two" : "")} role="tablist" data-b="seg" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${p.tabs.map(function(t, i){
     return html`<button role="tab" aria-selected=${i === p.active ? "true" : "false"} class=${i === p.active ? "on" : ""} data-tap data-b=${"tab-" + t.id} onClick=${function(){ if(i !== p.active) p.onGo(t.id); }}>${t.label}</button>`; })}</div>`;
 }
-var RECORD_TABS = [{id: "c1", label: "You"}, {id: "c2", label: "Heroes"}, {id: "c3", label: "Games"}];
+/* the record has two sides, each behind the door it was made at (J563): against the computer, and against people */
+var TABS = {solo: [{id: "c1", label: "You"}, {id: "c2", label: "Heroes"}, {id: "c3", label: "Games"}], people: [{id: "c1", label: "You"}, {id: "c3", label: "Games"}]};
+var sideOf = function(p){ return p.side === "people" ? "people" : "solo"; };
+/* the head of a record page: whose record it is, its name, the side's tabs */
+function Top(p){
+  var tabs = TABS[p.side], at = tabs.map(function(t){ return t.id; }).indexOf(p.id);
+  return [html`<${Hdr} sub=${p.side === "people" ? "Multiplayer" : "Single player"} title=${p.title} onBack=${p.nav.home}/>`, html`<${Seg} two=${tabs.length === 2} tabs=${tabs} active=${at} onGo=${p.nav.go}/>`];
+}
 function Pips(p){
   var out = [], n = p.n | 0, names = CC().RANKS;
   for(var i = 0; i < 5; i++) out.push(html`<svg class=${"pip" + (i < n ? " on" : "")} width=${p.px} height=${p.px} viewBox="0 0 24 24"><path d="M12 2L22 12 12 22 2 12z"/></svg>`);
@@ -236,10 +245,9 @@ function rankedCard(p){
   var srv = p.srv, you = srv && srv.you, nav = p.nav, offline = p.offline, age = srv && !srv.live && Date.now() - srv.at > 600000 ? Date.now() - srv.at : 0;   /* a read under ten minutes old is as good as live: no "as of" */
   if(!you || you.games === 0){
     return html`<div class="cx-card"><div class="row"><h2 class="ct">Ranked</h2><span class="sp"></span><span class="mono i1">Not rated yet</span></div>
-      <div class="row" style="margin-top:8px;align-items:flex-end"><span class="nn" style="color:var(--ink-2)">1200</span></div>
-      <div class="row" style="margin-top:10px;gap:10px"><button class="btn sec sm sp" style="min-width:0" data-tap data-b="find" onClick=${nav.findOpponent}>Find an opponent</button><button class="btn sec sm sp" style="min-width:0" data-tap data-b="see-ladder" onClick=${function(){ nav.go("c4"); }}>See the ladder</button></div></div>`;
+      <div class="row" style="margin-top:8px"><span class="nn" style="color:var(--ink-2)">1200</span><span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="see-ladder" onClick=${function(){ nav.go("c4"); }}>Ladder</button></div></div>`;
   }
-  var path = ratingPath(you, srv.mine), peak = p.peak, ab = srv.above, hook = null;
+  var path = ratingPath(you, srv.mine), ab = srv.above, hook = null;
   /* what is ahead, from the server's own rows alone: the player just above, or the games still owed to be listed */
   if(!offline){
     if(you.listed && you.rank === 1) hook = "You lead the ladder.";
@@ -252,66 +260,66 @@ function rankedCard(p){
       ${path ? html`<span style="text-align:right"><${Mv} d=${path.move} big=${true}/><div class="mono" style="margin-top:6px">over ${plural(path.n, "game")}</div></span>` : null}</div>
     ${path && !offline ? html`<div style="margin-top:8px"><${Spark} pts=${path.pts} from=${path.from} to=${path.to}/></div><div class="row" style="justify-content:space-between"><span class="mono">${path.from}</span><span class="mono">${path.to}</span></div>` : null}
     ${hook ? html`<div class="nxt" data-b="next-up">${hook}</div>` : null}
-    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${offline ? (you.listed && you.rank != null ? " · #" + you.rank + " on the ladder then" : "") : html` · peak <b>${peak}</b> on this device`}</span>${offline ? null : html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){ e.stopPropagation(); nav.go("c4"); }}>Ladder</button>`}</div></div>`;
+    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${offline ? (you.listed && you.rank != null ? " · #" + you.rank + " on the ladder then" : "") : ""}</span>${offline ? null : html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){ e.stopPropagation(); nav.go("c4"); }}>Ladder</button>`}</div></div>`;
 }
-function bestTiles(s, srv, lg){
-  var b = CC().bests(s, {rating: srv && srv.you ? srv.you.rating : null, best: lg.best}), st = CC().streak(s, CC().dayOf());
-  var dummyHero = null, dv = null;
-  Object.keys(lg.best || {}).forEach(function(k){ if(dv == null || lg.best[k] < dv){ dv = lg.best[k]; dummyHero = k; } });
-  var run = Math.max(b.streak || 0, st.cur), no = "\u00a0";
-  var mw = null; s.games.forEach(function(g){ if(!g.house && g.me === g.foe && g.result === "w" && g.turns > 0 && (!mw || g.turns < mw.turns)) mw = g; });
+/* four bests a side: how fast, how close, how long a run, and what only that side has (the daily's run, the rating's peak) */
+function bestTiles(s, srv, side){
+  var b = CC().sideBests(s, side), st = CC().streak(s, CC().dayOf()), no = "\u00a0", day = Math.max(st.best, st.cur);
+  var peak = CC().bests(s, {rating: srv && srv.you && srv.you.games > 0 ? srv.you.rating : null}).peak;
   return [
     {k: "Fastest win", v: b.fastWin ? b.fastWin.turns : null, u: "TURNS", p: b.fastWin ? hname(b.fastWin.me) + " vs " + hname(b.fastWin.foe) : no},
     {k: "Closest win", v: b.closeWin ? b.closeWin.life : null, u: "LIFE LEFT", p: b.closeWin ? hname(b.closeWin.me) + " vs " + hname(b.closeWin.foe) : no},
-    {k: "Longest winning run", v: b.run > 0 ? b.run : null, u: "GAMES", p: b.run > 0 ? "\u00a0" : no},
-    {k: "Peak rating", v: b.peak, u: "", p: b.peak != null ? "\u00a0" : no},
-    /* T1: a Dummy best from before the tutorial shows only where one exists; otherwise the tutorial's own: the fastest mirror win */
-    b.dummy != null ? {k: "Dummy, fastest clear", v: b.dummy, u: "TURNS", p: dummyHero ? hname(dummyHero) : ""}
-      : {k: "Mirror, fastest win", v: mw ? mw.turns : null, u: "TURNS", p: mw ? hname(mw.me) + " vs " + hname(mw.foe) : no},
-    {k: "Daily, best run", v: run > 0 ? run : null, u: "DAYS", p: run > 0 ? (st.cur > 0 ? cap1(numw(st.cur)) + (st.cur === 1 ? " day" : " days") + " running now" : "\u00a0") : no}
+    {k: "Longest winning run", v: b.run > 0 ? b.run : null, u: "GAMES", p: no},
+    side === "people" ? {k: "Peak rating", v: peak, u: "", p: no}
+      : {k: "Daily, best run", v: day > 0 ? day : null, u: "DAYS", p: st.cur > 0 ? cap1(numw(st.cur)) + (st.cur === 1 ? " day" : " days") + " running now" : no}
   ];
 }
+/* THE FIELD's card (M7c): one dot per hero of yours, full when its whole row is won, ringed when it has started */
+function fieldCard(p){
+  var hs = heroes(), camp = CC().campaign(p.s, hs), of = function(h){ return camp.hero[h.k] || {green: 0, total: 0}; };
+  return html`<button class="cx-card btnlike" style="width:100%" data-tap data-b="field-door" onClick=${function(){ p.nav.go("c7"); }}>
+    <div class="row"><h2 class="ct">The field</h2><span class="sp"></span><span class="mono i1">${camp.green} of ${camp.total} won</span>${Ic("next", 20)}</div>
+    <div class="dots17" style="margin-top:12px" aria-hidden="true">${hs.map(function(h){ var r = of(h); return html`<i class=${r.total && r.green === r.total ? "c" : r.green ? "n" : ""}></i>`; })}</div></button>`;
+}
 function C1(p){
-  var nav = p.nav, s = useStore(), net = useNet(), ui = useState(p.sheet || null), sheet = ui[0], setSheet = ui[1], said = useState(""), msg = said[0], setMsg = said[1];
-  var lg = legacy(), srv = serverNow(), offline = net.state === "fail" && !!srv && !srv.live;
-  var tl = CC().tallies(s, lg, srv && srv.you ? {you: srv.you} : null);
-  var total = tl.total.w + tl.total.l + tl.total.d, fresh = !s.games.length && !(lg.ai.w + lg.ai.l + lg.ai.d + lg.people.w + lg.people.l + lg.people.d) && !(srv && srv.you && srv.you.games > 0);
+  var nav = p.nav, side = sideOf(p), solo = side === "solo", s = useStore(), net = useNet(), ui = useState(p.sheet || null), sheet = ui[0], setSheet = ui[1], said = useState(""), msg = said[0], setMsg = said[1];
+  var lg = legacy(), srv = serverNow(), offline = !solo && net.state === "fail" && !!srv && !srv.live;
+  var tl = CC().tallies(s, lg, srv && srv.you ? {you: srv.you} : null), parts = solo ? [tl.ai, tl.dummy] : [tl.people, tl.ranked || {w: 0, l: 0, d: 0}];
+  var sum = {w: parts[0].w + parts[1].w, l: parts[0].l + parts[1].l, d: parts[0].d + parts[1].d}, total = sum.w + sum.l + sum.d;
+  var games = s.games.filter(function(g){ return CC().sideOf(g.kind) === side; }), fresh = !games.length && !total;
   var refresh = function(){ if(net.state !== "loading") ladderLoad().then(null, function(){}); };
-  var recent = s.games.slice().sort(function(a, b){ return b.at - a.at; }).slice(0, 5), now = Date.now();
+  var recent = games.sort(function(a, b){ return b.at - a.at; }).slice(0, 5), now = Date.now();
   var copy = function(){
     var t = "DAWNBLADE-RECORD 1 " + JSON.stringify(Object.assign({}, s, {flag: undefined}));
     try { root.navigator.clipboard.writeText(t).then(function(){ setMsg("Copied"); }, function(){ setMsg("Could not copy here"); }); } catch(e){ setMsg("Could not copy here"); }
   };
-  var tiles = bestTiles(s, srv, lg);
-  var body;
+  /* a side whose games are of two kinds says how many of each; one kind is the number above it already */
+  var kinds = parts.every(function(t){ return t.w + t.l + t.d > 0; }) ? (solo ? ["Against the AI", "The Dummy"] : ["Friends", "Ranked"]) : [];
+  var top = solo ? html`<${fieldCard} s=${s} nav=${nav}/>` : rankedCard({srv: srv, nav: nav, offline: offline, onRefresh: refresh}), body;
   if(fresh) body = html`<div class="sc" style="top:116px;bottom:76px"><div class="scin">
-      <${Empty} title="Nothing on the board yet" text="Every game you finish is kept on this device." w=${290}/>
-      <div class="cx-card"><div class="row"><h2 class="ct">Ranked</h2><span class="sp"></span><span class="mono i1">Not rated yet</span></div></div></div></div>
-    <div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toPlay}>Play a game</button></div>`;
+      <${Empty} title="Nothing on the board yet" text="Every game you finish is kept on this device." w=${290}/>${top}</div></div>
+    <div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.home}>Play a game</button></div>`;
   else body = html`<div class="sc" style="top:116px;bottom:0"><div class="scin">
       ${s.flag === "unavailable" || _saveFailed || s.flag === "newer" || s.flag === "corrupt" ? html`<div class="note warn" role="status" data-b="nosave">${Ic("off", 22)}<div class="t13">${s.flag === "newer" ? "A newer version of the game owns this record, so this page will not change it." : s.flag === "corrupt" ? "The record kept on this device could not be read, so it starts empty here." : "This phone is not letting the game save. Your record will not be kept after you close the page."}</div></div>` : null}
       ${offline ? html`<div class="note warn" role="status">${Ic("off", 22)}<div><div class="ttl3" style="font-size:16px;line-height:18px">Showing your ranked games as of ${agoLong(Date.now() - srv.at)} ago</div><div class="t13" style="margin-top:3px">The server is not answering right now. Everything else here is kept on this device and is current.</div><button class="link2" style="margin-top:2px;padding:0" data-tap data-b="retry" onClick=${refresh}>Try again</button></div></div>` : null}
-      ${rankedCard({srv: srv, nav: nav, offline: offline, peak: tiles[3].v != null ? tiles[3].v : 1200, onRefresh: refresh})}
-      <div class="cx-card" style="padding:14px 0 4px"><div class="row" style="padding:0 14px 8px"><h2 class="ct">The record</h2><span class="sp"></span><span class="mono i1">${plural(total, "game")}</span></div>
-        <div class="row" style="padding:0 14px 10px;gap:18px"><span><span class="nn m">${tl.total.w}</span><div class="mono">won</div></span><span><span class="nn m">${tl.total.l}</span><div class="mono">lost</div></span><span><span class="nn m">${tl.total.d}</span><div class="mono">drawn</div></span></div>
-        <div class="rowl"><span class="k">Against the AI</span><span class="v">${lineOf(tl.ai)}</span></div>
-        <div class="rowl"><span class="k">Against people</span><span class="v">${lineOf(tl.people)}</span></div>
-        ${tl.ranked ? html`<div class="rowl"><span class="k">Ranked <span class="mono">from the server</span></span><span class="v">${lineOf(tl.ranked)}</span></div>` : null}
-        ${tl.dummy.w + tl.dummy.l + tl.dummy.d ? html`<div class="rowl"><span class="k">The Dummy</span><span class="v">${lineOf(tl.dummy)}</span></div>` : null}</div>
-      <div><div class="row" style="padding:2px 4px 8px"><h2 class="ct">Personal bests</h2></div><div class="tiles">${tiles.map(function(t){
+      ${top}
+      <div class="cx-card" style=${"padding:14px 0 " + (kinds.length ? "4px" : "6px")}><div class="row" style="padding:0 14px 8px"><h2 class="ct">The record</h2><span class="sp"></span><span class="mono i1">${plural(total, "game")}</span></div>
+        <div class="row" style="padding:0 14px 10px;gap:18px"><span><span class="nn m">${sum.w}</span><div class="mono">won</div></span><span><span class="nn m">${sum.l}</span><div class="mono">lost</div></span><span><span class="nn m">${sum.d}</span><div class="mono">drawn</div></span></div>
+        ${kinds.map(function(k, i){ return html`<div class="rowl"><span class="k">${k}</span><span class="v">${lineOf(parts[i])}</span></div>`; })}</div>
+      <div><div class="row" style="padding:2px 4px 8px"><h2 class="ct">Personal bests</h2></div><div class="tiles">${bestTiles(s, srv, side).map(function(t){
         return html`<div class="tile2"><span class="mono">${t.k}</span><b>${t.v != null ? t.v : "–"}${t.v != null && t.u ? html`<small>${t.u}</small>` : null}</b><p>${t.p}</p></div>`; })}</div></div>
       <div><div class="row" style="padding:2px 4px 0"><h2 class="ct">Recent games</h2><span class="sp"></span><button class="link2" data-tap data-b="all-games" onClick=${function(){ nav.go("c3"); }}>All games ${Ic("next", 18)}</button></div>
         <div class="lst">${recent.length ? recent.map(function(g){ return html`<${Gm} g=${g} mode="recent" now=${now}/>`; }) : html`<div class="gm"><span class="sp"><div class="ss">Nothing yet</div></span></div>`}</div></div>
-      <div class="cx-card" style="padding:12px 14px"><div class="t13" style="margin-bottom:8px">Kept on this device. Ranked games, by the server.</div>
-        <div class="row" style="gap:10px"><button class="btn sec sm sp" style="min-width:0" data-tap data-b="save" onClick=${function(){ setMsg(""); setSheet("manage"); }}>${Ic("copy", 20)}Save a copy</button><button class="btn sec sm dng sp" style="min-width:0" data-tap data-b="erase" onClick=${function(){ setSheet("erase"); }}>${Ic("trash", 20)}Erase</button></div></div></div></div>`;
-  return html`<div class="scr cx c1" data-b="c1"><${Sprite}/><div class="frame">
-    <${Hdr} title="Your record" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${0} onGo=${nav.go}/>
+      ${solo ? html`<div class="cx-card" style="padding:12px 14px"><div class="t13" style="margin-bottom:8px">Kept on this device. Ranked games, by the server.</div>
+        <div class="row" style="gap:10px"><button class="btn sec sm sp" style="min-width:0" data-tap data-b="save" onClick=${function(){ setMsg(""); setSheet("manage"); }}>${Ic("copy", 20)}Save a copy</button><button class="btn sec sm dng sp" style="min-width:0" data-tap data-b="erase" onClick=${function(){ setSheet("erase"); }}>${Ic("trash", 20)}Erase</button></div></div>` : null}</div></div>`;
+  return html`<div class="scr cx c1" data-b="c1" data-side=${side}><${Sprite}/><div class="frame">
+    <${Top} side=${side} id="c1" title="Your record" nav=${nav}/>
     <div class="vw">${body}
       ${sheet === "manage" ? html`<${Sheet} b="manage-sheet" onClose=${function(){ setSheet(null); }}><div class="ttl2">Save a copy</div>
         <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">Copies your whole record as plain text. Paste it into a note to keep it, or to move to another device later. It holds heroes, results and dates, no names.</p>
         <button class="btn" style="width:100%;margin-top:16px" data-tap data-b="copy" onClick=${copy}>${msg || "Copy my record"}</button><button class="btn sec" style="width:100%;margin-top:10px" data-tap data-b="not-now" onClick=${function(){ setSheet(null); }}>Not now</button><//>` : null}
       ${sheet === "erase" ? html`<${Sheet} b="erase-sheet" onClose=${function(){ setSheet(null); }}><div class="ttl2">Erase your record?</div>
-        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">This clears every game, mastery mark, road clear and daily result kept on this device. Ranked games and your rating are kept by the server and stay. This cannot be undone.</p>
+        <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">This clears every game, mark and daily result kept on this device, games with friends too. Ranked games and your rating are kept by the server and stay. This cannot be undone.</p>
         <button class="btn" style="width:100%;margin-top:16px" data-tap data-b="keep" onClick=${function(){ setSheet(null); }}>Keep my record</button>
         <button class="btn sec dng" style="width:100%;margin-top:10px" data-tap data-b="erase-all" onClick=${function(){ wipe(); setSheet(null); }}>Erase everything</button><//>` : null}
     </div></div></div>`;
@@ -320,11 +328,11 @@ function C1(p){
 /* ============================================================
    C2 Heroes and mastery
    ============================================================ */
-/* a hero's own W-L-D over every game it played (the ranked receipts and the folded counts included) */
+/* a hero's own W-L-D against the computer (J563; the folded counts included): its games with people stand behind Multiplayer */
 function heroLine(s, k){
-  var t = {w: 0, l: 0, d: 0};
-  s.games.forEach(function(g){ if(g.me === k && !g.house) t[g.result]++; });
-  Object.keys(s.folded || {}).forEach(function(kind){ var c = s.folded[kind][k]; if(c){ t.w += c.w; t.l += c.l; t.d += c.d; } });
+  var t = {w: 0, l: 0, d: 0}, solo = function(kind){ return CC().sideOf(kind) === "solo"; };
+  s.games.forEach(function(g){ if(g.me === k && !g.house && solo(g.kind)) t[g.result]++; });
+  Object.keys(s.folded || {}).filter(solo).forEach(function(kind){ var c = s.folded[kind][k]; if(c){ t.w += c.w; t.l += c.l; t.d += c.d; } });
   return t;
 }
 function heroRows(s){
@@ -373,7 +381,7 @@ function C2(p){
         <div class="sitbar"><button class="btn" style="width:100%;max-width:370px" data-tap data-b="sit" onClick=${function(){ nav.sitAs(h.k, nextFoe && nextFoe !== h.k ? nextFoe : null); }}>Sit down as ${first(h.k)}</button></div></div>`;
   }
   return html`<div class="scr cx c2 f3" data-b="c2"><${Sprite}/><div class="frame">
-    <${Hdr} title="Heroes" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${1} onGo=${nav.go}/>
+    <${Top} side="solo" id="c2" title="Heroes" nav=${nav}/>
     <div class="vw">
       ${empty ? html`<div class="sc" style="top:114px;bottom:70px"><div class="scin"><${Empty} ic="heroes" title="Pick your first hero" text="Beat every deck with one hero." w=${300}/>
           <div class="lst">${rows.map(function(r){
@@ -388,14 +396,9 @@ function C2(p){
 /* ============================================================
    C3 Games
    ============================================================ */
-var FILTERS = [["all", "All"], ["ai", "AI"], ["people", "People"], ["ranked", "Ranked"], ["daily", "Daily"], ["road", "Road"], ["dummy", "Dummy"]];
-function passes(f, g){
-  if(f === "all") return true;
-  if(f === "ai") return g.kind === "ai" || g.kind === "road" || g.kind === "daily";
-  if(f === "people") return g.kind === "friend";
-  return g.kind === f;
-}
-var NOUN = {ai: "AI games", people: "games against people", ranked: "ranked games", daily: "daily games", road: "road games", dummy: "Dummy games"};
+/* a side's chips: a kind it always has, and one from before only where such a game is still kept */
+var FILTERS = {solo: [["all", "All"], ["daily", "Daily"], ["road", "Road", 1], ["dummy", "Dummy", 1]], people: [["all", "All"], ["friend", "Friends"], ["ranked", "Ranked"]]};
+var NOUN = {friend: "games with friends", daily: "daily games", road: "road games", dummy: "Dummy games"};
 /* the server's last ten as game-shaped rows, with the local receipts the server list already holds shown once (same two heroes, same result, within 120 s) */
 function rankedRows(s, srv){
   var mine = srv && srv.mine ? srv.mine : [], R = {won: "w", lost: "l", drew: "d"};
@@ -407,10 +410,11 @@ function rankedRows(s, srv){
   return rows.sort(function(a, b){ return b.at - a.at; });
 }
 function C3(p){
-  var nav = p.nav, s = useStore(), net = useNet(), ui = useState(p.filter || "all"), f = ui[0], setF = ui[1];
+  var nav = p.nav, side = sideOf(p), s = useStore(), net = useNet(), ui = useState(p.filter || "all"), f = ui[0], setF = ui[1];
   var lim = useState(40), limit = lim[0], setLimit = lim[1], det = useState(p.detail || null), detail = det[0], setDetail = det[1];
   var now = Date.now(), srv = serverNow();
-  var list = f === "ranked" ? null : s.games.filter(function(g){ return passes(f, g); }).sort(function(a, b){ return b.at - a.at; });
+  var own = s.games.filter(function(g){ return CC().sideOf(g.kind) === side; });
+  var list = f === "ranked" ? null : own.filter(function(g){ return f === "all" || g.kind === f; }).sort(function(a, b){ return b.at - a.at; });
   var rr = f === "ranked" ? rankedRows(s, srv) : null;
   var more = function(e){ var el = e.currentTarget; if(list && limit < list.length && el.scrollHeight - el.scrollTop - el.clientHeight < 240) setLimit(limit + 40); };
   var shown = list ? list.slice(0, limit) : [], groups = [];
@@ -419,7 +423,7 @@ function C3(p){
     : f === "ranked" ? ["No ranked games yet", "Ranked is where they come from."] : ["No " + NOUN[f] + " yet", "Play one."];
   var none = f === "ranked" ? !rr.length : !list.length;
   var body;
-  if(none) body = html`<div class="sc" style="top:164px;bottom:76px"><div class="scin"><${Empty} ic="pad" title=${emptyText[0]} text=${emptyText[1]}/></div></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.toPlay}>Play a game</button></div>`;
+  if(none) body = html`<div class="sc" style="top:164px;bottom:76px"><div class="scin"><${Empty} ic="pad" title=${emptyText[0]} text=${emptyText[1]}/></div></div><div class="hub"><button class="btn" data-tap data-b="play" onClick=${nav.home}>Play a game</button></div>`;
   else if(f === "ranked") body = html`<div class="sc" style="top:164px;bottom:0"><div class="scin" style="padding-top:0"><div class="note" style="margin-top:2px">${Ic("heroes", 22)}<div class="t13">The server keeps your last <b>ten</b> ranked games. Older ones count in your rating but cannot be listed.</div></div>
       <div class="lst">${rr.map(function(r){
         var g = r.g, how = r.src === "srv" ? cap1(r.g.how === "life" ? "on life" : r.g.how === "stalemate" ? "a dead position" : r.g.how === "clock" ? howWord(g) : r.g.how === "concession" ? (g.result === "w" ? "they conceded" : "you conceded") : g.result === "w" ? "they left the table" : "the clock ran out") : howWord(g) || "On life";
@@ -441,9 +445,9 @@ function C3(p){
       ${seeded ? html`<button class=${kept(dg) ? "btn sec" : "btn"} style="width:100%;margin-top:14px" data-tap data-b="replay" onClick=${function(){ nav.replay(dg); }}>Play this deal again</button><p class="hint" style="text-align:center;margin-top:8px">Same decks, same shuffle, same coin. A practice game: it does not change your record.</p>` : null}
       <button class="btn sec" style="width:100%;margin-top:10px" data-tap data-b="close" onClick=${function(){ setDetail(null); }}>Close</button></div><//>`;
   }
-  return html`<div class="scr cx c3" data-b="c3"><${Sprite}/><div class="frame">
-    <${Hdr} title="Games" onBack=${nav.toCircuit}/><${Seg} tabs=${RECORD_TABS} active=${2} onGo=${nav.go}/>
-    <div class="vw"><div class="fchips" role="tablist" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${FILTERS.filter(function(x){ return x[0] !== "dummy" || s.games.some(function(g){ return g.kind === "dummy"; }); }).map(function(x){ return html`<button role="tab" aria-selected=${f === x[0] ? "true" : "false"} class=${"fc" + (f === x[0] ? " on" : "")} data-tap data-b=${"chip-" + x[0]} onClick=${function(){ setF(x[0]); setLimit(40); }}>${x[1]}</button>`; })}</div>
+  return html`<div class="scr cx c3" data-b="c3" data-side=${side}><${Sprite}/><div class="frame">
+    <${Top} side=${side} id="c3" title="Games" nav=${nav}/>
+    <div class="vw"><div class="fchips" role="tablist" onKeyDown=${(root.DawnUIMenu || {}).tabKeys}>${FILTERS[side].filter(function(x){ return !x[2] || own.some(function(g){ return g.kind === x[0]; }); }).map(function(x){ return html`<button role="tab" aria-selected=${f === x[0] ? "true" : "false"} class=${"fc" + (f === x[0] ? " on" : "")} data-tap data-b=${"chip-" + x[0]} onClick=${function(){ setF(x[0]); setLimit(40); }}>${x[1]}</button>`; })}</div>
       ${body}${sheet}</div></div></div>`;
 }
 
@@ -513,8 +517,8 @@ function C4(p){
 
 return {C1: C1, C2: C2, C3: C3, C4: C4,
   store: store, commit: commit, reload: reload, wipe: wipe, legacy: legacy, useStore: useStore, readCache: readCache, ladderLoad: ladderLoad, serverNow: serverNow, serverRoute: serverRoute, net: function(){ return _net; },
-  ago: ago, ladAgo: ladAgo, agoLong: agoLong, clock: clock, dayHead: dayHead, rowSub: rowSub, ratingPath: ratingPath, heroRows: heroRows, bestTiles: bestTiles, rankedRows: rankedRows, passes: passes,
+  ago: ago, ladAgo: ladAgo, agoLong: agoLong, clock: clock, dayHead: dayHead, rowSub: rowSub, ratingPath: ratingPath, heroRows: heroRows, bestTiles: bestTiles, rankedRows: rankedRows,
   numbers: numbers, Numbers: Numbers,
   parts: {html: html, Sprite: Sprite, Ic: Ic, Hdr: Hdr, Seg: Seg, Pips: Pips, Pt: Pt, Mv: Mv, Empty: Empty, Sheet: Sheet, Gm: Gm, hname: hname, first: first, short: shortOf, heroOf: heroOf, art: art, plural: plural, numw: numw, cap1: cap1, lineOf: lineOf,
-    WEEKDAY: WEEKDAY, MONTH: MONTH, RECORD_TABS: RECORD_TABS, useStore: useStore, useNet: useNet}};
+    WEEKDAY: WEEKDAY, MONTH: MONTH, useStore: useStore, useNet: useNet}};
 });

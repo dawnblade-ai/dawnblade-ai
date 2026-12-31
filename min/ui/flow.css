@@ -121,6 +121,7 @@ background-image:linear-gradient(to bottom,rgba(255,255,255,.045),transparent 90
 .stage.fl .f1 .row3 .link{flex:1}
 @media (max-width:340px){.stage.fl .f1 .row3{padding:0}.stage.fl .f1 .row3 .link{flex:auto;padding:0 4px;white-space:nowrap}}
 
+.stage.fl .doors .rec{flex:none;height:44px;color:var(--ink-0)}
 .stage.fl .doors .dbody{position:absolute;left:var(--gut);right:var(--gut);top:72px;bottom:74px;display:flex;flex-direction:column;gap:12px}
 .stage.fl .doors .door{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 4px 0 #0b1013,0 12px 22px rgba(0,0,0,.35)}
 .stage.fl .doors .rk{background:linear-gradient(to top,rgba(10,14,16,.97) 30%,rgba(10,14,16,.55) 62%,rgba(10,14,16,.2)),linear-gradient(120deg,#8A6420,#D8A23E 55%,#5b4216)}

@@ -61,7 +61,7 @@ test("the title, the hero select and WHO are drawn from the eager files alone", 
   }
 });
 test("a screen the engine draws waits for it, in the loading line's words", () => {
-  for(const q of ["?hero=kayo&foe=dorinthea&seed=7", "?screen=f3", "?screen=f4", "?screen=c6"]){
+  for(const q of ["?hero=kayo&foe=dorinthea&seed=7", "?screen=f3", "?screen=f4", "?screen=c1"]){
     const r = open(q);
     assert.equal(r.why, null, q + ": " + r.why);
     assert.ok(r.ran.includes("Dealing"), q + " drew " + r.ran.join(", "));

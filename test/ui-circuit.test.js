@@ -205,6 +205,28 @@ test("P8 streak and bests", () => {
   assert.strictEqual(C.bests(c).fastWin, null, "practice replays are no best");
 });
 
+/* J563 (v9.89): the record has two sides, each behind its own door. Sabotaged: people's games let into the computer's side, and the folded best given to both */
+test("the bests of a side are that side's own", () => {
+  let s = C.empty("d"); const add = o => { s = rec(s, o).store; };
+  assert.deepStrictEqual(C.sideBests(s, "solo"), {fastWin: null, closeWin: null, run: 0});
+  add({id: "s1", turns: 8, life: [6, 0]}); add({id: "s2", turns: 9, life: [3, 0]}); add({id: "s3", result: "l", life: [0, 4]});
+  assert.strictEqual(C.sideBests(s, "people").run, 0); assert.strictEqual(C.sideBests(s, "solo").run, 2);
+  add({id: "f1", kind: "friend", level: null, seed: null, me: "fai", foe: "kayo", turns: 5, life: [1, 0]}); add({id: "f2", kind: "ranked", level: null, seed: null, me: "fai", foe: "dash", turns: 7, life: [9, 0], rating: {from: 1200, to: 1216}}); add({id: "f3", kind: "friend", level: null, seed: null, me: "fai", turns: 6, life: [2, 0]});
+  const solo = C.sideBests(s, "solo"), ppl = C.sideBests(s, "people");
+  assert.strictEqual(s.marks.best.fastWin.turns, 5, "the whole record's fastest was against a friend");
+  assert.deepStrictEqual([solo.fastWin, solo.closeWin, solo.run], [{turns: 8, me: "iyslander", foe: "kayo"}, {life: 3, me: "iyslander", foe: "kayo"}, 2]);
+  assert.deepStrictEqual([ppl.fastWin, ppl.closeWin, ppl.run], [{turns: 5, me: "fai", foe: "kayo"}, {life: 1, me: "fai", foe: "kayo"}, 3]);
+  add({id: "d1", kind: "dummy", foe: "dummy", level: null, turns: 2}); assert.strictEqual(C.sideBests(s, "solo").fastWin.turns, 8, "the Dummy was never a best");
+  /* a best whose own game was folded away long ago: told once, as the computer's */
+  s = JSON.parse(JSON.stringify(s)); s.marks.best.fastWin = {turns: 3, me: "gravy", foe: "dash", at: 5};
+  assert.strictEqual(C.sideBests(s, "solo").fastWin.turns, 3); assert.strictEqual(C.sideBests(s, "people").fastWin.turns, 5);
+  assert.deepStrictEqual(["ai", "daily", "road", "dummy", "friend", "ranked"].map(C.sideOf), ["solo", "solo", "solo", "solo", "people", "people"]);
+});
+
+test("a rating nobody has is no peak", () => {
+  assert.strictEqual(C.bests(C.empty("d"), {rating: null}).peak, null); assert.strictEqual(C.bests(C.empty("d"), {rating: 1230}).peak, 1230);
+});
+
 test("P9 events: priority order and each one a fact of a change", () => {
   let s = C.empty("d");
   const ch3 = HEROES.filter(h => h.ch !== 4).map(h => h.k).filter(k => k !== "gravy");

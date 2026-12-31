@@ -76,10 +76,13 @@ function Select(p){
   var store = CV() && CV().useStore ? CV().useStore() : (CC() ? CC().load() : null);
   var C = CC(), camp = C && store ? C.campaign(store, heroes) : null, field = C && store ? C.field(store) : {};
   var rec = C && store ? C.matchRecord(store, s.hero, s.foe, field) : {first: {w: 0, l: 0, d: 0}, second: {w: 0, l: 0, d: 0}};
-  var begun = !!(camp && camp.green) || !!(store && store.games && store.games.length);   /* L4 (v9.63): a phone with no game yet is shown heroes, not a wall of zeros; the Field has its door in the Circuit */
+  var begun = !!(camp && camp.green) || !!(store && store.games && store.games.length);   /* L4 (v9.63): a phone with no game yet is shown heroes, not a wall of zeros */
+  /* J563: the Circuit's own page is gone. The record against the computer is a word up here; today's challenge is a tile among the portraits */
+  /* this page stands before the calendar and the dice are here: the tile keeps its place, and its faces come with them */
+  var day = begun && root.DawnNZ && root.DawnRNG ? C.dayOf() : null, deal = day ? C.dailyDeal(day, heroes) : null, today = day ? store.marks.days[day] : null;
   var cols = heroes.length > 12 ? 5 : 4, rows = Math.ceil(heroes.length / cols);
   /* the tournament's door takes the places the heroes leave free, or a row of its own */
-  var free = cols * rows - heroes.length, wide = free > 1; if(!wide){ rows++; free = cols; }
+  var free = cols * rows - heroes.length - (begun ? 1 : 0); if(free < 2){ rows++; free = cols - (begun ? 1 : 0); }
   var tap = function(k){ if(s.step === "hero") set({hero: k, step: "foe"}); else set({foe: k}); };
   var cell = function(k, first){ var c = field[C ? C.cellKey(s.hero, k, first) : ""]; return !!(c && c.w > 0); };
   var random = function(){ var pk = C && store ? C.pickUnbeaten(store, heroes) : null; if(pk) p.onFight(pk); };
@@ -94,7 +97,7 @@ function Select(p){
         <span class="nm"><span class="lab">Foe</span>${name(s.foe)}</span><span class="por hero" style=${bg(cat.art(s.foe))}></span></button>
     </div>
     <div class="ask"><span class="lab" data-b="sel-ask">${s.step === "hero" ? "Pick your hero" : "Pick your opponent"}</span>
-      ${camp && begun ? html`<button class="lab cp" data-tap data-b="sel-field" aria-label=${"Matchups won: " + camp.green + " of " + camp.total + ", each pairing going first and going second. Opens the field"} onClick=${p.onField}>Matchups won ${camp.green} of ${camp.total} ›</button>` : null}</div>
+      ${begun ? html`<button class="lab cp" data-tap data-b="sel-record" onClick=${p.onRecord}>Your record ›</button>` : null}</div>
     <div class="grid" data-b="sel-grid" style=${"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));grid-template-rows:repeat(" + rows + ",minmax(0,148px))"}>
       ${heroes.map(function(h){
         var on = s.step === "hero" ? h.k === s.hero : h.k === s.foe, mark = null;
@@ -109,6 +112,8 @@ function Select(p){
           style=${bg(cat.art(h.k))} onClick=${function(){ tap(h.k); }}><span class="tn">${second(h) ? html`${F().firstName(h.n)}<small>${second(h)}</small>` : label(h)}</span>${mark}</button>`;
       })}
       <button class="cupdoor" style=${"grid-column:span " + free} data-tap data-b="sel-cup" onClick=${p.onCup}><b>Tournament</b>${cupAt() ? html`<span>${cupAt()}</span>` : null}</button>
+      ${begun ? html`<button class="daydoor" data-tap data-b="sel-daily" aria-label=${"Today's challenge" + (deal ? ": " + nm(deal.me) + " against " + nm(deal.foe) : "") + (today ? today.r === "w" ? ", won" : today.r === "l" ? ", lost" : ", drawn" : "")} onClick=${p.onDaily}>
+        ${deal ? [html`<i class="hero" style=${bg(cat.art(deal.me))}></i>`, html`<i class="hero b" style=${bg(cat.art(deal.foe))}></i>`] : null}${today ? html`<span class=${"rs " + today.r}>${today.r.toUpperCase()}</span>` : null}<b>Daily</b></button>` : null}
     </div>
     <div class="order">
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true, "Go first"], [false, "Go second"]].map(function(x){

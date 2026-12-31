@@ -204,7 +204,7 @@ async function deadTaps(pw, browser, engine, vp){
   errors.forEach(e => bad.push(e));
   return { bad, n };
 }
-const CIRCUIT_URLS = ["?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8", "?screen=f4&hero=iyslander&foe=iyslander"];
+const CIRCUIT_URLS = ["?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c1&side=people", "?screen=c3&side=people", "?screen=c7", "?screen=c8", "?screen=f4&hero=iyslander&foe=iyslander"];
 const COVERED = () => {
   const ctl = "button, a[href], [data-tap]", modal = ".scrim, .sh-scrim, .pveil, .hs-veil, .veil, .sheet, .panel";
   const out = [];
@@ -1011,14 +1011,14 @@ async function journey(pw, browser, engine, vp, o){
     else steps.push("one ALPHA badge (" + bt.t + "), the same on the title and the menu");
     if(!/not affiliated with Legend Story Studios/i.test(notice) || !/not affiliated with or endorsed by Legend Story Studios/.test(about)) bad.push("the fan-made notice is missing: " + JSON.stringify([notice, about]));
     await tapB(page, "menu-close");
-    /* THE TITLE, SIMPLIFIED (v7.47, "simplify the menus"): two buttons and two links — The Circuit (the record lives there), Learn (the rules, and the Tutorial: the
-       title's hero against its own mirror, F4 can change it). No "Ways to play" or "Your record" on the title any more. */
+    /* THE TITLE, SIMPLIFIED (v7.47, "simplify the menus"; J563): two buttons and one link, Learn (the rules, and the Tutorial: the title's hero against its own
+       mirror, F4 can change it). Each button holds its own record: Single player's is on the hero select, Multiplayer's on the doors. */
     const links = await page.evaluate(() => [...document.querySelectorAll(".f1 .row3 .link")].map(e => e.textContent.trim()).join("|"));
-    if(links !== "The Circuit|Learn") bad.push("the title's links read " + links); else steps.push("the title's links: " + links);
-    await tapB(page, "circuit"); await need('[data-b="c6"]', "The Circuit opens the circuit home (C6)");
-    await tapB(page, "record"); await need('[data-b="c1"]', "C6 -> Your record");
-    await tapB(page, "back"); await need('[data-b="c6"]', "the record's Back returns to the Circuit");
-    await tapB(page, "back"); await need('[data-b="title"]', "the Circuit's Back returns to the title");
+    if(links !== "Learn") bad.push("the title's links read " + links); else steps.push("the title's links: " + links);
+    await tapB(page, "play"); await need('[data-b="sel-record"]', "a phone that has played finds its record in Single player");
+    await tapB(page, "sel-record"); await need('[data-b="c1"]', "the select -> Your record");
+    await tapB(page, "back"); await need('[data-b="select"]', "the record's Back returns to the select");
+    await tapB(page, "back"); await need('[data-b="title"]', "the select's Back returns to the title");
     await tapB(page, "rules"); await tapB(page, "rules-tutorial"); await need('[data-b="sitdown"]', "TUTORIAL seats the mirror in one tap (F4)");
     const tr = await page.evaluate(() => { const l = document.querySelector(".f4 .nameo .lab"); return (l ? l.textContent : "") + (document.querySelector(".f4 .half.dummy") ? " DUMMY" : ""); });
     if(!/your mirror/i.test(tr) || /DUMMY/.test(tr)) bad.push('TUTORIAL\'s F4 reads "' + tr + '"');
@@ -1234,9 +1234,12 @@ async function selectFor(pw, browser, engine, vp){
       const ord = document.querySelector('[data-b="sel-order"]').getBoundingClientRect(), vs = document.querySelector('[data-b="vs"]').getBoundingClientRect();
       return { n: pts.length, small: pts.filter(r => r.width < 44 || r.height < 44).length, off: pts.filter(r => r.top < vs.bottom - 0.5 || r.bottom > ord.top + 0.5 || r.left < -0.5 || r.right > W + 0.5).length,
         scroll: document.documentElement.scrollHeight > H + 1 || [...document.querySelectorAll(".sel *")].some(e => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)),
-        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-field"]').textContent,
-        /* P15: the count says what it counts in plain words, on one line, clear of the ask beside it */
-        campBox: (() => { const c = document.querySelector('[data-b="sel-field"]').getBoundingClientRect(), a = document.querySelector('[data-b="sel-ask"]').getBoundingClientRect(); return {right: c.right, left: c.left, h: c.height, askRight: a.right, askH: a.height, W}; })() }; });
+        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-record"]').textContent,
+        /* J563: today's challenge is the last tile, in the grid's own band */
+        day: (() => { const e = document.querySelector('[data-b="sel-daily"]'); if(!e) return null; const r = e.getBoundingClientRect(), c = document.querySelector('[data-b="sel-cup"]').getBoundingClientRect(), ps = [...document.querySelectorAll(".sel .pt")].map(p => p.getBoundingClientRect());
+          return {w: r.width, h: r.height, in: r.top >= vs.bottom - 0.5 && r.bottom <= ord.top + 0.5 && r.right <= W + 0.5, clear: [c, ...ps].every(p => p.right <= r.left + 0.5 || p.left >= r.right - 0.5 || p.bottom <= r.top + 0.5 || p.top >= r.bottom - 0.5), faces: e.querySelectorAll("i.hero").length}; })(),
+        /* the word is on one line, clear of the ask beside it */
+        campBox: (() => { const c = document.querySelector('[data-b="sel-record"]').getBoundingClientRect(), a = document.querySelector('[data-b="sel-ask"]').getBoundingClientRect(); return {right: c.right, left: c.left, h: c.height, askRight: a.right, askH: a.height, W}; })() }; });
     if(g.n !== n) bad.push(`${g.n} portraits for ${n} heroes`);
     /* J222 (v9.12): every hero's name stands in full beside VS, on either side */
     const cut = await q(() => { const out = [], names = [...document.querySelectorAll(".sel .pt .tn")].map(e => e.innerHTML.trim()); for(const e of document.querySelectorAll(".sel .vs .nm b")){ const was = e.innerHTML, cls = e.className; for(const x of names){ e.innerHTML = x; e.className = /<small/.test(x) ? "two" : ""; if(e.scrollWidth > e.clientWidth) out.push(x); const p = e.closest(".side").getBoundingClientRect(), r = e.parentElement.getBoundingClientRect(); if(r.top < p.top || r.bottom > p.bottom) out.push(x + " (taller than its plate)"); } e.innerHTML = was; e.className = cls; } for(const e of document.querySelectorAll(".sel .pt .tn")) if(e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1) out.push(e.textContent + " (on its portrait)"); return names.length ? out : ["no names read"]; });
@@ -1245,20 +1248,23 @@ async function selectFor(pw, browser, engine, vp){
     if(g.off) bad.push(`${g.off} portraits outside the grid's band (under the vs bar, the order row or off screen)`);
     if(g.scroll) bad.push("the select scrolls");
     if(!/^[1-9]/.test(g.bar)) bad.push(`Iyslander's campaign bar shows no won half (${g.bar})`);
-    if(!new RegExp("^Matchups won 1 of " + (n * n * 2) + " ›$").test(g.camp.trim())) bad.push(`the campaign count reads "${g.camp}"`);
-    if(g.campBox.right > g.campBox.W + 0.5 || g.campBox.left < g.campBox.askRight - 0.5 || g.campBox.h > g.campBox.askH * 1.6 + 4) bad.push("the campaign count wraps, leaves the screen or runs into the ask " + JSON.stringify(g.campBox));
-    /* J235 (v9.21): the count is 15 px of type with a thumb's worth of hit area round it, and the portraits under it keep theirs */
-    const hitH = await q(() => { const r = document.querySelector('[data-b="sel-field"]').getBoundingClientRect(), x = (r.left + r.right) / 2; let n = 0; for(let y = Math.round(r.top) - 40; y < r.bottom + 40; y++){ const e = document.elementFromPoint(x, y); if(e && e.closest('[data-b="sel-field"]')) n++; } return n; });
-    if(hitH < 43) bad.push(`"Matchups won" takes a tap on ${hitH} px of height (want 44)`);
-    /* THE FIELD's door (M7c): the count opens the grid, its one green half is Iyslander vs Viserai going first; Back returns to the select */
-    await tapB(page, "sel-field"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
+    if(g.camp.trim() !== "Your record ›") bad.push(`the record's word reads "${g.camp}"`);
+    if(!g.day || g.day.w < 44 || g.day.h < 44 || !g.day.in || !g.day.clear || g.day.faces !== 2) bad.push("today's challenge among the portraits: " + JSON.stringify(g.day));
+    if(g.campBox.right > g.campBox.W + 0.5 || g.campBox.left < g.campBox.askRight - 0.5 || g.campBox.h > g.campBox.askH * 1.6 + 4) bad.push("the record's word wraps, leaves the screen or runs into the ask " + JSON.stringify(g.campBox));
+    /* J235 (v9.21): the word is 15 px of type with a thumb's worth of hit area round it, and the portraits under it keep theirs */
+    const hitH = await q(() => { const r = document.querySelector('[data-b="sel-record"]').getBoundingClientRect(), x = (r.left + r.right) / 2; let n = 0; for(let y = Math.round(r.top) - 40; y < r.bottom + 40; y++){ const e = document.elementFromPoint(x, y); if(e && e.closest('[data-b="sel-record"]')) n++; } return n; });
+    if(hitH < 43) bad.push(`"Your record" takes a tap on ${hitH} px of height (want 44)`);
+    /* THE FIELD's door (M7c) is on the record: its one green half is Iyslander vs Viserai going first */
+    await tapB(page, "sel-record"); await page.waitForSelector('[data-b="field-door"]', { timeout: 6000 });
+    if(!new RegExp("1 of " + (n * n * 2) + " won").test(await q(() => document.querySelector('[data-b="field-door"]').textContent))) bad.push("the Field's card does not count its one win");
+    await tapB(page, "field-door"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
     const fg = await q(() => [...document.querySelectorAll(".c7 .fhalf.g")].map(e => e.getAttribute("data-b")));
     if(fg.join() !== "half-iyslander-viserai-1") bad.push(`the field's green halves: ${fg.join() || "none"}`);
-    /* the Field keeps its own door (M8): a half seated from it and backed out of F4 returns to the Field, whose Back is still the select */
+    /* the Field keeps its own door (M8): a half seated from it and backed out of F4 returns to the Field, whose Back is the record, whose Back is the select */
     await tapB(page, "half-kayo-enigma-2"); await tapB(page, "fight"); await page.waitForSelector('[data-b="sitdown"]', { timeout: 6000 });
     await tapB(page, "back"); await page.waitForSelector('[data-b="c7"]', { timeout: 6000 });
-    await tapB(page, "back");
-    try { await page.waitForSelector('[data-b="select"]', { timeout: 6000 }); } catch(e){ bad.push("the Field's Back after a sit-down did not return to the select"); throw e; }
+    await tapB(page, "back"); await page.waitForSelector('[data-b="c1"]', { timeout: 6000 }); await tapB(page, "back");
+    try { await page.waitForSelector('[data-b="select"]', { timeout: 6000 }); } catch(e){ bad.push("the way back from the Field after a sit-down did not end at the select"); throw e; }
     await tapB(page, "sel-iyslander");
     const f = await q(() => ({ step: document.querySelector('[data-b="select"]').getAttribute("data-step"), halves: [...document.querySelectorAll('[data-b="sel-viserai"] .halves i')].map(i => i.classList.contains("g")) }));
     if(f.step !== "foe") bad.push("picking your hero does not move to the foe pick");
@@ -1418,7 +1424,7 @@ async function thumbFor(pw, browser, engine, vp, T){
 /* ---------- PRESS (v7.47, J39's sweep): every visible control on every menu screen is pressed with a REAL pointer down at its centre; while it is held,
    the point must still hit the control. A press look that moves layout (an :active `top` on a bottom-anchored button) makes the release land on empty
    frame and the tap do nothing — the drives' element.click() skips hit-testing and never saw it. Sabotaged (`.ib:active{top:2px}`): C1-C8's Back fail. */
-const PRESS = ["?screen=f1&title=1", "?screen=doors&pub=0", "?screen=doors&pub=1", "?screen=f3", "?screen=f4", "?screen=sel", "?screen=who", "?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c6", "?screen=c7", "?screen=c8"];
+const PRESS = ["?screen=f1&title=1", "?screen=doors&pub=0", "?screen=doors&pub=1", "?screen=f3", "?screen=f4", "?screen=sel", "?screen=who", "?screen=c1", "?screen=c2", "?screen=c3", "?screen=c4", "?screen=c1&side=people", "?screen=c7", "?screen=c8"];
 async function pressFor(pw, browser, engine, vp, q){
   const errors = [], bad = [], a = await openPage(pw, browser, engine, vp, PLAY + q, errors), page = a.page;
   let n = 0;
