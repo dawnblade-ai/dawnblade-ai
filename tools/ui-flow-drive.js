@@ -1052,10 +1052,11 @@ async function rejoinJourney(pw, browser, engine, vp, o){
     const keep = await page.evaluate(() => { const m = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/^dawnblade\./.test(k)) m[k] = localStorage.getItem(k); } return m; });
     await page.evaluate(() => Object.keys(window.__srvSubs || {}).forEach(id => window.__srvUnsub(+id)));
     await page.goto(PLAY + "?pace=0"); await settle(page, 400);
-    const lost = await page.evaluate(k => Object.keys(k).filter(n => /^dawnblade\.srv\./.test(n) && localStorage.getItem(n) == null), keep);
-    if(lost.length){
-      if(engine === "webkit"){ bad.push("the stored seat did not survive a reload on WebKit: " + lost); throw new Error("stop"); }
-      notes.push("chromium file:// lost the stored seat across the reload (WebKit holds it; known flake): reseeded");
+    for(let i = 0; ; i++){   /* a second loss in a row was seen on a busy machine: up to four goes */
+      const lost = await page.evaluate(k => Object.keys(k).filter(n => /^dawnblade\.srv\./.test(n) && localStorage.getItem(n) == null), keep);
+      if(!lost.length) break;
+      if(engine === "webkit" || i > 3){ bad.push("the stored seat did not survive a reload on " + engine + ": " + lost); throw new Error("stop"); }
+      if(!i) notes.push("chromium file:// lost the stored seat across the reload (WebKit holds it; known flake): reseeded");
       await page.evaluate(k => { for(const n in k) localStorage.setItem(n, k[n]); }, keep); await page.goto(PLAY + "?pace=0"); await settle(page, 400);
     }
   };
