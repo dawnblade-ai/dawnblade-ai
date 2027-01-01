@@ -134,6 +134,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 125 | (v9.90, only if you know somebody with an **old iPhone**, iOS 15 or 16) Ask them to open the game and play one turn. | It opens, cards you can play are lit in green, and the life bars are not all red. | v9.90 |
 | 126 | (v9.90) In a **tournament** against the computer, tap another table, watch one turn and go back. Then watch it to its last move. | After one turn nobody has told you who won. After the last move the winner comes in by itself. | v9.90 |
 | 127 | (v9.90) Copy a friend's link, take **one of its four letters** away, and open it. | The phone says that the link is not whole and asks for a new one. | v9.90 |
+| 128 | (v9.91, **the launch**) With a friend, each on your own phone: both tap **Multiplayer**, then **Ranked**. One of you first, the other a minute later. Play the whole game, at least ten minutes. | You find each other, draft and play to the end on both phones. The result moves both ratings and both names stand under "Your record", Ladder. Until v9.90 the first phone dropped out of the game after about a minute and a half, so this is the one to try first. | v9.91 |
+| 129 | (v9.91) Look at the **Ranked** door when nobody is there, and again while your friend is looking. | First it says when table night is, on your own clock. Then it says that one player is looking. | v9.91 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

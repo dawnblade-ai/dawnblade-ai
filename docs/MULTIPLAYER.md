@@ -293,7 +293,7 @@ at once and your table comes off the list.
 
 **B7c as built (v9.58, 2026-12-28): a ranked game counts before its first card.** `engine/parley.js` (the rule), `server/referee.js` `opSit` / `opSay`, `ui/parley.js` (the phone's half), `ui/nettable.js`,
 `ui/line.js`, `ui/settle.js`. Drills: `test/leanparley.test.js` (the server), `test/leanline.test.js` "before the deal", `tools/ui-ends-drive.js --only ranked` (every way to walk out), `tools/ui-ranked-drive.js
---part 3` (a page loaded again, and more than a minute away). **"Not open to the public" means UNANNOUNCED** (read on the live page, 2026-12-31): the Ranked door stands on the Multiplayer page and works for whoever taps it (`SERVER_TABLE.on` in `data/site.js`).
+--part 3` (a page loaded again, and more than a minute away). **Open and announced since v9.91** ("Not open to the public" meant UNANNOUNCED until then): the Ranked door stands on the Multiplayer page and works for whoever taps it (`SERVER_TABLE.on` in `data/site.js`).
 - **When it counts (CEO, and it overrules "from the first ban on" above):** from the moment BOTH phones have sat down, throw or draft alike. A phone sits (`sit`, its key for this one game) once it has heard the
   other one's hello and its page stands before its player, so a search that waits behind another game costs nobody anything. "From the first ban" left the coin and the calls free: whoever lost the flip could get up
   and look for a better one.
@@ -323,6 +323,13 @@ at once and your table comes off the list.
   the bell rings because the other phone is THERE (`here()`), not because both have sat. Drills: `test/leanline.test.js` "practice draft", `tools/ui-ranked-drive.js --part 3`, `tools/ui-ends-drive.js --only ranked-bell`.
 - **The search goes on by itself (v9.85, J550).** `ui/app.js` "THE SEARCH GOES ON": up to three times (`MORE`), on the page or behind a practice draft. Whoever let a bell ring out, or said "Not now", is out of the queue, so nobody meets them twice. A stopped search turns its match down: the queue forgets it
   at once (`server/referee.js` `seekForget`), and the next one starts at a new table. Drills: `ranked-bell-next`, `-gone-next`, `-four` (two people who meet), `test/serverseek.test.js` (3), and the live check asks it of the real queue.
+  Since v9.91 also when the found player's phone never answers (`GONE`): a page that was killed stays in the queue for up to a minute.
+- **The search is over when the other phone is there (v9.91).** The phone that had waited went on asking the queue every 20 s. The queue forgets a match after a minute, so at about eighty seconds it was given a new table, and its page let go of the
+  game it was in: every ranked game found by the search from v9.85 to v9.90. Now `findOpponent` stops at `here()`, and the server answers "taken" for a table where a game has begun (`seekMine` `begun`), which also saves a page left open since then.
+  `test/crowd.test.js` asks it over twenty minutes of the drill's clock; `ui-flow-drive` and `ui-ranked-drive` ask it in the real page, with a queue whose clock runs (theirs stood still).
+- **What else a crowd does (v9.91, `test/crowd.test.js`):** thirty people in nine seconds make fifteen games at no more than eight calls each. A page that closes takes its search along (`leave`, sent with `keepalive`). Five searches walked away from no longer
+  shut the door for two days (`seekSweep`: a new search closes every table of its player's where no game has begun; five games that BEGAN and never ended still do, and the page says so). A lost heartbeat is tried again for a minute before the search ends.
+- **The door says one thing (v9.91):** how many are looking (`{op:"looking"}`, asked every 30 s while the door is on the glass), or with nobody there the hour of table night, on this phone's clock. The wait says "Nobody else is looking right now" when that is so.
 - **The refereed table is gone** (v9.91, `docs/REFEREED.md`).
 
 **B8 as built (v9.81, 2026-12-31): the board a draft deserves, and a draft against the computer.** `ui/draft.js` + `ui/draft.css` (one board for a friend, a ranked game and the computer), `ui/solo.js` (the computer's chair and the page around it),
@@ -597,12 +604,13 @@ them where it is installed. What an iPhone may be: **iOS 16.0 and later, played 
 
 **What no drive can tell:** two real phones on two real networks (job aid 120); a direct line between iPhones; eight people in one tournament (`test/cuproom.test.js` plays eight seats, pages play four); a Pub with a crowd in it.
 
-### The launch list (for the user to read; nothing on it is done without a typed yes)
+### The launch list
 
-1. **The Ranked door**: open and told to people, or shut until later? It works for whoever taps it today. Everything behind it is drilled and the Alpha season runs until the end of March.
-2. **Whom to tell, and where.** A first evening with people works best at one hour: Saturday, 7 pm in New Zealand, is on the Pub's list already.
+1. **The Ranked door: open** (RULING, user, 2027-01-01: "launch if you're ready!! It's go time!!"; v9.91). The game says so itself: the door, the link's card, the README. The Alpha season runs until the end of March.
+2. **Whom to tell, and where:** the words are in `docs/ALPHA-ANNOUNCE.md`, the posting is the user's. A first evening works best at one hour: Saturday, 7 pm in New Zealand, on the Ranked door and the Pub's list.
 3. **Twice with a real friend before that**, one of you on mobile data: a friend's game and a tournament (job aid 68, 120). It is the one thing we cannot do for you.
-4. **Room for a crowd:** the free plan holds 200 open pages in the Pub and on second lines at once. Past it, the list says it is full and a friend's link still works on a direct line.
+4. **Room for a crowd:** the free plan holds 200 open pages in the Pub and on second lines at once. Past it, the list says it is full and a friend's link still works on a direct line. New players behind ONE address (a shop's Wi-Fi) can sign in
+   30 times an hour; for an evening in a shop raise `rate_limit_anonymous_users` in the Supabase project's sign-in settings first.
 5. **On the day after:** the inbox (`node tools/reports.js --status new`), and the players' words in the order they came.
 
 ### How a table ends

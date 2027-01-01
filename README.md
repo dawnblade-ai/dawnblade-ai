@@ -1,12 +1,11 @@
 # Dawnblade
 
-[![Dawnblade: play Flesh and Blood against the computer. Free, fan-made, no ads.](icons/share.jpg)](https://dawnblade-ai.github.io/dawnblade-ai/)
+[![Dawnblade: play Flesh and Blood in your browser. Free, fan-made, no ads.](icons/share.jpg)](https://dawnblade-ai.github.io/dawnblade-ai/)
 
 **Play now: <https://dawnblade-ai.github.io/dawnblade-ai/>** (phone, tablet or computer; nothing to install, no account)
 
-Dawnblade is a free place to play **Flesh and Blood**, the trading card game, against the computer. Pick a hero, play its real
-Silver Age deck card for card, and face an opponent that plays the other decks to win. A coach can tell you the play it would make,
-and why.
+Dawnblade is a free place to play **Flesh and Blood**, the trading card game: **ranked hero drafts** against other players, a table with a
+friend, a tournament for four or eight, or the computer at any hour. Every hero comes with its real Silver Age deck, card for card.
 
 It is a **public alpha**: it works, it changes often, and some of it will be wrong. It is 100% fan-made and non-profit, with no ads,
 forever. Flesh and Blood is Legend Story Studios' game; Dawnblade is not affiliated with or endorsed by Legend Story Studios.
@@ -14,10 +13,13 @@ forever. Flesh and Blood is Legend Story Studios' game; Dawnblade is not affilia
 ## Your first ten minutes
 
 - **Never played Flesh and Blood?** Tap **Tutorial**. It is a real game against your own mirror, with a short note the first time
-  something happens and the coach at your side. **Learn the rules** has a card, a turn and every keyword in plain words.
-- **Know the game?** Tap **Single player**, pick your hero, then theirs, and choose who goes first.
+  something happens and a coach at your side. **Learn** has a card, a turn and every keyword in plain words.
+- **Know the game?** **Single player** is you against the computer: one game, a draft or a tournament.
+- **Want a person?** **Multiplayer** has two doors. **Ranked** finds you an opponent: you both draft your heroes, play to the clock, and the
+  result moves your rating on the season's ladder. The **Pub** never counts: open a table, sit down at one, or send a friend the link.
+  **Table night** is the hour everybody tries to be there: Saturday, 7 pm in New Zealand (the game shows it on your own clock).
 - **On the table:** tap a card to pick it up, hold it to read it, and hold the big button to act. Swipe sideways to see each hero's board.
-- **After the game:** **Review the game** shows the turns that mattered most and lets you sit back down at one and try it again.
+- **After the game:** **Look back** has the numbers, the highlights and the whole game again, and lets you play on from any choice you made.
 - **The Circuit** keeps your record, today's challenge (the same deal for everyone) and every matchup you have won.
 
 **Keep it like an app.** On an iPhone or iPad: open the link in Safari, tap Share, then **Add to Home Screen**. An app on the Home

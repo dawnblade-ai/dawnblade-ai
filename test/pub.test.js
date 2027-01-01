@@ -147,3 +147,21 @@ test("the page's own words for it: New Zealand's hour, and this phone's beside i
   assert.ok(UI.nightWords(n, at).on); assert.equal(UI.nightWords(null), null);
   for(const k of ["no", "busy", "silent", "word", "later"]) assert.equal(UI.NO[k].length, 2);
 });
+test("the Ranked door's one fact: who is looking, or the hour to come back at; asked while it stands open, and not behind a dark screen", async () => {
+  globalThis.htmPreact = globalThis.htmPreact || {}; globalThis.DawnNZ = require("../engine/nz.js"); const UI = require("../ui/pub.js"), at = Date.UTC(2027, 0, 2, 6), was = globalThis.PUB, tz = process.env.TZ;
+  try {
+    process.env.TZ = "America/New_York"; globalThis.PUB = {night: {day: 6, hour: 19}};
+    assert.deepEqual([0, 1, 2, -1].map(n => UI.rankedFact(n, at - 3600000)), ["Table night: Saturday, 1 am", "1 player looking", "2 players looking", "Table night: Saturday, 1 am"]);
+    assert.equal(UI.rankedFact(0, at), "Table night is now"); globalThis.PUB = {}; assert.equal(UI.rankedFact(0, at), "", "no night is set: the door says nothing");
+  } finally { globalThis.PUB = was; if(tz == null) delete process.env.TZ; else process.env.TZ = tz; }
+  const keep = {ST: globalThis.DawnServerTable, doc: globalThis.document, set: globalThis.setTimeout, clear: globalThis.clearTimeout}, asks = [], ticks = []; let n = 2, fail = false; const flush = () => new Promise(r => setImmediate(r));
+  try {
+    globalThis.document = {hidden: false}; globalThis.DawnServerTable = {defaultTransport: () => ({}), looking: () => { asks.push(1); return fail ? Promise.reject(new Error("off")) : Promise.resolve({ranked: n}); }};
+    /* other drills' doors are still closing: their timers go the ordinary way */
+    globalThis.setTimeout = (f, ms, ...a) => { if(ms !== 30000) return keep.set(f, ms, ...a); const t = [f, ms]; ticks.push(t); return t; }; globalThis.clearTimeout = t => { const i = ticks.indexOf(t); if(i >= 0) ticks.splice(i, 1); else keep.clear(t); };
+    const got = [], off = UI.lookers(x => got.push(x)), tick = async () => { const t = ticks.pop(); t[0](); await flush(); }; await flush();
+    assert.deepEqual(got, [2]); assert.equal(ticks.length, 1, "asked again in half a minute, not every second"); await tick(); assert.deepEqual(got, [2], "the same number is no news");
+    n = 0; await tick(); fail = true; await tick(); assert.deepEqual(got, [2, 0], "no answer leaves the door as it was"); const a = asks.length;
+    globalThis.document.hidden = true; await tick(); assert.equal(asks.length, a, "nobody sees it: nobody asks"); off(); assert.equal(ticks.length, 0, "the door is shut");
+  } finally { globalThis.DawnServerTable = keep.ST; globalThis.document = keep.doc; globalThis.setTimeout = keep.set; globalThis.clearTimeout = keep.clear; }
+});

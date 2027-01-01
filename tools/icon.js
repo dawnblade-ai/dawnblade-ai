@@ -80,7 +80,7 @@ const OUT = [["apple-touch-icon.png", 180], ["favicon-32.png", 32], ["icon-192.p
       <div class="sun"></div><div class="w w1">DAWN</div>
       <svg class="bl" viewBox="0 0 393 22" preserveAspectRatio="none"><circle cx="12" cy="11" r="4.5" fill="#D8A23E"/><rect x="14" y="9" width="30" height="4" rx="1.5" fill="#8A6420"/><rect x="42" y="2.5" width="7" height="17" rx="2.5" fill="#F2C66E"/><path d="M49 7H356L388 11L356 15H49Z" fill="#F5F0E4"/><path d="M52 11H352" stroke="#0A0E10" stroke-opacity=".28"/></svg>
       <div class="w w2"><span>BLADE</span></div>
-      <div class="s">Play Flesh and Blood<br>against the computer</div><div class="f">Free · fan-made · no ads</div>
+      <div class="s">Play Flesh and Blood<br>in your browser</div><div class="f">Free · fan-made · no ads</div>
       </body></html>`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: path.join(DIR, "share.jpg"), type: "jpeg", quality: 86, clip: { x: 0, y: 0, width: 1200, height: 630 } });

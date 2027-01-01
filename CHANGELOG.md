@@ -1,3 +1,16 @@
+## v9.91 — Ranked is open
+
+- **Ranked is open to everybody.** *Multiplayer*, then *Ranked*: you are found an opponent, you both ban and draft, and the result moves your rating. The Alpha season has begun and its board is empty.
+- **A ranked game you were found lasts as long as you play it.** Until now the phone that had waited kept asking for an opponent after they had sat down, was given a new table after a minute, and let go of the game it was in. Found the day before the launch, by asking what
+  thirty people would do in twenty minutes (`test/crowd.test.js`). Nobody has lost a rating to it.
+- **The Ranked door says one thing:** how many are looking right now, or with nobody there the hour of table night, on your own clock. While you wait the page says so too when nobody else is looking.
+- **The search is hardier.** A minute in a tunnel does not end it. A page that closes takes its search along, so the next player is not sent to an empty table. An opponent whose phone never answers is no end of it: it looks on by itself. And five searches you gave up on no longer
+  shut the door on you for two days.
+- **The old table is gone** (RULING, user, 2027-01-01: "Scrap the old table"). The server once held both decks and played every move for both phones; nobody had used it since v7.92. About ten thousand lines less, a lighter download for two phones, and one kind of table to think about
+  (`docs/REFEREED.md`).
+- **Look back's Replay has its place from the first moment** (J584).
+- **The link's card and the README say what the game is now:** people or the computer, and no promise of a coach outside the tutorial.
+
 ## v9.90 — The same game on every phone
 
 - **Older iPhones can play.** Before iOS 16.4 the title showed and nothing behind it opened; before 16.2 both life bars were red at any life and no card in your hand lit up as playable; on iOS 15 the boards lay in a heap in one corner. All three are right now, played on Safari 16.0's own engine.

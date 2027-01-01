@@ -195,7 +195,7 @@ function netStage(s, err){
    have, ui/round.js) | none (a ranked pair: the honest button is "New table") */
 function rematchKind(s){ return !s ? "none" : !s.networked ? "local" : s.pair && s.pair() ? "pair" : "none"; }
 /* FIND AN OPPONENT (F9 server): ask the queue, sit at the table it names, and while it waits ask again every beat; the server decides every
-   match. deps: {seek(q), open(table) -> Promise<surface>, setTimer, clearTimer}; hooks: {onSurface(surface, info), onFail(err)}. */
+   match. deps: {seek(q), open(table) -> Promise<surface>, setTimer, clearTimer}; hooks: {onSurface(surface, info), onWait?(the queue's answer: `looking`), onFail(err)}. */
 function findOpponent(deps, hooks){
   var stopped = false, timer = null, table = null, surface = null, missed = 0;
   /* THE SEARCH IS OVER WHEN THE OTHER PLAYER IS THERE (v9.91). The queue forgets a match after a minute: a phone that went on asking was put at a new table then, and let go of the game it was in */
@@ -210,6 +210,7 @@ function findOpponent(deps, hooks){
         if(met()){ if(r.table !== table) deps.seek({cancel: true}).then(null, function(){}); return null; }   /* they came while the queue was being asked */
         var theirs = r.state === "matched";
         /* another table than the one we sit at: somebody else's opened to us, or our own had ended and the queue put us at a new one. Let the old one go and sit where the queue says */
+        if(!theirs && hooks.onWait) hooks.onWait(r);
         if(r.table !== table || !surface){
           var old = surface; surface = null; table = r.table;
           if(old){ try { old.dispose(); } catch(e){} }
@@ -235,7 +236,7 @@ function findOpponent(deps, hooks){
     return deps.open(r.table, r.state === "matched").then(function(sf){
       surface = sf;
       if(stopped){ try { sf.dispose(); } catch(e){} return; }
-      hooks.onSurface(sf, {matched: r.state === "matched", typical: r.typical || null, table: r.table});
+      hooks.onSurface(sf, {matched: r.state === "matched", typical: r.typical || null, table: r.table}); if(r.state !== "matched" && hooks.onWait) hooks.onWait(r);
       if(r.state !== "matched") loop(r.beat);
     });
   }).then(null, function(e){ if(!stopped) hooks.onFail(e); });
@@ -292,14 +293,14 @@ function Title(p){
 }
 
 /* THE TWO DOORS (B6b, user 2026-12-26: "Two game modes ranked or pub"): Ranked has no options at all, every option lives in the Pub, and a friend's link keeps
-   its own button. A door shows only what works. p: {modes, pub: the open tables are switched on, count, onRanked, onJoin, onCreate, onLink, onBack} */
+   its own button. A door shows only what works, and one fact about who is behind it. p: {modes, pub: the open tables are switched on, count, ranked: the Ranked door's fact (ui/pub.js), onRanked, onJoin, onCreate, onLink, onBack} */
 function Doors(p){
   var m = p.modes || {}, n = p.count || 0;
   var B = function(id, text, small, on, ok){ return html`<button class="btn" disabled=${!ok} data-tap data-b=${"door-" + id} onClick=${on}><span>${text}${small ? html`<small>${small}</small>` : null}</span></button>`; };
   return html`<div class="scr doors" data-b="doors"><div class="frame">
     <div class="hdr" style="height:76px"><h1>Multiplayer</h1><button class="lab rec" data-tap data-b="door-record" onClick=${p.onRecord}>Your record ›</button></div>
     <div class="dbody">
-      <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked", "Draft", null, p.onRanked, !!m.server && !p.busy)}</div></section>
+      <section class="door rk">${p.ranked ? html`<span class="fact" data-b="door-looking">${p.ranked}</span>` : null}<h2>Ranked</h2><div class="two">${B("ranked", "Draft", null, p.onRanked, !!m.server && !p.busy)}</div></section>
       <section class="door pb">${n ? html`<span class="fact" data-b="door-count">${n} table${n === 1 ? "" : "s"} open</span>` : null}<h2>Pub</h2>
         <div class="two">${B("cup", "Tournament", p.cup, p.onCup, !!m.room && !!m.server)}</div>
         ${p.pub ? html`<div class="two">${B("join", "Join", null, p.onJoin, !!m.room)}${B("create", "Create", null, p.onCreate, !!m.room)}</div>` : null}</section>
@@ -468,7 +469,7 @@ function Waiting(p){
   else if(v === "phone") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-phone"><div class="stack">${sun()}<div class="h"><h1>${p.here ? "Your friend is here" : p.left ? "Your friend has left" : "Waiting for your friend"}</h1><p role="status" data-b="share-said" style="overflow-wrap:anywhere;user-select:text;-webkit-user-select:text">${/^http/.test(said) ? html`<span data-b="share-url" style="display:block;margin-bottom:8px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all">${said}</span>` : p.here ? "They are reading the rules" + (p.blind ? "." : " and choosing a hero.") : said || (p.left ? "This table still stands, and the same link opens it. " : "Send them the link. It opens this table. ")}${p.here ? "" : STAY}</p></div>
       ${said2}${seats(p.here ? p.blind ? "Reading" : "Choosing" : "Waiting")}</div>
       <div class="btns"><button class="btn" data-tap data-b="share" onClick=${send}><${Ico} n="share" style="width:22px;height:22px"/>Send the link</button>${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;
-  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.more ? "Looking again" : p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p role="status">${p.more ? "The other player left before the first card. Nobody gains or loses anything." : p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."} ${p.ranked ? "Draft against" : "Play"} the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
+  else if(v === "server") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-server"><div class="stack">${sun()}<div class="h"><h1>${p.more ? "Looking again" : p.ranked ? "Finding you a ranked table" : "Finding you a table"}</h1><p role="status">${p.more ? "The other player left before the first card. Nobody gains or loses anything." : p.alone ? "Nobody else is looking right now." + (p.night ? " " + p.night + "." : "") : p.typical ? "The usual wait is about " + p.typical + " seconds." : "Looking for another player."} ${p.ranked ? "Draft against" : "Play"} the computer meanwhile: a bell rings when somebody is here.</p></div>${seats("Looking")}</div>
       <div class="btns"><button class="btn" data-tap data-b="play-ai" onClick=${p.onPlayAI}>${p.ranked ? "Practice draft" : "Play the computer"}</button><button class="btn sec" data-tap data-b="stop" onClick=${p.onBack}>Stop looking</button></div></div>`;
   else if(v === "fail") body = html`<div class="wr" style="--btnh:138px" data-b="waiting-fail"><div class="stack">${sun(true)}<div class="h"><h1>${end.title}</h1><p>${end.text}</p></div></div>
       <div class="btns">${end.go ? html`<button class="btn" data-tap data-b=${end.go.id} onClick=${end.go.id === "reload" ? function(){ root.location.reload(); } : p.onAgain}>${end.go.label}</button>` : null}${tb(html`<button class="btn sec" data-tap data-b="play-ai" onClick=${p.onPlayAI}>Play the computer</button>`)}</div></div>`;

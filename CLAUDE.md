@@ -23,19 +23,18 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
 - **THE JUDGE'S INBOX:** tester reports live in the database. Each session: `node tools/reports.js --status new`;
   `show <id> --out <scratch>` · `replay <id>` · `mark <id> <status> [words]` (its header is the manual). Every release push runs
   `.github/workflows/playtest.yml` (a real phone browser on the live site), which files its verdict as `source playtester`: read it, mark it.
-- **THE OUTSIDE TESTER (Gemini):** standing rules and KNOWN NON-BUGS in `docs/PLAYTEST.md`; each relay sends only its ROUND NOTE (fixed and
-  open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after a layout fix). Each handoff answers her in `mailbox/` on `findings/queue` (its README).
-- **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
-  `SERVER-LEAN.md` (the ranked server), `docs/MULTIPLAYER.md` (time, modes, "The walk", the launch list; an allowance reads PUBLIC state only). The Pub is open; Ranked's door works, unannounced (the user opens or shuts it).
-- **LESS IS MORE (user, 2026-12-28; the chapter now):** cut before you add. A screen explains nothing it can show; a menu row is its name (a sentence stands in Fine-tune, `ui/tune.js`); let players find things. `ui/story.js`: every fact needs its `src`. `ui/paint.js`: `--you`, `--mat-*`, never a hard-coded jade or slate. AI and card work only on a player's report.
+- **THE OUTSIDE TESTER (Gemini):** standing rules and KNOWN NON-BUGS in `docs/PLAYTEST.md`; each relay sends only its ROUND NOTE (its foot), and each handoff answers her in `mailbox/` on `findings/queue` (its README).
+- **ALPHA (the public release):** `docs/ALPHA.md` (spec + rulings),
+  `SERVER-LEAN.md` (the ranked server), `docs/MULTIPLAYER.md` (time, modes, "The walk", the launch list; an allowance reads PUBLIC state only). The Pub and Ranked are open (RULING, user, 2027-01-01); posting outside the game is the user's (`docs/ALPHA-ANNOUNCE.md`).
+- **LESS IS MORE (user, 2026-12-28; the chapter now):** cut before you add. A screen explains nothing it can show; a menu row is its name; let players find things. `ui/story.js`: every fact needs its `src`. `ui/paint.js`: `--you`, `--mat-*`, never a hard-coded jade or slate. AI and card work only on a player's report.
 - **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict
   (`docs/AFTER-THE-GAME.md`). A new place where life OR POWER moves must `hear(…)` who did it (`effects.EAR`: `test/tally.test.js`,
   `test/gifts.test.js`). A sent game (`#g=`) is a stranger's text. A friend's game is only counted, never kept, sent or replayed.
 - **THE FRONT DOOR:** `index.html` and `play.html` carry the same link card (`tools/icon.js`; new picture = new `?v=`); `[UNCLEAR` in the inbox is a stranger's note.
 - **TWO PHONES:** `docs/MULTIPLAYER.md` ("as built", "How a table ends": a new ending is a row there), files in `docs/crescendo/README.md`.
   `ui/nettable.js` = one game, `ui/round.js` = the pair that outlives it, `ui/line.js` = the line and the way back (`ui/app.js` asks `stage`
-  alone); a friends' table plays by its host's RULE SHEET (`engine/house.js`), ranked = Standard only, with the clock. The Pub's list is
-  strangers' words. **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
+  alone); a friends' table plays by its host's RULE SHEET (`engine/house.js`), ranked = Standard only, with the clock. ONE KIND OF TABLE: each phone steps
+  its own copy, the server keeps commitments, records and the clock (`docs/REFEREED.md`). THE SEARCH ENDS when the other phone is there (`test/crowd.test.js`). The Pub's list is strangers' words. **Never log, store or report** `deckSeed`, the link's `#k=` or a game's signing key.
 - **THE PAGE** is `play.html` + `ui/` (Preact + htm, no Babel); `index.html` sends every old link to it, query and hash whole (never link
   play.html back: it loops; never log the hash; `tools/ui-door-drive.js`). Reference: `docs/crescendo/README.md` (file map, THE DRIVES, UI questions).
 - Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `CR-COVERAGE.md` (`tools/cr-census.js` over `data/cr.js`, `tools/pin-cr.js`) `STACK.md` `SWEEP.md` `WITNESS.md`+`witness.json` (`tools/witness.js`).
@@ -96,9 +95,8 @@ npm test 2>&1 | grep -E '^# (tests|pass|fail|skipped)'   # fail 0; skipped EXACT
 npm run scenes        # each card DOES what it prints
 npm run fairness      # no card STRONGER than printed (non-zero exit on a finding)
 ```
-- **Inner loop:** `npm run quick [-- <name>]` (skips the server-referee family; not the ship gate).
-- **Cheap gating:** run the gate in a clean `git worktree add --detach <scratch>/gate HEAD`, in the background, output
-  to a file; read only summary lines (`grep`/`tail`), never a whole log into context.
+- **Inner loop:** `npm run quick [-- <name>]` (skips the server's slow drills; not the ship gate).
+- **Cheap gating:** the gate runs in a clean `git worktree add --detach <scratch>/gate HEAD`, in the background, output to files; read only summary lines.
 - Parser/card-text changes: `npm run audit` (read AUDIT.md; `--write-baseline` only after reading the diff), `npm run
   anchors`, `npm run unanchored`.
 - Rules/AI changes: `npm run play '' '' 3` — POLICY REFUSALS · INVARIANT VIOLATIONS · stalls must be 0 (`draws` are
@@ -122,7 +120,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 | `clock.js` | the rules of time, pure (`ui/rope.js` measures and draws; `late` = what is refused): a DECISION owns the rope; LAST LIGHT |
 | `invariants.js` · `report.js` | state judge (`check`, on every change) · JUDGE!! reports |
 | `house.js` · `draft.js` · `cup.js` · `back.js` · `pub.js` · `nz.js` | a table's rules, one strict sheet · the hero draft, pure · a tournament of 4 or 8, pure · a move taken back, as an entry in the log · the list of open tables, the knock · THE CALENDAR: New Zealand time for every day, night and season (RULING, user, 2026-12-27; never `getUTCDate`) |
-| `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `parley.js` `court.js` `wire.js` `hub.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / signatures: the game, a ranked lobby / the judge's clock (server) / serialization / judge's third device |
+| `local.js` `lobby.js` `room.js` `pipe.js` `net.js` `heads.js` `parley.js` `court.js` `wire.js` | alone / two phones (PeerJS, or the sealed second pipe) / sync / signatures: the game, a ranked lobby / the judge's clock (server) / serialization |
 | `announce.js` · `cards.js` · `actions.js` | the announcer (`say`, `marks`, never naming the unseen) · card resolver · headless reference reducer |
 
 **One board:** the TABLE (`judge.js`, CR-exact); card text resolves through `effects.js`.
@@ -132,7 +130,7 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 **State and seats**
 - `you()`/`opp()` = seat 0/1, the client's PERSPECTIVE (UI only); `act()`/`foe()` = the ACTOR (rules). Write only
   through `youMut`/`oppMut`/`actMut`/`foeMut`. Never a per-side field as a top-level game key. Builds: `bAct(s)`.
-- The Dummy is gone (T1, user 2026-12-12): every foe is a hero. Its lists serve the drills alone (`test/helpers/dummy.js`).
+- Every foe is a hero; the old Dummy's lists serve the drills alone (`test/helpers/dummy.js`).
 - UI words: a question is asked in plain words (`test/plainwords.test.js`), never a rules number. A sheet (`.sheet.mn`) is a dialog: `role`, a name, `ref=${dlg}` (`ui/menu.js`).
 - UI: `.stage` IS the safe area, `#app` the glass; no `env()` outside tokens.css, what bleeds uses `--out` (`docs/crescendo/PHONE.md` 6).
 - A new zone or per-side field: `invariants.js`'s census must see it; a field naming a card needs a `view.js` `CARRIERS` rule.
@@ -167,11 +165,11 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
   second person. No identifiers, field names or versions in player text (`noopvoice`, `feedvoice`). The coach: sharp, warm.
 
 **Drills**
-- Assert on hands, life, zones, counters, action points, element boxes — not feed prose (unless the line IS the observable).
+- Assert on hands, life, zones, counters, action points, element boxes — not feed prose.
 - `test/helpers/judged.js` for a real effects context. Sabotage every new drill and see it fail; ask for the refusal too.
-- Ask the engine, not the note: a recorded reason is only as good as the day it was measured.
+- Ask the engine, not the note. A fake's clock that stands still hides what time does (v9.91: `withSeek`).
 
 ## Tools
 
-`tools/weight.js` (a first visit's download; `test/weight.test.js` pins it) · `tools/approx.js` (approximation ledger) · `npm run gaps|sweep|crindex|cup|eight` ·
+`tools/weight.js` (a first visit's download) · `tools/approx.js` (approximation ledger) · `npm run gaps|sweep|crindex|cup|eight` ·
 `tools/selfplay.js` · `tools/worth.js` (one move against another, to the END of the game). Scripted multi-edits: assert each anchor is unique, report the misses.

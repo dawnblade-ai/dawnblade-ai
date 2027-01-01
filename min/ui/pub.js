@@ -11,13 +11,15 @@
 
 
 
+
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/pub.js"));
 else root.DawnUIPub=factory(root,root.DawnPub);
 })(typeof self!=="undefined"?self:this,function(root,PB){
 
 var P=root.htmPreact||{},html=P.html,useState=P.useState,useEffect=P.useEffect;
-var F=function(){return root.DawnUIFlow;},LINGER=4000,SLEPT=20000;
+var F=function(){return root.DawnUIFlow;},LINGER=4000,SLEPT=20000,LOOKS=30000;
 var nameOf=function(k){return F().fullName(k);};
 var called=function(n){return n||"A player";};
 
@@ -81,6 +83,16 @@ var x=PB.nextNight(night,now==null?Date.now():now);if(!x)return null;
 var say=function(day,h,m){return DAYS[day]+", "+((h+11)%12+1)+(m?":"+(m<10?"0":"")+m:"")+(h<12?" am":" pm");};
 var p=root.DawnNZ.clockAt(x.at),d=new Date(x.at),there=say(p.dow,p.h,p.min),here=say(d.getDay(),d.getHours(),d.getMinutes());
 return{on:x.on,text:there,here:here===there?null:here};
+}
+function night(now){var n=nightWords((root.PUB||{}).night,now);return!n?"":n.on?"Table night is now":"Table night: "+(n.here||n.text);}
+
+function rankedFact(n,now){return n>0?n+(n===1?" player looking":" players looking"):night(now);}
+function lookers(fn){
+var n=0,t=null,gone=false,ST=root.DawnServerTable,ask=function(){
+t=setTimeout(ask,LOOKS);if(root.document&&root.document.hidden)return;
+ST.looking({transport:ST.defaultTransport(root.SERVER_TABLE,root)}).then(function(r){if(!gone&&r.ranked!==n){n=r.ranked;fn(n);}},function(){});
+};
+ask();return function(){gone=true;clearTimeout(t);};
 }
 function Night(){
 var n=nightWords((root.PUB||{}).night);if(!n)return null;
@@ -178,5 +190,5 @@ return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></di
   </div></div>`;
 }
 
-return{enter:enter,stand:stand,open:setTable,ask:knockAt,nightWords:nightWords,NO:NO,List:List,Asking:Asking,Sitting:Sitting,Standing:Standing,Bell:Bell,Wait:Wait};
+return{enter:enter,stand:stand,open:setTable,ask:knockAt,nightWords:nightWords,night:night,rankedFact:rankedFact,lookers:lookers,NO:NO,List:List,Asking:Asking,Sitting:Sitting,Standing:Standing,Bell:Bell,Wait:Wait};
 });

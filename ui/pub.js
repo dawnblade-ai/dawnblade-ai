@@ -7,6 +7,8 @@
      open({hero, rules, welcome, word, name}) -> Promise(table)    a table on the list; `word`: its password, or none. table = {ring(), answer(yes), ready(), refuse(), close(), over(), listed()}
      ask(row, name, word, {onAsk, onYes, onNo}) -> {close()} knock at a stranger's table
      List · Asking · Sitting   the guest's pages: the tables, the knock, the line being made
+     lookers(fn) -> off        how many are looking for a ranked game: asked while the doors stand open and somebody can see them
+     rankedFact(n) · night()   what the Ranked door says of itself · table night in one line ("" = none is set)
      Standing                  the host's page: the table stands, and nothing has to be waited for
      Wait                      a page of its own for whatever is waited for (ui/cuphall.js too)
      Bell                      somebody is here: a sheet over whatever is on screen, a practice game included
@@ -17,7 +19,7 @@
 })(typeof self !== "undefined" ? self : this, function(root, PB){
 
 var P = root.htmPreact || {}, html = P.html, useState = P.useState, useEffect = P.useEffect;
-var F = function(){ return root.DawnUIFlow; }, LINGER = 4000, SLEPT = 20000;
+var F = function(){ return root.DawnUIFlow; }, LINGER = 4000, SLEPT = 20000, LOOKS = 30000;
 var nameOf = function(k){ return F().fullName(k); };
 var called = function(n){ return n || "A player"; };   /* a player who gave no name */
 
@@ -81,6 +83,16 @@ function nightWords(night, now){
   var say = function(day, h, m){ return DAYS[day] + ", " + ((h + 11) % 12 + 1) + (m ? ":" + (m < 10 ? "0" : "") + m : "") + (h < 12 ? " am" : " pm"); };
   var p = root.DawnNZ.clockAt(x.at), d = new Date(x.at), there = say(p.dow, p.h, p.min), here = say(d.getDay(), d.getHours(), d.getMinutes());
   return {on: x.on, text: there, here: here === there ? null : here};
+}
+function night(now){ var n = nightWords((root.PUB || {}).night, now); return !n ? "" : n.on ? "Table night is now" : "Table night: " + (n.here || n.text); }
+/* THE RANKED DOOR'S ONE FACT (v9.91): who is looking; with nobody there, the hour everybody tries to be. On this phone's own clock */
+function rankedFact(n, now){ return n > 0 ? n + (n === 1 ? " player looking" : " players looking") : night(now); }
+function lookers(fn){
+  var n = 0, t = null, gone = false, ST = root.DawnServerTable, ask = function(){
+    t = setTimeout(ask, LOOKS); if(root.document && root.document.hidden) return;
+    ST.looking({transport: ST.defaultTransport(root.SERVER_TABLE, root)}).then(function(r){ if(!gone && r.ranked !== n){ n = r.ranked; fn(n); } }, function(){});
+  };
+  ask(); return function(){ gone = true; clearTimeout(t); };
 }
 function Night(){
   var n = nightWords((root.PUB || {}).night); if(!n) return null;
@@ -178,5 +190,5 @@ function Bell(p){
   </div></div>`;
 }
 
-return {enter: enter, stand: stand, open: setTable, ask: knockAt, nightWords: nightWords, NO: NO, List: List, Asking: Asking, Sitting: Sitting, Standing: Standing, Bell: Bell, Wait: Wait};
+return {enter: enter, stand: stand, open: setTable, ask: knockAt, nightWords: nightWords, night: night, rankedFact: rankedFact, lookers: lookers, NO: NO, List: List, Asking: Asking, Sitting: Sitting, Standing: Standing, Bell: Bell, Wait: Wait};
 });

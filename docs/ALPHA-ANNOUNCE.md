@@ -1,15 +1,14 @@
-# Telling people about it: drafts (NOT POSTED)
+# Telling people that Ranked is open: words to post (NOT POSTED)
 
-Posting anything is **the user's call**. Nothing here has been posted. Rewritten at v9.22 for the front door. Before you post, open the link
-in a private tab: the picture, the sentence under it and the first screen should all say the same thing. The hero count comes from
+**RULING (user, 2027-01-01): "launch if you're ready!! It's go time!!"** Ranked is open and the game says so itself (v9.91: the door, the link's card, the README). Posting anything outside the game stays
+**the user's own doing**: nothing here has been posted. Before you post, open the link in a private tab: the picture and the sentence under it should say the same as the post. The hero count comes from
 `node -e 'console.log(require("./tools/selfplay.js").W.HEROES.length)'`.
 
-## Who first (CEO advice, the user decides)
+## Two things that make a launch of a two-player game work (CEO advice, the user decides)
 
-1. **Three to five people you know**, one at a time: two who play Flesh and Blood, two who do not. Send only the link and say nothing else.
-   What they ask you is what the page failed to say. Their notes arrive in the inbox starting `[UNCLEAR`.
-2. **Your local game store's group or a small Discord** (the short form). Ten to thirty people; fix what they all trip on.
-3. **A public post** (the long form), only when a week of step 2 brings nothing new. A subreddit gives you one first impression.
+1. **Name an hour, not a link.** Ten people over a week never meet; ten people at one hour play all evening. The game has one already: **table night, Saturday, 7 pm in New Zealand** (that is Saturday 6 am in London, 1 am in New York,
+   Friday 10 pm in Los Angeles, until the clocks change there in March). Post on Thursday or Friday, and be there yourself.
+2. **Start with people you can talk to.** A small Discord or your store's group first. Their notes arrive in the inbox by themselves (Menu > JUDGE!!). A subreddit gives you one first impression: post there when a table night has gone well.
 
 Read each place's rules about self-made projects first, and say plainly that it is yours, a fan project, and not affiliated.
 
@@ -17,32 +16,34 @@ Read each place's rules about self-made projects first, and say plainly that it 
 
 ## One line, to a friend
 
-> I have been building this: play Flesh and Blood against the computer, free, in the browser. Tell me where you get stuck.
+> Ranked is open in Dawnblade: you both draft a hero and play the real precon, in the browser. Table night is Saturday, 7 pm New Zealand time. Come and take my rating.
 > https://dawnblade-ai.github.io/dawnblade-ai/
 
 ## Short form (a Discord or group message)
 
-> **Dawnblade: play the Flesh and Blood Silver Age precons against the computer.** 17 heroes with their decks as printed, an opponent
-> that plays to win, and a coach that says what it would do and why. Free, in your browser, no account, no ads.
-> https://dawnblade-ai.github.io/dawnblade-ai/
-> It is an alpha: if something is wrong, Menu > JUDGE!! sends the game so it can be replayed. If something was just unclear, tell me that too.
-> *Fan-made and non-profit, not affiliated with Legend Story Studios.*
+> **Dawnblade Ranked is open.** You meet a stranger, ban and draft heroes, and play their Silver Age precons as printed, each with your own clock. The result moves your rating on the ladder: the Alpha season has begun and the board is empty.
+> Free, in your browser, phone or computer. No account, just a name.
+> **Table night: Saturday, 7 pm New Zealand time.** That is the hour to find each other.
+> https://dawnblade-ai.github.io/dawnblade-ai/ (Multiplayer, then Ranked)
+> Nobody there? It rings a bell when somebody comes, and you practise the draft against the computer meanwhile.
+> *An alpha: if a card does the wrong thing, Menu > JUDGE!! sends the game itself. Fan-made and non-profit, not affiliated with Legend Story Studios.*
 
 ## Long form (a forum or Reddit post)
 
-**I built a free, fan-made place to play the Silver Age precons against the computer (alpha)**
+**I built a free, fan-made place to play the Silver Age precons, and its ranked season has just opened (alpha)**
 
-Dawnblade runs in your browser, on a phone, a tablet or a computer. Pick one of 17 heroes, play their Silver Age precon card for card as
-printed, and face an AI that plays the other sixteen.
+Dawnblade runs in your browser, on a phone, a tablet or a computer. Seventeen heroes, each with its Silver Age precon card for card as printed.
 
-- **Play:** https://dawnblade-ai.github.io/dawnblade-ai/ (nothing to install, no account, works offline after the first visit)
-- **New to the game?** The tutorial is a real game with short notes as things happen.
-- **Want to get better?** The coach says the play it would make and why. After a game, the Review shows the turns that mattered most and lets
-  you sit back down at one and try it again with the same cards.
-- **Every matchup, both ways:** the Field keeps your record for each pair of heroes, going first and going second, and there is a daily
-  challenge with the same deal for everyone.
-- **The rules:** the engine follows the Comprehensive Rules. If a card does the wrong thing, Menu > JUDGE!! sends the game itself, so it can
-  be replayed exactly.
+- **Ranked:** you are found an opponent, you ban and draft heroes against each other, look at what they brought, set your sideboard and play, each with your own clock. Your rating moves with the result. The Alpha season has begun.
+- **The Pub:** the same table with nothing at stake. Open one with your own rules, sit down at a stranger's, send a friend a link, or hold a tournament for four or eight.
+- **The computer, at any hour:** it plays all seventeen decks, and it plays to win.
+- **New to the game?** The tutorial is a real game with a short note the first time something happens.
+- **Afterwards:** the numbers, the highlights and the whole game again. Play on from any choice you made, to see what the other line was worth.
+- **The rules:** the engine follows the Comprehensive Rules. If a card does the wrong thing, Menu > JUDGE!! sends the game itself, so it can be replayed exactly.
+
+**Table night is Saturday, 7 pm in New Zealand:** the hour everybody tries to be there. The game shows it on your own clock.
+
+Play: https://dawnblade-ai.github.io/dawnblade-ai/ (nothing to install, no account, works offline against the computer after the first visit)
 
 It is an alpha. Expect rough edges, and please tell me about them: every report is read.
 
