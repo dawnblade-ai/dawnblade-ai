@@ -4735,6 +4735,8 @@ function reduceBody(g,a,seat){
 const why=legal(g,a,seat);
 if(why)return{state:g,error:why};
 
+if(a.rv!=null){const{rv,...plain}=a;a=plain;}
+
 
 
 let n={...g,actor:seat};

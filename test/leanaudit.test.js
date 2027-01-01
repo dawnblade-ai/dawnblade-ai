@@ -130,3 +130,23 @@ test("lean record: the card each hero chose to start with is in the record, and 
   assert.deepEqual(g.sides[0].board.map(b => b.card.name), ["Hyper Driver"]); assert.deepEqual(g.sides[1].grave, []);
   for(const start of [0, -1, undefined]) assert.equal(L.recordSpec({...rec, boards: [{...rec.boards[0], start}, rec.boards[1]]}), null, "a record that says start " + start);
 });
+
+/* v9.91: a cost that is asked before the ability goes on the stack keeps the player's action on the board (`pending.act`), and with it kept the cards the step had turned over.
+   Both phones hashed them; a record drops them, so the server's replay of an honest game (one in ten is drawn) could not reach the same chain, and the game counted for nobody. */
+test("the whole game holds every card: naming one that a step turns over changes nothing in it, whatever the step leaves open", () => {
+  const kept = {}; let steps = 0;
+  for(const ks of [["bravo", "arakni"], ["dorinthea", "boltyn"], ["gravy", "iyslander"], ["iyslander", "viserai"]]){
+    const {s: lob, deckSeeds} = negotiate(ks); let g = truthOf(lob, deckSeeds);
+    for(let n = 0; n < 900 && !g.over; n++){
+      const seat = J.waitingOn(g), a = SP.act(g, seat, {search: false}); if(!a || J.legal(g, a, seat)) break;
+      const d = g.sides[1 - seat].deck, rv = d.length ? [{owner: 1 - seat, zone: "deck", i: d.length - 1, card: d[d.length - 1]}] : [];
+      const r = J.reduce(g, a, seat), q = J.reduce(g, {...a, rv}, seat); assert.equal(q.error, null, ks + " " + n + ": " + q.error);
+      assert.equal(Wr.hash(q.state), Wr.hash(r.state), ks + ", move " + (n + 1) + " " + JSON.stringify(a) + (q.state.pending ? ", asking for " + q.state.pending.kind : ""));
+      g = r.state; steps++; if(g.pending && g.pending.act) kept[g.pending.kind] = (kept[g.pending.kind] || 0) + 1;
+    }
+  }
+  assert.ok(steps > 1500 && Object.keys(kept).length >= 2, "the games reach such a cost: " + JSON.stringify([steps, kept]));
+  /* and a card that is not where the step says is still refused */
+  const {s: lob, deckSeeds} = negotiate(["kayo", "dash"]), g = truthOf(lob, deckSeeds), seat = J.waitingOn(g), a = SP.act(g, seat, {search: false});
+  assert.match(J.reduce(g, {...a, rv: [{owner: 1 - seat, zone: "deck", i: 0, card: g.sides[1 - seat].deck[1]}]}, seat).error, /not at its slot/);
+});

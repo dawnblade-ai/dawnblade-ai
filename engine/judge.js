@@ -4734,6 +4734,8 @@ function reduceBody(g, a, seat){
         the game continues as though it were the last legal state before the reversal." */
   const why = legal(g, a, seat);
   if(why) return {state: g, error: why};
+  /* what the step turned over has been read (`unreveal`, `revealWhy`): the rules never see it. A cost keeps its action on the board (`pending.act`), and a record drops `rv` (v9.91) */
+  if(a.rv != null){ const {rv, ...plain} = a; a = plain; }
   /* THE ACTOR IS WHOEVER IS ACTING. The trainer had to thread this by
      hand and a hardcoded seat index was a recurring bug (popRunechants
      popped seat 0's runechants whoever swung). Set once, here. */
