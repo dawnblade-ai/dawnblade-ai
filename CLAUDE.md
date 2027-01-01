@@ -78,6 +78,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 ## Release
 
 - `APP_VER` +0.01 per release (`data/site.js`, then `node tools/strip.js`), its comment ONE sentence; summary at the top of `CHANGELOG.md`.
+- **`agency/index.html`** is Gemini's page (live at `/agency/`): at a new version, replace it whole with the copy the user hands over; never invent its numbers.
 - Validate (below), then **`git push origin <sha>:main` is the deploy** (one worker pushes main at a time). Then
   `node tools/livecheck.js` (exit 1 on any failure), and verify every loaded script + `.nojekyll` is in the commit:
   `for f in $(git show origin/main:play.html | grep -oE '"min/[^"]+' | tr -d '"') data/crkw.js data/boards.js index.html .nojekyll; do git cat-file -e origin/main:$f || echo MISSING $f; done`
