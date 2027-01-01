@@ -42,7 +42,9 @@ Sign-in, names, "Find an opponent", the cap of five tables, the clock's forfeits
    `leanjudge`, `leanclock`, `leanparley`, `ui-leanranked`), and so was the queue (`serverseek` 12).
    **The two sets did not agree at once:** closing a ranked game that had begun cost the game at a refereed table and nothing at a lean one, so this step has paid for itself.
    **Crossed off, not moved: the ranked rematch** (`serverrematch`). No page asks for one: after a ranked game comes a new draft, and friends have their own (`ui/round.js`). A hand-made request still opens one, as a REFEREED table. It goes with step 4.
-2. **Our own check** plays its server game on a lean table.
+2. **Our own check** plays its server game on a lean table. **Half done in v9.89:** `tools/livecheck.js` `rankedLight` asks its questions at a lean table (refused, accepted, seated, the line, nothing to record, closed).
+   **A whole game cannot follow it there:** every lean game is a ranked one, and a game played on the live server stands on the season's ladder with our probe's name. So the whole game stays with `tools/supabase-rehearse.js`, which
+   plays one under Deno before every deploy, and the live "server pair" (the friendly finder behind `?pub=0`, a door no player sees) is simply dropped with step 3, its name, recovery code and queue checks moved to two phones that only sign in.
 3. **The page** loses `?lean=0`, `engine/referee.js` and the referee's half of `net.js`.
 4. **The server** loses `frame`, `resync` and `hub.js`: last, because a page somebody left open must still get an answer.
 

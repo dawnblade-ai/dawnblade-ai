@@ -14,7 +14,7 @@
        THE SERVER the same walk through the page's finder ("Find a player", ?pub=0): a friendly table the live function referees, both seated
                   by its queue. Every remote move must arrive by push (a Realtime message, no function call), and the guest hears the host's name.
        Neither is ever told its line is gone, and no page or console error is allowed. A ranked game is NOT played.
-   (d) with the server pair's sign-ins, over plain HTTPS: a ranked table is refused, accepted, claimed on and closed (nothing recorded); the public
+   (d) with the server pair's sign-ins, over plain HTTPS: a lean ranked table is refused, accepted, asked before its time and closed (nothing recorded); the public
        ladder is well formed and carries no id; the queue matches two; the rematch probe. The ladder's floor is 3, its cap 50.
    (e) a fresh phone opens the page's own Ladder (?screen=c4) and is not signed in by looking.
    (f) recovery: the host's code, redeemed on that fresh phone, makes it the same player; typed again from another it is refused. play.html has
@@ -191,22 +191,27 @@ async function rankedLight(cfg, toks){
   row(no.ok === false && no.refused === "ranked-name", "ranked: a nameless player's ranked create is refused 'ranked-name'", JSON.stringify(no));
   const bad = await post({ op: "create", identity: { token: named }, ranked: "yes" });
   row(bad.ok === false && bad.refused === "bad-request", "ranked: a ranked flag that is not true is refused", JSON.stringify(bad));
-  const made = await post({ op: "create", identity: { token: named }, ranked: true });
+  /* v9.89: at a LEAN table, the kind every ranked game has been played at since v7.92 (docs/REFEREED.md, step 2). No live game is played there: it would stand on the season's ladder */
+  const free = await post({ op: "create", identity: { token: named }, lean: true });
+  row(free.ok === false && free.refused === "bad-request", "ranked: a lean table that is not ranked is refused", JSON.stringify(free));
+  const made = await post({ op: "create", identity: { token: named }, ranked: true, lean: true });
   row(made.ok === true && /^[A-Z0-9]{6}$/.test(made.table || ""), "ranked: the host's ranked create is accepted", JSON.stringify(made));
   if(!made.ok) return;
   const anon = await post({ op: "join", table: made.table });
   row(anon.ok === false && anon.refused === "ranked-signin", "ranked: an anonymous join of the ranked table is refused 'ranked-signin'", JSON.stringify(anon).slice(0, 120));
   const mine = await post({ op: "join", table: made.table, identity: { token: named } });
-  row(mine.ok === true && mine.ranked === true && Array.isArray(mine.ratings) && mine.ratings.includes(1200), "ranked: the host's own join says the table is ranked and shows the rating", JSON.stringify({ ranked: mine.ranked, ratings: mine.ratings, refused: mine.refused }));
-  /* S5.2 (v6.33, UNRUN ON LIVE when written): the lightest honest check of the forfeit clock — on the table just made, with the host seated, no clock runs, so a claim
-     is refused as `claim-idle` (and a forged key as `auth`); nothing is written and no game is played or recorded */
+  row(mine.ok === true && mine.ranked === true && Array.isArray(mine.ratings) && mine.ratings.includes(1200) && /^[0-9a-f]{32}$/.test(mine.line || ""), "ranked: the host's own join says the table is ranked, shows the rating and hands over the phones' own line", JSON.stringify({ ranked: mine.ranked, ratings: mine.ratings, refused: mine.refused }));
+  /* the lightest honest check of the judge: on the table just made, with the host alone at it, nothing is committed, so neither a record nor a word about the clock is taken
+     (`uncommitted`; a forged key `auth`); nothing is written and no game is played or recorded */
   const hostKey = ((mine.frames || []).find(f => f && f.ch === "judge" && f.key) || {}).key;
   if(hostKey && (mine.seat === 0 || mine.seat === 1)){
-    const idle = await post({ op: "claim", table: made.table, seat: mine.seat, key: hostKey });
-    row(idle.ok === false && idle.refused === "claim-idle", "forfeit: a claim on the table just made (no game started, no clock) is refused 'claim-idle'", JSON.stringify(idle).slice(0, 120));
-    const forged = await post({ op: "claim", table: made.table, seat: mine.seat, key: "x".repeat(hostKey.length) });
-    row(forged.ok === false && forged.refused === "auth", "forfeit: a claim with a forged seat key is refused 'auth'", JSON.stringify(forged).slice(0, 120));
-  } else row(false, "forfeit: the host's seat key was in the join answer to claim with", JSON.stringify({ seat: mine.seat }));
+    for(const op of ["submit", "call"]){
+      const idle = await post({ op, table: made.table, seat: mine.seat, key: hostKey, ...(op === "submit" ? { record: {} } : {}) });
+      row(idle.ok === false && idle.refused === "uncommitted", "ranked: before a game there is nothing to " + (op === "submit" ? "record" : "call the judge for"), JSON.stringify(idle).slice(0, 120));
+      const forged = await post({ op, table: made.table, seat: mine.seat, key: "x".repeat(hostKey.length), ...(op === "submit" ? { record: {} } : {}) });
+      row(forged.ok === false && forged.refused === "auth", "ranked: `" + op + "` with a forged seat key is refused 'auth'", JSON.stringify(forged).slice(0, 120));
+    }
+  } else row(false, "ranked: the host's seat key was in the join answer", JSON.stringify({ seat: mine.seat }));
   const closed = await post({ op: "close", table: made.table, identity: { token: named } });
   const gone = await post({ op: "join", table: made.table, identity: { token: named } });
   row(closed.ok === true && gone.refused === "no-table", "ranked: the host closes the table (nothing was recorded), and it is gone", JSON.stringify({ closed: closed.ok, after: gone.refused }));
