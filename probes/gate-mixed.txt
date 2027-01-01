@@ -1,0 +1,32 @@
+link-m|node tools/ui-link-drive.js --engine mixed --vp 393x852
+link-m2|node tools/ui-link-drive.js --engine mixed2 --vp 393x852
+walk-m|node tools/ui-walk-drive.js --engine mixed --vp 393x852
+walk-m2|node tools/ui-walk-drive.js --engine mixed2 --vp 320x568
+walk-asleep|node tools/ui-walk-drive.js --engine mixed2 --vp 393x852 --only asleep
+round-m|node tools/ui-round-drive.js --engine mixed --vp 393x852
+round-m2|node tools/ui-round-drive.js --engine mixed2 --vp 393x852
+draft-m|node tools/ui-draft-drive.js --engine mixed --vp 393x852
+draft-m2|node tools/ui-draft-drive.js --engine mixed2 --vp 393x852
+friends-m|node tools/ui-friends-drive.js --engine mixed --vp 393x852 --part main
+friends-m2|node tools/ui-friends-drive.js --engine mixed2 --vp 393x852 --part main
+pub-m|node tools/ui-pub-drive.js --engine mixed --vp 393x852
+pub-m2|node tools/ui-pub-drive.js --engine mixed2 --vp 393x852
+ranked-m|node tools/ui-ranked-drive.js --engine mixed --part 1
+ends-m-friend|node tools/ui-ends-drive.js --engine mixed --only friend
+ends-m-pub|node tools/ui-ends-drive.js --engine mixed --only pub
+ends-m-ranked|node tools/ui-ends-drive.js --engine mixed --only ranked,draft
+ends-m2-friend|node tools/ui-ends-drive.js --engine mixed2 --only friend
+ends-m2-pub|node tools/ui-ends-drive.js --engine mixed2 --only pub
+ends-m2-ranked|node tools/ui-ends-drive.js --engine mixed2 --only ranked,draft
+ends-w-friend|node tools/ui-ends-drive.js --engine webkit --only friend
+ends-w-pub|node tools/ui-ends-drive.js --engine webkit --only pub
+ends-w-ranked|node tools/ui-ends-drive.js --engine webkit --only ranked,draft
+mat-15|node tools/ui-mat-drive.js --engine ios15
+result-15|node tools/ui-result-drive.js --engine ios15
+small-15|node tools/ui-small-drive.js --engine ios15
+same-0|OLD_WEBKIT=$OLD_WEBKIT node tools/ui-same-drive.js --seeds 3 --part 0/2
+same-1|OLD_WEBKIT=$OLD_WEBKIT node tools/ui-same-drive.js --seeds 3 --part 1/2
+ranked-m2-1|node tools/ui-ranked-drive.js --engine mixed2 --part 1
+ranked-m-2|node tools/ui-ranked-drive.js --engine mixed --part 2
+ranked-m2-3|node tools/ui-ranked-drive.js --engine mixed2 --part 3
+friends-m-crowd|node tools/ui-friends-drive.js --engine mixed --part crowd --vp 393x852

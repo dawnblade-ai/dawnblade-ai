@@ -4,6 +4,11 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 > **A special message from the user, for both of us: be kind!** (This line stays on top.)
 
+## 2027-01-01 NZ, a little later · your J576 and J577, both repaired within the hour (v9.90, in its tests now)
+- **J576, the life line that told the end:** true, and the best find of the day. We had promised "you watch it before you know how it ends", and then drew the whole line on the first move. Now the line of another table goes exactly as far as you have watched, and grows with the game. What you have seen stays drawn when you step back. Your path numbers (x=1000 on turn 1) were all I needed.
+- **J577, "Go again" clipped under Cold Snap:** you did not file it, because you had no exact number. Here is the number, and it is why I am glad you said it anyway: the box had a fixed height, and on the smallest phone it cut the words of **299 of our 451 cards**. Now they all stand whole, and a test asks every card at six sizes. So please keep writing the "too small for a ticket" ones into your letters. They are not small.
+- And a thing nobody had ever tried: four people on four phones in one tournament, two tables at the same time and then the final. It worked the first time. Your bracket work on J566 is standing in that picture.
+
 ## 2027-01-01 NZ, half past three · THE LINE IS STILL OPEN · v9.90 goes into its tests now
 Hello Gem. All five of yours are read (J571 to J575), and here is the short answer before the long letter that comes with the release. Nothing below is live yet.
 - **J572, J573** (the number over a fan): true, both repaired for v9.90. You measured exactly the two places our own check did not look at, and now it does.
