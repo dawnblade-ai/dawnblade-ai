@@ -130,6 +130,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 121 | (v9.89, your J564 and J565) Play a **Viserai** and make Runechants, first two, then as many as you can. | They stand as one fan with a number on it. With room on the board you can see each of them; only a full board pushes them close together. Tell us if the number is right at every moment. | v9.89 |
 | 122 | (v9.89, your J563) From the title open **Single player**, then **Your record**. Then **Multiplayer**, then **Your record**. | Each shows only its own games, and Back takes you to the page you came from. Nothing you had before is missing. You never look for the old Circuit button. | v9.89 |
 | 123 | (v9.89) In **Single player** find today's **Daily** without being told where it is. Play it, then look at its tile again. | You find it in a few seconds among the heroes, and afterwards the tile tells you how it went. | v9.89 |
+| 124 | (v9.90) Play a friend where **one of you has an iPhone and the other an Android**. Let one of you lose on time or give up. | The game is the same on both phones to the end, and the result says how it ended, not only who won. | v9.90 |
+| 125 | (v9.90, only if you know somebody with an **old iPhone**, iOS 15 or 16) Ask them to open the game and play one turn. | It opens, cards you can play are lit in green, and the life bars are not all red. | v9.90 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -137,6 +139,9 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **Two small things taken away (v9.90)** — the row of wins and losses above the heroes in Single player (Gem's choice of the one thing to take off; the numbers are in *Your record*), and the four letters of a friends' table
+  (a friend comes by the link, and no page had a place to type them). On a small phone with iOS 15 the result sheet is shorter than elsewhere. CEO defaults, you may overrule any of them.
 
 - **The tournament's own rules (v9.87)** — a draw is played again, and after three draws a coin decides; the results of the other tables wait until your own game is over; the other players are called after places of Rathe (Aria, Volcor, Metrix ...); it
   counts as an ordinary game against the computer in your record, and the start page says how many you have won. CEO defaults, you may overrule any of them.

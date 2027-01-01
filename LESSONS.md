@@ -16101,3 +16101,17 @@ the evening it was dealt.
   stood there twice. Six sabotages had tested nothing for months. Three sister files had the guard already ("anchor" is thrown on); every `probe` has it now.
 - **BEFORE A TILE GOES ON AN EARLY PAGE, ASK WHAT IS LOADED THERE.** The hero select stands before the deferred files are in. The daily's faces needed two of them: the page died on a fresh visit and on no other.
 - **A CROWDED MACHINE COUNTS SECONDS WRONG.** `ui-link-drive`'s "seconds of a slow move" failed at a load of 17 with server drills beside it, and passed alone. The rule stands: nothing beside three lanes of drives.
+
+## v9.90: one game, every phone (2027-01-01, New Zealand)
+
+- **NaN IN A SORT IS A DIFFERENT GAME IN EVERY BROWSER.** `ctx.runeDmg` was missing from the advisor's context, so every attack card's worth was NaN. A comparator that says NaN is allowed to leave any order it likes, and V8 and WebKit
+  like different ones: the computer pitched another card on an iPhone than on an Android, and not the cheapest on either. No drill failed, because every drill ran in one engine. `test/samegame.test.js` wraps `Array.prototype.sort` and names the line of any
+  comparator that says NaN or contradicts itself.
+- **`localeCompare` FOLLOWS THE PHONE'S LANGUAGE.** Two phones that each run the rules may not ask it. Sort by code unit (`a < b ? -1 : a > b ? 1 : 0`).
+- **ONE SYNTAX THE PHONE CANNOT READ IS THE WHOLE FILE.** A lookbehind in `parser.js` (Safari has them since 16.4) meant no engine at all: the title stood there and nothing behind it opened. The drill reads the scripts for it, since none of our browsers complains.
+- **CSS WITH A `var()` IN IT FAILS LATE.** `background:color-mix(in srgb,var(--a) 50%,red)` on a browser without `color-mix` does not fall back to the line before it: with a variable inside, the declaration is accepted and becomes nothing when it is
+  used. Only `@supports not (…)` helps, and `tools/strip.js` writes it for us.
+- **THE PAIR NOBODY SEATED.** Two Chromiums and two WebKits had played every drive for months; one of each had played none. `--engine mixed`.
+- **A LIST OF VALUES IS A LIST OF EVENINGS.** Twelve values of the table's rules had unit drills and words and had never been played by two phones. All twelve worked. Now a drill names the thirteenth.
+- **THE GOODBYE CAN OVERTAKE THE LAST WORD.** `send` waited in a queue to be sealed, `leave` was sealed beforehand and went at once. What closes a line goes through the same queue as what is said on it. It showed as one failure in fifty-seven "under load", and it was true.
+- **A PLAYTESTER'S TRUE SENTENCE IS NOT YET A BUG** (J571): 14 px was the text's box, not the finger's. Measure what the finger meets (`elementFromPoint`) first.

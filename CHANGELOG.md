@@ -1,3 +1,13 @@
+## v9.90 — The same game on every phone
+
+- **Older iPhones can play.** Before iOS 16.4 the title showed and nothing behind it opened; before 16.2 both life bars were red at any life and no card in your hand lit up as playable; on iOS 15 the boards lay in a heap in one corner. All three are right now, played on Safari 16.0's own engine.
+- **Two phones of different makes play the same game.** At a friends' table each phone follows the rules for itself. In four places the order of equal cards hung on the phone's language, and in one the computer player's choice hung on the browser. A hundred and two games now come out the same, move for move, in three browsers and two languages.
+- **An iPhone and an Android at one table**, the commonest pair of friends there is, play every evening our tests know (link, Pub, draft, best of three, Ranked, tournament, and every way a table can end). So do the twelve table rules no test had ever played (B12: `docs/MULTIPLAYER.md`, "The walk").
+- **The result sheet says how it ended** when it was not by damage: out of time, conceded, at Last Light.
+- **"Has left the table" arrives before the line closes.** On a busy phone the goodbye was faster than the word, and the friend read that the phone was away.
+- **From Gem's round:** the number on a fan of tokens never lies on the fan below it or on the action points (J572, J573), "1 game" and "1 day" are said as such (J571), and the small row of wins and losses is gone from Single player (J574): the numbers are in *Your record*.
+- **The four letters of a friends' table are gone** from every screen: a friend comes by the link, and nowhere could the letters be typed.
+
 ## v9.89 — Your record behind each door, the daily among the heroes, and tokens that fan
 
 - **The Circuit's button is gone** (J563). *Single player* and *Multiplayer* each open "Your record": the games, the bests and the numbers of that side alone. Nothing that was kept is lost, only sorted.

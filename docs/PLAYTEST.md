@@ -85,6 +85,7 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 
 ## KNOWN NON-BUGS (do not file)
 
+- **A small line of text you can tap may measure only 14 px** ("Your record", J571): the finger's own area stands around it, 44 px tall, as an `::after`. Tap 15 px above or below the words before you file one.
 - **What Dash and Fai start with (v9.77)** is chosen in the sideboard and sealed with the rest of it, before the other player's equipment is seen: a user ruling (2026-12-10) over CR 4.1.5's order. The computer's Dash always starts with Boom Grenade. An illegal sideboard sent by a changed page is dealt as a legal one, without a word.
 - **The newest notice may lie over the other hero's face-down cards on a small phone** (J510): it leaves by itself, and the header keeps their hand count.
 - **The power number on the chain, and the cost ring while paying, stand outside the card's frame** (v9.75; J468, J492, J512) so the card's name and art stay readable.

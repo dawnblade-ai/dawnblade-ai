@@ -26,7 +26,7 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
 - **THE OUTSIDE TESTER (Gemini):** standing rules and KNOWN NON-BUGS in `docs/PLAYTEST.md`; each relay sends only its ROUND NOTE (fixed and
   open Jxx from the inbox, seeds marked `link` or `sweep`, a shrink check after a layout fix). Each handoff answers her in `mailbox/` on `findings/queue` (its README).
 - **ALPHA (current chapter, user 2026-12-03, the first public release):** `docs/ALPHA.md` (spec + rulings),
-  `SERVER-LEAN.md` (the ranked server). **MULTIPLAYER is designed in `docs/MULTIPLAYER.md`** (time, modes, build order; an allowance reads PUBLIC state only). The Pub is open; Ranked's door works, unannounced (the user opens or shuts it).
+  `SERVER-LEAN.md` (the ranked server), `docs/MULTIPLAYER.md` (time, modes, "The walk", the launch list; an allowance reads PUBLIC state only). The Pub is open; Ranked's door works, unannounced (the user opens or shuts it).
 - **LESS IS MORE (user, 2026-12-28; the chapter now):** cut before you add. A screen explains nothing it can show; a menu row is its name (a sentence stands in Fine-tune, `ui/tune.js`); let players find things. `ui/story.js`: every fact needs its `src`. `ui/paint.js`: `--you`, `--mat-*`, never a hard-coded jade or slate. AI and card work only on a player's report.
 - **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict
   (`docs/AFTER-THE-GAME.md`). A new place where life OR POWER moves must `hear(…)` who did it (`effects.EAR`: `test/tally.test.js`,
@@ -40,14 +40,14 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
   play.html back: it loops; never log the hash; `tools/ui-door-drive.js`). Reference: `docs/crescendo/README.md` (file map, THE DRIVES, UI questions).
 - Generated (rerun the tool, never hand-edit): `AUDIT.md` `CARD_PROGRESS.md` `CR-INDEX.md` `CR-COVERAGE.md` (`tools/cr-census.js` over `data/cr.js`, `tools/pin-cr.js`) `STACK.md` `SWEEP.md` `WITNESS.md`+`witness.json` (`tools/witness.js`).
   Reference: `ARCHITECTURE.md`, `POLISH.md` (quality bar), `TORCH.md` (rules/lore), `HIDDEN-HANDS.md` (what each seat may
-  see). Plans: `ROADMAP-NEWDECKS.md`, `SUPABASE.md`. Finished ones: `docs/archive/` (its README says what replaced each).
+  see). Plans: `ROADMAP-NEWDECKS.md`, `SUPABASE.md`. Finished: `docs/archive/`.
 
 ## The one hard constraint — no bundler, and one build step
 
 **`min/` is GENERATED** (`node tools/strip.js`; RULING, user, 2026-12-24): play.html loads comment-free copies of `ui/`,
 `engine/`, `data/site.js` and `data/pool.js`, line for line. Edit the sources, rerun the tool, commit both (`test/strip.test.js`); a new tag names `min/…`.
-No bundler, no ES modules, no framework CLI, no dependency. Pages serves the repo, it is played
-on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>` tags at exact versions.
+No bundler, no ES modules, no framework CLI, no dependency. Pages serves the repo, and it must run from `file://`.
+Libraries come from CDN `<script>` tags at exact versions.
 
 - Engine modules are plain UMD scripts (`engine/*.js`) loaded by `<script src>`; `parser.js` first. play.html loads
   `ui/*.js` the same way (`test/ui-sync.test.js` guards its order; split a full file by re-exporting, as `ui/model.js`).
@@ -55,6 +55,7 @@ on an iPhone, and it must run from `file://`. Libraries come from CDN `<script>`
 - **`data/site.js`** = the one copy of `APP_VER`, `DATA_VER`, the switches, `HEROES`, `DECKS`: the page, the server bundle and every drill
   (`loadData`) read it. After an edit: `node tools/strip.js` (`min/`, and `sw.js`'s stamp).
 - play.html's tag list IS the engine list: `tools/supabase-bundle.js` reads it, and a module must load after what its factory takes (`test/sync.test.js`, `test/supabasebundle.test.js`).
+- **Each phone runs the rules itself:** no `localeCompare`, no comparator that can say NaN, no syntax Safari 16.0 cannot parse in a loaded script (`test/samegame.test.js`, `tools/ui-same-drive.js`); `color-mix`'s plain twin is written by `strip.js`.
 - **No mirrors:** one copy of every shared function, in `engine/`; never re-declare an engine export in a page
   (`test/ui-sync.test.js`). Headless modules: `test/wire.test.js`'s `HEADLESS`.
 
