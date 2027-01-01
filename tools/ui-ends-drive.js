@@ -101,6 +101,8 @@ const ENDS = [
   /* once a game runs the host listens on the direct line alone; the second pipe has moved to the game's own key (engine/room.js `hold`), so without a direct line nobody answers the third phone */
   ["friend-third-playing", async W => { const [A] = await W.play(); return W.go(A.link); }, LK.PIPE || engine !== "chromium" ? /that table is taken|could not reach the other phone.*ask for a new link/i : /that table is taken/i, /play the computer/i],
   ["friend-nobody", async W => { const A = await W.host(); await A.close(); return W.go(A.link); }, /could not reach the other phone.*ask for a new link/i, /try again/i],
+  ["friend-cut", async W => { const A = await W.host(); return W.go(A.link.replace(/(join=...)./, "$1")); }, /that link is not whole.*send it again/i, /play the computer/i],
+  ["friend-full-stop", async W => { const A = await W.host(); return W.go(A.link + "."); }, /your friend.s table.*standard table/i, /choose your hero/i],
   ["friend-old-guest", async W => { const A = await W.host(); return W.go(A.link, null, true); }, /two different versions/i, /load the page again/i],
   ["friend-old-host", async W => { const A = await W.host(); await W.go(A.link, null, true); return A; }, /two different versions/i, /load the page again/i],
   ["pub-no", async W => { const [A, C] = await W.pub(false); await A.tap("bell-no"); return C; }, /not this time/i, /see the tables/i],

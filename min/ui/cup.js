@@ -158,7 +158,7 @@ return html`<div class=${"scr cu cu-tree cu-"+s.n+(champ!=null?" done"+(champ===
 
 function watched(d,i,onExit,room){
 return Promise.all([d.watch(i),root.DawnUILazy.load("review",root)]).then(function(a){var x=a[0];if(!x)return false;
-onExit({screen:"replay",replay:{home:{rec:x.rec,res:x.res,over:x.over,me:x.me?one(x.me):null,steady:true,cup:room||true,tries:{}},turn:null,span:null}});return true;});
+onExit({screen:"replay",replay:{home:{rec:x.rec,res:x.res,over:x.over,seen:x.seen,me:x.me?one(x.me):null,steady:true,cup:room||true,tries:{}},turn:null,span:null}});return true;});
 }
 
 

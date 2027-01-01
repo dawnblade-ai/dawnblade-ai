@@ -64,3 +64,13 @@ test("a Sideboard that stands open is waited for: nothing is sealed or dealt bef
     assert.equal(F.seatingNet(A.s, "Azalea").label, "The throw"); assert.equal(F.seatingNet(A.s, "Azalea").ready, true);
   } finally { A.s.dispose(); B.s.dispose(); }
 });
+/* J580 (Gem): a link that a message cut short opened the title, without a word. Whatever stands behind `?join=` or `?cup=` leads to a table, a tournament or a sentence, never to silence */
+test("a friend's link that lost a letter says so; one with a full stop, a bracket or a space behind it still opens the table", () => {
+  const had = globalThis.DawnUIFlow, hadF = globalThis.DawnUIFriend; globalThis.HEROES = D.HEROES; globalThis.DawnUIFlow = F; globalThis.DawnUIFriend = FR; const k = "0123456789abcdef".repeat(2), at = (q, h) => FR.fromQuery(q, h || "", () => "1");
+  try {
+    for(const q of ["?join=ABCD", "?join=abcd", "?join=ABCD.", "?join=ABCD)", "?join=%20ABCD%20", "?join=ABCD%2C"]){ const s = at(q, "#k=" + k + "."); assert.deepEqual([s.screen, s.guest, s.join, s.roomCode, s.key, s.netErr], ["f9", true, "ABCD", "ABCD", k, null], q); }
+    for(const q of ["?join=", "?join=BAD", "?join=ZZZZZZ", "?join=AB-CD", "?cup=", "?cup=AB"]){ const s = at(q); assert.deepEqual([s.screen, s.guest, s.join, s.netErr], ["f9", true, null, {cut: true}], q); }
+    for(const q of ["?cup=abcdef1234", "?cup=ABCDEF1234."]) assert.deepEqual([at(q).screen, at(q).call], ["cup", "ABCDEF1234"], q); assert.equal(at("").screen, "f1"); assert.equal(at("?hero=kayo").screen, "table");
+    const e = FR.ended({why: "the link is cut", guest: true}); assert.match(e.title + " " + e.text, /not whole.*send it again/); assert.equal(e.go, null, "the same link again helps nobody"); assert.match(FR.ended({guest: true, part: true}).text, /asleep.*end of the link.*new link/); assert.doesNotMatch(FR.ended({guest: true}).text, /end of the link/);
+  } finally { if(had === undefined) delete globalThis.DawnUIFlow; else globalThis.DawnUIFlow = had; if(hadF === undefined) delete globalThis.DawnUIFriend; else globalThis.DawnUIFriend = hadF; }
+});

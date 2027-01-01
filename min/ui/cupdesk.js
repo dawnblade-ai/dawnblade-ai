@@ -28,12 +28,12 @@ var RATHE=[["Solana", /Light|Warrior/],["Volcor", /Draconic|^Wizard/],["Aria", /
 
 function fresh(o){
 var a=RNG.shuffle(RNG.make(o.seed),RATHE.map(function(r){return r[0];})),s=C.newCup({id:"solo-"+String(o.seed).replace(/[^A-Za-z0-9_-]/g,"").slice(0,50),n:o.n,pool:o.pool});
-return s&&{v:V,n:o.n,seed:String(o.seed),names:["You"].concat(a.arr.slice(0,o.n-1)),s:s,open:[],rng:a.rng,recs:{},upto:0,counted:false};
+return s&&{v:V,n:o.n,seed:String(o.seed),names:["You"].concat(a.arr.slice(0,o.n-1)),s:s,open:[],rng:a.rng,recs:{},upto:0,seen:[],counted:false};
 }
 function read(x,pool){
 try{
 if(!x||x.v!==V||C.SIZES.indexOf(x.n)<0||!x.s||x.s.n!==x.n||x.names.length!==x.n||!x.s.pool.every(function(h){return pool.indexOf(h)>=0;}))return null;
-C.stepOf(x.s);C.bracket(x.s);C.waitingOn(x.s);return Object.assign({open:[],recs:{},upto:0},x);
+C.stepOf(x.s);C.bracket(x.s);C.waitingOn(x.s);return Object.assign({open:[],recs:{},upto:0,seen:[]},x);
 }catch(e){return null;}
 }
 
@@ -92,7 +92,7 @@ return C.bracket(k.s)[i].live?lay(i).then(function(y){return told(i,y);}):null;
 var mine=function(g){return g.seats.indexOf(ME)>=0;};
 
 var stand=function(){return Math.max(k.upto||0,C.bracket(k.s).filter(function(g){return g.how!=null&&mine(g);}).length);};
-var live=function(){return C.bracket(k.s).filter(function(g){return g.live&&!mine(g);});},due=function(){var r=stand();return live().filter(function(g){return g.round<r;});};
+var live=function(){return C.bracket(k.s).filter(function(g){return g.live&&!mine(g);});},due=function(){var r=stand();return live().filter(function(g){return g.round<r||k.seen.indexOf(g.i)>=0;});};
 function drop(){
 if(dropping||over)return;var g=due()[0];if(!g)return counted();dropping=true;
 later(BREATH.fall,function(){lay(g.i).then(function(x){return over?null:told(g.i,x);}).then(function(){dropping=false;if(over)return;tell();drop();});});
@@ -125,7 +125,7 @@ if(me){var a=g.seats.indexOf(ME),life=a?g.life.slice().reverse():g.life,end={win
 return lay(i).then(function(x){
 if(over)return null;var y={rec:x.rec,over:x.over,res:x.res,me:g.heroes[0],foe:g.heroes[1]};
 if(!g.live)return g.how==="coin"||x.over.winner!=null&&g.seats[x.over.winner]===g.win?y:null;
-told(i,x);return y;
+y.seen=function(){if(k.seen.indexOf(i)<0){k.seen.push(i);if(o.save)o.save(k);}};return y;
 });
 },
 on:function(f){subs.push(f);return function(){subs=subs.filter(function(x){return x!==f;});};},

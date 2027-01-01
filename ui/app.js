@@ -470,7 +470,7 @@ function App(){
         onBack=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }} onLeave=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }}/>`;
       break;
     } else {
-      const why = String(s.net && s.net.fault && s.net.fault() || "");
+      const why = String(s.net && s.net.fault && s.net.fault() || s.netErr && s.netErr.cut && "the link is cut" || "");
       /* THE PUB'S SIDE OF IT (B6b): a table that stands; two strangers' phones finding each other */
       const PB = root.DawnUIPub;
       if(s.kind === "open" && PB){ const shut = () => { dropNet(); go("doors", {pub: null, kind: "ai"}); };
@@ -493,7 +493,7 @@ function App(){
       const code = s.roomCode ? String(s.roomCode).toUpperCase() : s.join ? String(s.join).toUpperCase() : "K7QM";
       /* a failure on the PHONE LINK, not the server: a friend room has no server, and a lean seat the server already gave a seat number failed reaching the other phone */
       const peer = s.kind === "phones" || (!!s.ranked && leanRanked() && !!s.net && s.net.seat != null);
-      body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} linkKey=${s.key} typical=${s.typical} ranked=${!!s.ranked} more=${lapsed || (s.kind === "online" && s.tries > 0)} peer=${peer} guest=${!!s.guest && s.kind === "phones"} here=${here} blind=${blind} rules=${s.kind === "phones" ? tr : null} left=${s.guest ? trying || (redialled.current > 0 && !here) : !!(s.net && s.net.empty && s.net.empty())} end=${FR.ended({why, guest: !!s.guest && s.kind === "phones", online: s.kind === "online", ranked: !!s.ranked && s.kind === "online", peer, change: /before the deal/.test(why) ? ((s.net.channel().rank().result || {}).change || [])[s.net.seat] : null})}
+      body = html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} linkKey=${s.key} typical=${s.typical} ranked=${!!s.ranked} more=${lapsed || (s.kind === "online" && s.tries > 0)} peer=${peer} guest=${!!s.guest && s.kind === "phones"} here=${here} blind=${blind} rules=${s.kind === "phones" ? tr : null} left=${s.guest ? trying || (redialled.current > 0 && !here) : !!(s.net && s.net.empty && s.net.empty())} end=${FR.ended({why, part: !s.key, guest: !!s.guest && s.kind === "phones", online: s.kind === "online", ranked: !!s.ranked && s.kind === "online", peer, change: /before the deal/.test(why) ? ((s.net.channel().rank().result || {}).change || [])[s.net.seat] : null})}
         onBack=${() => { if(s.guest) return away(); dropNet(); go(s.kind === "phones" ? "house" : "doors", {net: null, netErr: null}); }}
         onAgain=${() => { if(s.kind === "online"){ dropNet(); openServer(s.hero, s.ranked); } else if(s.kind === "phones"){ dropNet(); redialled.current = 0; s.guest ? openRoom(s.hero, "room-guest", s.roomCode) : openRoom(s.hero, "room-host"); } else nav({v: "server", netErr: null}); }}
         onLeave=${() => { dropNet(); go("f1", {net: null}); }}

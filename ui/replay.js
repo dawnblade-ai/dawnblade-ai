@@ -179,7 +179,7 @@ function Screen(p){
   }, []);
   P.useEffect(function(){
     if(!s) return;
-    var off = s.subscribe(bump), i = p.turn == null ? -1 : s.tape.turns.findIndex(function(x){ return x.turn === p.turn; });
+    var off = s.subscribe(function(){ bump(); if(home.seen && s.at() === s.last()) home.seen(); }), i = p.turn == null ? -1 : s.tape.turns.findIndex(function(x){ return x.turn === p.turn; });
     if(i >= 0){ var w = windowOf(s.tape, i, p.span); s.go(w[0]); until.current = w[1]; }
     setPlaying(true);
     var calm = s.onJump(function(){ var e = root.document.querySelector('.rpw [data-b="handrow"]'); if(e) e.scrollLeft = 0; });   /* another moment: the hand is read from its first card */

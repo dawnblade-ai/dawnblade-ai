@@ -1,7 +1,7 @@
 /* ============================================================
    ui/cupdesk.js — DawnUICupDesk: A TOURNAMENT AGAINST THE COMPUTER, AND WHO KEEPS IT (B10, docs/MULTIPLAYER.md 4.5). On demand (ui/lazy.js, group "cup").
 
-     fresh({n, seed, pool, rand}) -> keep      a new one, as it lies in the store: {v, n, seed, names, s: engine/cup.js's state, open: [word], rng, recs: {game: record}, upto, counted, at: the word on its door (ui/select.js)}
+     fresh({n, seed, pool, rand}) -> keep      a new one, as it lies in the store: {v, n, seed, names, s: engine/cup.js's state, open: [word], rng, recs: {game: record}, upto, seen: [game watched to its end], counted, at: the word on its door (ui/select.js)}
      read(x, pool) -> keep | null              what lay in the store, if it is a tournament this page can go on with
      open({keep, table, rate, env, save, count}) -> desk     what the board and the bracket ask (ui/cup.js). A table of friends will answer the same questions
        me (0) · state() · name(seat) · eyes() · sealed() (what you sealed in this step) · on(f) · wake() · dispose()
@@ -10,7 +10,7 @@
        finish(e)       your game is over, as ui/tablescreen.js wrote it down
        ahead()         the other tables of this round are played now, quietly, so that nobody waits for them
        due() · results()    the games whose end is told by itself, one after another; and, once you are out, the next round's
-       watch(i) -> Promise {rec, res, over, me, foe}     game i, from its first move. One that was still being played is over when you come back
+       watch(i) -> Promise {rec, res, over, me, foe, seen()}     game i, from its first move. `seen`: whoever watches it to its last move says so, and then its end is told on the bracket (J579: leaving early gives nothing away)
 
    THE OTHER TABLES PLAY REAL GAMES: the same rules, the same decks, the computer's own hand in both seats. A game is its recipe (engine/cup.js `seedOf`), so nothing of it is kept: whoever
    wants to watch it has it played again, move for move. They are laid out in slices of a few milliseconds beside the page, and their pictures are fetched only for a watcher.
@@ -28,12 +28,12 @@ var RATHE = [["Solana", /Light|Warrior/], ["Volcor", /Draconic|^Wizard/], ["Aria
 
 function fresh(o){
   var a = RNG.shuffle(RNG.make(o.seed), RATHE.map(function(r){ return r[0]; })), s = C.newCup({id: "solo-" + String(o.seed).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 50), n: o.n, pool: o.pool});
-  return s && {v: V, n: o.n, seed: String(o.seed), names: ["You"].concat(a.arr.slice(0, o.n - 1)), s: s, open: [], rng: a.rng, recs: {}, upto: 0, counted: false};
+  return s && {v: V, n: o.n, seed: String(o.seed), names: ["You"].concat(a.arr.slice(0, o.n - 1)), s: s, open: [], rng: a.rng, recs: {}, upto: 0, seen: [], counted: false};
 }
 function read(x, pool){
   try {
     if(!x || x.v !== V || C.SIZES.indexOf(x.n) < 0 || !x.s || x.s.n !== x.n || x.names.length !== x.n || !x.s.pool.every(function(h){ return pool.indexOf(h) >= 0; })) return null;
-    C.stepOf(x.s); C.bracket(x.s); C.waitingOn(x.s); return Object.assign({open: [], recs: {}, upto: 0}, x);
+    C.stepOf(x.s); C.bracket(x.s); C.waitingOn(x.s); return Object.assign({open: [], recs: {}, upto: 0, seen: []}, x);
   } catch(e){ return null; }
 }
 /* THE TABLES NOBODY SITS AT. One is laid at a time; what is on the screen goes first. o: {env, state(), over(), deal?} -> lay(i): Promise {rec, over, res} */
@@ -92,7 +92,7 @@ function deskOf(o){
   var mine = function(g){ return g.seats.indexOf(ME) >= 0; };
   /* the round you stand in: whatever was played before it is known */
   var stand = function(){ return Math.max(k.upto || 0, C.bracket(k.s).filter(function(g){ return g.how != null && mine(g); }).length); };
-  var live = function(){ return C.bracket(k.s).filter(function(g){ return g.live && !mine(g); }); }, due = function(){ var r = stand(); return live().filter(function(g){ return g.round < r; }); };
+  var live = function(){ return C.bracket(k.s).filter(function(g){ return g.live && !mine(g); }); }, due = function(){ var r = stand(); return live().filter(function(g){ return g.round < r || k.seen.indexOf(g.i) >= 0; }); };
   function drop(){
     if(dropping || over) return; var g = due()[0]; if(!g) return counted(); dropping = true;
     later(BREATH.fall, function(){ lay(g.i).then(function(x){ return over ? null : told(g.i, x); }).then(function(){ dropping = false; if(over) return; tell(); drop(); }); });
@@ -125,7 +125,7 @@ function deskOf(o){
       return lay(i).then(function(x){
         if(over) return null; var y = {rec: x.rec, over: x.over, res: x.res, me: g.heroes[0], foe: g.heroes[1]};
         if(!g.live) return g.how === "coin" || x.over.winner != null && g.seats[x.over.winner] === g.win ? y : null;   /* played before an update of the rules: it would end otherwise now */
-        told(i, x); return y;
+        y.seen = function(){ if(k.seen.indexOf(i) < 0){ k.seen.push(i); if(o.save) o.save(k); } }; return y;
       });
     },
     on: function(f){ subs.push(f); return function(){ subs = subs.filter(function(x){ return x !== f; }); }; },

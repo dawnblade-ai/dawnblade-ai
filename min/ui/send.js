@@ -110,7 +110,7 @@ function older(a,b){var x=String(a).split("."),y=String(b).split(".");return(x[0
 function read(text,env){
 env=env||root;
 var TL=env.DawnUITally||root.DawnUITally,SH=env.DawnUIShelf||root.DawnUIShelf,M=env.DawnUIMoments||root.DawnUIMoments,o=null,damaged={why:"damaged"};
-var m= /^([01][0-9A-Za-z_-]{8,})((?:\.\d{1,5}){2,3})?$/.exec(String(text||"").slice(0,LONG).replace(/[^0-9A-Za-z]+$/,"")),code=m&&m[1],body=code&&code.slice(0,-4);
+var m= /^([01][0-9A-Za-z_-]{8,})((?:\.\d{1,5}){2,3})?$/.exec(String(text||"").slice(0,LONG).replace(/(?:%[0-9A-Fa-f]{2}|[^0-9A-Za-z])+$/,"")),code=m&&m[1],body=code&&code.slice(0,-4);
 if(!m||tailOf(body)!==code.slice(-4))return damaged;
 try{var raw=bytesOf(body.slice(1));o=JSON.parse(new TextDecoder().decode(body.charAt(0)==="1"?inflate(raw,WIDE):raw));}catch(e){return damaged;}
 var has=function(k){return(env.HEROES||[]).filter(function(h){return h.k===k;})[0];},stale=!!o&&older(env.APP_VER,o.a),v=o&&has(o.h),w=o&&has(o.f);

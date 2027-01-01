@@ -210,7 +210,7 @@ test("FR.pipe and the link's key: only where a page can seal and the server's do
   assert.strictEqual(typeof FR.pipe(full, k).pipe(k), "function"); assert.strictEqual(FR.pipe(full, k).key, k); assert.strictEqual(FR.pipe(full).key, null);
   for(const o of [{...full, DawnPipe: null}, {...full, DawnPipe: {...PI, canSeal: () => false}}, {...full, SERVER_TABLE: {on: false}}, {...full, SERVER_TABLE: null}, {...full, __dawnServerTransport: {post: ch}}]) assert.deepStrictEqual(FR.pipe(o, k), {});
   let on = null, n = 0; const d = {hidden: true, addEventListener: (t, f) => { on = f; }, removeEventListener: (t, f) => { if(f === on) on = null; }}, off = FR.onShow({document: d}, () => n++); on(); assert.strictEqual(n, 0, "going away is not coming back"); d.hidden = false; on(); assert.strictEqual(n, 1); off(); assert.strictEqual(on, null); FR.onShow({}, () => {})();
-  assert.strictEqual(FR.linkKey("#k=" + k), k); for(const h of ["", null, "#k=" + k + "0", "#k=XYZ", "#a"]) assert.strictEqual(FR.linkKey(h), null);
+  assert.strictEqual(FR.linkKey("#k=" + k), k); for(const h of ["", null, "#k=" + k + "0", "#k=" + k.slice(1), "#k=XYZ", "#a"]) assert.strictEqual(FR.linkKey(h), null); for(const e of [".", ")", "%20", " "]) assert.strictEqual(FR.linkKey("#k=" + k + e), k, "a full stop behind a link (J580)");
 });
 
 test("two phones: the page itself is gone (the host's, the friend's, both), and the kept game goes on where it stood", async () => {

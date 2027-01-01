@@ -59,14 +59,18 @@ async function real(K){
   const bad = [], x = table({DK: K, real: true, n: 4, seed: "real"}); await draft(x); const g = C.bracket(x.d.state()).find(q => q.live && !q.seats.includes(0)), p = x.d.watch(g.i); let a = null; p.then(v => { a = v; }); await x.settle(() => a != null);
   /* it is a real game: the rules take every move of its record, and end it as it says */
   let s = deal(a.rec).state; a.rec.actions.forEach((m, i) => { const r = J.reduce(s, m.a, m.s); if(r.error) bad.push("move " + i + ": " + r.error); s = r.state; }); if(JSON.stringify(s.over) !== JSON.stringify(a.over)) bad.push("the record ends otherwise");
-  const now = C.bracket(x.d.state())[g.i]; if(now.how == null || now.win !== g.seats[a.over.winner]) bad.push("the bracket says another winner"); if(JSON.stringify(now.life) !== JSON.stringify(a.res.life) || now.turn !== a.res.turn) bad.push("the bracket's numbers"); if(a.me !== g.heroes[0] || a.foe !== g.heroes[1]) bad.push("the names");
+  /* J579 (Gem): opening it tells nothing, and a page that comes back from half of it knows nothing either; seen to its end, it is told, and no other */
+  const again = () => table({DK: K, real: true, n: 4, keep: DK.read(JSON.parse(x.kept[x.kept.length - 1]), POOL)}), over = q => C.bracket(q.d.state()).filter(z => z.how != null).map(z => z.i).join();
+  if(over(x)) bad.push("told while it is watched"); x.d.dispose(); const h = again(); h.d.wake(); await h.settle(); if(over(h)) bad.push("told to somebody who left early"); a.seen(); a.seen(); const z = again(); z.d.wake(); await z.settle(() => over(z), 3000); await z.settle(null, 300); if(over(z) !== String(g.i)) bad.push("seen to its end, and not told: " + over(z));
+  const now = C.bracket(z.d.state())[g.i]; if(now.how == null || now.win !== g.seats[a.over.winner]) bad.push("the bracket says another winner"); if(JSON.stringify(now.life) !== JSON.stringify(a.res.life) || now.turn !== a.res.turn) bad.push("the bracket's numbers"); if(a.me !== g.heroes[0] || a.foe !== g.heroes[1]) bad.push("the names");
   /* a page that is loaded again plays the very same game */
-  const y = table({DK: K, real: true, keep: DK.read(JSON.parse(x.kept[x.kept.length - 1]), POOL)}); let b = null; y.d.watch(g.i).then(v => { b = v; }); await y.settle(() => b != null); if(!b || JSON.stringify(b.rec) !== JSON.stringify(a.rec)) bad.push("another game the second time");
+  const y = table({DK: K, real: true, keep: DK.read(JSON.parse(z.kept[z.kept.length - 1] || x.kept[x.kept.length - 1]), POOL)}); let b = null; y.d.watch(g.i).then(v => { b = v; }); await y.settle(() => b != null); if(!b || JSON.stringify(b.rec) !== JSON.stringify(a.rec)) bad.push("another game the second time");
   return bad;
 }
 test("ANOTHER TABLE PLAYS A REAL GAME: its record holds under the rules, ends as the bracket says, and is the same one after a reload", async () => { assert.deepEqual(await real(DK), []); });
 test("SABOTAGE: a table whose winner is made up, or whose game is dealt anew each time, is seen", async () => {
   assert.ok((await real(load([["x.over.winner == null ? null : g.seats[x.over.winner]", "x.over.winner == null ? null : g.seats[1 - x.over.winner]"]]))).length);
+  assert.ok((await real(load([["y.seen = function(){", "told(i, x); y.seen = function(){"]]))).some(w => /told/.test(w)), "a result given away on opening it"); assert.ok((await real(load([["|| k.seen.indexOf(g.i) >= 0", ""]]))).some(w => /not told/.test(w)), "a result never told");
   assert.ok((await real(load([["seed: C.seedOf(o.state(), i)", "seed: C.seedOf(o.state(), i) + Math.random()"]]))).length);
 });
 test("a draw at another table is played again there and then; three of them, and a coin decides", async () => {

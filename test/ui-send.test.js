@@ -89,3 +89,6 @@ test("a guest reads names, never \"you\"; two of one name are told apart", () =>
 test("the # of a friend's table is no game, and the other way round", () => {
   assert.equal(FR.gameOf("#k=" + "a".repeat(32)), null); assert.equal(FR.gameOf(""), null); assert.equal(FR.gameOf("#g=1abc"), "1abc"); assert.equal(FR.linkKey("#g=1abc"), null);
 });
+test("what a message leaves behind a link (a full stop, a bracket, a space) breaks neither the game nor its place (J580)", async () => {
+  const code = await X.pack(RECS[1], ENDS[1], {}, env); for(const e of ["", ".", ")", ",", "%20", "!", ".%E2%80%9D"]) for(const at of ["", ".2.40"]){ const x = X.read(FR.gameOf("#g=" + code + at + e), env); assert.ok(!x.why && x.rec, at + e + " " + x.why); assert.deepEqual(x.spot, at ? {turn: 2, from: 40, to: null} : null, at + e); }
+});

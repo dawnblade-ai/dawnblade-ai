@@ -69,6 +69,7 @@ function ended(o){
   var why = String(o.why || ""), again = {id: "again", label: o.online ? "Look again" : "Try again"}, calm = o.ranked ? " Nobody gains or loses anything." : "";
   if(/not ready/.test(why)) return {title: "Your friend is not ready right now", text: "They closed the table before you both sat down. Ask them for a new link when they are.", go: null};
   if(/different build/.test(why)) return {title: "Two different versions", text: "One of you has an older page. Both load Dawnblade again, then " + (o.online ? "look again." : "send a new link."), go: {id: "reload", label: "Load the page again"}};
+  if(/link is cut/.test(why)) return {title: "That link is not whole", text: "A part of it got lost on the way. Ask your friend to send it again.", go: null};
   if(/is taken/.test(why)) return {title: "That table is taken", text: "Somebody is sitting there already. If that place is yours, ask your friend for a new link.", go: null};
   /* a ranked table both had sat down at (B7c): the judge has said who lost it */
   if(/^(won|lost) before the deal/.test(why)){ var c = o.change && /^\d+$/.test(o.change.from) ? " Your rating: " + o.change.from + " \u2192 " + o.change.to + "." : "", won = /^won/.test(why);
@@ -77,6 +78,7 @@ function ended(o){
   if(/left before the deal/.test(why)) return {title: "The other player is gone", text: "They left, or the connection dropped, before the first card." + calm, go: again};
   if(/cannot sign/.test(why)) return {title: "This browser cannot play ranked", text: "Each phone signs a ranked game, and this browser has no way to. Open Dawnblade in Safari or Chrome.", go: null};
   if(/server never saw|by other rules/.test(why)) return {title: "This game cannot be played", text: "The other phone did not offer the game the judge knows." + calm, go: again};
+  if(o.guest && o.part) return {title: "Could not reach the other phone", text: "It may be asleep, or the end of the link got lost on the way: ask for a new link.", go: again};
   if(o.guest) return {title: "Could not reach the other phone", text: "It may be asleep: ask your friend to open Dawnblade, then try again. If they closed the page, ask for a new link.", go: again};
   return {title: o.peer ? "Could not reach the other phone" : "The server did not answer", text: "Check your connection, then try again. Nothing is lost, and the computer is always at the table.", go: again};
 }
@@ -112,7 +114,7 @@ function onShow(env, fn){
 }
 /* A GAME SENT AS A LINK (ui/send.js reads it): what stands after #g=, or null */
 function gameOf(hash){ var m = /^#g=(.+)$/.exec(hash || ""); return m ? m[1] : null; }
-function linkKey(hash){ var m = /^#k=([0-9a-f]{32})$/.exec(hash || ""); return m ? m[1] : null; }
+function linkKey(hash){ var m = /^#k=([0-9a-f]{32})(?![0-9A-Za-z])/.exec(hash || ""); return m ? m[1] : null; }
 /* a new table (`how`: room-host | room-guest) or the kept game (`slot`), once the two-phone modules are here (ui/lazy.js). a: {nav, bump, peer, manual} */
 function table(a, hero, how, code0, slot){
   var S = root.DawnUISession, there = slot ? {screen: "f9", kind: "rejoin", v: "rejoin", rj: {code: slot.code, friend: slot}} : {screen: "f9", kind: "phones", v: "phone"};
@@ -157,6 +159,8 @@ function rejoinWords(why){
 /* the Pub's list is open to everybody (data/site.js `PUB`), or to this phone alone: ?pub=1 is remembered here. ?pub=0 forgets it and shows this visit the doors without the list */
 const K_PUB = "dawnui.pub";
 const pubOn = () => { const F = root.DawnUIFlow; return !/[?&]pub=0(&|$)/.test(root.location.search) && !!(root.PUB && (root.PUB.on || F.store(K_PUB) === "1")) && !!(root.SERVER_TABLE && root.SERVER_TABLE.on); };
+/* a code out of a link as a message may hand it over: in any case, with the sentence's own full stop, bracket or space behind it */
+const whole = x => String(x || "").trim().toUpperCase().replace(/[^A-Z0-9]+$/, "");
 function fromQuery(search, hash, newSeed){
   const K = root.DawnUIFlow, q = new URLSearchParams(search || ""), cat = K.catalog;
   if(/^[01]$/.test(q.get("pub") || "")) K.store(K_PUB, q.get("pub"));
@@ -165,17 +169,19 @@ function fromQuery(search, hash, newSeed){
   const foe = has(q.get("foe")) && q.get("foe") !== hero ? q.get("foe") : has(last.foe) && last.foe !== hero ? last.foe : cat.draw(hero);
   const urlFirst = q.get("first") === "1" ? 1 : q.get("first") === "0" ? 0 : null;
   const base = {screen: "f1", hero, foe, kind: "ai", seed: newSeed(), choice: null, urlFirst, mode: "hero", game: 0, v: q.get("v") || "phone",
-    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, side: q.get("side") === "people" ? "people" : "solo", query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, park: null, pub: null, mate: null, seatAs: null, row: null, ask: null, any: false, ranked: false, room: false, call: null, pace: q.get("pace"), join: String(q.get("join") || "").trim().toUpperCase() || null, key: hash ? root.DawnUIFriend.linkKey(hash) : null, guest: false};
+    peek: q.get("peek") || null, ctx: null, fixedFoe: null, from: null, sheet: q.get("sheet") || null, side: q.get("side") === "people" ? "people" : "solo", query: null, menu: false, rules: false, session: null, pre: null, net: null, netErr: null, typical: null, roomCode: null, park: null, pub: null, mate: null, seatAs: null, row: null, ask: null, any: false, ranked: false, room: false, call: null, pace: q.get("pace"), join: whole(q.get("join")) || null, key: hash ? root.DawnUIFriend.linkKey(hash) : null, guest: false};
   const sc = q.get("screen");
   if(/^f[134]$|^f9$|^c[123478]$|^sel$|^who$|^house$|^doors$|^pub$|^draft$|^cup$/.test(sc || "")) return {...base, screen: sc, ...(sc === "sel" ? {selStep: q.get("step") || "hero"} : q.get("seed") ? {seed: q.get("seed")} : {})};
   /* A GAME SENT AS A LINK (v9.41, ui/send.js) */
   const gift = root.DawnUIFriend.gameOf(hash);
   /* A FRIEND'S TOURNAMENT (B11, ui/cuphall.js) */
-  if(/^[A-Z0-9]{4,12}$/.test(String(q.get("cup") || "").toUpperCase())) return {...base, screen: "cup", room: true, call: q.get("cup").toUpperCase()};
+  if(/^[A-Z0-9]{4,12}$/.test(whole(q.get("cup")))) return {...base, screen: "cup", room: true, call: whole(q.get("cup"))};
   if(gift) return {...base, screen: "shared", shared: {code: gift}};
   /* A FRIEND'S LINK (v9.23): the friend reaches the table at once and reads its rules (B6a), then picks a hero and sits down; a first visit too (nothing
      else is asked, the code is never lost) */
   if(/^[A-Z0-9]{4}$/.test(base.join || "")) return {...base, screen: "f9", kind: "phones", guest: true, roomCode: base.join};
+  /* a link that lost a letter says so, and opens nothing (J580: it used to be the title, without a word) */
+  if(q.has("join") || q.has("cup")) return {...base, screen: "f9", kind: "phones", guest: true, join: null, netErr: {cut: true}};
   if(q.has("hero") || q.has("foe") || q.has("seed") || sc === "table")
     return {...base, screen: "table", query: Object.fromEntries(q.entries()), game: 1};
   return base;
