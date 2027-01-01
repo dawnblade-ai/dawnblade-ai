@@ -69,7 +69,8 @@ async function gamePhase(label, base, stub, log, build){
   const subs = new Map(), heard = [], said = [], timings = [];
   const off = stub.subscribe((topic, event, payload) => { const text = JSON.stringify(sorted(payload)); for(const f of [...(subs.get(topic) || [])]) setImmediate(() => f(JSON.parse(text))); });
   const transport = name => ({
-    async post(q){ const t = Date.now(), a = await real.post(q); timings.push(Date.now() - t); said.push({name, q}); heard.push({name, op: q.op, a}); return JSON.parse(JSON.stringify(a)); },
+    /* the server draws one record in ten for a replay; here every one is, or a replay that fails shows once in ten rehearsals (v9.91) */
+    async post(q){ if(q.op === "submit" && q.record) q = {...q, check: true}; const t = Date.now(), a = await real.post(q); timings.push(Date.now() - t); said.push({name, q}); heard.push({name, op: q.op, a}); return JSON.parse(JSON.stringify(a)); },
     subscribe(topic, fn, onState){ if(!subs.has(topic)) subs.set(topic, new Set()); subs.get(topic).add(fn); if(onState) Promise.resolve().then(() => onState("joined")); return () => subs.get(topic).delete(fn); }});
   const SUBS = ["sub-game-aaaa-1111", "sub-game-bbbb-2222"], toks = SUBS.map(x => stub.issueUser(x)), names = ["Rank Ann", "Rank Bob"], id = toks.map(t => ({token: async () => t})), wire = ["ann", "bob"].map(transport);
   const o = i => ({transport: wire[i], identity: id[i]});
