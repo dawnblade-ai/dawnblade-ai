@@ -10,18 +10,18 @@ function fakePeerLib(){
     const self = this, h = {}; this.id = id || "rnd-" + Math.random().toString(36).slice(2);
     this.on = (ev, fn) => { (h[ev] = h[ev] || []).push(fn); return self; };
     this.fire = (ev, d) => (h[ev] || []).forEach(fn => fn(d));
-    this.destroy = () => { if(registry.get(self.id) === self) registry.delete(self.id); };
+    this.destroy = () => { self.gone = true; if(registry.get(self.id) === self) registry.delete(self.id); };
     this.connect = target => {
       const mine = mkConn(), theirs = mkConn(); mine.other = theirs; theirs.other = mine; conns.push(mine);
       /* the rendezvous takes a moment to say that nobody is there, as the real one does: two phones a drill opens in one breath are not a knock at an empty table (v9.91, once in a busy gate) */
-      const ring = left => { const host = Peer.off ? null : registry.get(target);
-        if(!host) return left ? void setTimeout(() => ring(left - 1), 8) : self.fire("error", {type: "peer-unavailable"});
+      const ring = left => { if(self.gone) return; const host = Peer.off ? null : registry.get(target);
+        if(!host || !host.up) return left ? void setTimeout(() => ring(left - 1), 8) : self.fire("error", {type: "peer-unavailable"});
         host.fire("connection", theirs); mine.open = theirs.open = true; mine.fire("open"); theirs.fire("open"); };
       setTimeout(() => ring(6), 0);
       return mine;
     };
     registry.set(this.id, this);
-    setTimeout(() => self.fire("open", this.id), 0);
+    setTimeout(() => { self.fire("open", this.id); self.up = true; }, 0);   /* the rendezvous knows an id once it is open, and its door is hung by then */
   }
   /* Peer.mute: an end that goes tells the other one nothing, as a phone that is thrown away */
   Peer.registry = registry;   /* the ids the rendezvous holds (a drill reads what a torn-down seat left claimed) */
