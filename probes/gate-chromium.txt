@@ -41,3 +41,5 @@ send-c|node tools/ui-send-drive.js --engine chromium
 ranked1|node tools/ui-ranked-drive.js --engine chromium --part 1 --vp 393x852
 friends-c-crowd|node tools/ui-friends-drive.js --part crowd --vp 393x852
 learn-c|node tools/ui-learn-drive.js --engine chromium
+leave-c|node tools/ui-leave-drive.js --engine chromium
+autosave-c|node tools/ui-autosave-drive.js chromium
