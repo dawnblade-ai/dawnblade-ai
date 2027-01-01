@@ -6,7 +6,7 @@
 - **A gavel stands on a tournament's game that its host may settle** when a player is gone for good. Until now one had to know that the game could be tapped.
 - **From Gem's evening with the tournament:** in the bracket of eight on a small phone the round play mark no longer brushes the names (J566), and a friend who gave their name to sit down is not asked for it again (J567).
 - **Ranked: closing the table is giving up the game.** Whoever opened a ranked table could have the server close it in the middle of a game, and the game counted for nobody. No button of ours did that, but a page somebody had changed could. It costs the game now, as leaving it does.
-  Found by asking the server's old questions at the tables people really play at (`docs/REFEREED.md`, step 1; `test/leanstays.test.js`).
+  Found by asking the server's old questions at the tables people really play at (`docs/REFEREED.md`, step 1; `test/leanstays.test.js`, `test/leanphone.test.js`).
 
 ## v9.88 — The tournament with friends
 
