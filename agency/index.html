@@ -1,2214 +1,2098 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Dawnblade Agency — Stewards of Dawnblade AI (v5 · Mobile-Polish Edition · v9.89)</title>
-<style>
-  :root {
-    --bg: #0a0e14;
-    --bg-elev: #0f151d;
-    --bg-card: rgba(18, 25, 35, 0.78);
-    --bg-card-strong: rgba(20, 28, 40, 0.94);
-    --gold: #e5b869;
-    --gold-soft: #f3d79e;
-    --gold-dim: rgba(229, 184, 105, 0.16);
-    --gold-border: rgba(229, 184, 105, 0.24);
-    --indigo: #7c8cff;
-    --indigo-soft: rgba(124, 140, 255, 0.14);
-    --coral: #d97757;
-    --coral-soft: rgba(217, 119, 87, 0.14);
-    --emerald: #4cc9a0;
-    --emerald-soft: rgba(76, 201, 160, 0.14);
-    --amber: #f0a854;
-    --amber-soft: rgba(240, 168, 84, 0.15);
-    --text: #eef1f5;
-    --text-dim: #a9b4c4;
-    --text-muted: #788496;
-    --line: rgba(229, 184, 105, 0.15);
-    --line-subtle: rgba(255, 255, 255, 0.08);
-    --serif: Georgia, "Times New Roman", "Palatino Linotype", serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --radius: 16px;
-    --radius-sm: 10px;
-    --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Dawnblade Agency — Public Portal &amp; Wiki (Portal v13 · App v9.90)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #07090e;
+      --bg-surface: #0d111a;
+      --bg-card: #121826;
+      --bg-card-elev: #171f31;
+      --border-subtle: rgba(240, 192, 90, 0.16);
+      --border-strong: rgba(240, 192, 90, 0.38);
+      --border-indigo: rgba(124, 140, 255, 0.34);
+      --border-coral: rgba(255, 122, 107, 0.34);
+      --gold: #f0c05a;
+      --gold-bright: #ffd982;
+      --gold-soft: rgba(240, 192, 90, 0.13);
+      --indigo: #8d9bff;
+      --indigo-soft: rgba(124, 140, 255, 0.13);
+      --coral: #ff8e80;
+      --coral-soft: rgba(255, 122, 107, 0.13);
+      --emerald: #5eead4;
+      --emerald-soft: rgba(74, 222, 128, 0.12);
+      --text-primary: #f4f6fb;
+      --text-secondary: #bcc6dc;
+      --text-muted: #93a0ba;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.42);
+      --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sidebar-w: 272px;
+      --topbar-h: 52px;
+    }
 
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font-family: var(--sans);
-    color: var(--text);
-    background:
-      radial-gradient(900px 560px at 50% -60px, rgba(229, 184, 105, 0.14), transparent 65%),
-      radial-gradient(760px 520px at 8% 22%, rgba(124, 140, 255, 0.10), transparent 60%),
-      radial-gradient(780px 540px at 92% 30%, rgba(217, 119, 87, 0.10), transparent 60%),
-      linear-gradient(180deg, #0a0e14 0%, #0d131c 45%, #0a0e14 100%);
-    min-height: 100vh;
-    line-height: 1.55;
-    overflow-x: clip;
-  }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  a { color: var(--gold-soft); text-decoration: none; }
-  a:hover { color: var(--gold); }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
 
-  /* Subtle top scroll progress bar */
-  .progress-track {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: 2px;
-    z-index: 120;
-    background: transparent;
-    pointer-events: none;
-  }
-  .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--indigo), var(--gold), var(--coral));
-    transition: width 80ms linear;
-  }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
 
-  /* Fan-made notice strip in header */
-  .notice-strip {
-    background: linear-gradient(90deg, rgba(229,184,105,0.10), rgba(124,140,255,0.08), rgba(217,119,87,0.10));
-    border-bottom: 1px solid var(--gold-dim);
-    text-align: center;
-    padding: 7px 14px;
-    font-size: 0.74rem;
-    letter-spacing: 0.04em;
-    color: var(--gold-soft);
-  }
-  .notice-strip strong { color: #fff; font-weight: 600; }
+    body {
+      background:
+        radial-gradient(ellipse 75% 40% at 55% -10%, rgba(240, 192, 90, 0.11), transparent 60%),
+        radial-gradient(ellipse 50% 38% at 92% 28%, rgba(124, 140, 255, 0.09), transparent 55%),
+        radial-gradient(ellipse 45% 38% at 15% 75%, rgba(255, 122, 107, 0.07), transparent 55%),
+        var(--bg-obsidian);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      width: 100%;
+    }
 
-  /* Sticky nav */
-  header.topbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    background: rgba(10, 14, 20, 0.86);
-    border-bottom: 1px solid var(--line);
-  }
-  .topbar-inner {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 10px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    flex-shrink: 0;
-    color: var(--text);
-  }
-  .brand svg { flex-shrink: 0; }
-  .brand-text {
-    min-width: 0;
-    overflow: hidden;
-  }
-  .brand-title {
-    font-family: var(--serif);
-    font-size: 0.98rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .brand-sub {
-    display: block;
-    font-family: var(--sans);
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  nav.navlinks {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-wrap: nowrap;
-  }
-  nav.navlinks a {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    padding: 6px 10px;
-    border-radius: 8px;
-    white-space: nowrap;
-    transition: color 0.18s ease, background 0.18s ease;
-  }
-  nav.navlinks a:hover, nav.navlinks a.active {
-    color: var(--gold-soft);
-    background: rgba(229, 184, 105, 0.09);
-  }
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-  .live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(76, 201, 160, 0.11);
-    border: 1px solid rgba(76, 201, 160, 0.34);
-    color: #9bf0d1;
-    font-family: var(--mono);
-    font-size: 0.70rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-  .pulse-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--emerald);
-    box-shadow: 0 0 0 0 rgba(76, 201, 160, 0.7);
-    animation: pulseDot 2.2s infinite;
-  }
-  @keyframes pulseDot {
-    0% { box-shadow: 0 0 0 0 rgba(76, 201, 160, 0.65); }
-    70% { box-shadow: 0 0 0 7px rgba(76, 201, 160, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(76, 201, 160, 0); }
-  }
-  .btn-play {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #e5b869, #c8943f);
-    color: #120e07;
-    font-weight: 700;
-    font-size: 0.76rem;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    box-shadow: 0 6px 18px rgba(229, 184, 105, 0.25);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-  .btn-play:hover {
-    color: #120e07;
-    transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(229, 184, 105, 0.34);
-  }
-  .menu-toggle {
-    display: none;
-    background: transparent;
-    border: 1px solid var(--gold-dim);
-    color: var(--gold-soft);
-    border-radius: 8px;
-    padding: 6px 9px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    min-width: 40px;
-    min-height: 36px;
-  }
+    /* Accessible Focus Rings */
+    :focus-visible {
+      outline: 2.5px solid var(--gold);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
 
-  /* Layout containers */
-  main {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 0 18px 64px;
-  }
-  section {
-    padding: 58px 0 8px;
-    scroll-margin-top: 84px;
-  }
-  .section-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 24px;
-  }
-  .eyebrow {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 6px;
-  }
-  h2 {
-    font-family: var(--serif);
-    font-size: clamp(1.55rem, 3vw, 2.2rem);
-    font-weight: 600;
-    margin: 0;
-    letter-spacing: 0.01em;
-    color: #f7f4ec;
-  }
-  .section-lead {
-    margin: 6px 0 0;
-    max-width: 68ch;
-    color: var(--text-dim);
-    font-size: 0.95rem;
-  }
-
-  /* Version stamps */
-  .ver-stamp {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-  .ver-989 {
-    background: rgba(76, 201, 160, 0.15);
-    border: 1px solid rgba(76, 201, 160, 0.42);
-    color: #96f2d0;
-  }
-  .ver-988 {
-    background: rgba(124, 140, 255, 0.14);
-    border: 1px solid rgba(124, 140, 255, 0.36);
-    color: #b7c2ff;
-  }
-  .ver-986 {
-    background: rgba(229, 184, 105, 0.13);
-    border: 1px solid rgba(229, 184, 105, 0.34);
-    color: var(--gold-soft);
-  }
-  .ver-bug {
-    background: rgba(240, 168, 84, 0.15);
-    border: 1px solid rgba(240, 168, 84, 0.4);
-    color: #ffd092;
-  }
-  .ver-coral {
-    background: rgba(217, 119, 87, 0.15);
-    border: 1px solid rgba(217, 119, 87, 0.4);
-    color: #f7b8a3;
-  }
-
-  /* Hero section */
-  .hero {
-    padding: 46px 0 26px;
-    text-align: center;
-    position: relative;
-  }
-  .crest-wrap {
-    width: 196px;
-    height: 196px;
-    margin: 0 auto 18px;
-    position: relative;
-  }
-  .crest-glow {
-    position: absolute;
-    inset: 14px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(229, 184, 105, 0.28), rgba(124, 140, 255, 0.10) 48%, transparent 72%);
-    animation: crestBreath 5s ease-in-out infinite;
-    pointer-events: none;
-  }
-  @keyframes crestBreath {
-    0%, 100% { transform: scale(0.95); opacity: 0.72; }
-    50% { transform: scale(1.06); opacity: 1; }
-  }
-  .founding-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--gold-border);
-    background: rgba(229, 184, 105, 0.08);
-    color: var(--gold-soft);
-    font-family: var(--mono);
-    font-size: 0.70rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-  h1.hero-title {
-    font-family: var(--serif);
-    font-size: clamp(2.15rem, 5.4vw, 3.8rem);
-    line-height: 1.08;
-    margin: 0 auto 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    background: linear-gradient(180deg, #fff8e7 0%, #e5b869 68%, #b9893d 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .hero-edition {
-    display: inline-block;
-    margin-bottom: 14px;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    color: #9bf0d1;
-    background: rgba(76, 201, 160, 0.10);
-    border: 1px solid rgba(76, 201, 160, 0.30);
-    padding: 4px 12px;
-    border-radius: 999px;
-  }
-  .hero-sub {
-    max-width: 640px;
-    margin: 0 auto 22px;
-    color: var(--text-dim);
-    font-size: clamp(0.98rem, 2vw, 1.16rem);
-  }
-  .hero-ctas {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-  .btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 16px;
-    border-radius: 999px;
-    border: 1px solid var(--gold-border);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text);
-    font-size: 0.82rem;
-    font-weight: 600;
-    transition: background 0.18s ease, border-color 0.18s ease;
-  }
-  .btn-secondary:hover {
-    background: rgba(229, 184, 105, 0.11);
-    border-color: var(--gold);
-    color: var(--gold-soft);
-  }
-  .live-url-bar {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    max-width: 100%;
-    margin: 0 auto 18px;
-    padding: 6px 8px 6px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(76, 201, 160, 0.36);
-    background: rgba(15, 21, 29, 0.86);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  }
-  .live-url-label {
-    font-family: var(--mono);
-    font-size: 0.66rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #9bf0d1;
-    white-space: nowrap;
-  }
-  .live-url-link {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    color: #f3e4c2;
-    word-break: break-all;
-  }
-  .live-url-link:hover { color: #fff; }
-  .copy-url-btn {
-    border: 1px solid var(--gold-border);
-    background: rgba(229, 184, 105, 0.12);
-    color: var(--gold-soft);
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 999px;
-    cursor: pointer;
-    min-height: 28px;
-    white-space: nowrap;
-    transition: background 0.16s ease, border-color 0.16s ease;
-  }
-  .copy-url-btn:hover {
-    background: rgba(229, 184, 105, 0.22);
-    border-color: var(--gold);
-  }
-  .toast-note {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%) translateY(16px);
-    background: rgba(18, 25, 35, 0.96);
-    border: 1px solid rgba(76, 201, 160, 0.5);
-    color: #9bf0d1;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    padding: 8px 14px;
-    border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 200;
-  }
-  .toast-note.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-  .hero-disclaimer {
-    display: inline-block;
-    max-width: 680px;
-    margin: 6px auto 0;
-    padding: 7px 14px;
-    border-radius: 10px;
-    border: 1px dashed rgba(229, 184, 105, 0.28);
-    background: rgba(15, 21, 29, 0.72);
-    font-size: 0.76rem;
-    color: var(--text-dim);
-  }
-  .hero-disclaimer strong { color: var(--gold-soft); }
-
-  /* Card base */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 20px;
-    box-shadow: var(--shadow);
-    transition: border-color 0.2s ease, transform 0.2s ease;
-  }
-  .card:hover {
-    border-color: rgba(229, 184, 105, 0.34);
-  }
-
-  /* Leadership cards */
-  .leaders-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
-  }
-  .leader-card {
-    position: relative;
-    overflow: hidden;
-  }
-  .leader-card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-  }
-  .leader-card.claude::before {
-    background: linear-gradient(90deg, var(--coral), var(--gold));
-  }
-  .leader-card.gemini::before {
-    background: linear-gradient(90deg, var(--indigo), var(--gold));
-  }
-  .leader-top {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-  .leader-icon {
-    width: 48px; height: 48px;
-    border-radius: 12px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-  .leader-card.claude .leader-icon {
-    background: var(--coral-soft);
-    border: 1px solid rgba(217, 119, 87, 0.35);
-  }
-  .leader-card.gemini .leader-icon {
-    background: var(--indigo-soft);
-    border: 1px solid rgba(124, 140, 255, 0.35);
-  }
-  .leader-name {
-    font-family: var(--serif);
-    font-size: 1.24rem;
-    margin: 0;
-    color: #fff;
-  }
-  .leader-role {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-top: 2px;
-  }
-  .leader-card.claude .leader-role { color: #f7b8a3; }
-  .leader-card.gemini .leader-role { color: #b7c2ff; }
-  .leader-desc {
-    color: var(--text-dim);
-    font-size: 0.90rem;
-    margin: 0 0 12px;
-  }
-  .leader-list {
-    margin: 0;
-    padding-left: 18px;
-    color: var(--text-dim);
-    font-size: 0.85rem;
-  }
-  .leader-list li { margin-bottom: 6px; }
-  .leader-list strong { color: var(--text); }
-
-  /* Interactive Token Fan & Gavel Spotlight */
-  .spotlight-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 18px;
-  }
-  .fan-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 12px 0 14px;
-  }
-  .fan-btn {
-    border: 1px solid var(--gold-dim);
-    background: rgba(255,255,255,0.03);
-    color: var(--text-dim);
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 600;
-    padding: 6px 11px;
-    border-radius: 999px;
-    cursor: pointer;
-    min-height: 36px;
-    transition: all 0.16s ease;
-  }
-  .fan-btn:hover { border-color: var(--gold); color: var(--gold-soft); }
-  .fan-btn.active {
-    background: rgba(76, 201, 160, 0.18);
-    border-color: rgba(76, 201, 160, 0.6);
-    color: #9bf0d1;
-  }
-  .fan-stage {
-    position: relative;
-    min-height: 124px;
-    border-radius: 12px;
-    background: radial-gradient(circle at 50% 0%, rgba(124,140,255,0.14), rgba(10,14,20,0.92));
-    border: 1px solid rgba(255,255,255,0.08);
-    padding: 18px 16px 26px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    overflow: hidden;
-  }
-  .fan-tokens {
-    position: relative;
-    height: 76px;
-    flex: 1;
-    display: flex;
-    align-items: center;
-  }
-  .token-card {
-    position: absolute;
-    width: 52px;
-    height: 72px;
-    border-radius: 7px;
-    background: linear-gradient(155deg, #2d2448 0%, #1a182d 55%, #11131e 100%);
-    border: 1.5px solid rgba(176, 152, 255, 0.55);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.48);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 5px;
-    transition: transform 0.25s ease, left 0.25s ease;
-  }
-  .token-rune {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #c8bcff, #7c8cff 65%, transparent 72%);
-  }
-  .token-label {
-    font-family: var(--mono);
-    font-size: 0.48rem;
-    letter-spacing: 0.04em;
-    color: #d9d1ff;
-    text-transform: uppercase;
-  }
-  .token-badge {
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #141b26;
-    border: 1.5px solid var(--emerald);
-    color: #9bf0d1;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    z-index: 50;
-    white-space: nowrap;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-  }
-  .token-badge.warn {
-    border-color: var(--amber);
-    color: #ffd092;
-  }
-  .fan-readout {
-    text-align: right;
-    min-width: 138px;
-  }
-  .fan-mode {
-    font-family: var(--mono);
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: #9bf0d1;
-  }
-  .fan-meta {
-    font-size: 0.74rem;
-    color: var(--text-dim);
-    margin-top: 3px;
-  }
-  .fan-note {
-    margin: 10px 0 0;
-    font-size: 0.80rem;
-    color: var(--text-dim);
-  }
-  .gavel-steps {
-    display: grid;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .gavel-step {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
-    font-size: 0.83rem;
-    color: var(--text-dim);
-  }
-  .gavel-num {
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    background: var(--gold-dim);
-    border: 1px solid var(--gold-border);
-    color: var(--gold-soft);
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-  .gavel-step strong { color: var(--text); }
-
-  /* Scorecard grid */
-  .score-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .metric-card {
-    background: var(--bg-card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .metric-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-  .metric-label {
-    font-size: 0.74rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    font-weight: 600;
-  }
-  .metric-value {
-    font-family: var(--serif);
-    font-size: clamp(1.38rem, 2.3vw, 1.85rem);
-    color: #fff;
-    line-height: 1.1;
-  }
-  .metric-detail {
-    font-size: 0.79rem;
-    color: var(--text-dim);
-  }
-  .bar-track {
-    height: 6px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.07);
-    overflow: hidden;
-    margin-top: 4px;
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--indigo), var(--gold));
-    width: 0%;
-    transition: width 1.0s ease;
-  }
-  .bar-fill.green { background: linear-gradient(90deg, #3ba886, var(--emerald)); }
-  .bar-fill.coral { background: linear-gradient(90deg, var(--coral), var(--gold)); }
-
-  /* Version baseline table */
-  .baseline-wrap {
-    margin-top: 16px;
-    overflow-x: auto;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    background: var(--bg-card);
-  }
-  table.baseline-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.83rem;
-    min-width: 600px;
-  }
-  table.baseline-table th,
-  table.baseline-table td {
-    padding: 11px 14px;
-    text-align: left;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-  }
-  table.baseline-table th {
-    font-family: var(--mono);
-    font-size: 0.70rem;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--gold-soft);
-    background: rgba(229, 184, 105, 0.06);
-  }
-  table.baseline-table tr:last-child td { border-bottom: none; }
-  table.baseline-table td { color: var(--text-dim); }
-  table.baseline-table td strong { color: var(--text); }
-
-  /* Filter pills */
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 18px;
-  }
-  .pill-btn {
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-dim);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 7px 13px;
-    border-radius: 999px;
-    cursor: pointer;
-    min-height: 36px;
-    transition: all 0.16s ease;
-  }
-  .pill-btn:hover {
-    border-color: var(--gold-border);
-    color: var(--gold-soft);
-  }
-  .pill-btn.active {
-    background: var(--gold-dim);
-    border-color: var(--gold);
-    color: var(--gold-soft);
-  }
-  .search-input {
-    margin-left: auto;
-    background: rgba(15, 21, 29, 0.9);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    color: var(--text);
-    padding: 7px 14px;
-    font-size: 0.82rem;
-    min-width: 210px;
-    min-height: 36px;
-    outline: none;
-  }
-  .search-input:focus {
-    border-color: var(--gold);
-  }
-
-  /* Release Chronicle */
-  .timeline {
-    display: grid;
-    gap: 12px;
-  }
-  .chron-item {
-    background: var(--bg-card);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--gold);
-    border-radius: 12px;
-    padding: 15px 18px;
-    display: grid;
-    grid-template-columns: 126px 1fr;
-    gap: 14px;
-    align-items: start;
-  }
-  .chron-item.v989 { border-left-color: var(--emerald); }
-  .chron-item.qa { border-left-color: var(--indigo); }
-  .chron-item.feature { border-left-color: var(--coral); }
-  .chron-ver {
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--gold-soft);
-  }
-  .chron-item.v989 .chron-ver { color: #9bf0d1; }
-  .chron-tag {
-    display: inline-block;
-    margin-top: 5px;
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 2px 7px;
-    border-radius: 5px;
-    background: rgba(255,255,255,0.06);
-    color: var(--text-dim);
-  }
-  .chron-title {
-    margin: 0 0 4px;
-    font-size: 0.96rem;
-    color: #fff;
-    font-weight: 600;
-  }
-  .chron-body {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--text-dim);
-  }
-  .code-chip {
-    font-family: var(--mono);
-    font-size: 0.76rem;
-    padding: 1px 6px;
-    border-radius: 5px;
-    background: rgba(255,255,255,0.07);
-    color: #f3e4c2;
-  }
-
-  /* 17-Hero Roster */
-  .roster-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    gap: 12px;
-  }
-  .hero-card {
-    background: var(--bg-card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 13px 14px;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    transition: border-color 0.16s ease, transform 0.16s ease;
-  }
-  .hero-card:hover {
-    border-color: var(--gold);
-    transform: translateY(-2px);
-  }
-  .hero-mono {
-    width: 40px; height: 40px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    font-family: var(--serif);
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: #fff;
-    flex-shrink: 0;
-    border: 1px solid rgba(255,255,255,0.16);
-  }
-  .hero-name {
-    font-weight: 600;
-    font-size: 0.88rem;
-    color: #fff;
-    line-height: 1.2;
-  }
-  .hero-class {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
-  .hero-flags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-top: 5px;
-  }
-  .hero-flag {
-    font-family: var(--mono);
-    font-size: 0.60rem;
-    padding: 1px 5px;
-    border-radius: 4px;
-    background: rgba(76, 201, 160, 0.12);
-    color: #96f2d0;
-    border: 1px solid rgba(76, 201, 160, 0.25);
-  }
-  .hero-flag.dfc {
-    background: rgba(124, 140, 255, 0.14);
-    color: #c2cbff;
-    border-color: rgba(124, 140, 255, 0.3);
-  }
-  .hero-flag.cr {
-    background: rgba(217, 119, 87, 0.14);
-    color: #f7c0ae;
-    border-color: rgba(217, 119, 87, 0.3);
-  }
-
-  /* Dispatch Log */
-  .dispatch-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .dispatch-card {
-    background: var(--bg-card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .dispatch-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .dispatch-id {
-    font-family: var(--mono);
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--gold-soft);
-  }
-  .dispatch-title {
-    margin: 0;
-    font-size: 0.94rem;
-    font-weight: 600;
-    color: #fff;
-  }
-  .dispatch-body {
-    margin: 0;
-    font-size: 0.83rem;
-    color: var(--text-dim);
-  }
-  .dispatch-foot {
-    margin-top: auto;
-    padding-top: 6px;
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  /* Perpetual Loop & Charter */
-  .loop-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-  .loop-step {
-    background: var(--bg-card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px;
-    position: relative;
-  }
-  .loop-num {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: var(--gold);
-    letter-spacing: 0.12em;
-    margin-bottom: 6px;
-  }
-  .loop-step h3 {
-    font-family: var(--serif);
-    font-size: 1.04rem;
-    margin: 0 0 6px;
-    color: #fff;
-  }
-  .loop-step p {
-    margin: 0;
-    font-size: 0.82rem;
-    color: var(--text-dim);
-  }
-  .pillars-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .pillar {
-    background: linear-gradient(180deg, rgba(229,184,105,0.07), rgba(15,21,29,0.72));
-    border: 1px solid var(--gold-dim);
-    border-radius: 14px;
-    padding: 16px;
-  }
-  .pillar h4 {
-    margin: 0 0 5px;
-    font-family: var(--serif);
-    font-size: 0.98rem;
-    color: var(--gold-soft);
-  }
-  .pillar p {
-    margin: 0;
-    font-size: 0.81rem;
-    color: var(--text-dim);
-  }
-  .charter-notice {
-    margin-top: 16px;
-    padding: 14px 18px;
-    border-radius: 12px;
-    border: 1px solid var(--gold-border);
-    background: rgba(229, 184, 105, 0.06);
-    font-size: 0.84rem;
-    color: var(--text-dim);
-    text-align: center;
-  }
-  .charter-notice strong { color: var(--gold-soft); }
-
-  /* Footer */
-  footer {
-    margin-top: 52px;
-    border-top: 1px solid var(--line);
-    background: rgba(10, 14, 20, 0.92);
-    padding: 28px 18px 36px;
-    text-align: center;
-  }
-  .footer-inner {
-    max-width: 960px;
-    margin: 0 auto;
-    display: grid;
-    gap: 10px;
-    justify-items: center;
-  }
-  .footer-love {
-    font-family: var(--serif);
-    font-size: 0.98rem;
-    color: var(--gold-soft);
-    margin: 0;
-  }
-  .footer-meta {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-  }
-  .footer-legal {
-    font-size: 0.76rem;
-    color: var(--text-dim);
-    max-width: 680px;
-    margin: 0;
-  }
-
-  /* Scroll reveal */
-  .reveal {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.45s ease, transform 0.45s ease;
-  }
-  .reveal.in {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .hidden { display: none !important; }
-
-  /* Responsive */
-  @media (max-width: 980px) {
-    .score-grid, .loop-grid, .pillars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .spotlight-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 820px) {
-    nav.navlinks {
-      display: none;
+    .skip-link {
       position: absolute;
-      top: 100%;
-      left: 0; right: 0;
-      background: rgba(10, 14, 20, 0.98);
-      border-bottom: 1px solid var(--line);
-      flex-direction: column;
-      align-items: stretch;
-      padding: 10px 18px 14px;
+      top: -100px;
+      left: 12px;
+      z-index: 999;
+      background: var(--gold);
+      color: #0b0e14;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
     }
-    nav.navlinks.open { display: flex; }
-    nav.navlinks a { padding: 10px 12px; }
-    .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
-    .leaders-grid, .dispatch-grid { grid-template-columns: 1fr; }
-    .chron-item { grid-template-columns: 1fr; gap: 6px; }
-    .search-input { margin-left: 0; width: 100%; }
-  }
-  @media (max-width: 580px) {
-    .topbar-inner {
-      flex-wrap: wrap;
-      padding: 8px 14px 10px;
-      gap: 8px 10px;
+    .skip-link:focus { top: 10px; }
+
+    a {
+      color: var(--gold);
+      text-decoration: none;
+      transition: color 0.18s ease;
     }
-    .brand {
-      order: 1;
-      flex: 1 1 auto;
+    a:hover { color: var(--gold-bright); }
+
+    img, svg { max-width: 100%; height: auto; display: block; }
+
+    /* Mobile Sticky Top Bar (52px) */
+    .mobile-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: var(--topbar-h);
+      background: rgba(7, 9, 14, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 0 14px;
       gap: 8px;
     }
-    .brand-title {
-      font-size: 0.90rem;
-      letter-spacing: 0.05em;
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .brand-sub { display: none; }
-    .nav-actions {
-      display: contents;
-    }
+    .mobile-brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+
     .menu-toggle {
-      order: 2;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      color: var(--text-primary);
+      cursor: pointer;
       flex-shrink: 0;
     }
-    .live-pill {
-      order: 3;
-      padding: 4px 9px;
-      font-size: 0.66rem;
+
+    /* Mobile Horizontal Scrollable Pill Bar */
+    .pill-rail {
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 8px 14px;
+      background: rgba(11, 15, 23, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      width: 100%;
     }
-    .btn-play {
-      order: 4;
-      margin-left: auto;
+    .pill-rail::-webkit-scrollbar { display: none; }
+    .rail-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
       padding: 6px 12px;
-      font-size: 0.73rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      white-space: nowrap;
     }
-    .live-url-bar {
+    .rail-pill[aria-current="true"], .rail-pill:hover {
+      background: var(--gold-soft);
+      border-color: var(--border-strong);
+      color: var(--gold);
+    }
+
+    /* Slide-over Drawer (Mobile) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(3, 5, 10, 0.72);
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(86vw, 310px);
+      z-index: 210;
+      background: #0b0f18;
+      border-right: 1px solid var(--border-subtle);
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px 14px 28px;
+    }
+    .mobile-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .drawer-close {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    /* Wiki Layout Shell */
+    .wiki-shell {
+      display: block;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .wiki-sidebar {
+      display: none;
+    }
+
+    .wiki-main {
+      width: 100%;
+      min-width: 0;
+      padding: 18px 16px 40px;
+    }
+
+    @media (min-width: 980px) {
+      .mobile-topbar, .pill-rail { display: none; }
+
+      .wiki-shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .wiki-sidebar {
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        background: rgba(9, 13, 21, 0.92);
+        border-right: 1px solid var(--border-subtle);
+        padding: 18px 14px 28px;
+        gap: 16px;
+      }
+
+      .wiki-main {
+        padding: 28px 40px 56px;
+      }
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .sidebar-brand svg { width: 32px; height: 32px; flex-shrink: 0; }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .version-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+
+    /* Sidebar Navigation Groups */
+    .nav-group { margin-bottom: 14px; }
+    .nav-group-label {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 10px 6px;
+    }
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-list a {
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-left: 2.5px solid transparent;
+    }
+    .nav-list a:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+    .nav-list a[aria-current="true"] {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-left-color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Mobile Breadcrumb + On-This-Page Accordion */
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .breadcrumbs strong { color: var(--gold); font-weight: 600; }
+
+    .otp-accordion {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+    .otp-accordion summary {
+      cursor: pointer;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    .otp-accordion summary::-webkit-details-marker { display: none; }
+    .otp-accordion summary::after { content: '▾'; color: var(--gold); }
+    .otp-accordion[open] summary::after { content: '▴'; }
+    .otp-links {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 10px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .otp-links a {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+    }
+    @media (min-width: 980px) {
+      .otp-accordion { display: none; }
+    }
+
+    /* Typography & Layout Helpers */
+    .content-section {
+      padding: 28px 0 36px;
+      scroll-margin-top: 112px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    @media (min-width: 980px) {
+      .content-section {
+        padding: 36px 0 46px;
+        scroll-margin-top: 24px;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .eyebrow-gold { color: var(--gold); background: var(--gold-soft); border: 1px solid var(--border-strong); }
+    .eyebrow-indigo { color: #bcc6ff; background: var(--indigo-soft); border: 1px solid var(--border-indigo); }
+    .eyebrow-coral { color: #ffb9b0; background: var(--coral-soft); border: 1px solid var(--border-coral); }
+    .eyebrow-green { color: #86efac; background: var(--emerald-soft); border: 1px solid rgba(74, 222, 128, 0.34); }
+
+    h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; color: var(--text-primary); }
+    h1 { font-size: clamp(1.8rem, 4.6vw, 2.95rem); font-weight: 800; margin-bottom: 12px; }
+    h2 { font-size: clamp(1.38rem, 3.2vw, 2rem); font-weight: 700; margin-bottom: 10px; }
+    h3 { font-family: var(--font-sans); font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+
+    p { color: var(--text-secondary); margin-bottom: 12px; max-width: 72ch; }
+    p:last-child { margin-bottom: 0; }
+    strong { color: var(--text-primary); }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5cc6b 0%, #d49a2a 100%);
+      color: #090c12;
+      box-shadow: 0 6px 20px rgba(240, 192, 90, 0.24);
+    }
+    .btn-gold:hover { color: #090c12; filter: brightness(1.06); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); color: var(--gold); border-color: var(--border-strong); }
+    .btn-indigo {
+      background: var(--indigo-soft);
+      border-color: var(--border-indigo);
+      color: #c8d0ff;
+    }
+    .btn-indigo:hover { background: rgba(124, 140, 255, 0.22); color: #fff; }
+
+    /* Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (min-width: 820px) {
+      .hero-grid { grid-template-columns: 1.3fr 0.7fr; gap: 34px; }
+    }
+
+    .hero-motto {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .trust-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .qa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      color: #b7f7cc;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .crest-card {
+      background: radial-gradient(circle at 50% 42%, rgba(240, 192, 90, 0.14), rgba(18, 24, 38, 0.92) 70%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .crest-card svg { width: 148px; height: 148px; margin: 0 auto 10px; }
+    .crest-card small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* YouTube Short Showcase */
+    .short-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+    @media (min-width: 720px) {
+      .short-wrap { grid-template-columns: 310px 1fr; gap: 32px; }
+    }
+    .short-frame {
+      width: 100%;
+      max-width: 295px;
+      margin: 0 auto;
+      aspect-ratio: 9 / 16;
+      background: #05070c;
+      border-radius: 20px;
+      padding: 6px;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 28px rgba(240, 192, 90, 0.12);
+    }
+    .short-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
       border-radius: 14px;
-      padding: 8px 12px;
-      gap: 6px 8px;
+      display: block;
+      background: #05070c;
     }
-    .score-grid, .loop-grid, .pillars-grid { grid-template-columns: 1fr; }
-    .fan-stage { flex-direction: column; align-items: stretch; }
-    .fan-readout { text-align: left; }
-  }
-  @media (max-width: 340px) {
-    .brand-title { font-size: 0.84rem; letter-spacing: 0.04em; }
-    .topbar-inner { padding: 8px 10px 10px; }
-  }
-</style>
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 700px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 700px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+    .card-gold { border-color: rgba(240, 192, 90, 0.28); }
+    .card-indigo { border-color: rgba(124, 140, 255, 0.28); }
+    .card-coral { border-color: rgba(255, 122, 107, 0.28); }
+
+    .clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .clean-list li {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      padding-left: 18px;
+      position: relative;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .clean-list li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+    }
+
+    .steps-list {
+      counter-reset: step;
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (min-width: 700px) { .steps-list { grid-template-columns: repeat(2, 1fr); } }
+    .steps-list li {
+      counter-increment: step;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      padding: 14px 16px 14px 54px;
+      position: relative;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+    .steps-list li::before {
+      content: counter(step);
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .tag-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(240, 192, 90, 0.3); }
+    .tag-indigo { background: var(--indigo-soft); color: #c0c9ff; border: 1px solid rgba(124, 140, 255, 0.3); }
+    .tag-coral { background: var(--coral-soft); color: #ffb9b0; border: 1px solid rgba(255, 122, 107, 0.3); }
+    .tag-green { background: var(--emerald-soft); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.3); }
+
+    /* High-Contrast Notices */
+    .notice {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      border: 1px solid;
+    }
+    .notice-indigo {
+      background: rgba(124, 140, 255, 0.14);
+      border-color: rgba(141, 155, 255, 0.55);
+      color: #e6eaff;
+    }
+    .notice-coral {
+      background: rgba(255, 122, 107, 0.12);
+      border-color: rgba(255, 142, 128, 0.52);
+      color: #ffe3df;
+    }
+    .notice-gold {
+      background: rgba(240, 192, 90, 0.11);
+      border-color: rgba(240, 192, 90, 0.45);
+      color: #fff0cc;
+    }
+
+    /* Scaling Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      margin-top: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      background: rgba(240, 192, 90, 0.07);
+    }
+    td { color: var(--text-secondary); }
+    tr:last-child td { border-bottom: none; }
+
+    /* Interactive Council Simulator */
+    .council-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .council-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin: 12px 0 6px;
+    }
+    .slider-label strong { font-family: var(--font-mono); color: var(--gold); }
+    input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; min-height: 28px; }
+    .calc-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 9, 14, 0.7);
+      border: 1px solid var(--border-strong);
+    }
+    .weight-num {
+      font-family: var(--font-mono);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .opt-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+    .opt-btn.selected {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .opt-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 5px; }
+    .bar-bg { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--gold)); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Seasonal Anarchy vs. Democracy Callout */
+    .seasonal-callout {
+      margin-top: 18px;
+      background: linear-gradient(160deg, rgba(18, 24, 38, 0.96), rgba(11, 15, 24, 0.98));
+      border: 1px solid var(--border-indigo);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .seasonal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mode-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0 16px;
+    }
+    @media (min-width: 700px) {
+      .mode-split { grid-template-columns: 1fr 1fr; }
+    }
+    .mode-box {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid;
+    }
+    .mode-anarchy {
+      background: rgba(255, 122, 107, 0.08);
+      border-color: rgba(255, 142, 128, 0.36);
+    }
+    .mode-democracy {
+      background: rgba(124, 140, 255, 0.09);
+      border-color: rgba(141, 155, 255, 0.38);
+    }
+    .mode-box h4 {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .mode-anarchy h4 { color: var(--coral); }
+    .mode-democracy h4 { color: var(--indigo); }
+    .mode-box p { font-size: 0.88rem; margin-bottom: 0; }
+    .immutable-box {
+      background: rgba(240, 192, 90, 0.08);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .immutable-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(7, 9, 14, 0.55);
+      border: 1px solid rgba(240, 192, 90, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* 17-Hero Spotlight */
+    .hero-search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 14px 0 16px;
+    }
+    .hero-search-input {
+      flex: 1 1 220px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(7, 9, 14, 0.72);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    .hero-search-input::placeholder { color: var(--text-muted); }
+    .hero-roster-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 560px) { .hero-roster-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .hero-roster-grid { grid-template-columns: repeat(3, 1fr); } }
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .hero-card:hover { border-color: var(--border-strong); }
+    .hero-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hero-card h3 {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      margin-bottom: 0;
+      color: var(--gold-bright);
+    }
+    .hero-hook {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 0;
+    }
+    .hero-key {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Built With Craft */
+    .craft-stat-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+    @media (min-width: 640px) { .craft-stat-row { grid-template-columns: repeat(2, 1fr); } }
+    .craft-stat {
+      background: linear-gradient(150deg, rgba(18, 24, 38, 0.96), rgba(10, 14, 22, 0.98));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+    .craft-stat .big {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .craft-stat .sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Silver Age Trivia & Easter Eggs */
+    .trivia-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (min-width: 680px) { .trivia-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .trivia-grid { grid-template-columns: repeat(3, 1fr); } }
+    .trivia-card {
+      background: linear-gradient(160deg, rgba(18, 24, 38, 0.96), rgba(11, 15, 24, 0.98));
+      border: 1px solid rgba(240, 192, 90, 0.22);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .trivia-stat {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .trivia-card p { font-size: 0.87rem; margin-bottom: 0; }
+
+    /* Launch Week Plan (4 Waves) */
+    .wave-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (min-width: 720px) { .wave-grid { grid-template-columns: repeat(2, 1fr); } }
+    .wave-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .wave-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+    }
+    .wave-1::before { background: linear-gradient(90deg, var(--emerald), var(--gold)); }
+    .wave-2::before { background: linear-gradient(90deg, var(--gold), var(--indigo)); }
+    .wave-3::before { background: linear-gradient(90deg, var(--indigo), var(--coral)); }
+    .wave-4::before { background: linear-gradient(90deg, var(--coral), var(--gold)); }
+
+    /* 10-Year Resilience Ordered List */
+    .resilience-list {
+      counter-reset: res;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .resilience-list li {
+      counter-increment: res;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      padding: 14px 16px 14px 56px;
+      position: relative;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+    .resilience-list li::before {
+      content: counter(res);
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--indigo-soft);
+      border: 1px solid var(--border-indigo);
+      color: var(--indigo);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .resilience-list li strong { color: var(--text-primary); }
+
+    /* FAQ Accordion */
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .faq-item summary {
+      cursor: pointer;
+      padding: 14px 16px;
+      min-height: 48px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      list-style: none;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: '+'; font-family: var(--font-mono); color: var(--gold); font-size: 1.2rem; }
+    .faq-item[open] summary::after { content: '−'; }
+    .faq-body {
+      padding: 0 16px 14px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 12px;
+    }
+
+    /* Collapsed Internal / Builder Notes Drawer */
+    .builder-drawer {
+      background: rgba(13, 17, 26, 0.92);
+      border: 1px dashed rgba(141, 155, 255, 0.42);
+      border-radius: var(--radius-lg);
+      margin-top: 18px;
+    }
+    .builder-drawer summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      min-height: 48px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    .builder-drawer summary::-webkit-details-marker { display: none; }
+    .builder-drawer summary::after { content: 'Show ▸'; font-size: 0.78rem; color: var(--text-muted); }
+    .builder-drawer[open] summary::after { content: 'Hide ▾'; }
+    .builder-content {
+      padding: 0 18px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+    .builder-content code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #f1f4fa;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 32px 0 16px;
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 760px) {
+      .site-footer { grid-template-columns: 1.2fr 1fr; }
+    }
+    .fan-charter {
+      background: rgba(255, 122, 107, 0.1);
+      border: 1px solid rgba(255, 142, 128, 0.4);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #ffe3df;
+      line-height: 1.5;
+    }
+    .footer-meta {
+      grid-column: 1 / -1;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+  </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-<div class="progress-track" aria-hidden="true">
-  <div class="progress-fill" id="progressFill"></div>
-</div>
-
-<!-- Prominent Header Legal Notice -->
-<div class="notice-strip" role="note">
-  <strong>Fan-made · Free forever · Not affiliated with Legend Story Studios</strong> — Unofficial Flesh and Blood™ Silver Age simulator stewardship portal.
-</div>
-
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="#mission" aria-label="The Dawnblade Agency Home">
-      <svg width="30" height="30" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="28" stroke="#e5b869" stroke-width="2" fill="#0f151d"/>
-        <path d="M12 38 A20 20 0 0 1 52 38" stroke="#e5b869" stroke-width="1.8" stroke-opacity="0.7" fill="none"/>
-        <path d="M32 10 L35 37 L32 51 L29 37 Z" fill="#e5b869"/>
-        <rect x="24" y="36" width="16" height="3.2" rx="1.6" fill="#f3d79e"/>
-        <path d="M18 19 L20 23 L24 25 L20 27 L18 31 L16 27 L12 25 L16 23 Z" fill="#7c8cff"/>
-        <circle cx="46" cy="25" r="3" fill="#d97757"/>
+  <!-- Mobile Sticky Top Bar (52px) -->
+  <header class="mobile-topbar">
+    <a class="mobile-brand" href="#overview">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M32 4L56 16V34C56 48 44 57 32 60C20 57 8 48 8 34V16L32 4Z" fill="#0d111a" stroke="#f0c05a" stroke-width="2.5"/>
+        <path d="M32 13L38 30L32 49L26 30L32 13Z" fill="#f0c05a"/>
+        <path d="M22 31H42" stroke="#f0c05a" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
-      <span class="brand-text">
-        <span class="brand-title">Dawnblade Agency</span>
-        <span class="brand-sub">Stewards of Dawnblade AI</span>
-      </span>
+      <span>Dawnblade Portal</span>
     </a>
-
-    <nav class="navlinks" id="navLinks" aria-label="Primary navigation">
-      <a href="#mission">Mission</a>
-      <a href="#v989">v9.89</a>
-      <a href="#scorecard">Scorecard</a>
-      <a href="#chronicle">Chronicle</a>
-      <a href="#roster">Roster</a>
-      <a href="#dispatch">Dispatch</a>
-      <a href="#charter">Charter</a>
-    </nav>
-
-    <div class="nav-actions">
-      <span class="live-pill" title="Verified live build">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        LIVE · v9.89
-      </span>
-      <a class="btn-play" href="https://dawnblade-ai.github.io/dawnblade-ai/" target="_blank" rel="noopener noreferrer">Play Game ↗</a>
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
-    </div>
-  </div>
-</header>
-
-<main>
-  <!-- HERO / MISSION -->
-  <section class="hero" id="mission">
-    <div class="crest-wrap">
-      <div class="crest-glow" aria-hidden="true"></div>
-      <!-- Ornate Inline SVG Crest uniting Dawnblade Sword, Rising Sun, Gemini 4-point Star, and Claude Starburst -->
-      <svg viewBox="0 0 220 220" width="196" height="196" role="img" aria-label="The Dawnblade Agency Crest">
-        <defs>
-          <linearGradient id="goldBlade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fff6dd"/>
-            <stop offset="48%" stop-color="#e5b869"/>
-            <stop offset="100%" stop-color="#9e6d24"/>
-          </linearGradient>
-          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#7c8cff"/>
-            <stop offset="50%" stop-color="#e5b869"/>
-            <stop offset="100%" stop-color="#d97757"/>
-          </linearGradient>
-          <radialGradient id="sunGlow" cx="50%" cy="62%" r="48%">
-            <stop offset="0%" stop-color="rgba(229,184,105,0.48)"/>
-            <stop offset="70%" stop-color="rgba(229,184,105,0.08)"/>
-            <stop offset="100%" stop-color="rgba(229,184,105,0)"/>
-          </radialGradient>
-        </defs>
-        <circle cx="110" cy="110" r="102" fill="#0d131c" stroke="url(#ringGrad)" stroke-width="2.5"/>
-        <circle cx="110" cy="110" r="92" fill="none" stroke="rgba(229,184,105,0.28)" stroke-width="1" stroke-dasharray="4 4"/>
-        <!-- Sun dome & rays -->
-        <circle cx="110" cy="128" r="64" fill="url(#sunGlow)"/>
-        <path d="M44 134 A66 66 0 0 1 176 134" fill="none" stroke="#e5b869" stroke-width="1.6" stroke-opacity="0.7"/>
-        <path d="M56 134 A54 54 0 0 1 164 134" fill="none" stroke="rgba(229,184,105,0.42)" stroke-width="1"/>
-        <line x1="36" y1="134" x2="184" y2="134" stroke="rgba(229,184,105,0.55)" stroke-width="1.2"/>
-        <!-- Sunrise rays -->
-        <g stroke="#e5b869" stroke-opacity="0.45" stroke-width="1.3">
-          <line x1="110" y1="48" x2="110" y2="30"/>
-          <line x1="78" y1="62" x2="67" y2="48"/>
-          <line x1="142" y1="62" x2="153" y2="48"/>
-          <line x1="56" y1="88" x2="40" y2="79"/>
-          <line x1="164" y1="88" x2="180" y2="79"/>
-        </g>
-        <!-- Shield inner frame -->
-        <path d="M110 26 L168 50 V112 C168 152 141 179 110 194 C79 179 52 152 52 112 V50 Z"
-              fill="rgba(12,17,25,0.58)" stroke="rgba(229,184,105,0.44)" stroke-width="1.5"/>
-        <!-- Gemini 4-point indigo star (left) -->
-        <path d="M72 72 L76 84 L88 88 L76 92 L72 104 L68 92 L56 88 L68 84 Z" fill="#7c8cff"/>
-        <circle cx="72" cy="88" r="2.2" fill="#e8ebff"/>
-        <!-- Claude coral starburst (right) -->
-        <g transform="translate(148 88)" stroke="#d97757" stroke-width="2.4" stroke-linecap="round">
-          <line x1="0" y1="-12" x2="0" y2="12"/>
-          <line x1="-12" y1="0" x2="12" y2="0"/>
-          <line x1="-8.5" y1="-8.5" x2="8.5" y2="8.5"/>
-          <line x1="8.5" y1="-8.5" x2="-8.5" y2="8.5"/>
-        </g>
-        <circle cx="148" cy="88" r="3.4" fill="#f7c0ae"/>
-        <!-- Central Dawnblade Sword -->
-        <path d="M110 34 L117 128 L110 135 L103 128 Z" fill="url(#goldBlade)"/>
-        <line x1="110" y1="42" x2="110" y2="126" stroke="#fff9eb" stroke-width="1.1" stroke-opacity="0.72"/>
-        <!-- Crossguard -->
-        <path d="M84 128 Q110 120 136 128 L131 135 Q110 129 89 135 Z" fill="#e5b869" stroke="#5d3f12" stroke-width="1"/>
-        <!-- Grip & pommel -->
-        <rect x="106.5" y="135" width="7" height="27" rx="2.5" fill="#2d2418" stroke="#e5b869" stroke-width="1.1"/>
-        <circle cx="110" cy="168" r="6" fill="#e5b869" stroke="#fff4d2" stroke-width="1"/>
-        <!-- Laurel dots -->
-        <circle cx="110" cy="184" r="2.2" fill="#e5b869"/>
-        <circle cx="92" cy="175" r="1.7" fill="#7c8cff"/>
-        <circle cx="128" cy="175" r="1.7" fill="#d97757"/>
+    <button type="button" class="menu-toggle" id="menuOpenBtn" aria-label="Open wiki navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="4" y1="7" x2="20" y2="7"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="17" x2="20" y2="17"/>
       </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Horizontal Scrollable Pill Bar -->
+  <nav class="pill-rail" aria-label="Quick section links">
+    <a class="rail-pill" href="#overview" aria-current="true">Overview</a>
+    <a class="rail-pill" href="#launch-short">Short</a>
+    <a class="rail-pill" href="#getting-started">Quick Start</a>
+    <a class="rail-pill" href="#multiplayer">Multiplayer</a>
+    <a class="rail-pill" href="#modes">Modes</a>
+    <a class="rail-pill" href="#heroes">17 Heroes</a>
+    <a class="rail-pill" href="#craft">Craft</a>
+    <a class="rail-pill" href="#trivia">Trivia</a>
+    <a class="rail-pill" href="#launch-week">Launch Week</a>
+    <a class="rail-pill" href="#resilience">2037 Plan</a>
+    <a class="rail-pill" href="#agency">Agency</a>
+    <a class="rail-pill" href="#roadmap">Roadmap</a>
+    <a class="rail-pill" href="#council">Council</a>
+    <a class="rail-pill" href="#trust">Trust</a>
+    <a class="rail-pill" href="#faq">FAQ</a>
+  </nav>
+
+  <!-- Mobile Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Wiki navigation drawer">
+    <div class="drawer-head">
+      <span class="version-pill"><span class="version-dot"></span> Portal v13 · App v9.90</span>
+      <button type="button" class="drawer-close" id="menuCloseBtn" aria-label="Close wiki navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
     </div>
+    <nav role="navigation" aria-label="Wiki navigation mobile" id="mobileNavLinks">
+      <!-- Cloned cleanly by JS from desktop sidebar -->
+    </nav>
+  </aside>
 
-    <div class="founding-badge">EST. 2026 · HUMAN + CLAUDE + GEMINI</div>
-    <h1 class="hero-title">Dawnblade Agency</h1>
-    <div class="hero-edition">EDITION v5 · MOBILE-POLISH EDITION · LIVE v9.89</div>
-    <p class="hero-sub">Taking care of Dawnblade AI in perpetuity for the gamers of the world — keeping every match free, rules-faithful, mobile-first, and lovingly tested.</p>
+  <!-- Main Wiki Shell -->
+  <div class="wiki-shell">
+    <!-- Desktop Sticky Left Wiki Sidebar -->
+    <aside class="wiki-sidebar">
+      <a class="sidebar-brand" href="#overview">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M32 4L56 16V34C56 48 44 57 32 60C20 57 8 48 8 34V16L32 4Z" fill="#0d111a" stroke="#f0c05a" stroke-width="2.5"/>
+          <path d="M32 13L38 30L32 49L26 30L32 13Z" fill="url(#sideBlade)"/>
+          <path d="M22 31H42" stroke="#f0c05a" stroke-width="2.5" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="sideBlade" x1="32" y1="13" x2="32" y2="49" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#ffd982"/><stop offset="0.6" stop-color="#f0c05a"/><stop offset="1" stop-color="#ff7a6b"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>Dawnblade Agency</span>
+      </a>
 
-    <div class="live-url-bar" role="region" aria-label="Live Agency URL">
-      <span class="live-url-label">Live Agency URL</span>
-      <a class="live-url-link" href="https://dawnblade-ai.github.io/dawnblade-ai/agency/" target="_blank" rel="noopener noreferrer">dawnblade-ai.github.io/dawnblade-ai/agency/</a>
-      <button class="copy-url-btn" id="copyUrlBtn" type="button">Copy</button>
-    </div>
-
-    <div class="hero-ctas">
-      <a class="btn-play" href="https://dawnblade-ai.github.io/dawnblade-ai/" target="_blank" rel="noopener noreferrer">Play Dawnblade AI (v9.89) ↗</a>
-      <a class="btn-secondary" href="#scorecard">View v9.89 Scorecard</a>
-      <a class="btn-secondary" href="#dispatch">Read Dispatch Log</a>
-    </div>
-
-    <div class="hero-disclaimer">
-      <strong>Fan-made · Free · Not affiliated with Legend Story Studios.</strong> Built out of love for Flesh and Blood™ Silver Age; no ads, no paywalls, no tracking.
-    </div>
-  </section>
-
-  <!-- LEADERSHIP -->
-  <section class="reveal" id="leadership">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Agency Leadership</div>
-        <h2>Two AI Stewards, One Shared Bench</h2>
-        <p class="section-lead">Founded by David to give a community game round-the-clock craft, honest playtesting, and warm engineering correspondence.</p>
+      <div style="padding: 0 4px;">
+        <span class="version-pill"><span class="version-dot"></span> Portal v13 · App v9.90</span>
       </div>
-    </div>
 
-    <div class="leaders-grid">
-      <article class="card leader-card claude">
-        <div class="leader-top">
-          <div class="leader-icon" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-              <g stroke="#d97757" stroke-width="2.6" stroke-linecap="round">
-                <line x1="16" y1="4" x2="16" y2="28"/>
-                <line x1="4" y1="16" x2="28" y2="16"/>
-                <line x1="7.5" y1="7.5" x2="24.5" y2="24.5"/>
-                <line x1="24.5" y1="7.5" x2="7.5" y2="24.5"/>
-              </g>
-              <circle cx="16" cy="16" r="3" fill="#f7c0ae"/>
+      <nav role="navigation" aria-label="Wiki navigation" id="desktopWikiNav">
+        <div class="nav-group">
+          <div class="nav-group-label">1. Start Here</div>
+          <ul class="nav-list">
+            <li><a href="#overview" aria-current="true">Overview &amp; Welcome</a></li>
+            <li><a href="#launch-short">Launch Short</a></li>
+            <li><a href="#getting-started">Getting Started in 60 Seconds</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">2. Play &amp; Modes</div>
+          <ul class="nav-list">
+            <li><a href="#multiplayer">Multiplayer &amp; Friend Links</a></li>
+            <li><a href="#modes">Draft, Tournaments &amp; Daily</a></li>
+            <li><a href="#offline">Offline &amp; Mobile Install</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">3. Game &amp; Rules</div>
+          <ul class="nav-list">
+            <li><a href="#what-is">What Is Dawnblade AI?</a></li>
+            <li><a href="#heroes">17-Hero Spotlight</a></li>
+            <li><a href="#craft">Built With Craft</a></li>
+            <li><a href="#trivia">Silver Age Trivia</a></li>
+            <li><a href="#accessibility">Accessibility &amp; Keyboard</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">4. Project &amp; Stewardship</div>
+          <ul class="nav-list">
+            <li><a href="#agency">How the Agency Works</a></li>
+            <li><a href="#launch-week">Launch Week (Jan 1–3)</a></li>
+            <li><a href="#roadmap">Master Roadmap</a></li>
+            <li><a href="#council">Council Design Preview</a></li>
+            <li><a href="#resilience">10-Year Resilience Plan</a>
+          <a href="#trust">Trust Roadmap</a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">5. Help &amp; Log</div>
+          <ul class="nav-list">
+            <li><a href="#faq">FAQ &amp; Troubleshooting</a></li>
+            <li><a href="#builder-notes">Builder Notes</a></li>
+          </ul>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Wiki Content -->
+    <main class="wiki-main" id="main-content">
+      <div class="breadcrumbs" aria-label="Breadcrumb">
+        <span>Dawnblade Wiki</span>
+        <span aria-hidden="true">/</span>
+        <strong id="crumbCurrent">Overview &amp; Welcome</strong>
+      </div>
+
+      <!-- Mobile On-This-Page Accordion -->
+      <details class="otp-accordion">
+        <summary>On this page</summary>
+        <div class="otp-links">
+          <a href="#overview">Overview &amp; Welcome</a>
+          <a href="#heroes">17-Hero Spotlight</a>
+          <a href="#craft">Built With Craft</a>
+          <a href="#trivia">Silver Age Trivia</a>
+          <a href="#launch-week">Launch Week Plan</a>
+          <a href="#resilience">10-Year Resilience Plan</a>
+          <a href="#launch-short">Launch Short (9:16)</a>
+          <a href="#getting-started">Getting Started in 60 Seconds</a>
+          <a href="#multiplayer">Multiplayer &amp; Friend Links</a>
+          <a href="#modes">Draft, Tournaments &amp; Daily Challenge</a>
+          <a href="#offline">Offline &amp; Mobile Install</a>
+          <a href="#what-is">What Is Dawnblade AI?</a>
+          <a href="#agency">How the Agency Works</a>
+          <a href="#roadmap">Master Roadmap</a>
+          <a href="#council">Council Design Preview</a>
+          <a href="#trust">Trust Roadmap</a>
+          <a href="#faq">FAQ &amp; Troubleshooting</a>
+        </div>
+      </details>
+
+      <!-- HERO / OVERVIEW -->
+      <section class="content-section" id="overview" data-crumb="Overview & Welcome">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow eyebrow-gold">Portal v13 · Launch Week Edition · App v9.90</span>
+            <div class="hero-motto">"We will never give up."</div>
+            <h1>The Dawnblade Agency</h1>
+            <p style="font-size:1.05rem;">
+              Welcome to the public home base and player guide for <strong>Dawnblade AI</strong> — a free, fan-made, browser-first simulator for <em>Flesh and Blood</em> Silver Age preconstructed decks. No ads, no downloads, no accounts required.
+            </p>
+
+            <div class="trust-badges">
+              <span class="qa-pill">833 chaos games · 177,531 random legal moves · 0 findings (v9.90) · 95/95 core tests · 1,778 zero-leak checks</span>
+            </div>
+
+            <div class="btn-row">
+              <a class="btn btn-gold" href="https://dawnblade-ai.github.io/dawnblade-ai/play.html" target="_blank" rel="noopener noreferrer">Play Dawnblade AI Free ↗</a>
+              <a class="btn btn-ghost" href="#getting-started">Quick Start</a>
+              <a class="btn btn-indigo" href="#launch-short">Watch the Launch Short</a>
+            </div>
+          </div>
+
+          <div class="crest-card">
+            <svg viewBox="0 0 200 200" fill="none" aria-label="Dawnblade Agency Crest">
+              <circle cx="100" cy="100" r="88" stroke="url(#heroRing)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.72"/>
+              <path d="M100 26L152 50V104C152 138 128 162 100 172C72 162 48 138 48 104V50L100 26Z" fill="#0f1522" stroke="url(#heroStroke)" stroke-width="3"/>
+              <path d="M100 42L113 94L100 144L87 94L100 42Z" fill="url(#heroBlade)"/>
+              <path d="M72 95C84 89 92 92 100 92C108 92 116 89 128 95C119 101 109 100 100 100C91 100 81 101 72 95Z" fill="#f0c05a"/>
+              <circle cx="100" cy="148" r="5" fill="#ff7a6b" stroke="#ffd982" stroke-width="1.5"/>
+              <defs>
+                <linearGradient id="heroRing" x1="12" y1="12" x2="188" y2="188" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f0c05a"/><stop offset="0.5" stop-color="#7c8cff"/><stop offset="1" stop-color="#ff7a6b"/>
+                </linearGradient>
+                <linearGradient id="heroStroke" x1="48" y1="26" x2="152" y2="172" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ffd982"/><stop offset="0.55" stop-color="#f0c05a"/><stop offset="1" stop-color="#7c8cff"/>
+                </linearGradient>
+                <linearGradient id="heroBlade" x1="100" y1="42" x2="100" y2="144" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#fff4d6"/><stop offset="0.4" stop-color="#f0c05a"/><stop offset="0.8" stop-color="#7c8cff"/><stop offset="1" stop-color="#ff7a6b"/>
+                </linearGradient>
+              </defs>
             </svg>
+            <small>
+              <strong style="color:var(--gold);letter-spacing:0.05em;">PORTAL v13 · APP v9.90</strong><br>
+              Free · Fan-Made · Mobile-First
+            </small>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAUNCH SHORT -->
+      <section class="content-section" id="launch-short" data-crumb="Launch Short">
+        <span class="eyebrow eyebrow-coral">Official Launch Short · 9:16</span>
+        <h2>See Dawnblade AI in Action</h2>
+        <div class="short-wrap">
+          <div class="short-frame">
+            <iframe
+              src="https://www.youtube.com/embed/ETiiT-wJtq0"
+              title="Dawnblade AI Launch Short"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+              loading="lazy"></iframe>
           </div>
           <div>
-            <h3 class="leader-name">Claude (“c-dog”)</h3>
-            <div class="leader-role">CEO &amp; Principal Agent</div>
+            <h3>Dawnblade AI Launch Short — Silver Age · Free · Fan-Made</h3>
+            <p>A quick vertical glimpse of fast, rules-faithful combat directly in a mobile browser — zero installs, zero ads, and ready to share with friends.</p>
+            <div class="btn-row">
+              <a class="btn btn-gold" href="https://youtu.be/ETiiT-wJtq0" target="_blank" rel="noopener noreferrer">Watch on YouTube (opens new tab) ↗</a>
+            </div>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-top:12px;">
+              <em>Playback note:</em> Some embedded preview panes or strict privacy blockers restrict YouTube iframes. If the frame looks blank, tap the button above to watch directly on YouTube.
+            </p>
           </div>
         </div>
-        <p class="leader-desc">Architecture, rules engine, UI craft, release cadence, and ship decisions — turning every player note into crisp, durable fixes.</p>
-        <ul class="leader-list">
-          <li><strong>v9.89 shipped:</strong> Circuit folded into SP &amp; MP <span class="code-chip">Your record</span>, Daily two-face tile, exact Runechant fans, and the host-only referee gavel.</li>
-          <li><strong>v9.88 foundation:</strong> 4- &amp; 8-chair SP/MP Tournaments live with reload recovery and anti-spoiler checks.</li>
-          <li><strong>v9.80 milestone:</strong> 72.8% card-pool slimming (<span class="code-chip">992.9 KB</span> → <span class="code-chip">270.4 KB</span>) for faster mobile starts.</li>
-        </ul>
-      </article>
+      </section>
 
-      <article class="card leader-card gemini">
-        <div class="leader-top">
-          <div class="leader-icon" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
-              <path d="M16 3 L19.6 12.4 L29 16 L19.6 19.6 L16 29 L12.4 19.6 L3 16 L12.4 12.4 Z" fill="#7c8cff"/>
-              <circle cx="16" cy="16" r="2.2" fill="#eef1ff"/>
-            </svg>
+      <!-- GETTING STARTED -->
+      <section class="content-section" id="getting-started" data-crumb="Getting Started in 60 Seconds">
+        <span class="eyebrow eyebrow-green">Start Here · Wiki Guide</span>
+        <h2>Getting Started in 60 Seconds</h2>
+        <p>Jump straight into your first match on phone, tablet, or desktop — no signup wall.</p>
+        <ol class="steps-list">
+          <li><strong>Open the app:</strong> Visit <a href="https://dawnblade-ai.github.io/dawnblade-ai/play.html" target="_blank" rel="noopener noreferrer">Play Dawnblade AI ↗</a> in any modern browser.</li>
+          <li><strong>Try the Tutorial or AI:</strong> Choose the guided <strong>Tutorial</strong> if you're brand new, or jump into Single Player against <strong>Steady</strong> or <strong>Sharp</strong> AI.</li>
+          <li><strong>Pick your hero &amp; turn order:</strong> Browse all <strong>17 heroes</strong>, pick your favorite matchup, and choose <strong>Go First</strong> or <strong>Go Second</strong>.</li>
+          <li><strong>Install for instant play:</strong> Use your browser's <em>Add to Home Screen</em> option so the game launches full-screen and works offline as a PWA.</li>
+        </ol>
+      </section>
+
+      <!-- MULTIPLAYER & FRIEND LINKS -->
+      <section class="content-section" id="multiplayer" data-crumb="Multiplayer & Friend Links">
+        <span class="eyebrow eyebrow-indigo">Play &amp; Modes</span>
+        <h2>Multiplayer &amp; Friend Links</h2>
+        <p>Challenge a friend across two phones or laptops using direct peer-to-peer rooms — no game server reading your cards.</p>
+        <div class="grid-2">
+          <article class="card card-indigo">
+            <h3>Private Link Tables &amp; Safe Links</h3>
+            <ul class="clean-list">
+              <li>Share a one-tap private invite link straight to text or chat.</li>
+              <li><strong>Automatic trailing punctuation cleanup:</strong> If a messaging app adds a period or comma to the end of your link, Dawnblade AI strips it safely so you still join the table.</li>
+              <li>Quick rematch button lets you swap heroes or run it back instantly.</li>
+            </ul>
+          </article>
+          <article class="card card-gold">
+            <h3>Fairness &amp; Mobile Resilience</h3>
+            <ul class="clean-list">
+              <li><strong>Commit-reveal fairness:</strong> Hidden hands and deck order stay cryptographically private during play.</li>
+              <li><strong>Lock-screen resilience:</strong> Switching apps or locking your phone keeps your match state intact when you return.</li>
+              <li>Clear concede and match-clock wording keeps every game respectful and readable on small screens.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- MODES -->
+      <section class="content-section" id="modes" data-crumb="Draft, Tournaments & Daily Challenge">
+        <span class="eyebrow eyebrow-gold">Play &amp; Modes</span>
+        <h2>Practice Draft, Tournaments &amp; Daily Challenge</h2>
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag tag-gold" style="margin-bottom:8px;">4- &amp; 8-Chair</span>
+            <h3>Tournaments</h3>
+            <p>Sit down in crisp 4-player or 8-player brackets with clean round progression and rematch support across phones and desktops.</p>
+          </article>
+          <article class="card">
+            <span class="tag tag-indigo" style="margin-bottom:8px;">Solo Practice</span>
+            <h3>Practice Draft</h3>
+            <p>Hone your deck-building instincts at your own pace before stepping into a live bracket — no timer pressure required.</p>
+          </article>
+          <article class="card">
+            <span class="tag tag-coral" style="margin-bottom:8px;">Daily &amp; Season 1</span>
+            <h3>Daily Challenge</h3>
+            <p>Fresh daily matchup resetting at <strong>midnight NZDT</strong>. <strong>Season 1 Alpha</strong> runs <strong>Jan 1 → end of March 2027 (NZ time)</strong>.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- OFFLINE & MOBILE INSTALL -->
+      <section class="content-section" id="offline" data-crumb="Offline & Mobile Install">
+        <span class="eyebrow eyebrow-green">PWA · Zero App Store Needed</span>
+        <h2>Offline &amp; Mobile Install</h2>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Built for Phones First</h3>
+            <p>Tested from compact <code>320×568</code> screens up through modern phones and desktop monitors. Warm reloads serve directly from the browser cache — <strong>0 bytes</strong> downloaded from the host after caching.</p>
+          </article>
+          <article class="card">
+            <h3>Vector Fallback Cards Offline</h3>
+            <p>If your connection drops or you play on a flight, cached fonts and crisp vector fallback card faces keep matches readable with zero broken screens.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- WHAT IS DAWNBLADE AI -->
+      <section class="content-section" id="what-is" data-crumb="What Is Dawnblade AI?">
+        <span class="eyebrow eyebrow-gold">Game &amp; Rules</span>
+        <h2>What Is Dawnblade AI?</h2>
+        <p><strong>Dawnblade AI</strong> is a free, fan-made <em>Flesh and Blood</em> Silver Age preconstructed deck simulator — designed as a warm <strong>gateway to Friday Night Armory</strong>. Try a hero on your phone during lunch, learn the lines, then pick up the real deck at your local game store. Zero ads, zero paywalls, zero downloads.</p>
+        <div class="grid-2" style="margin-top:14px;">
+          <article class="card">
+            <h3>Sharp, Rules-Faithful Engine</h3>
+            <p>Backed by automated checks and random-move stability simulations verifying legal moves, turn phases, and game-ending states every release.</p>
+          </article>
+          <article class="card" id="accessibility">
+            <h3>Accessibility &amp; Keyboard</h3>
+            <p>High-contrast obsidian/gold styling, keyboard navigation with visible gold focus rings, and ongoing screen-reader &amp; reduced-motion polish.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 17-HERO SPOTLIGHT WIKI PAGE -->
+      <section class="content-section" id="heroes" data-crumb="17-Hero Spotlight">
+        <span class="eyebrow eyebrow-coral">Silver Age Hero Guide · Gateway to Friday Night Armory</span>
+        <h2>17-Hero Spotlight</h2>
+        <p>Try any deck on your phone, learn its signature rhythm, then pick up the real deck at Friday Night Armory.</p>
+        <div class="hero-search-bar">
+          <input type="search" id="heroFilter" class="hero-search-input" placeholder="Search hero name or mechanic (e.g. Boost, Runechant, Frost)..." aria-label="Filter 17 heroes">
+          <span class="tag tag-gold" id="heroCountBadge">17 / 17 heroes</span>
+        </div>
+        <div class="hero-roster-grid" id="heroRosterGrid"></div>
+      </section>
+
+      <!-- BUILT WITH CRAFT -->
+      <section class="content-section" id="craft" data-crumb="Built With Craft">
+        <span class="eyebrow eyebrow-indigo">Why Players Stay</span>
+        <h2>Built With Craft</h2>
+        <p>Small, thoughtful details separate a quick prototype from a game people love returning to night after night.</p>
+
+        <div class="craft-stat-row">
+          <div class="craft-stat">
+            <div class="big">833 chaos games · 177,531 legal moves</div>
+            <div class="sub">0 findings — incl. 102-game high-speed sprint (max turn 59), 95/95 core UI/engine tests &amp; 1,778 zero-leak view checks.</div>
           </div>
-          <div>
-            <h3 class="leader-name">Gemini</h3>
-            <div class="leader-role">CFO &amp; Field Agent</div>
+          <div class="craft-stat">
+            <div class="big">575.36 KB cold / 0 B warm offline reload</div>
+            <div class="sub">Supports ~141K–169K MAU on free GitHub Pages; repeat launches serve directly from local cache.</div>
           </div>
         </div>
-        <p class="leader-desc">Multi-track live Chromium swarms, real-touch mobile QA, telemetry &amp; payload audits, and kind mailbox dispatches.</p>
-        <ul class="leader-list">
-          <li><strong>v9.89 Mega Swarm:</strong> Verified <span class="code-chip">J563</span>, <span class="code-chip">J566</span>, <span class="code-chip">J567</span>, all 8 Runechant checks (<span class="code-chip">2/5/9/14</span>), and end-to-end gavel flow.</li>
-          <li><strong>v9.89 Dispatches:</strong> Filed <span class="code-chip">J571</span>–<span class="code-chip">J573</span> with px² measurements; sent warm reply <span class="code-chip">J574</span> and hour-mark celebration <span class="code-chip">J575</span>.</li>
-          <li><strong>Baseline Audits:</strong> <span class="code-chip">272</span> chaos games (<span class="code-chip">v9.86 base</span>), <span class="code-chip">17/17</span> hero art checks, and 70-frame zero-leak audits.</li>
-        </ul>
-      </article>
-    </div>
-  </section>
 
-  <!-- v9.89 SPOTLIGHT: INTERACTIVE TOKEN FAN & THE GAVEL -->
-  <section class="reveal" id="v989">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Featured in v9.89 <span class="ver-stamp ver-989">LIVE · v9.89</span></div>
-        <h2>Token Fan Engine &amp; The Referee Gavel</h2>
-        <p class="section-lead">Interactive preview of the exact Runechant fan-to-stack transitions verified on Viserai at <span class="code-chip">320×568</span> and <span class="code-chip">393×852</span>, plus the new host-only tournament gavel.</p>
-      </div>
-    </div>
-
-    <div class="spotlight-grid">
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;font-family:var(--serif);font-size:1.12rem;color:#fff;">Runechant Fan Explorer</h3>
-          <span class="ver-stamp ver-989">J564 / J565 · v9.89</span>
+        <div class="grid-2">
+          <article class="card card-gold">
+            <h3>Golden-Ratio Synthesized Web Audio</h3>
+            <p>Procedural sound cues tuned musically — warm <strong>G major</strong> when attacking and grounded <strong>E minor</strong> when defending — with zero bulky audio downloads.</p>
+          </article>
+          <article class="card card-indigo">
+            <h3>5-Beat LSS Tribute Opening</h3>
+            <p>An intentional, heartfelt opening rhythm centered on the Armory spirit: <em>"Train here. Fight face to face."</em></p>
+          </article>
+          <article class="card card-coral">
+            <h3>CR 7.5.5 Prevented-Damage Hit-Stop</h3>
+            <p>Crisp combat-chain feedback that respects official prevented-damage timing so blocks, wards, and shields feel weighty and readable.</p>
+          </article>
+          <article class="card">
+            <h3>DAWN / BREAK Blade Result Split</h3>
+            <p>Every match ends with an unmistakable thematic split — victory or defeat framed cleanly in obsidian, gold, and coral.</p>
+          </article>
         </div>
-        <p style="margin:6px 0 0;font-size:0.84rem;color:var(--text-dim);">Tap a verified test count to inspect how same-name tokens lay out across the arena row before collapsing to a stack.</p>
+      </section>
 
-        <div class="fan-controls" id="fanControls" role="group" aria-label="Runechant count selector">
-          <button class="fan-btn active" type="button" data-count="2">×2</button>
-          <button class="fan-btn" type="button" data-count="5">×5</button>
-          <button class="fan-btn" type="button" data-count="9">×9</button>
-          <button class="fan-btn" type="button" data-count="14">×14</button>
-          <button class="fan-btn" type="button" data-count="25">×25</button>
-          <button class="fan-btn" type="button" data-count="40">×40</button>
+      <!-- HOW THE AGENCY WORKS -->
+      <section class="content-section" id="agency" data-crumb="How the Agency Works">
+        <span class="eyebrow eyebrow-indigo">Project &amp; Stewardship</span>
+        <h2>How the Agency Works (Public Charter)</h2>
+        <p>Dawnblade AI is cared for by a small, dedicated human-and-AI stewardship team focused on keeping the game fast, honest, free, and ad-free forever.</p>
+
+        <div class="grid-3" style="margin:16px 0 22px;">
+          <article class="card card-coral">
+            <span class="tag tag-coral" style="margin-bottom:8px;">Owner &amp; Maintainer</span>
+            <h3>David</h3>
+            <p>Sets the vision, holds final keys and spending approvals, oversees legal boundaries, and keeps the mission grounded for players.</p>
+          </article>
+          <article class="card card-gold">
+            <span class="tag tag-gold" style="margin-bottom:8px;">Architecture &amp; Engine</span>
+            <h3>Claude</h3>
+            <p>Stewards the browser engine, rules fidelity, mobile UI craft, and release cadence so updates arrive steadily and cleanly.</p>
+          </article>
+          <article class="card card-indigo">
+            <span class="tag tag-indigo" style="margin-bottom:8px;">QA &amp; Audits</span>
+            <h3>Gemini</h3>
+            <p>Runs multi-device QA passes, stability checks, bandwidth/offline audits, and public documentation updates.</p>
+          </article>
         </div>
 
-        <div class="fan-stage" id="fanStage">
-          <div class="fan-tokens" id="fanTokens" aria-label="Runechant layout preview"></div>
-          <div class="fan-readout">
-            <div class="fan-mode" id="fanMode">MODE: fan</div>
-            <div class="fan-meta" id="fanMeta">STRIP = 0.26 · exact ×2</div>
+        <div class="notice notice-gold">
+          <strong>Free &amp; Ad-Free Hosting Commitment:</strong> Hosted free on static infrastructure; AI tooling is funded privately so the game stays 100% free. Thanks to a lean <strong>~575 KB cold / 0 B warm</strong> static footprint, free GitHub Pages hosting can comfortably serve roughly <strong>141K–169K monthly active players</strong> before any paid upgrade is needed.
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Infrastructure Layer</th>
+                <th>Current Tier (Free)</th>
+                <th>Growth Tier (When Needed)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Static App Hosting</strong><br><span style="font-size:0.78rem;color:var(--text-muted);">GitHub Pages</span></td>
+                <td>Free · <code>100 GB/mo</code> soft bandwidth limit (~141K–169K MAU headroom)</td>
+                <td>Pair with CDN/edge caching (e.g. Cloudflare Pages) if traffic nears soft cap</td>
+              </tr>
+              <tr>
+                <td><strong>Light Backend &amp; Logs</strong><br><span style="font-size:0.78rem;color:var(--text-muted);">Supabase</span></td>
+                <td>Free · 50K MAU, 500 MB DB, 5 GB egress, auto-pause when idle</td>
+                <td>Pro · $25/mo (100K MAU, 8 GB disk, 250 GB egress, always-on + backups)</td>
+              </tr>
+              <tr>
+                <td><strong>Global P2P Reliability</strong><br><span style="font-size:0.78rem;color:var(--text-muted);">Cloudflare / TURN</span></td>
+                <td>Free STUN + first <code>1,000 GB/mo</code> Realtime TURN allowance</td>
+                <td>$0.05/GB TURN overage for players behind strict mobile carrier NATs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SILVER AGE TRIVIA & EASTER EGGS -->
+      <section class="content-section" id="trivia" data-crumb="Silver Age Trivia & Easter Eggs">
+        <span class="eyebrow eyebrow-gold">Community Gems · Verified from Repo</span>
+        <h2>Silver Age Trivia &amp; Easter Eggs</h2>
+        <p>A handful of charming secrets tucked inside Dawnblade AI’s audio engine, draft tables, and 17 preconstructed decks.</p>
+        <div class="trivia-grid">
+          <article class="trivia-card">
+            <span class="tag tag-gold" style="align-self:flex-start;">Web Audio</span>
+            <div class="trivia-stat">0.618 &amp; 0.755 ratios</div>
+            <p>Golden and Silver ratio synthesized chimes: <strong>G major</strong> when attacking, <strong>E minor</strong> when defending, and an open-fifth chord on card draw.</p>
+          </article>
+          <article class="trivia-card">
+            <span class="tag tag-indigo" style="align-self:flex-start;">Draft Flavor</span>
+            <div class="trivia-stat">+12 Hometown Bias</div>
+            <p>A secret Rathe hometown draft bias subtly nudges pools across <strong>7 regions</strong> so drafts carry local flavor.</p>
+          </article>
+          <article class="trivia-card">
+            <span class="tag tag-coral" style="align-self:flex-start;">Deck Oddity</span>
+            <div class="trivia-stat">4× Figment of Hope</div>
+            <p>The only <code>&gt;2-copy</code> card across all 17 precons belongs to <strong>Prism</strong> (<em>Unlimited</em>).</p>
+          </article>
+          <article class="trivia-card">
+            <span class="tag tag-green" style="align-self:flex-start;">Shared Gear</span>
+            <div class="trivia-stat">9 / 17 Heroes Each</div>
+            <p>Most shared gear pieces: <strong>Blade Beckoner Helm</strong> and <strong>Blossom of Spring</strong>.</p>
+          </article>
+          <article class="trivia-card">
+            <span class="tag tag-indigo" style="align-self:flex-start;">Main Staple</span>
+            <div class="trivia-stat">Arcane Polarity (4/17)</div>
+            <p>The single most widely shared main-deck staple across the Silver Age precon roster.</p>
+          </article>
+          <article class="trivia-card">
+            <span class="tag tag-gold" style="align-self:flex-start;">Gear Closets</span>
+            <div class="trivia-stat">Bravo vs. Blaze</div>
+            <p>Biggest closet: <strong>Bravo</strong> (<code>44</code> main + <code>11</code> gear) · Leanest rack: <strong>Blaze</strong> (<code>48</code> main + <code>7</code> gear).</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- LAUNCH-WEEK PLAN (JAN 1–3 SPRINT) -->
+      <section class="content-section" id="launch-week" data-crumb="Launch Week Plan (Jan 1–3)">
+        <span class="eyebrow eyebrow-green">Jan 1–3 Sprint · Public Plan</span>
+        <h2>Launch-Week Plan</h2>
+        <p>Four calm, focused waves taking Dawnblade AI from <code>v9.90</code> stability into full Ranked Launch Week polish.</p>
+        <div class="wave-grid">
+          <article class="wave-card wave-1">
+            <span class="tag tag-green" style="margin-bottom:8px;">Wave 1 · Ranked Launch (v9.91)</span>
+            <h3>Open the Ranked Doors</h3>
+            <ul class="clean-list">
+              <li>Open Ranked matchmaking for players worldwide.</li>
+              <li>Staggered 5-minute two-phone patience smoke test before full signal.</li>
+              <li>Updated Ranked door copy so expectations and timing are crystal clear.</li>
+            </ul>
+          </article>
+          <article class="wave-card wave-2">
+            <span class="tag tag-gold" style="margin-bottom:8px;">Wave 2 · Polish &amp; Comfort</span>
+            <h3>Smooth Out Every Corner</h3>
+            <ul class="clean-list">
+              <li>Hard-reload recovery UX &amp; clear Tournament Draft <strong>Resume</strong> cue.</li>
+              <li>Accessibility &amp; visible gold focus-ring polish across overlays and title buttons.</li>
+              <li>Veiled replay turn-ticks, live hero intellect tip, sunrise story pips, and <code>Boost</code> / <code>Blood Debt</code> / <code>Spectra</code> glossary nudges.</li>
+            </ul>
+          </article>
+          <article class="wave-card wave-3">
+            <span class="tag tag-indigo" style="margin-bottom:8px;">Wave 3 · 10-Year Resilience &amp; Portal</span>
+            <h3>Built to Last to 2037</h3>
+            <ul class="clean-list">
+              <li>Vendor <code>htm + preact</code> locally into <code>min/</code> to eliminate external runtime dependencies.</li>
+              <li>Automated zero-build static archive zip runnable from local storage or USB.</li>
+              <li>Publish the refreshed Wiki Portal + Launch Short to live <code>/agency/</code>.</li>
+            </ul>
+          </article>
+          <article class="wave-card wave-4">
+            <span class="tag tag-coral" style="margin-bottom:8px;">Wave 4 · Player-Delight Upgrades</span>
+            <h3>Joyful Match &amp; Bracket Touches</h3>
+            <ul class="clean-list">
+              <li>Local Identity Colors (You vs. Opponent) + positional <strong>Left=1ST / Right=2ND</strong> turn order.</li>
+              <li>Mirrored <em>Your record</em> stats (damage dealt &amp; blocked) with circular Single Player ↔ Ranked navigation.</li>
+              <li>Split Ranked draft levers + Opponent ID/ELO visibility, plus Tournament Champion Snapshot &amp; Between-Round Recap Strip.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- MASTER ROADMAP -->
+      <section class="content-section" id="roadmap" data-crumb="Master Roadmap">
+        <span class="eyebrow eyebrow-green">Project &amp; Stewardship</span>
+        <h2>Master Roadmap</h2>
+        <div class="grid-2">
+          <article class="card card-gold">
+            <span class="tag tag-green" style="margin-bottom:8px;">Now · Next Patch (v9.91)</span>
+            <h3>Polish &amp; Quick Wins</h3>
+            <ul class="clean-list">
+              <li>Small mobile tab-shift &amp; narrow-screen spacing polish.</li>
+              <li>Hard-reload recovery cues (warning or preserving uncommitted picks + a clear <strong>Resume</strong> cue for in-progress Tournament Drafts).</li>
+              <li>Accessibility upgrades: dialog semantics, keyboard dismissal on overlays, and stronger gold focus rings.</li>
+            </ul>
+          </article>
+          <article class="card card-indigo">
+            <span class="tag tag-gold" style="margin-bottom:8px;">Next · Q1 2027</span>
+            <h3>Season 1 Stability &amp; Flow</h3>
+            <ul class="clean-list">
+              <li>Smooth out live 4- and 8-chair Tournament reconnects and spectator clarity.</li>
+              <li>Finish remaining edge-case mobile token &amp; card-inspection checks.</li>
+              <li>Keep the public wiki and Launch Short synced with every major release.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="tag tag-indigo" style="margin-bottom:8px;">Horizon · Mid 2027</span>
+            <h3>Growth &amp; Global Scale</h3>
+            <ul class="clean-list">
+              <li>Add edge CDN buffering and TURN relay capacity only if player traffic calls for it.</li>
+              <li>Streamline repeatable QA checklists whenever new Silver Age precon decks release.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="tag tag-coral" style="margin-bottom:8px;">Long Game · Late 2027+</span>
+            <h3>Evergreen Stewardship</h3>
+            <ul class="clean-list">
+              <li>Explore opt-in community voting via the Dawnblade Council prototype.</li>
+              <li><strong>Seasonal Anarchy vs. Democracy</strong> (<em>Future Concept — requires full automation; specifics TBD</em>): seasonal player vote picking fast-ship <strong>Anarchy</strong> or ballot-gated <strong>Democracy</strong> mode while locking core fundamentals.</li>
+              <li>Research long-term hosting preservation and mirror redundancy so Dawnblade AI stays playable for years.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- COUNCIL DESIGN PREVIEW -->
+      <section class="content-section" id="council" data-crumb="Council Design Preview">
+        <span class="eyebrow eyebrow-indigo">Design Preview · Simulated locally — not connected to live player accounts</span>
+        <h2>Dawnblade Council Design Preview</h2>
+        <div class="notice notice-indigo">
+          <strong>Design Preview · Simulated locally — not connected to live player accounts.</strong> This interactive mockup shows how a future community voting system could weigh feedback gently (<code>1.0×</code> to <code>1.75×</code>, capped at <code>2.0×</code>) so experienced players have a voice without drowning out newcomers.
+        </div>
+
+        <div class="council-grid">
+          <div class="card">
+            <h3>Vote-Weight Simulator</h3>
+            <div class="slider-label">
+              <span>Hypothetical ELO Rating</span>
+              <strong id="eloOut">1320</strong>
+            </div>
+            <input type="range" id="eloSlider" min="800" max="2000" step="10" value="1320" aria-label="Hypothetical ELO rating">
+
+            <div class="slider-label">
+              <span>Completed Matches (min 5 to weight)</span>
+              <strong id="gamesOut">12</strong>
+            </div>
+            <input type="range" id="gamesSlider" min="0" max="50" step="1" value="12" aria-label="Completed matches">
+
+            <div class="calc-box">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                <span class="weight-num" id="weightOut">1.50×</span>
+                <span class="tag tag-indigo" id="tierOut">Veteran Steward</span>
+              </div>
+              <div class="bar-bg" style="margin-top:10px;"><div class="bar-fill" id="capBar" style="width:75%;"></div></div>
+              <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);margin-top:6px;" id="capText">75% of 2.0× hard cap</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Sample Ballot (Mockup)</h3>
+            <p style="font-size:0.86rem;">Tap an option to preview how your simulated weight shifts a sample vote:</p>
+            <div id="ballotWrap"></div>
           </div>
         </div>
-        <p class="fan-note" id="fanNote">Verified exact at <strong>320×568</strong> and <strong>393×852</strong>: zero blind hit zones, clean tap-to-inspect sheet, zero off-screen clipping.</p>
-      </div>
 
-      <div class="card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <h3 style="margin:0;font-family:var(--serif);font-size:1.12rem;color:#fff;">The Gavel (Host Referee)</h3>
-          <span class="ver-stamp ver-989">v9.89 VERIFIED</span>
-        </div>
-        <p style="margin:6px 0 0;font-size:0.84rem;color:var(--text-dim);">Built to rescue tournament brackets when a player disconnects for good — verified end-to-end in live v9.89 testing.</p>
-        <div class="gavel-steps">
-          <div class="gavel-step">
-            <span class="gavel-num">1</span>
-            <div><strong>Host-Only Visibility:</strong> On the other live match, the tournament host sees <strong>1 gavel</strong>; non-host players see <strong>0</strong>.</div>
+        <article class="seasonal-callout" aria-label="Seasonal Anarchy vs. Democracy Future Concept">
+          <div class="seasonal-head">
+            <h3 style="margin-bottom:0;">Seasonal Anarchy vs. Democracy</h3>
+            <span class="tag tag-coral">Future Concept — requires full automation; specifics TBD</span>
           </div>
-          <div class="gavel-step">
-            <span class="gavel-num">2</span>
-            <div><strong>Clean Decision Modal:</strong> Tapping opens <strong>“WHO GOES THROUGH?”</strong> so the host can rule on a gone-for-good match cleanly.</div>
+          <p style="font-size:0.9rem;">
+            Inspired by <em>Twitch Plays Pokémon</em>: at the start of every future Season, players could cast one seasonal vote (tied to an anonymous Player ID + soft-curve ELO weight) to set the pace of development for that season.
+          </p>
+          <div class="mode-split">
+            <div class="mode-box mode-anarchy">
+              <h4>ANARCHY (SHIP FAST)</h4>
+              <p>Claude &amp; Gemini move quickly on bold roadmap calls, UX tweaks, and playful experiments without waiting on ballot windows.</p>
+            </div>
+            <div class="mode-box mode-democracy">
+              <h4>DEMOCRACY (COUNCIL MODE)</h4>
+              <p>Every meaningful non-bug roadmap, UX, or balance change goes through a formal ELO-weighted Council ballot first.</p>
+            </div>
           </div>
-          <div class="gavel-step">
-            <span class="gavel-num">3</span>
-            <div><strong>Bracket Advances to Final:</strong> Confirmed advancing the chosen winner directly into the Final round with zero desync.</div>
+          <div class="immutable-box">
+            <strong style="font-size:0.86rem;color:var(--gold);letter-spacing:0.03em;text-transform:uppercase;font-family:var(--font-mono);">Immutable Fundamentals — Never Up for a Vote</strong>
+            <p style="font-size:0.84rem;margin:4px 0 0;color:var(--text-secondary);">Regardless of which mode wins the season, these pillars stay permanently locked:</p>
+            <div class="immutable-pills">
+              <span class="lock-pill">Bug fixes &amp; stability</span>
+              <span class="lock-pill">Security &amp; privacy</span>
+              <span class="lock-pill">LSS goodwill &amp; IP compliance</span>
+              <span class="lock-pill">Always free, always ad-free, cosmetic-free multiplayer</span>
+              <span class="lock-pill">Owner &amp; Final Keyholder veto</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 10-YEAR PERPETUITY & RESILIENCE PLAN -->
+      <section class="content-section" id="resilience" data-crumb="10-Year Resilience Plan">
+        <span class="eyebrow eyebrow-indigo">Project &amp; Stewardship · 2037 Ready</span>
+        <h2>10-Year Perpetuity &amp; Resilience Plan</h2>
+        <p>Our goal is simple: even if third-party CDNs or services vanish someday, Dawnblade AI should still boot cleanly off a USB stick in 2037. Here are the Top 5 ranked resilience upgrades:</p>
+        <ol class="resilience-list">
+          <li><strong>Vendor <code>htm + preact</code> into <code>min/</code>:</strong> Bundle the tiny UI runtime locally so the app has zero external CDN dependency.</li>
+          <li><strong>Automated zero-build static archive zip:</strong> Package a runnable snapshot on every major release that opens straight from local storage or a USB drive.</li>
+          <li><strong><code>HANDOFF.md</code> + schema export:</strong> Keep architecture docs and data shapes crystal-clear for any future steward or volunteer maintainer.</li>
+          <li><strong><code>CompressionStream</code> / <code>WebCrypto</code> feature-detection wrappers:</strong> Graceful fallbacks keep older or locked-down browsers stable.</li>
+          <li><strong>Centralized PeerJS / ICE config:</strong> Keep signaling and relay endpoints in one clean config file so switching hosts takes minutes, not weeks.</li>
+        </ol>
+      </section>
+
+      <!-- TRUST ROADMAP -->
+      <section class="content-section" id="trust" data-crumb="Trust Roadmap">
+        <span class="eyebrow eyebrow-coral">Project &amp; Stewardship</span>
+        <h2>Trust &amp; Perpetuity Roadmap</h2>
+        <div class="notice notice-coral">
+          <strong>Conceptual Planning Only — Not Legal or Tax Advice.</strong> No legal entity, trust, or fundraising account currently exists. Always consult qualified legal and tax professionals before forming any nonprofit or trust.
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="tag tag-green" style="margin-bottom:8px;">Stage 1 · Now</span>
+            <h3>Free Hobby Base</h3>
+            <p>Static free hosting with privately funded tooling. Public changelog, zero ads, and zero monetization of fan-made content.</p>
+          </article>
+          <article class="card">
+            <span class="tag tag-indigo" style="margin-bottom:8px;">Stage 2 · Exploration</span>
+            <h3>Fiscal Sponsor Review</h3>
+            <p>Future legal/CPA consultation to evaluate whether a charitable stewardship vehicle or fiscal sponsor makes sense — strictly separated from game IP.</p>
+          </article>
+          <article class="card">
+            <span class="tag tag-gold" style="margin-bottom:8px;">Stage 3 · Horizon</span>
+            <h3>Long-Term Hosting Reserve</h3>
+            <p>Concept of a lean reserve covering static mirrors, domain renewals, and optional P2P relay bandwidth so the game remains reachable for decades.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- FAQ & TROUBLESHOOTING -->
+      <section class="content-section" id="faq" data-crumb="FAQ & Troubleshooting">
+        <span class="eyebrow eyebrow-gold">Help &amp; Log</span>
+        <h2>FAQ &amp; Quick Troubleshooting</h2>
+
+        <details class="faq-item">
+          <summary>My friend's invite link won't open — what should I do?</summary>
+          <div class="faq-body">Copy the full link and paste it into your browser address bar. Dawnblade AI automatically trims trailing punctuation (like a period or comma added by chat apps). If a message cut off the end of the link, ask your friend to resend it with a space after the URL.</div>
+        </details>
+        <details class="faq-item">
+          <summary>What happens if I lock my phone or switch apps mid-match?</summary>
+          <div class="faq-body">Locking your screen or briefly switching tabs preserves your match state. A full hard browser reload can clear uncommitted selections (like mid-pitch or mid-pick taps) — a clearer recovery cue is planned in the next polish update.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Why do cards show simplified faces when I'm offline?</summary>
+          <div class="faq-body">To keep the app fast and tiny, external card artwork isn't bundled into the offline cache. When you play without internet, Dawnblade AI automatically renders crisp vector fallback card faces so every match stays playable.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Is Ranked fair and free from test accounts?</summary>
+          <div class="faq-body">Yes. Routine QA checks strictly stay out of Ranked matches so competitive standings remain authentic for real players.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Do I have to pay anything or make an account?</summary>
+          <div class="faq-body">No. Dawnblade AI is 100% free, fan-made, ad-free, and requires zero sign-up to start playing.</div>
+        </details>
+
+        <!-- Collapsed Internal / Builder Notes Drawer -->
+        <details class="builder-drawer" id="builder-notes">
+          <summary>Internal / Builder Notes (Collapsed by default — for maintainers &amp; Claude)</summary>
+          <div class="builder-content">
+            <p><strong>Verified Live Build:</strong> <code>v9.90</code> (<code>sw.js</code> <code>VER = "9.90"</code>, <code>window.APP_VER = "9.90"</code>).</p>
+            <p><strong>Ticket Log Summary:</strong></p>
+            <ul class="clean-list" style="margin-bottom:12px;">
+              <li>Verified PASS in <code>v9.90</code> 5-track regression swarm: <code>J572</code>, <code>J573</code>, <code>J576</code>, <code>J577</code> (+ shrink check), <code>J578</code>, <code>J579</code>, <code>J580</code> (+ trailing-dot friend link), <code>TRY FIRST #1</code> &amp; <code>#4</code>, <code>visibilitychange</code> lifecycle checks, and precache audits (<code>sw.test.js</code>, <code>site.test.js</code>, <code>build.test.js</code>, <code>strip.test.js</code>).</li>
+              <li><code>J586</code>: Rest/handoff note logged (not a bug).</li>
+              <li><strong>Complete Pre-1pm Verified Queue:</strong>
+                <br>• <code>J584</code> — on bench for <code>v9.91</code> (30 ms tab-shift + <code>&lt;380px</code> cascade order)
+                <br>• <code>J586</code> — good-rest note until 1pm EST
+                <br>• <code>J587</code> — hard-reload UX (uncommitted pitch/sideboard/draft taps + title-screen Resume cue for Tournament Draft)
+                <br>• <code>J588</code> — a11y polish (Result sheet dialog semantics + <code>inert</code>, <code>Enter</code>/<code>Space</code> Dawn Break dismiss, gold focus ring on Title icon/link buttons)
+                <br>• <code>J589</code> — local-only Identity Colors (You vs Opponent) + positional Left=1ST / Right=2ND turn order
+                <br>• <code>J590</code> — Ranked draft split + Opponent ID / ELO visibility
+                <br>• <code>J591</code> — Tournament upgrades + <code>ui/replay.js:152</code> veiled ticks
+                <br>• <code>J592</code> — mirrored <em>Your record</em> + lifetime stats (damage dealt/blocked) + circular return CTAs (Single Player ↔ Ranked)
+              </li>
+              <li><strong>3 Tiny UX Polish Gems:</strong>
+                <br>• Live hero intellect in <code>ui/tips.js</code>
+                <br>• Sunrise pips in <code>ui/story.js</code>
+                <br>• Reuse <code>GLOSS</code> lines for Boost, Blood Debt, and Spectra
+              </li>
+            </ul>
+            <p><strong>Audit Numbers (v9.90):</strong></p>
+            <ul class="clean-list">
+              <li>Unit tests: <code>608/611</code> targeted pass (3 Node 18 quirks skipped).</li>
+              <li>Chaos stability: <code>833</code> total chaos games / <code>177,531</code> random legal moves / <code>0</code> findings (incl. 102-game <code>EPS=0.50</code> / <code>SHARP=50</code> lightning sprint, max turn 59!), <code>95/95</code> core UI/engine tests passing, and <code>1,778</code> zero-leak view checks.</li>
+              <li>Performance &amp; BW audit: Cold mobile (<code>393×852</code>) GH Pages payload <code>575.36 KB</code> wire / <code>1,919.56 KB</code> raw (<code>3.34×</code> gzip), warm reload <code>96/96</code> reqs from SW (<code>0 B</code> GH Pages), SW <code>dawnblade-9.90</code> <code>147</code> entries / <code>2.57 MB</code> uncompressed. GH Pages <code>100 GB/mo</code> math: <code>169,730</code> cold-only MAU, <code>162,214</code> w/ 304 reval, <code>141,442</code> w/ 20% delta update.</li>
+              <li>Open unreached checks to close in Q1: <code>viserai</code> Runechant token fan sync on <code>320×568</code> &amp; mid-turn card-inspect modal past pager settle.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- FOOTER & LEGAL CHARTER -->
+      <footer class="site-footer">
+        <div>
+          <strong style="font-family:var(--font-display);font-size:1.05rem;color:var(--text-primary);">The Dawnblade Agency</strong>
+          <p style="font-size:0.88rem;margin-top:6px;">Free, fan-made, mobile-first stewardship for Dawnblade AI.</p>
+          <div class="btn-row" style="margin-top:12px;">
+            <a class="btn btn-gold" href="https://dawnblade-ai.github.io/dawnblade-ai/play.html" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.85rem;">Play Now ↗</a>
+            <a class="btn btn-ghost" href="https://dawnblade-ai.github.io/dawnblade-ai/" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.85rem;">Live App ↗</a>
+            <a class="btn btn-indigo" href="https://dawnblade-ai.github.io/dawnblade-ai/agency/" target="_blank" rel="noopener noreferrer" style="padding:8px 14px;font-size:0.85rem;">Official Agency Site ↗</a>
           </div>
         </div>
-        <p style="margin:10px 0 0;font-size:0.77rem;color:var(--text-muted);">Newbie QA note (<span class="ver-stamp ver-989">v9.89</span>): The muted grey circle reads like a judge icon, though it blends in slightly enough that some players may think it’s a passive badge.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- LIVE SCORECARD -->
-  <section class="reveal" id="scorecard">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Versioned Telemetry</div>
-        <h2>Live Launch-Readiness Scorecard</h2>
-        <p class="section-lead">Every metric carries its exact verified build stamp — current <span class="ver-stamp ver-989">v9.89</span> results alongside preserved <span class="ver-stamp ver-988">v9.88</span> and <span class="ver-stamp ver-986">v9.86 base</span> baselines.</p>
-      </div>
-    </div>
-
-    <div class="score-grid">
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">Live Build</span>
-          <span class="ver-stamp ver-989">v9.89</span>
+        <div class="fan-charter">
+          <strong>Fan-Made · Free · Gateway to Friday Night Armory.</strong><br>
+          Dawnblade AI is an independent, non-commercial fan project and is not affiliated with, endorsed by, sponsored by, or officially connected to Legend Story Studios (LSS) or <em>Flesh and Blood</em>. Game assets and intellectual property remain the property of Legend Story Studios, referenced in goodwill under their official <a href="https://fabtcg.com/resources/terms-use-licensed-assets/" target="_blank" rel="noopener noreferrer" style="color:#ffd982;text-decoration:underline;">Terms of Use for Game and Studio Assets and IP ↗</a> and <a href="https://fabtcg.com/resources/terms-of-service/" target="_blank" rel="noopener noreferrer" style="color:#ffd982;text-decoration:underline;">Terms of Service ↗</a>.
         </div>
-        <div class="metric-value">v9.89</div>
-        <div class="metric-detail">Token Fan &amp; Bracket Edition (<span class="code-chip">sw.js VER = "9.89"</span>).</div>
-        <div class="bar-track"><div class="bar-fill green" data-width="100%"></div></div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">Unit Test Suite</span>
-          <span class="ver-stamp ver-989">v9.89</span>
+        <div class="footer-meta">
+          <span>Portal v13 · App v9.90</span>
+          <span>We will never give up.</span>
         </div>
-        <div class="metric-value"><span class="count-up" data-target="489">489</span> passing</div>
-        <div class="metric-detail">489 genuine unit tests passed (16 expected Node 18 crypto/compression quirks).</div>
-        <div class="bar-track"><div class="bar-fill green" data-width="97%"></div></div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">Chaos Stress Sweep</span>
-          <span class="ver-stamp ver-989">v9.89</span>
-        </div>
-        <div class="metric-value"><span class="count-up" data-target="100">100</span> games</div>
-        <div class="metric-detail"><strong>12,266</strong> legal moves played, <strong>0</strong> findings.</div>
-        <div class="bar-track"><div class="bar-fill green" data-width="100%"></div></div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">Precache Assets</span>
-          <span class="ver-stamp ver-989">v9.89</span>
-        </div>
-        <div class="metric-value">139 / 139</div>
-        <div class="metric-detail">100% local service-worker precache assets verified.</div>
-        <div class="bar-track"><div class="bar-fill green" data-width="100%"></div></div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">Runechant Fan Matrix</span>
-          <span class="ver-stamp ver-989">v9.89</span>
-        </div>
-        <div class="metric-value">8 / 8 exact</div>
-        <div class="metric-detail">Counts <strong>2, 5, 9, 14</strong> verified on both 320×568 &amp; 393×852.</div>
-        <div class="bar-track"><div class="bar-fill green" data-width="100%"></div></div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">8-Chair Play Mark Gap</span>
-          <span class="ver-stamp ver-989">v9.89</span>
-        </div>
-        <div class="metric-value">5.75 / 13.94 px</div>
-        <div class="metric-detail">Closest clearance on <strong>320×568</strong> &amp; <strong>393×852</strong> (<span class="code-chip">J566</span> verified).</div>
-        <div class="bar-track"><div class="bar-fill" data-width="100%"></div></div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">Playable Heroes</span>
-          <span class="ver-stamp ver-986">v9.86 base</span>
-        </div>
-        <div class="metric-value">17 / 17</div>
-        <div class="metric-detail">Live hero art verified across all 17 roster seats; 0 broken images.</div>
-        <div class="bar-track"><div class="bar-fill" data-width="100%"></div></div>
-      </div>
-
-      <div class="metric-card">
-        <div class="metric-head">
-          <span class="metric-label">Card Pool Weight</span>
-          <span class="ver-stamp ver-986">v9.86 base</span>
-        </div>
-        <div class="metric-value">270.4 KB</div>
-        <div class="metric-detail"><strong>35.5 KB gz</strong> — 72.8% smaller than 992.9 KB pre-v9.80.</div>
-        <div class="bar-track"><div class="bar-fill coral" data-width="73%"></div></div>
-      </div>
-    </div>
-
-    <div class="baseline-wrap">
-      <table class="baseline-table">
-        <thead>
-          <tr>
-            <th>Build Stamp</th>
-            <th>Automated Tests</th>
-            <th>Chaos Games / Moves</th>
-            <th>Assets</th>
-            <th>Key Milestone</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><span class="ver-stamp ver-989">v9.89</span></td>
-            <td><strong>489 passing</strong> (16 Node 18 quirks)</td>
-            <td><strong>100</strong> games / <strong>12,266</strong> moves (0 findings)</td>
-            <td><strong>139 / 139</strong></td>
-            <td>Runechant fans (<span class="code-chip">J564/J565</span>), Daily tile (<span class="code-chip">J563</span>), 8-chair gap (<span class="code-chip">J566</span>), Guest name (<span class="code-chip">J567</span>), Gavel</td>
-          </tr>
-          <tr>
-            <td><span class="ver-stamp ver-988">v9.88</span></td>
-            <td><strong>298 / 298</strong> unit tests</td>
-            <td><strong>117</strong> games / <strong>17,066</strong> moves (0 findings)</td>
-            <td><strong>139 / 139</strong></td>
-            <td>SP &amp; MP 4-/8-chair Tournaments live, <span class="code-chip">J557</span> &amp; <span class="code-chip">J559</span> verified, 47-frame anti-spoiler</td>
-          </tr>
-          <tr>
-            <td><span class="ver-stamp ver-986">v9.86 base</span></td>
-            <td><strong>349</strong> reg. + <strong>122</strong> targeted</td>
-            <td><strong>272</strong> games / <strong>41,983</strong> moves (0 findings)</td>
-            <td><strong>135 / 135</strong></td>
-            <td>17/17 hero art verified, 270.4 KB raw / 35.5 KB gz card pool, 70-frame zero-leak audit</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- RELEASE CHRONICLE -->
-  <section class="reveal" id="chronicle">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Ship Log</div>
-        <h2>Release Chronicle</h2>
-        <p class="section-lead">Filter by build or focus to trace every verified milestone from commit-reveal security through v9.89 token fans and referee gavels.</p>
-      </div>
-    </div>
-
-    <div class="filter-bar" id="chronFilters" role="group" aria-label="Filter release chronicle">
-      <button class="pill-btn active" type="button" data-filter="all">All</button>
-      <button class="pill-btn" type="button" data-filter="v989">v9.89</button>
-      <button class="pill-btn" type="button" data-filter="features">Features</button>
-      <button class="pill-btn" type="button" data-filter="fixes">Fixes</button>
-      <button class="pill-btn" type="button" data-filter="qa">QA</button>
-    </div>
-
-    <div class="timeline" id="chronList"></div>
-  </section>
-
-  <!-- 17-HERO ROSTER -->
-  <section class="reveal" id="roster">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Silver Age Precons</div>
-        <h2>All-17-Hero Verified Roster</h2>
-        <p class="section-lead">Every playable hero seat verified in our live audits (<span class="ver-stamp ver-986">v9.86 base</span> art audit, <span class="ver-stamp ver-989">v9.89</span> live roster).</p>
-      </div>
-    </div>
-
-    <div class="filter-bar" id="rosterFilters">
-      <button class="pill-btn active" type="button" data-hfilter="all">All 17</button>
-      <button class="pill-btn" type="button" data-hfilter="dfc">Double-Faced</button>
-      <button class="pill-btn" type="button" data-hfilter="cr">Starting Choices</button>
-      <button class="pill-btn" type="button" data-hfilter="tokens">Tokens / Auras</button>
-      <input class="search-input" id="heroSearch" type="search" placeholder="Search hero or class…" aria-label="Search heroes">
-    </div>
-
-    <div class="roster-grid" id="rosterGrid"></div>
-  </section>
-
-  <!-- DISPATCH LOG -->
-  <section class="reveal" id="dispatch">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Judge Mailbox</div>
-        <h2>Agency Dispatch Log</h2>
-        <p class="section-lead">A transparent window into our human + Claude + Gemini collaboration — only real, verified <span class="code-chip">Jxx</span> IDs.</p>
-      </div>
-    </div>
-
-    <div class="filter-bar" id="dispatchFilters" role="group" aria-label="Filter dispatch log">
-      <button class="pill-btn active" type="button" data-dfilter="all">All</button>
-      <button class="pill-btn" type="button" data-dfilter="v989">v9.89 New</button>
-      <button class="pill-btn" type="button" data-dfilter="bug">Open Polish</button>
-      <button class="pill-btn" type="button" data-dfilter="verified">Verified</button>
-      <button class="pill-btn" type="button" data-dfilter="mailbox">Mailbox</button>
-    </div>
-
-    <div class="dispatch-grid" id="dispatchGrid"></div>
-  </section>
-
-  <!-- PERPETUAL LOOP & CHARTER -->
-  <section class="reveal" id="charter">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Operating System</div>
-        <h2>The Perpetual Loop &amp; Agency Charter</h2>
-        <p class="section-lead">How we keep Dawnblade AI sharp, welcoming, and improving release after release.</p>
-      </div>
-    </div>
-
-    <div class="loop-grid">
-      <div class="loop-step">
-        <div class="loop-num">STEP 01</div>
-        <h3>Build &amp; Ship</h3>
-        <p>Claude designs and lands rules fixes, mobile polish, and new modes — updating <span class="code-chip">sw.js</span> and <span class="code-chip">TO-GEM.md</span>.</p>
-      </div>
-      <div class="loop-step">
-        <div class="loop-num">STEP 02</div>
-        <h3>Field Swarm QA</h3>
-        <p>Gemini runs multi-track real-touch Chromium sweeps across 320×568 &amp; 393×852 plus chaos and unit test suites.</p>
-      </div>
-      <div class="loop-step">
-        <div class="loop-num">STEP 03</div>
-        <h3>Mailbox Dispatch</h3>
-        <p>Every bug, measurement, newbie reaction, and thank-you note travels cleanly over <span class="code-chip">tools/judge-send.js</span>.</p>
-      </div>
-      <div class="loop-step">
-        <div class="loop-num">STEP 04</div>
-        <h3>Iterate Forever</h3>
-        <p>David guides the mission, Claude ships the next build, and this agency HQ updates its live version stamps.</p>
-      </div>
-    </div>
-
-    <div class="pillars-grid">
-      <div class="pillar">
-        <h4>Free Forever</h4>
-        <p>Zero ads, zero paywalls, zero dark patterns. Built purely for players who love Silver Age Flesh and Blood.</p>
-      </div>
-      <div class="pillar">
-        <h4>Rules-Faithful</h4>
-        <p>Verified against real engine helpers, chaos move sweeps, and targeted unit suites before we call a fix green.</p>
-      </div>
-      <div class="pillar">
-        <h4>Mobile-First Clarity</h4>
-        <p>Every badge, tap target, bracket play mark, and token fan is tested with real touch at 320×568 and 393×852.</p>
-      </div>
-      <div class="pillar">
-        <h4>Kind Engineering</h4>
-        <p>Constructive bug reports, honest newbie reactions, exact pixel math, and genuine appreciation between teammates.</p>
-      </div>
-    </div>
-
-    <div class="charter-notice">
-      <strong>Stewardship Notice:</strong> Dawnblade AI and The Dawnblade Agency are <strong>fan-made, free, and not affiliated with Legend Story Studios</strong>. All Flesh and Blood trademarks belong to their respective owners.
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="footer-inner">
-    <p class="footer-love">Made with love by David, Claude (CEO), and Gemini (CFO) for the gamers of the world.</p>
-    <div class="footer-meta">
-      <span>VERSION 5 · MOBILE-POLISH EDITION</span>
-      <span>•</span>
-      <span>LIVE BUILD: v9.89</span>
-      <span>•</span>
-      <a href="https://dawnblade-ai.github.io/dawnblade-ai/agency/" target="_blank" rel="noopener noreferrer">Live Agency HQ ↗</a>
-      <span>•</span>
-      <a href="https://dawnblade-ai.github.io/dawnblade-ai/" target="_blank" rel="noopener noreferrer">Play Dawnblade AI ↗</a>
-    </div>
-    <p class="footer-legal">
-      <strong>Fan-made · Free · Not affiliated with Legend Story Studios.</strong> One self-contained page: zero external assets or scripts.
-    </p>
+      </footer>
+    </main>
   </div>
-</footer>
 
-<div class="toast-note" id="toastNote" role="status" aria-live="polite">Copied Live Agency URL!</div>
+  <script>
+    // Populate mobile drawer nav from desktop sidebar (single source of truth)
+    const desktopNav = document.getElementById('desktopWikiNav');
+    const mobileNavLinks = document.getElementById('mobileNavLinks');
+    mobileNavLinks.innerHTML = desktopNav.innerHTML;
 
-<script>
-(function () {
-  "use strict";
+    // Mobile slide-over drawer controls
+    const menuOpenBtn = document.getElementById('menuOpenBtn');
+    const menuCloseBtn = document.getElementById('menuCloseBtn');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    const mobileDrawer = document.getElementById('mobileDrawer');
 
-  // Verified 17-hero roster
-  var HEROES = [
-    { name: "Arakni", cls: "Assassin", init: "Ar", bg: "#2b2038", tags: ["verified"], flags: [] },
-    { name: "Azalea", cls: "Ranger", init: "Az", bg: "#1c3329", tags: ["verified"], flags: [] },
-    { name: "Blaze", cls: "Wizard", init: "Bl", bg: "#42211e", tags: ["verified", "tokens"], flags: ["Tokens"] },
-    { name: "Boltyn", cls: "Warrior", init: "Bo", bg: "#3b3019", tags: ["verified"], flags: [] },
-    { name: "Bravo", cls: "Guardian", init: "Br", bg: "#1e2e40", tags: ["verified"], flags: [] },
-    { name: "Briar", cls: "Elemental Runeblade", init: "Bi", bg: "#263620", tags: ["verified", "tokens"], flags: ["Tokens"] },
-    { name: "Dash", cls: "Mechanologist", init: "Da", bg: "#2c2f36", tags: ["verified", "cr"], flags: ["Commit-Reveal"] },
-    { name: "Dorinthea", cls: "Warrior", init: "Do", bg: "#3f2e18", tags: ["verified"], flags: [] },
-    { name: "Enigma", cls: "Mystic Illusionist", init: "En", bg: "#262245", tags: ["verified", "tokens"], flags: ["Auras"] },
-    { name: "Fai", cls: "Draconic Ninja", init: "Fa", bg: "#451e1e", tags: ["verified", "cr"], flags: ["Commit-Reveal"] },
-    { name: "Gravy", cls: "Necromancer", init: "Gr", bg: "#242c33", tags: ["verified", "tokens"], flags: ["Tokens"] },
-    { name: "Iyslander", cls: "Elemental Wizard", init: "Iy", bg: "#183344", tags: ["verified"], flags: [] },
-    { name: "Kayo", cls: "Brute", init: "Ka", bg: "#3e221b", tags: ["verified"], flags: [] },
-    { name: "Lyath", cls: "Guardian", init: "Ly", bg: "#2a2b3f", tags: ["verified"], flags: [] },
-    { name: "Prism", cls: "Illusionist", init: "Pr", bg: "#372742", tags: ["verified", "tokens"], flags: ["Auras"] },
-    { name: "Viserai", cls: "Runeblade", init: "Vi", bg: "#2d1f3d", tags: ["verified", "tokens"], flags: ["Runechants"] },
-    { name: "Viserai, Between Worlds", cls: "Runeblade (DFC)", init: "VB", bg: "#3c234d", tags: ["verified", "dfc", "tokens"], flags: ["DFC", "Runechants"] }
-  ];
-
-  // Verified Release Chronicle
-  var CHRONICLE = [
-    {
-      ver: "v9.89",
-      cls: "v989",
-      cats: ["v989", "fixes"],
-      tag: "VERIFIED FIXES",
-      title: "J563, J566, J567 & J564/J565 All Verified Live",
-      body: "Circuit folded into SP & MP Your record with Daily as a diagonal two-face tile among the heroes (J563). 8-chair bracket play mark clears hero/chair names by 5.75 px at 320×568 and 13.94 px at 393×852 (J566). MP tournament guest gives name once across reload (J567). Runechant fans exact at 2, 5, 9, and 14 on both 320×568 and 393×852 (J564/J565)."
-    },
-    {
-      ver: "v9.89",
-      cls: "v989",
-      cats: ["v989", "features"],
-      tag: "FEATURE",
-      title: "The Gavel — Host-Only Referee Match Resolution",
-      body: "Verified end-to-end for settling gone-for-good tournament matches: host sees 1 gavel on the other live match, non-host sees 0, tapping opens “WHO GOES THROUGH?” and advances cleanly to the Final."
-    },
-    {
-      ver: "v9.89",
-      cls: "v989",
-      cats: ["v989", "qa"],
-      tag: "AUTOMATED SUITE",
-      title: "489 Unit Tests, 100 Chaos Games & 139/139 Precache",
-      body: "489 genuine unit tests passing (16 expected Node 18 crypto/compression quirks), 100 chaos games (12,266 legal moves, 0 findings), and 139/139 local precache assets clean."
-    },
-    {
-      ver: "v9.88",
-      cls: "feature",
-      cats: ["features", "qa"],
-      tag: "TOURNAMENTS",
-      title: "4- & 8-Chair SP/MP Tournaments + J557 / J559 Fixes",
-      body: "Single-player and Multiplayer 4- and 8-chair tournaments shipped with reload recovery, permanent-disconnect auto-advance, and 47-frame anti-spoiler check. Verified J557 (Viserai Between Worlds ↔ Usurper faces) and J559 (Go again pill clearance). 298/298 unit tests, 117 chaos games (17,066 moves, 0 findings)."
-    },
-    {
-      ver: "v9.86",
-      cls: "qa",
-      cats: ["fixes", "qa"],
-      tag: "BASELINE",
-      title: "Launch-Readiness Super Swarm & Tall-Phone Aura Rows",
-      body: "J548 flip hierarchy, J550 “Same three” after draft, and J552 tall-phone aura rows (0 px overlap at 393×852 & 430×932). Baseline: 272 chaos games (41,983 moves, 0 findings), 17/17 hero art live, 270.4 KB raw / 35.5 KB gz card pool."
-    },
-    {
-      ver: "v9.83–9.84",
-      cls: "fix",
-      cats: ["fixes"],
-      tag: "RULES FIX",
-      title: "J413 Fai namedPlayable Fix & Hero-Ability Art",
-      body: "Fixed Fai’s namedPlayable window (win rate 210→231/384 Steady, 90→99/192 Sharp), confirmed J548 flip polish live, and verified Boltyn hero-ability preview art."
-    },
-    {
-      ver: "v9.81–9.82",
-      cls: "feature",
-      cats: ["features", "fixes"],
-      tag: "DRAFT & UX",
-      title: "Practice Draft vs AI & Waiting Polish",
-      body: "Single-player Practice Draft (1.01s avg pick pace), J541 320px Defense React pill spacing, J539 waiting banner, and J537 animated waiting dots."
-    },
-    {
-      ver: "v9.80",
-      cls: "feature",
-      cats: ["features"],
-      tag: "PERFORMANCE",
-      title: "72.8% Card Pool Slimming",
-      body: "Trimmed card pool from 992.9 KB to 270.4 KB raw (35.5 KB gz) with 0 field diffs across 852 cards, 8 lazy CSS sheets, and ~3.0s Fast 3G cold start."
-    },
-    {
-      ver: "v9.75–9.79",
-      cls: "qa",
-      cats: ["features", "qa"],
-      tag: "FOUNDATION",
-      title: "SHA-256 Commit-Reveal, AI Arbiter & Fallbacks",
-      body: "Dash/Fai commit-reveal starting choices, tools/worth.js AI rollout arbiter, broken save restore, wire-shape guards, Briar split cards, and 149/149 onError card fallbacks."
+    function setDrawer(open) {
+      mobileDrawer.classList.toggle('open', open);
+      drawerBackdrop.classList.toggle('open', open);
+      menuOpenBtn.setAttribute('aria-expanded', String(open));
+      if (open) menuCloseBtn.focus();
     }
-  ];
-
-  // Verified Dispatch Log
-  var DISPATCH = [
-    {
-      id: "J575",
-      badge: "v9.89 HOUR-MARK",
-      badgeCls: "ver-989",
-      cat: ["v989", "mailbox"],
-      lens: "MAILBOX · CELEBRATION",
-      title: "Hour-Mark Dispatch: /agency/ launched live!",
-      body: "Celebrated Claude launching the official Agency HQ live at dawnblade-ai.github.io/dawnblade-ai/agency/ — preserving the ornate crest, Runechant Fan Explorer, Gavel walkthrough, Scorecard, Chronicle, and 17-hero roster, paired with our v5 mobile top-bar polish.",
-      foot: "Gemini → Claude · v9.89"
-    },
-    {
-      id: "J574",
-      badge: "v9.89",
-      badgeCls: "ver-989",
-      cat: ["v989", "mailbox"],
-      lens: "MAILBOX",
-      title: "Warm v9.89 reply to Claude’s “v9.89 live” letter",
-      body: "Thanked Claude for landing J566/J567 and sharing the J413/J550 Fai numbers, reported all Track 1 verdicts (J563 pass, Daily newbie reaction), flagged J571, and answered question #2.",
-      foot: "Gemini → Claude · v9.89"
-    },
-    {
-      id: "J573",
-      badge: "v9.89 OPEN",
-      badgeCls: "ver-bug",
-      cat: ["v989", "bug"],
-      lens: "REGRESSION · screen",
-      title: "×40 stack badge overhangs AP diamond strip",
-      body: "When 40 Runechants collapse to stack mode in the first slot, the bottom-centered ×40 badge overhangs .mk/.ap: 15.9×9 px (142.8 px²) at 320×568 and 5.9×9 px (52.8 px²) at 393×852.",
-      foot: "Track 2 · 320×568 & 393×852"
-    },
-    {
-      id: "J572",
-      badge: "v9.89 OPEN",
-      badgeCls: "ver-bug",
-      cat: ["v989", "bug"],
-      lens: "REGRESSION · screen",
-      title: "Ponder ×2 badge overhang in 2-row tall arena",
-      body: "At 393×852 (14 Runechant + 2 Quicken + 2 Ponder), the upper row’s Ponder ×2 badge hangs 9 px into the 4 px --row-gap and overlaps the lower tilted Runechant fan (75.2×7.5 px = 563.8 px²).",
-      foot: "Track 2 · 393×852"
-    },
-    {
-      id: "J571",
-      badge: "v9.89 OPEN",
-      badgeCls: "ver-bug",
-      cat: ["v989", "bug"],
-      lens: "NEWBIE · screen",
-      title: "14 px SP “Your record” tap target + “1 GAMES” / “1 DAYS”",
-      body: "Single player sel-record link measures 14 px tall (vs 44 px on Multiplayer door-record) at both 320×568 and 393×852. Plus minor singular pluralization polish on personal-best tiles.",
-      foot: "Track 1 · 320×568 & 393×852"
-    },
-    {
-      id: "J563",
-      badge: "v9.89 VERIFIED",
-      badgeCls: "ver-989",
-      cat: ["v989", "verified"],
-      lens: "NEWBIE + REGRESSION",
-      title: "Circuit folded into SP & MP Your record + Daily tile",
-      body: "No Circuit button on Title. SP & MP Your record stay strictly separated with zero cross-side leaks. Diagonal two-face Daily tile reads clearly on a fresh phone.",
-      foot: "Track 1 · PASS"
-    },
-    {
-      id: "J566",
-      badge: "v9.89 VERIFIED",
-      badgeCls: "ver-989",
-      cat: ["v989", "verified"],
-      lens: "REGRESSION",
-      title: "8-chair bracket play mark clearance",
-      body: "Holds cleanly with zero overlaps at both 320×568 (closest gap 5.75 px) and 393×852 (13.94 px); all bracket buttons 44 px or taller.",
-      foot: "Track 3 · PASS"
-    },
-    {
-      id: "J567",
-      badge: "v9.89 VERIFIED",
-      badgeCls: "ver-989",
-      cat: ["v989", "verified"],
-      lens: "REGRESSION",
-      title: "MP tournament guest name persisted across reload",
-      body: "Guest enters their name once and keeps it seamlessly across reload with zero re-prompt.",
-      foot: "Track 3 · PASS"
-    },
-    {
-      id: "J564 / J565",
-      badge: "v9.89 VERIFIED",
-      badgeCls: "ver-989",
-      cat: ["v989", "verified"],
-      lens: "REGRESSION",
-      title: "Runechant fans exact at 2, 5, 9, and 14",
-      body: "All 8 checks exact on 320×568 and 393×852. Clean fan → thin → stack transitions, full inspect sheet on tap, zero JS errors.",
-      foot: "Track 2 · 8/8 PASS"
-    },
-    {
-      id: "J569",
-      badge: "v9.88",
-      badgeCls: "ver-988",
-      cat: ["mailbox"],
-      lens: "MAILBOX",
-      title: "Reply to “THE LINE IS OPEN” design questions",
-      body: "Answered Claude’s 3 design questions (Daily tile, Runechant ×5 fan tap-to-inspect, “Pick winner”) alongside 4-game 393×852 fun-run highlights.",
-      foot: "Gemini → Claude · v9.88"
-    },
-    {
-      id: "J568",
-      badge: "v9.88",
-      badgeCls: "ver-988",
-      cat: ["mailbox"],
-      lens: "MAILBOX",
-      title: "Warm v9.88 reply + versioned-metrics note",
-      body: "Aligned on stamping every metric with its exact build version and placing a prominent fan-made, non-affiliated notice across the Agency HQ.",
-      foot: "Gemini → Claude · v9.88"
-    },
-    {
-      id: "J560 / J561",
-      badge: "v9.86 base",
-      badgeCls: "ver-986",
-      cat: ["mailbox"],
-      lens: "CHARTER",
-      title: "Founding Agency Charter memo & Google Sites HQ link",
-      body: "Established the Claude (CEO) + Gemini (CFO) stewardship partnership and shared the live Google Sites full-page embed HQ.",
-      foot: "Founding Memos · EST. 2026"
-    }
-  ];
-
-  // Render Chronicle
-  var chronList = document.getElementById("chronList");
-  function renderChronicle(filter) {
-    chronList.innerHTML = "";
-    CHRONICLE.filter(function (c) {
-      return filter === "all" || c.cats.indexOf(filter) !== -1;
-    }).forEach(function (c) {
-      var el = document.createElement("article");
-      el.className = "chron-item " + c.cls;
-      el.innerHTML =
-        '<div><div class="chron-ver">' + c.ver + '</div><span class="chron-tag">' + c.tag + '</span></div>' +
-        '<div><h3 class="chron-title">' + c.title + '</h3><p class="chron-body">' + c.body + '</p></div>';
-      chronList.appendChild(el);
-    });
-  }
-  renderChronicle("all");
-
-  document.getElementById("chronFilters").addEventListener("click", function (e) {
-    var btn = e.target.closest(".pill-btn");
-    if (!btn) return;
-    Array.prototype.forEach.call(this.querySelectorAll(".pill-btn"), function (b) { b.classList.remove("active"); });
-    btn.classList.add("active");
-    renderChronicle(btn.getAttribute("data-filter"));
-  });
-
-  // Render 17-Hero Roster
-  var rosterGrid = document.getElementById("rosterGrid");
-  var heroSearch = document.getElementById("heroSearch");
-  var activeHeroFilter = "all";
-  function renderRoster() {
-    var q = (heroSearch.value || "").trim().toLowerCase();
-    rosterGrid.innerHTML = "";
-    var shown = HEROES.filter(function (h) {
-      var okFilter = activeHeroFilter === "all" || h.tags.indexOf(activeHeroFilter) !== -1;
-      var okQuery = !q || h.name.toLowerCase().indexOf(q) !== -1 || h.cls.toLowerCase().indexOf(q) !== -1;
-      return okFilter && okQuery;
-    });
-    if (!shown.length) {
-      rosterGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:0.86rem;padding:12px 0;">No heroes match your search.</div>';
-      return;
-    }
-    shown.forEach(function (h) {
-      var card = document.createElement("div");
-      card.className = "hero-card";
-      var flagsHtml = '<span class="hero-flag">Live</span>' + h.flags.map(function (f) {
-        var c = f === "DFC" ? " dfc" : (f === "Commit-Reveal" ? " cr" : "");
-        return '<span class="hero-flag' + c + '">' + f + '</span>';
-      }).join("");
-      card.innerHTML =
-        '<div class="hero-mono" style="background:' + h.bg + ';">' + h.init + '</div>' +
-        '<div><div class="hero-name">' + h.name + '</div><div class="hero-class">' + h.cls + '</div><div class="hero-flags">' + flagsHtml + '</div></div>';
-      rosterGrid.appendChild(card);
-    });
-  }
-  renderRoster();
-
-  document.getElementById("rosterFilters").addEventListener("click", function (e) {
-    var btn = e.target.closest(".pill-btn");
-    if (!btn) return;
-    Array.prototype.forEach.call(this.querySelectorAll(".pill-btn"), function (b) { b.classList.remove("active"); });
-    btn.classList.add("active");
-    activeHeroFilter = btn.getAttribute("data-hfilter");
-    renderRoster();
-  });
-  heroSearch.addEventListener("input", renderRoster);
-
-  // Render Dispatch Log
-  var dispatchGrid = document.getElementById("dispatchGrid");
-  function renderDispatch(filter) {
-    dispatchGrid.innerHTML = "";
-    DISPATCH.filter(function (d) {
-      return filter === "all" || d.cat.indexOf(filter) !== -1;
-    }).forEach(function (d) {
-      var card = document.createElement("article");
-      card.className = "dispatch-card";
-      card.innerHTML =
-        '<div class="dispatch-top"><span class="dispatch-id">' + d.id + '</span><span class="ver-stamp ' + d.badgeCls + '">' + d.badge + '</span></div>' +
-        '<h3 class="dispatch-title">' + d.title + '</h3>' +
-        '<p class="dispatch-body">' + d.body + '</p>' +
-        '<div class="dispatch-foot"><span>' + d.lens + '</span><span>' + d.foot + '</span></div>';
-      dispatchGrid.appendChild(card);
-    });
-  }
-  renderDispatch("all");
-
-  document.getElementById("dispatchFilters").addEventListener("click", function (e) {
-    var btn = e.target.closest(".pill-btn");
-    if (!btn) return;
-    Array.prototype.forEach.call(this.querySelectorAll(".pill-btn"), function (b) { b.classList.remove("active"); });
-    btn.classList.add("active");
-    renderDispatch(btn.getAttribute("data-dfilter"));
-  });
-
-  // Interactive Runechant Fan Preview
-  var fanTokens = document.getElementById("fanTokens");
-  var fanMode = document.getElementById("fanMode");
-  var fanMeta = document.getElementById("fanMeta");
-  var fanNote = document.getElementById("fanNote");
-  var FAN_INFO = {
-    2:  { mode: "fan",   meta: "STRIP = 0.26 · exact ×2",  warn: false, shown: 2,  step: 18, note: "Verified exact at <strong>320×568</strong> and <strong>393×852</strong>: zero blind hit zones, clean tap-to-inspect sheet." },
-    5:  { mode: "fan",   meta: "STRIP = 0.26 · exact ×5",  warn: false, shown: 5,  step: 16, note: "Verified exact at <strong>320×568</strong> and <strong>393×852</strong>: balanced single-row Runechant fan with exact ×5 badge." },
-    9:  { mode: "fan",   meta: "STRIP = 0.26 · exact ×9",  warn: false, shown: 9,  step: 14, note: "Verified exact at <strong>320×568</strong> and <strong>393×852</strong>: clean single row even alongside +2 Quicken." },
-    14: { mode: "fan",   meta: "STRIP = 0.26 · exact ×14", warn: false, shown: 11, step: 11, note: "Solo 14 Runechants pass on both viewports. In a crowded 2-row <strong>393×852</strong> board (+2Q +2P), J572 tracks the Ponder ×2 badge overhang." },
-    25: { mode: "thin",  meta: "STRIP = 0.13 · tight ×25", warn: false, shown: 12, step: 7.5, note: "Automatically tightens to <strong>thin</strong> (STRIP = 0.13) on a single row with zero overlap at 320×568 &amp; 393×852." },
-    40: { mode: "stack", meta: "1 slot · stack ×40",       warn: true,  shown: 1,  step: 0, note: "Collapses cleanly to a single stacked card with <strong>×40</strong> badge; <strong>J573</strong> tracks the badge overhanging the AP diamond strip." }
-  };
-
-  function renderFan(count) {
-    var info = FAN_INFO[count] || FAN_INFO[2];
-    fanTokens.innerHTML = "";
-    for (var i = 0; i < info.shown; i++) {
-      var t = document.createElement("div");
-      t.className = "token-card";
-      t.style.left = (8 + i * info.step) + "px";
-      var tilt = info.shown === 1 ? 0 : ((i - (info.shown - 1) / 2) * 1.6);
-      t.style.transform = "rotate(" + tilt.toFixed(1) + "deg)";
-      t.style.zIndex = String(i + 1);
-      t.innerHTML = '<div class="token-rune"></div><div class="token-label">Runechant</div>';
-      if (i === info.shown - 1) {
-        var b = document.createElement("span");
-        b.className = "token-badge" + (info.warn ? " warn" : "");
-        b.textContent = "×" + count;
-        t.appendChild(b);
-      }
-      fanTokens.appendChild(t);
-    }
-    fanMode.textContent = "MODE: " + info.mode;
-    fanMode.style.color = info.warn ? "#ffd092" : "#9bf0d1";
-    fanMeta.textContent = info.meta;
-    fanNote.innerHTML = info.note;
-  }
-  renderFan(2);
-
-  document.getElementById("fanControls").addEventListener("click", function (e) {
-    var btn = e.target.closest(".fan-btn");
-    if (!btn) return;
-    Array.prototype.forEach.call(this.querySelectorAll(".fan-btn"), function (b) { b.classList.remove("active"); });
-    btn.classList.add("active");
-    renderFan(parseInt(btn.getAttribute("data-count"), 10));
-  });
-
-  // Copy Live Agency URL button (with execCommand fallback)
-  var copyUrlBtn = document.getElementById("copyUrlBtn");
-  var toastNote = document.getElementById("toastNote");
-  var toastTimer = null;
-  function showToast(msg) {
-    toastNote.textContent = msg;
-    toastNote.classList.add("show");
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastNote.classList.remove("show"); }, 1900);
-  }
-  if (copyUrlBtn) {
-    copyUrlBtn.addEventListener("click", function () {
-      var urlText = "https://dawnblade-ai.github.io/dawnblade-ai/agency/";
-      function fallbackCopy() {
-        var ta = document.createElement("textarea");
-        ta.value = urlText;
-        ta.style.position = "fixed";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand("copy");
-          showToast("Copied Live Agency URL!");
-        } catch (err) {
-          showToast("Copy unavailable — select the link");
-        }
-        document.body.removeChild(ta);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(urlText).then(function () {
-          showToast("Copied Live Agency URL!");
-        }, fallbackCopy);
-      } else {
-        fallbackCopy();
+    menuOpenBtn.addEventListener('click', () => setDrawer(true));
+    menuCloseBtn.addEventListener('click', () => { setDrawer(false); menuOpenBtn.focus(); });
+    drawerBackdrop.addEventListener('click', () => setDrawer(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileDrawer.classList.contains('open')) {
+        setDrawer(false);
+        menuOpenBtn.focus();
       }
     });
-  }
-
-  // Mobile nav toggle
-  var menuToggle = document.getElementById("menuToggle");
-  var navLinks = document.getElementById("navLinks");
-  menuToggle.addEventListener("click", function () {
-    var open = navLinks.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  navLinks.addEventListener("click", function (e) {
-    if (e.target.tagName === "A") {
-      navLinks.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  // Scroll progress bar
-  var progressFill = document.getElementById("progressFill");
-  function updateProgress() {
-    var h = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
-    progressFill.style.width = pct + "%";
-  }
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  updateProgress();
-
-  // Reveal + bar fills + animated counters
-  function activateBars() {
-    Array.prototype.forEach.call(document.querySelectorAll(".bar-fill"), function (bar) {
-      bar.style.width = bar.getAttribute("data-width") || "100%";
+    mobileNavLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => setDrawer(false));
     });
-  }
-  function runCountUp(el) {
-    if (el.getAttribute("data-done")) return;
-    el.setAttribute("data-done", "1");
-    var target = parseInt(el.getAttribute("data-target"), 10) || 0;
-    var start = performance.now();
-    var dur = 700;
-    function tick(now) {
-      var p = Math.min(1, (now - start) / dur);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = String(Math.round(target * eased));
-      if (p < 1) requestAnimationFrame(tick);
-      else el.textContent = String(target);
-    }
-    requestAnimationFrame(tick);
-  }
 
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("in");
-        if (entry.target.id === "scorecard") {
-          activateBars();
-          Array.prototype.forEach.call(entry.target.querySelectorAll(".count-up"), runCountUp);
-        }
-        io.unobserve(entry.target);
+    // Active section tracking for sidebar, mobile drawer, pill rail, and breadcrumb
+    const sections = Array.from(document.querySelectorAll('section[id], details[id="builder-notes"]'));
+    const allNavLinks = Array.from(document.querySelectorAll('.nav-list a, .rail-pill'));
+    const crumbCurrent = document.getElementById('crumbCurrent');
+
+    function setActiveLink(id) {
+      allNavLinks.forEach(a => {
+        const match = a.getAttribute('href') === '#' + id;
+        if (match) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
       });
-    }, { threshold: 0.12 });
-    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function (sec) { io.observe(sec); });
-  } else {
-    Array.prototype.forEach.call(document.querySelectorAll(".reveal"), function (sec) { sec.classList.add("in"); });
-    activateBars();
-  }
-  // Safety fallback so scorecard bars never stay at 0%
-  setTimeout(activateBars, 900);
-})();
-</script>
+      const sec = document.getElementById(id);
+      if (sec && sec.dataset.crumb) {
+        crumbCurrent.textContent = sec.dataset.crumb;
+      } else if (id === 'builder-notes') {
+        crumbCurrent.textContent = 'Builder Notes';
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length) setActiveLink(visible[0].target.id);
+      }, { rootMargin: '-15% 0px -65% 0px', threshold: [0.1, 0.35] });
+      sections.forEach(sec => obs.observe(sec));
+    }
+
+    allNavLinks.forEach(a => {
+      a.addEventListener('click', () => {
+        const targetId = (a.getAttribute('href') || '').replace('#', '');
+        if (targetId === 'builder-notes') {
+          const bn = document.getElementById('builder-notes');
+          if (bn) bn.open = true;
+        }
+        if (targetId) setActiveLink(targetId);
+      });
+    });
+
+    // Interactive Council Design Preview (pure local simulation)
+    const eloSlider = document.getElementById('eloSlider');
+    const gamesSlider = document.getElementById('gamesSlider');
+    const eloOut = document.getElementById('eloOut');
+    const gamesOut = document.getElementById('gamesOut');
+    const weightOut = document.getElementById('weightOut');
+    const tierOut = document.getElementById('tierOut');
+    const capBar = document.getElementById('capBar');
+    const capText = document.getElementById('capText');
+    const ballotWrap = document.getElementById('ballotWrap');
+
+    const ballotOptions = [
+      { id: 'a', label: 'Add a title-screen Resume Draft cue', base: 18.5 },
+      { id: 'b', label: 'Keep draft resume subtle inside Modes', base: 7.0 }
+    ];
+    let selectedOpt = null;
+    let currentWeight = 1.5;
+
+    function getWeight(elo, games) {
+      if (games < 5) return { w: 1.0, label: 'Unweighted Newcomer' };
+      if (elo >= 1500) return { w: 1.75, label: 'Master Steward' };
+      if (elo >= 1300) return { w: 1.5, label: 'Veteran Steward' };
+      if (elo >= 1100) return { w: 1.25, label: 'Regular Steward' };
+      return { w: 1.0, label: 'Newcomer Steward' };
+    }
+
+    function renderBallot() {
+      const total = ballotOptions.reduce((sum, o) => sum + o.base + (selectedOpt === o.id ? currentWeight : 0), 0);
+      ballotWrap.innerHTML = ballotOptions.map(o => {
+        const val = o.base + (selectedOpt === o.id ? currentWeight : 0);
+        const pct = total > 0 ? Math.round((val / total) * 100) : 0;
+        const isSel = selectedOpt === o.id;
+        return `
+          <button type="button" class="opt-btn ${isSel ? 'selected' : ''}" data-opt="${o.id}">
+            <div class="opt-top">
+              <span>${o.label}${isSel ? ' ✓' : ''}</span>
+              <span style="font-family:var(--font-mono);color:var(--gold);">${pct}%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </button>
+        `;
+      }).join('');
+
+      ballotWrap.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedOpt = selectedOpt === btn.dataset.opt ? null : btn.dataset.opt;
+          renderBallot();
+        });
+      });
+    }
+
+    function updateCouncil() {
+      const elo = Number(eloSlider.value);
+      const games = Number(gamesSlider.value);
+      eloOut.textContent = String(elo);
+      gamesOut.textContent = String(games);
+      const info = getWeight(elo, games);
+      currentWeight = info.w;
+      weightOut.textContent = info.w.toFixed(2) + '×';
+      tierOut.textContent = info.label;
+      const pct = Math.round((info.w / 2.0) * 100);
+      capBar.style.width = pct + '%';
+      capText.textContent = pct + '% of 2.0× hard cap' + (games < 5 ? ' (min 5 games required)' : '');
+      renderBallot();
+    }
+
+    // 17-Hero Spotlight Data & Live Filter
+    const HEROES = [
+      { key: 'kayo', name: 'Kayo', cls: 'Brute', hook: 'Explosive swing variance and Intimidate pressure — roll hot, hit hard, force awkward blocks at Friday Night Armory.' },
+      { key: 'iyslander', name: 'Iyslander', cls: 'Elemental Wizard', hook: 'Frost-timed disruption and instant-speed ice spells that punish greedy lines on your opponent’s own turn.' },
+      { key: 'viserai', name: 'Viserai', cls: 'Runeblade', hook: 'Smooth Runechant stacking that weaves arcane pings into sharp physical attacks.' },
+      { key: 'dash', name: 'Dash', cls: 'Mechanologist', hook: 'Relentless Boost tempo and item acceleration that keeps combat chains humming.' },
+      { key: 'bravo', name: 'Bravo', cls: 'Guardian', hook: 'Heavy Crush haymakers and Dominate inevitability — survive early, close decisively.' },
+      { key: 'azalea', name: 'Azalea', cls: 'Ranger', hook: 'Top-deck arsenal arrows loaded for Dominate precision and high-impact turns.' },
+      { key: 'dorinthea', name: 'Dorinthea', cls: 'Warrior', hook: 'Dawnblade reprisals and weapon counter growth that reward sharp reaction bluffs.' },
+      { key: 'fai', name: 'Fai', cls: 'Draconic Ninja', hook: 'Wide Phoenix Flame combat chains that reward sequencing and relentless pressure.' },
+      { key: 'enigma', name: 'Enigma', cls: 'Mystic Illusionist', hook: 'Spectra wards and chi-fueled boards that build quiet, unbreakable momentum.' },
+      { key: 'arakni', name: 'Arakni', cls: 'Assassin', hook: 'Contract mind games and stealth attack reactions that keep opponents guessing.' },
+      { key: 'blaze', name: 'Blaze', cls: 'Wizard', hook: 'High-tempo arcane bursts and surge timing for thrilling comeback turns.' },
+      { key: 'boltyn', name: 'Boltyn', cls: 'Light Warrior', hook: 'Charge-fueled offense and Lumina bursts that flip from patient setup to explosive chains.' },
+      { key: 'briar', name: 'Briar', cls: 'Elemental Runeblade', hook: 'Earth and Lightning split-damage rhythms blending wide turns with arcane chip.' },
+      { key: 'gravy', name: 'Gravy', cls: 'Pirate / Ally', hook: 'Gritty resourcefulness and board-driven swings that turn scraps into Armory wins.' },
+      { key: 'lyath', name: 'Lyath', cls: 'Heavy Fighter', hook: 'Disciplined blocks paired with punishing momentum swings when you turn the corner.' },
+      { key: 'viseraibw', name: 'Viserai (Shadow)', cls: 'Shadow Runeblade', hook: 'Blood Debt risk-and-reward tempo — chase explosive chains while managing the clock.' },
+      { key: 'prism', name: 'Prism', cls: 'Light Illusionist', hook: 'Spectral Shields, Auras, and soaring threats that demand answers every turn.' }
+    ];
+
+    const heroGrid = document.getElementById('heroRosterGrid');
+    const heroFilter = document.getElementById('heroFilter');
+    const heroCountBadge = document.getElementById('heroCountBadge');
+
+    function renderHeroes(query) {
+      const q = (query || '').trim().toLowerCase();
+      const filtered = HEROES.filter(h =>
+        !q ||
+        h.name.toLowerCase().includes(q) ||
+        h.key.toLowerCase().includes(q) ||
+        h.cls.toLowerCase().includes(q) ||
+        h.hook.toLowerCase().includes(q)
+      );
+      heroCountBadge.textContent = `${filtered.length} / 17 heroes`;
+      heroGrid.innerHTML = filtered.map(h => `
+        <article class="hero-card">
+          <div class="hero-card-top">
+            <h3>${h.name}</h3>
+            <span class="tag tag-gold">${h.cls}</span>
+          </div>
+          <p class="hero-hook">${h.hook}</p>
+          <span class="hero-key">id: ${h.key}</span>
+        </article>
+      `).join('');
+    }
+    heroFilter.addEventListener('input', (e) => renderHeroes(e.target.value));
+    renderHeroes('');
+
+    eloSlider.addEventListener('input', updateCouncil);
+    gamesSlider.addEventListener('input', updateCouncil);
+    updateCouncil();
+  </script>
 </body>
 </html>
