@@ -35,3 +35,4 @@ lastact-w|node tools/ui-lastact-drive.js --engine webkit
 sound-w|node tools/ui-sound-drive.js --engine webkit
 split-w|node tools/ui-split-drive.js --engine webkit
 door-w|node tools/ui-door-drive.js --engine webkit
+learn-w|node tools/ui-learn-drive.js --engine webkit

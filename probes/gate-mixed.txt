@@ -24,8 +24,8 @@ ends-w-ranked|node tools/ui-ends-drive.js --engine webkit --only ranked,draft
 mat-15|node tools/ui-mat-drive.js --engine ios15
 result-15|node tools/ui-result-drive.js --engine ios15
 small-15|node tools/ui-small-drive.js --engine ios15
-same-0|OLD_WEBKIT=$OLD_WEBKIT node tools/ui-same-drive.js --seeds 3 --part 0/2
-same-1|OLD_WEBKIT=$OLD_WEBKIT node tools/ui-same-drive.js --seeds 3 --part 1/2
+same-0|node tools/ui-same-drive.js --seeds 3 --part 0/2
+same-1|node tools/ui-same-drive.js --seeds 3 --part 1/2
 ranked-m2-1|node tools/ui-ranked-drive.js --engine mixed2 --part 1
 ranked-m-2|node tools/ui-ranked-drive.js --engine mixed --part 2
 ranked-m2-3|node tools/ui-ranked-drive.js --engine mixed2 --part 3
