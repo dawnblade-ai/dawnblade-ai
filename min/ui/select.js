@@ -31,7 +31,6 @@ var bg=function(url){return url?"background-image:url("+url+")":"";};
 
 var second=function(h){var m= /, (Between Worlds)$/.exec(h.n||"");return m?m[1]:"";};
 function label(h){return h.k==="viseraibw"|| /Between Worlds/.test(h.n)?"Viserai BW":F().firstName(h.n);}
-function wl(c){return c.w+"–"+c.l+(c.d?"–"+c.d:"");}
 
 
 
@@ -75,7 +74,6 @@ var s0=useState(function(){return{step:p.step||"hero",hero:has(p.hero)?p.hero:ke
 var s=s0[0],set=function(x){s0[1](function(o){return Object.assign({},o,x);});};
 var store=CV()&&CV().useStore?CV().useStore():(CC()?CC().load():null);
 var C=CC(),camp=C&&store?C.campaign(store,heroes):null,field=C&&store?C.field(store):{};
-var rec=C&&store?C.matchRecord(store,s.hero,s.foe,field):{first:{w:0,l:0,d:0},second:{w:0,l:0,d:0}};
 var begun=!!(camp&&camp.green)||!!(store&&store.games&&store.games.length);
 
 
@@ -119,9 +117,6 @@ return html`<button class=${"pt hero"+(on?" on "+(s.step==="hero"?"me":"foe"):""
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true,"Go first"],[false,"Go second"]].map(function(x){
 var on=s.first===x[0];
 return html`<button class=${on?"on":""} role="radio" aria-checked=${on?"true":"false"} data-tap data-b=${x[0]?"sel-first":"sel-second"} onClick=${function(){set({first:x[0]});}}>${x[1]}</button>`;})}</div>
-      ${begun?html`<div class="rec" data-b="sel-rec"><span class="lab" aria-label=${nm(s.hero)+" against "+nm(s.foe)}>vs ${nm(s.foe)}</span>
-        <span class=${"r"+(s.first?" cur":"")+(rec.first.w?" g":"")} data-b="rec-first">First ${wl(rec.first)}</span>
-        <span class=${"r"+(!s.first?" cur":"")+(rec.second.w?" g":"")} data-b="rec-second">Second ${wl(rec.second)}</span></div>`:null}
     </div>
     <div class="foot"><div class="tb" data-b="thumb"><button class="ib dk" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}><${Ico} n="back"/></button>
       <button class=${"btn sec"+(camp&&camp.open.length?"":" dis")} disabled=${!(camp&&camp.open.length)} data-tap data-b="sel-random" aria-label="A random matchup you have not won" onClick=${random}>Random</button>

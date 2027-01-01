@@ -101,8 +101,8 @@ if(!againT)again();
 const again=()=>{againT=setTimeout(()=>{againT=null;if(c.closed||!out.length)return;wait=Math.min(wait*2,T.slow);flush(true);},wait);};
 const say=extra=>{clearTimeout(ackT);ackT=null;post("d",g,c.h,()=>frame(extra));};
 const end=told=>{
-if(c.closed)return;c.closed=true;c.open=false;[flushT,ackT,againT].forEach(clearTimeout);clearInterval(tickT);lines.delete(g);
-if(!told&&c.h)leave();
+if(c.closed)return;if(!told)flush();c.closed=true;c.open=false;[flushT,ackT,againT].forEach(clearTimeout);clearInterval(tickT);lines.delete(g);
+if(!told&&c.h)outQ=outQ.then(leave);
 L.fire("close");
 };
 

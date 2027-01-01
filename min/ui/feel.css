@@ -18,7 +18,7 @@ background:linear-gradient(to right,transparent,var(--brass) 20%,var(--brass-hi)
 .stage.fl :is(.btn.sec,.link)>.sheen::after{background:linear-gradient(to right,transparent,rgba(242,198,110,.24),transparent)}
 :where(.stage.fl .link){position:relative}
 
-.spark{position:absolute;inset:-2px;z-index:2;border-radius:inherit;opacity:0;pointer-events:none;box-shadow:0 0 0 2px var(--brass-hi),0 0 16px 5px color-mix(in srgb,var(--brass) 80%,transparent)}
+.spark{position:absolute;inset:-2px;z-index:2;border-radius:inherit;opacity:0;pointer-events:none;box-shadow:0 0 0 2px var(--brass-hi),0 0 16px 5px color-mix(in srgb,var(--brass) 80%,transparent)}@supports not (color:color-mix(in srgb,red,red)){.spark{box-shadow:0 0 0 2px var(--brass-hi),0 0 16px 5px transparent}}
 .lnum{display:inline-block}
 
 .tray.more::after{content:"";position:absolute;right:0;top:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(to right,transparent,var(--tray))}

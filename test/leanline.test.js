@@ -191,8 +191,8 @@ test("a phone whose line answers but never lets it move is not held: it plays on
 });
 
 test("the way back says no in words, and only where trying again can help does it offer to", () => {
-  for(const why of ["no-table", "auth", "taken", "old-save"]) assert.ok(!FR.refused(why, "K7QM2X", true).again, why); assert.ok(FR.refused("unavailable", "K7QM2X", true).again);
-  assert.match(FR.refused("old-save", "K7QM2X", true).text, /ranked/); assert.match(FR.refused("old-save", "K7QM").text, /new table together/);
+  for(const why of ["no-table", "auth", "taken", "old-save"]) assert.ok(!FR.refused(why, true).again, why); assert.ok(FR.refused("unavailable", true).again);
+  assert.match(FR.refused("old-save", true).text, /ranked/); assert.match(FR.refused("old-save").text, /new table together/);
 });
 
 /* ---- BEFORE THE DEAL (B7c; ui/parley.js). The server's half is test/leanparley.test.js, the pages' own tools/ui-ends-drive.js --only ranked ---- */

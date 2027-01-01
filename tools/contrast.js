@@ -107,7 +107,7 @@ async function judgeText(page, minPx = MIN_PX) {
 }
 
 /* the screens a player meets, each at its own address */
-const SCREENS = [["title", "", '[data-b="title"]'], ["heroes", "?screen=f3", ".f3"], ["sit down", "?screen=f4&hero=iyslander&foe=viserai&first=0", ".f4"], ["select", "?screen=sel&hero=viserai&foe=kayo", '[data-b="sel-rec"],[data-b="vs"]'],
+const SCREENS = [["title", "", '[data-b="title"]'], ["heroes", "?screen=f3", ".f3"], ["sit down", "?screen=f4&hero=iyslander&foe=viserai&first=0", ".f4"], ["select", "?screen=sel&hero=viserai&foe=kayo", '[data-b="vs"]'],
   ["the record", "?screen=c1", '[data-b="c1"]'], ["people's record", "?screen=c1&side=people", '[data-b="c1"]'], ["the doors", "?screen=doors", '[data-b="doors"]'], ["today", "?screen=c8", '[data-b="c8"]'], ["the table", "?hero=kayo&foe=bravo&seed=3&first=0&pace=0", '[data-b="bout"]']];
 if (require.main === module) (async () => {
   const pw = require("playwright"), D = require("./ui-drive.js"), { pathToFileURL } = require("url"), at = process.argv.indexOf("--engine"), engine = at < 0 ? "chromium" : process.argv[at + 1];

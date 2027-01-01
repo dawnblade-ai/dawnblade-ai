@@ -19,12 +19,13 @@
 .mat-page.opp{--c:var(--opp);--sd:-1;--turn:-90deg}
 
 /* ---- the cloth: the hero's playmat, lying on the table and facing its owner ---- */
-.mat-page .cloth{--edge:5px;--gr:8px;--gc:10px;
-  --mh:calc(100cqh - 2 * var(--edge));--mw:min(calc(100cqw - 2 * var(--edge)),calc(var(--mh) * .8));
+.mat-page .cloth{--edge:5px;--gr:8px;--gc:10px;--pw:100cqw;--ph:100cqh;
+  --mh:calc(var(--ph) - 2 * var(--edge));--mw:min(calc(var(--pw) - 2 * var(--edge)),calc(var(--mh) * .8));
   --cw:min(calc((var(--mh) - 44px - 8 * var(--gr)) / 7),calc((var(--mw) - 4 * var(--gc)) / 4.1898));--L:calc(var(--cw) * 1.3966);
-  position:absolute;top:var(--edge);left:calc((100cqw - var(--mw)) / 2);width:var(--mw);height:var(--mh);display:flex;flex-direction:column;
+  position:absolute;top:var(--edge);left:calc((var(--pw) - var(--mw)) / 2);width:var(--mw);height:var(--mh);display:flex;flex-direction:column;
   border-radius:14px;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.6)}
 html[data-band="compact"] .mat-page .cloth{--edge:3px;--gr:7px}
+@supports not (width:1cqw){.mat-page .cloth{--pw:100vw;--ph:calc(var(--vh) - var(--h-bout))}}   /* iOS 15 has no container units, and its boards were a heap in a corner (v9.90) */
 .mat-page .under{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--mat-0);pointer-events:none}
 /* the art: a landscape picture mh long and mw high, as it was printed, then turned with the cards. --bw is the card's width on the cloth:
    the least that lets the card's art window (.84 of its width, .13 to .6 of its height) cover the mat; the face sits .175 down from the

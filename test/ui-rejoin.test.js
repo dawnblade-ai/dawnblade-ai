@@ -50,10 +50,9 @@ test("savedSeat(): the newest fresh seat in this phone's store, nothing else", (
 });
 
 test("rejoinWords(): each refusal says what happened; only a silent server offers Try again", () => {
-  const w = x => FR.rejoinWords(x, "K7QM2X");
+  const w = x => FR.rejoinWords(x);
   for(const why of ["no-table", "auth", "taken"]){ assert.ok(!w(why).again, why + " is final: no retry"); assert.ok(w(why).title.length > 4 && !/error|fail/i.test(w(why).title + w(why).text)); }
   for(const why of ["unavailable", "wire", undefined]) assert.ok(w(why).again, String(why) + " can be tried again");
-  assert.match(w("no-table").text, /K7QM2X/, "the words name the table");
   assert.match(w("unavailable").text, /kept/, "a silent server keeps the seat, and says so");
   assert.ok(new Set(["no-table", "auth", "taken", "unavailable"].map(x => w(x).title)).size === 4, "four different answers");
 });
@@ -254,7 +253,7 @@ test("the kept game: its secret stays, another version is refused in words, a se
     assert.strictEqual(first.stuck(), "elsewhere"); assert.match(FR.words("Kayo", "elsewhere").title, /another window/); await until(() => level(A, B), "the new window has the game"); assert.ok(await play2(A, B, 3) >= 1); first.dispose();
     A.s.dispose(); await assert.rejects(S.openNetworked({how: "room-host", code: "RJGH", hero: H[0], build: BUILD, resume: {...o, wire: o.wire - 1}}, A.env).start(), e => e.why === "old-save");
     await assert.rejects(S.openNetworked({how: "room-host", code: "RJGH", hero: H[0], build: BUILD, resume: {...o, net: {...o.net, log: o.net.log.map((c, i) => i ? c : {...c, h: "x"})}}}, A.env).start(), e => e.why === "old-save");
-    assert.match(FR.refused("old-save", "RJGH").text, /updated/); assert.ok(FR.refused(undefined, "RJGH").again);
+    assert.match(FR.refused("old-save").text, /updated/); assert.ok(FR.refused(undefined).again);
     await until(() => B.s.away(), "the friend is told the phone is gone"); assert.strictEqual(require("../ui/flow.js").netStage(B.s), "drop");
     assert.strictEqual(FR.straight(A.env, null), null); assert.ok(FR.straight(A.env, "RJGH"), "the same link leads back in"); FR.mark(A.env, "RJGH"); assert.ok(FR.straight(A.env, null), "so does the same tab");
     assert.strictEqual(FR.read(A.env, Date.now() + 4 * 24 * 3600 * 1000), null, "three days and it is let go");

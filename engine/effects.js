@@ -218,6 +218,9 @@ function makeEffects(ctx){
   if(missing.length) throw new Error("effects.js: missing context — " + missing.join(", "));
   const {L, act, actMut, actorOf, bAct, bFoe, db, foe, foeMut,
          gy, gyDisc, had6ThisTurn, mkRune, openPrompt, tokSeq, typeAbbr, winCheck} = ctx;
+  /* what a card in the ACTOR'S hand is worth to them, for a pitch or a discard the rules choose ("the cheapest first"). The advisor reads seat 0 as
+     "you", so seat 1's cards were weighed by seat 0's costs and boosts until v9.90 */
+  const worthOf = (n, c) => advValue(c, actorOf(n) === 1 ? {...n, sides: [n.sides[1], n.sides[0]]} : n, {});
   /* THE WITNESS'S TAP (v7.95, ALPHA P1). OPTIONAL and test-side: `tools/witness.js` hands a `tap(srcName, op, phase, state)` in the
      context (phase "pre" then "post" around each op, P2) to count which printed ops actually resolved, and from which card. No board passes one, and the tap only
      LISTENS (it is called with copies of nothing and its answer is ignored), so play is unchanged with or without it. */
@@ -925,7 +928,7 @@ function makeEffects(ctx){
         pool.push(_h[r.v]); _h = _h.filter((_,j)=>j!==r.v);
       }
     } else {
-      pool = act(n).hand.map((c2,i2)=>({c2,i2,v:advValue(c2,n,{runeDmg:bAct(n).runeDmg})})).sort((a,b)=>a.v-b.v).slice(0,fx.addCost.discard);
+      pool = act(n).hand.map((c2,i2)=>({c2,i2,v:worthOf(n,c2)})).sort((a,b)=>a.v-b.v).slice(0,fx.addCost.discard);
     }
     const ids = new Set(pool.map(p=>p.i2));
     /* RULING (Reincarnate): a card discarded at random can redirect itself
@@ -7061,7 +7064,7 @@ function makeEffects(ctx){
       const pool = spendable();
       if(pool.length <= 12){
         const set = A.advBestPitch(pool, cost - act(n).res, null,
-          h => advValue(h, n, {runeDmg: bAct(n).runeDmg}));
+          h => worthOf(n, h));
         if(!set) return null;
         for(const i of set.idxs){
           const p = pool[i];
@@ -7072,7 +7075,7 @@ function makeEffects(ctx){
     }
     while(act(n).res < cost && spendable().length){
       const pool = spendable();
-      const p = pool.map(h=>({h,v:advValue(h,n,{runeDmg:bAct(n).runeDmg})})).sort((a,b)=>a.v-b.v || a.h.uid-b.h.uid)[0].h;
+      const p = pool.map(h=>({h,v:worthOf(n,h)})).sort((a,b)=>a.v-b.v || a.h.uid-b.h.uid)[0].h;
       pitchOne(p);
     }
     return act(n).res < cost ? null : n;
@@ -7172,7 +7175,7 @@ function makeEffects(ctx){
          already declared as a defender is committed and is not available
          to spend. */
       const pool = P.handFree(act(n), c)
-        .map(h => ({h, v: advValue(h, n, {runeDmg: bAct(n).runeDmg})}))
+        .map(h => ({h, v: worthOf(n, h)}))
         .sort((a, b) => a.v - b.v);
       if(!pool.length) return {game: s, why: c.name + ": nothing spare in hand to discard"};
       /* THE DECLARED CARD, IF THERE IS ONE (v4.87) — asked before the

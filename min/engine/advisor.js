@@ -26,16 +26,20 @@ function advPitchPotential(hand,excl){return hand.reduce((a,c,i)=>i===excl?a:a+(
 
 
 const swings=c=>isAttack(c)||(isWeapon(c)&&(c.power||0)>0);
+
+
+
+const runeDmgOf=ctx=>ctx&&ctx.runeDmg!=null?ctx.runeDmg:1;
 function advCardOut(c,g,ctx){
 const fx=fxParse(c);
 let dmg=0;
 if(swings(c)){
-dmg=(c.power||0)+(fx.self||0)+you(g).buffNext+runeCount(you(g))*ctx.runeDmg;
+dmg=(c.power||0)+(fx.self||0)+you(g).buffNext+runeCount(you(g))*runeDmgOf(ctx);
 fx.conds.forEach(cd=>{if(cd.op[0]==="self"&&((cd.cond==="atk"&&you(g).hist.atk>0)||(cd.cond==="non"&&you(g).hist.non>0)))dmg+=cd.op[1];});
 
 
 
-if(P.usurps(c)&&P.usurpTarget(you(g)))dmg+=2-(ctx.runeDmg||0);
+if(P.usurps(c)&&P.usurpTarget(you(g)))dmg+=2-runeDmgOf(ctx);
 
 
 
@@ -55,7 +59,7 @@ let v=advCardOut(c,g,ctx);
 fx.ops.concat(swings(c)?fx.onHit:[]).forEach(op=>{
 if(op[0]==="draw")v+=1.6*op[1];
 else if(op[0]==="res")v+=op[1];
-else if(op[0]==="rune")v+=ctx.runeDmg*op[1]*0.9;
+else if(op[0]==="rune")v+=runeDmgOf(ctx)*op[1]*0.9;
 else if(op[0]==="buffNext")v+=op[1]*0.6;
 else if(op[0]==="life")v+=op[1]*0.4;
 

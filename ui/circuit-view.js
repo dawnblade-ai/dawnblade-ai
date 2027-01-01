@@ -267,11 +267,11 @@ function bestTiles(s, srv, side){
   var b = CC().sideBests(s, side), st = CC().streak(s, CC().dayOf()), no = "\u00a0", day = Math.max(st.best, st.cur);
   var peak = CC().bests(s, {rating: srv && srv.you && srv.you.games > 0 ? srv.you.rating : null}).peak;
   return [
-    {k: "Fastest win", v: b.fastWin ? b.fastWin.turns : null, u: "TURNS", p: b.fastWin ? hname(b.fastWin.me) + " vs " + hname(b.fastWin.foe) : no},
+    {k: "Fastest win", v: b.fastWin ? b.fastWin.turns : null, u: b.fastWin && b.fastWin.turns === 1 ? "TURN" : "TURNS", p: b.fastWin ? hname(b.fastWin.me) + " vs " + hname(b.fastWin.foe) : no},
     {k: "Closest win", v: b.closeWin ? b.closeWin.life : null, u: "LIFE LEFT", p: b.closeWin ? hname(b.closeWin.me) + " vs " + hname(b.closeWin.foe) : no},
-    {k: "Longest winning run", v: b.run > 0 ? b.run : null, u: "GAMES", p: no},
+    {k: "Longest winning run", v: b.run > 0 ? b.run : null, u: b.run === 1 ? "GAME" : "GAMES", p: no},
     side === "people" ? {k: "Peak rating", v: peak, u: "", p: no}
-      : {k: "Daily, best run", v: day > 0 ? day : null, u: "DAYS", p: st.cur > 0 ? cap1(numw(st.cur)) + (st.cur === 1 ? " day" : " days") + " running now" : no}
+      : {k: "Daily, best run", v: day > 0 ? day : null, u: day === 1 ? "DAY" : "DAYS", p: st.cur > 0 ? cap1(numw(st.cur)) + (st.cur === 1 ? " day" : " days") + " running now" : no}
   ];
 }
 /* THE FIELD's card (M7c): one dot per hero of yours, full when its whole row is won, ringed when it has started */

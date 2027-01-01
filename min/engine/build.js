@@ -192,6 +192,8 @@ return sel;
 
 
 
+
+const byName=(a,b)=>String(a.n)<String(b.n)?-1:String(a.n)>String(b.n)?1:0;
 function agentsOf(db,cls){
 if(!db||db.status!=="ready"||!cls)return[];
 const want=String(cls).toLowerCase();
@@ -204,7 +206,7 @@ if(ty.indexOf(want)<0)continue;
 if(out.some(x=>x.n===c.n))continue;
 out.push(c);
 }
-return out.sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+return out.sort(byName);
 }
 
 
@@ -626,7 +628,7 @@ if(!codes.some(id=>Object.prototype.hasOwnProperty.call(c.pr,id)
 if(out.some(x=>x.n===c.n))continue;
 out.push(c);
 }
-return out.sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+return out.sort(byName);
 }
 
 

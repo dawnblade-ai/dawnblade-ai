@@ -113,7 +113,19 @@ function css(src, name){
     else i++;
     W.put(src.slice(s, i));
   }
-  return W.done();
+  return plain(W.done(), name);
+}
+/* A COLOUR AN OLD IPHONE CANNOT MIX (v9.90). Safari before 16.2 does not know `color-mix`, and a declaration that also holds a var() is thrown away only when it is used: whatever stood before
+   it is gone as well. Both life bars were red at any life and no card in hand was lit. So each rule that mixes is followed, on its own line and for those browsers alone, by the same
+   declarations without the mixing: the colour itself where it was mixed with another, nothing where it was thinned out. Nobody writes these by hand. */
+const MIXED = "@supports not (color:color-mix(in srgb,red,red))", UNMIX = /color-mix\(in srgb,((?:var\(--[\w-]+\)|#\w+)) \d+%,(transparent|#\w+|var\(--[\w-]+\))\)/g;
+const noPlain = t => t.split(MIXED).map((x, i) => i ? x.replace(/^\{[^{}]*\{[^{}]*\}\}/, "") : x).join("");
+function plain(t, name){
+  return t.replace(/([^{};]+)\{([^{}]*color-mix\([^{}]*)\}/g, (all, sel, body) => {
+    const d = body.replace(/\n/g, "").split(/;(?![^(]*\))/).filter(x => x.includes("color-mix(")).map(x => x.replace(UNMIX, (m, c, y) => y === "transparent" ? y : c)).join(";");
+    if(d.includes("color-mix(")) throw new Error("strip: " + (name || "sheet") + " mixes a colour in a way `plain` cannot read: " + d);
+    return all + MIXED + "{" + sel.replace(/\n/g, "") + "{" + d + "}}";
+  });
 }
 /* THE LIGHT POOL (v9.80). data/pool.js is upstream's record word for word, for the drills and the desk tools; the page asks a record for what
    `mapDbCard` (engine/cards.js) reads and nothing else. So the copy keeps those fields where they say something, one record a line, and writes a
@@ -183,7 +195,7 @@ function prove(dir){
   for(const f of list()){
     if(f === POOL) continue;   /* data, not a program: test/lightpool.test.js */
     const a = fs.readFileSync(path.join(ROOT, f), "utf8"), b = fs.readFileSync(path.join(ROOT, DIR, f), "utf8");
-    if(/\.css$/.test(f) ? norm(a) !== norm(b) : code(a) !== code(b)) wrong.push(f);
+    if(/\.css$/.test(f) ? norm(a) !== norm(noPlain(b)) : code(a) !== code(b)) wrong.push(f);
   }
   return wrong;
 }
@@ -196,7 +208,7 @@ function stamped(){
   const text = sw.replace(SW_RE, 'const VER = "' + m[1] + '";');
   return {text, current: text === sw};
 }
-module.exports = {js, css, pool, light, list, diff, write, prove, stamped, DIR};
+module.exports = {js, css, noPlain, pool, light, list, diff, write, prove, stamped, DIR};
 
 if(require.main === module){
   const at = process.argv.indexOf("--prove");

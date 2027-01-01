@@ -71,7 +71,7 @@ background:var(--mat-3);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #
 .stage.fl .side.opp{flex-direction:row-reverse}
 .stage.fl .por{width:var(--bout-portrait);height:var(--bout-portrait);border-radius:50%;flex:none;position:relative;z-index:2;background-size:310%;background-position:50% 18%;background-color:#0b0d10;box-shadow:0 0 0 2px var(--c),0 0 0 3.5px var(--mat-0),var(--e2);opacity:.78;--c:var(--you)}
 .stage.fl .side.opp .por{--c:var(--opp)}
-.stage.fl .por.turn{opacity:1;box-shadow:0 0 0 2px var(--c),0 0 0 3.5px var(--mat-0),0 0 14px color-mix(in srgb,var(--c) 65%,transparent),var(--e2)}
+.stage.fl .por.turn{opacity:1;box-shadow:0 0 0 2px var(--c),0 0 0 3.5px var(--mat-0),0 0 14px color-mix(in srgb,var(--c) 65%,transparent),var(--e2)}@supports not (color:color-mix(in srgb,red,red)){.stage.fl .por.turn{box-shadow:0 0 0 2px var(--c),0 0 0 3.5px var(--mat-0),0 0 14px transparent,var(--e2)}}
 .stage.fl .col{display:flex;flex-direction:column;gap:3px;margin-left:calc(var(--bout-overlap)*-1)}
 .stage.fl .side.opp .col{margin-left:0;margin-right:calc(var(--bout-overlap)*-1);align-items:flex-end}
 .stage.fl .nm{font:var(--t-label);letter-spacing:var(--track-caps);text-transform:uppercase;color:var(--ink-1);padding:0 10px 0 calc(var(--bout-overlap) + 6px)}
@@ -81,7 +81,7 @@ background:var(--mat-3);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #
 .stage.fl .bar i{position:absolute;top:0;bottom:0;left:0;display:block}
 .stage.fl .side.opp .bar i{left:auto;right:0}
 .stage.fl .bar .ghost{background:var(--damage)}
-.stage.fl .bar .fill{background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 70%,#fff) 0 22%,var(--c) 22% 62%,var(--c-lo) 100%)}
+.stage.fl .bar .fill{background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 70%,#fff) 0 22%,var(--c) 22% 62%,var(--c-lo) 100%)}@supports not (color:color-mix(in srgb,red,red)){.stage.fl .bar .fill{background:linear-gradient(to bottom,var(--c) 0 22%,var(--c) 22% 62%,var(--c-lo) 100%)}}
 .stage.fl .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),rgba(0,0,0,.45) calc(25% - 1px) 25%)}
 .stage.fl .bar.low{box-shadow:inset 0 1px 3px rgba(0,0,0,.9),0 0 0 1px var(--damage),0 0 10px rgba(255,79,109,.5)}
 .stage.fl .life{font:var(--t-life);width:var(--bout-life-w);text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.6);margin-left:2px}
@@ -360,9 +360,7 @@ html[data-band=compact] .stage.fl .f9 .disc{top:-4px}
 .stage.fl .wr .h p{font:var(--t-body);color:var(--ink-1);margin-top:8px}
 .stage.fl .wr .btns{position:absolute;left:0;right:0;bottom:0;padding:0 var(--gut) 14px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .stage.fl .wr .btns .btn{width:100%}
-.stage.fl .codes{display:flex;gap:8px;justify-content:center}
-.stage.fl .codes b{width:64px;height:80px;border-radius:12px;display:grid;place-items:center;font:900 56px/56px var(--f-display);color:var(--ink-0);background:linear-gradient(to bottom,#26343a,#1a252a);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 #0b1013,0 10px 18px rgba(0,0,0,.4)}
-@media (max-width:340px) and (max-height:600px){.stage.fl .wr .stack{gap:10px}.stage.fl .wr .codes b{height:64px;font-size:46px;line-height:46px}}
+@media (max-width:340px) and (max-height:600px){.stage.fl .wr .stack{gap:10px}}
 .stage.fl .seats{display:flex;align-items:center;justify-content:center;gap:0}
 .stage.fl .seat{width:136px;text-align:center;white-space:nowrap}
 .stage.fl .seat .c{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background-size:310%;background-position:50% 18%;background-color:#0b0d10}
@@ -443,7 +441,7 @@ html[data-band=tall] .stage.fl{--wm:132px}
 .stage.fl .rl-signs li{display:flex;align-items:center;gap:12px;min-height:44px;font:500 15px/20px var(--f-text);color:var(--ink-1)}
 .stage.fl .rl-signs li+li{border-top:1px solid var(--rail)}
 .rl-signs .sg{flex:none;width:40px;display:grid;place-items:center;font-size:20px;color:var(--ink-0)}.rl-signs .sg .ico{width:26px;height:26px}.stage.fl .rl-signs .sg :is(.gl-r,.gl-d){width:20px;height:20px}.rl-signs .sg .coin{--coin:24px;font-size:14px}
-.rl-signs .lit{width:24px;height:32px;border-radius:4px;background:var(--mat-0);box-shadow:0 0 0 2px var(--you),0 0 12px 2px color-mix(in srgb,var(--you) 60%,transparent)}
+.rl-signs .lit{width:24px;height:32px;border-radius:4px;background:var(--mat-0);box-shadow:0 0 0 2px var(--you),0 0 12px 2px color-mix(in srgb,var(--you) 60%,transparent)}@supports not (color:color-mix(in srgb,red,red)){.rl-signs .lit{box-shadow:0 0 0 2px var(--you),0 0 12px 2px transparent}}
 .rl-signs .duo{display:flex;gap:3px}.rl-signs .duo i{width:17px;height:12px;border-radius:3px;background:var(--you)}.rl-signs .duo i+i{background:var(--opp)}
 
 .stage.fl .cnr{--stamp:22px;display:flex;align-items:center;gap:16px}

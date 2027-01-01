@@ -192,6 +192,8 @@ function defaultPicks(list, old){
       a hero, the demi-hero is considered to be that player's hero and has the hero type for the purposes of rules and
       effects for the rest of the game. Otherwise, if the player already controls a hero, the demi-hero is cleared
       from the arena." */
+/* by code unit, never `localeCompare`: that is the PHONE'S language, and a Czech phone files "ch" after "h" (v9.90; test/samegame.test.js) */
+const byName = (a, b) => String(a.n) < String(b.n) ? -1 : String(a.n) > String(b.n) ? 1 : 0;
 function agentsOf(db, cls){
   if(!db || db.status !== "ready" || !cls) return [];
   const want = String(cls).toLowerCase();
@@ -204,7 +206,7 @@ function agentsOf(db, cls){
       if(out.some(x => x.n === c.n)) continue;
       out.push(c);
     }
-  return out.sort((a, b) => String(a.n).localeCompare(String(b.n)));
+  return out.sort(byName);
 }
 
 /* ---- THE HALF OF A BUILD THAT COMES OFF THE HERO'S PRINTED LINE ------
@@ -626,7 +628,7 @@ function facesOf(db, heroRec){
       if(out.some(x => x.n === c.n)) continue;
       out.push(c);
     }
-  return out.sort((a, b) => String(a.n).localeCompare(String(b.n)));
+  return out.sort(byName);
 }
 
 /* ---- the build --------------------------------------------------------

@@ -19,12 +19,13 @@
 .mat-page.opp{--c:var(--opp);--sd:-1;--turn:-90deg}
 
 
-.mat-page .cloth{--edge:5px;--gr:8px;--gc:10px;
---mh:calc(100cqh - 2 * var(--edge));--mw:min(calc(100cqw - 2 * var(--edge)),calc(var(--mh) * .8));
+.mat-page .cloth{--edge:5px;--gr:8px;--gc:10px;--pw:100cqw;--ph:100cqh;
+--mh:calc(var(--ph) - 2 * var(--edge));--mw:min(calc(var(--pw) - 2 * var(--edge)),calc(var(--mh) * .8));
 --cw:min(calc((var(--mh) - 44px - 8 * var(--gr)) / 7),calc((var(--mw) - 4 * var(--gc)) / 4.1898));--L:calc(var(--cw) * 1.3966);
-position:absolute;top:var(--edge);left:calc((100cqw - var(--mw)) / 2);width:var(--mw);height:var(--mh);display:flex;flex-direction:column;
+position:absolute;top:var(--edge);left:calc((var(--pw) - var(--mw)) / 2);width:var(--mw);height:var(--mh);display:flex;flex-direction:column;
 border-radius:14px;box-shadow:0 0 0 1px #000,0 6px 18px rgba(0,0,0,.6)}
 html[data-band="compact"] .mat-page .cloth{--edge:3px;--gr:7px}
+@supports not (width:1cqw){.mat-page .cloth{--pw:100vw;--ph:calc(var(--vh) - var(--h-bout))}}
 .mat-page .under{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--mat-0);pointer-events:none}
 
 
@@ -40,7 +41,7 @@ opacity:.48}
 linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--far),transparent 34%,rgba(8,12,14,.66) 100%)}
 .mat-page.opp .shade{--far:to right}
 
-.mat-page .hem{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 46%,transparent)}
+.mat-page .hem{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 46%,transparent)}@supports not (color:color-mix(in srgb,red,red)){.mat-page .hem{box-shadow:inset 0 0 0 1.5px transparent}}
 .mat-page .hem::after{content:"";position:absolute;inset:4px;border-radius:10px;border:1px dashed rgba(255,255,255,.16)}
 
 
@@ -52,7 +53,7 @@ linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--
 .mat-page .dots{display:flex;flex:none;margin-right:calc(var(--gut) * -1)}
 .mat-page .dot{width:44px;height:44px;display:grid;place-items:center;position:relative}
 .mat-page .dot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--ink-2)}
-.mat-page .dot.on i{width:10px;height:10px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent)}
+.mat-page .dot.on i{width:10px;height:10px;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent)}@supports not (color:color-mix(in srgb,red,red)){.mat-page .dot.on i{box-shadow:0 0 8px transparent}}
 .mat-page .dot.d-table i{border-radius:2px}
 .mat-page .dot.pressed i{transform:scale(1.4)}
 

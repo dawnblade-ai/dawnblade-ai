@@ -139,12 +139,18 @@ return html`<div class="lline" data-b="life-line" role="img" aria-label=${say}><
 }
 
 
+function resultLine(o,names){
+var foe=(names&&names[1])||"They",w=o.winner,lost=w===0?foe:"You",won=w===0?"You won":w==null?"A draw":foe+" won";
+return w==null||o.how!=="clock"&&!/^conce/.test(o.how||"")?won:o.light?won+" at Last Light":lost+(o.how==="clock"?" ran out of time":" conceded");
+}
+
+
 function Paper(p){
 var cols=columns(p.pad,p.names),ref=useRef(null);
 
 useEffect(function(){var e=ref.current;if(e)e.scrollTop=p.result?0:e.scrollHeight;},[p.pad,p.result]);
 var heading=(p.names[0]||"You")+" vs "+(p.names[1]||"Them");
-var sub=p.result?(p.winner===0?"You won":p.winner==null?"A draw":(p.names[1]||"They")+" won")+" · turn "+p.turn
+var sub=p.result?resultLine(p,p.names)+" · turn "+p.turn
 :(p.first===0?"You went first":(p.names[1]||"They")+" went first")+" · turn "+p.turn;
 return html`<div class=${"paper"+(p.result?" res":"")} data-b="paper" style=${p.style||""}>
     <i class="tape a"></i><i class="tape b"></i>
@@ -175,5 +181,5 @@ return html`<div class="scr f6" data-b="pad"><div class="frame">
   </div></div>`;
 }
 
-return{empty:empty,record:record,columns:columns,finals:finals,lifeLine:lifeLine,biggestHit:biggestHit,coachLine:coachLine,chips:chips,signed:signed,lineText:lineText,Paper:Paper,PadSheet:PadSheet};
+return{empty:empty,record:record,columns:columns,finals:finals,lifeLine:lifeLine,biggestHit:biggestHit,resultLine:resultLine,coachLine:coachLine,chips:chips,signed:signed,lineText:lineText,Paper:Paper,PadSheet:PadSheet};
 });

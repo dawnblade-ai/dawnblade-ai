@@ -98,7 +98,8 @@ const ENDS = [
   ["friend-second-host-back", async W => { const [A, B] = await W.second(Bo3); await A.back(); return B; }, /leads 1 to 0.*iyslander has left the table/i, /new table/i],
   ["friend-second-host-close", async W => { const [A, B] = await W.second(Bo3); await A.close(); return B; }, /iyslander.s phone is away/i, /back/i],
   ["friend-third", async W => { const [A] = await W.rules(); return W.go(A.link); }, /that table is taken/i, /play the computer/i],
-  ["friend-third-playing", async W => { const [A] = await W.play(); return W.go(A.link); }, /that table is taken/i, /play the computer/i],
+  /* once a game runs the host listens on the direct line alone; the second pipe has moved to the game's own key (engine/room.js `hold`), so without a direct line nobody answers the third phone */
+  ["friend-third-playing", async W => { const [A] = await W.play(); return W.go(A.link); }, LK.PIPE || engine !== "chromium" ? /that table is taken|could not reach the other phone.*ask for a new link/i : /that table is taken/i, /play the computer/i],
   ["friend-nobody", async W => { const A = await W.host(); await A.close(); return W.go(A.link); }, /could not reach the other phone.*ask for a new link/i, /try again/i],
   ["friend-old-guest", async W => { const A = await W.host(); return W.go(A.link, null, true); }, /two different versions/i, /load the page again/i],
   ["friend-old-host", async W => { const A = await W.host(); await W.go(A.link, null, true); return A; }, /two different versions/i, /load the page again/i],

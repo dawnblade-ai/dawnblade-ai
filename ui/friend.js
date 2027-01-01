@@ -81,11 +81,11 @@ function ended(o){
   return {title: o.peer ? "Could not reach the other phone" : "The server did not answer", text: "Check your connection, then try again. Nothing is lost, and the computer is always at the table.", go: again};
 }
 /* the way back said no: the save itself (an update changed the rules it was played by), or only the connection */
-function refused(why, code, ranked){
-  if(ranked && /^(no-table|auth|taken)$/.test(why || "")) return rejoinWords(why, code);
+function refused(why, ranked){
+  if(ranked && /^(no-table|auth|taken)$/.test(why || "")) return rejoinWords(why);
   if(ranked && why === "old-save") return {title: "That game cannot be picked up", text: "Dawnblade was updated while you were away and this ranked game no longer plays the same. The judge gives it to the player who is still there.", dim: true};
   if(why === "old-save") return {title: "That game cannot be picked up", text: "Dawnblade was updated while you were away and this game no longer plays the same. Start a new table together.", dim: true};
-  return {title: "No connection", text: "Your game at table " + code + " is kept on this phone. Check your connection, then try again.", dim: true, again: true};
+  return {title: "No connection", text: "Your game is kept on this phone. Check your connection, then try again.", dim: true, again: true};
 }
 /* A TOURNAMENT WITH FRIENDS (B11, ui/cupnet.js) plays at tables like these: the chair kept on this phone knows which table is a game of its, also after the page was loaded again.
    cupOf(env, code) -> what a tournament's game carries as its `ctx`, or null. cupEnd: how it ended is written down first, and then said: this page may be gone before anybody looks at the bracket */
@@ -147,11 +147,11 @@ function savedSeat(r){
   } catch(e){ return null; }
 }
 /* what the rejoin screen says for each way the table can refuse, in plain words; `again` only where trying again can help */
-function rejoinWords(why, code){
-  if(why === "no-table") return {title: "That table is gone", text: "Table " + code + " closed while you were away. It is not coming back.", dim: true};
-  if(why === "taken") return {title: "Your seat was taken", text: "Another phone has claimed your seat at table " + code + ".", dim: true};
-  if(why === "auth") return {title: "That seat is not yours now", text: "Table " + code + " no longer knows this phone's seat.", dim: true};
-  return {title: "The server did not answer", text: "Your seat at table " + code + " is kept. Check your connection, then try again.", dim: true, again: true};
+function rejoinWords(why){
+  if(why === "no-table") return {title: "That table is gone", text: "It closed while you were away. It is not coming back.", dim: true};
+  if(why === "taken") return {title: "Your seat was taken", text: "Another phone has claimed your seat at that table.", dim: true};
+  if(why === "auth") return {title: "That seat is not yours now", text: "That table no longer knows this phone's seat.", dim: true};
+  return {title: "The server did not answer", text: "Your seat at the table is kept. Check your connection, then try again.", dim: true, again: true};
 }
 /* ---- what the address asks for (ui/app.js opens the page with it) ---- */
 /* the Pub's list is open to everybody (data/site.js `PUB`), or to this phone alone: ?pub=1 is remembered here. ?pub=0 forgets it and shows this visit the doors without the list */

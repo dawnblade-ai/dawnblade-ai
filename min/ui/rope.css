@@ -6,7 +6,7 @@
 .rope{position:absolute;left:0;right:0;top:-4px;height:6px;z-index:0;pointer-events:none;--c:var(--you);--cl:var(--you-lo);animation:ropeIn 320ms var(--m-ease-out) both}
 .rope.wax{--c:var(--brass-hi);--cl:var(--brass-lo)}
 .rope .cord{position:absolute;inset:0;border-radius:0 3px 3px 0;clip-path:inset(-8px var(--gone) -8px 0);transition:clip-path 1s linear;
-background:repeating-linear-gradient(118deg,var(--c) 0 5px,var(--cl) 5px 7px,color-mix(in srgb,var(--c) 70%,#fff) 7px 9px,var(--cl) 9px 11px);box-shadow:0 1px 2px #000}
+background:repeating-linear-gradient(118deg,var(--c) 0 5px,var(--cl) 5px 7px,color-mix(in srgb,var(--c) 70%,#fff) 7px 9px,var(--cl) 9px 11px);box-shadow:0 1px 2px #000}@supports not (color:color-mix(in srgb,red,red)){.rope .cord{background:repeating-linear-gradient(118deg,var(--c) 0 5px,var(--cl) 5px 7px,var(--c) 7px 9px,var(--cl) 9px 11px)}}
 .rope .ash{position:absolute;left:0;right:0;top:2px;height:2px;background:linear-gradient(90deg,#2a2220,#1b1918);opacity:.95}
 .rope .run{position:absolute;inset:0;transform:translate3d(calc(-1*var(--gone)),0,0);transition:transform 1s linear}
 .rope .flame{position:absolute;right:0;top:3px;width:0;height:0}

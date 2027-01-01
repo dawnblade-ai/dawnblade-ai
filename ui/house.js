@@ -177,7 +177,7 @@ function Invite(p){
   var r = H.readRules(p.rules), n = r ? H.notStandard(r).length : 0, T = F().Thumb, st = useState(p.word || ""), word = st[0], setWord = st[1], who = p.who || "Your friend";
   var dumb = !!p.locked && !(root.DawnPub && root.DawnPub.plainWord(word)), sit = function(){ if(!p.wait && !dumb) p.onSit(p.locked ? word : ""); };
   return html`<div class="scr hs-page" data-b="house-invite"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${p.who ? "The Pub · Never rated" : "Table " + p.code}</span>${(p.who || "Your friend") + "\u2019s table"}</h1></div>
+    <div class="hdr"><h1>${p.who ? html`<span class="sub">The Pub · Never rated</span>` : null}${(p.who || "Your friend") + "\u2019s table"}</h1></div>
     <div class="hbody">
       ${p.locked ? html`<${Word} b="sit-word" name=${p.wrong ? "That is not the password" : "This table has a password"} bad=${!!p.wrong} value=${word} onWord=${setWord} onDone=${sit} hint="Password"
         say=${p.wrong ? "Ask " + who + " for it, then try again." : "Only players who know it can sit down. Ask " + who + " for it."}/>` : null}

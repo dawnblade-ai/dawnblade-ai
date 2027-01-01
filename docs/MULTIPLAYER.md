@@ -581,7 +581,7 @@ Each row is a sentence a player reads and the one thing there is to press. The f
 | | the host pressed Back | guest | Your friend is not ready right now. Ask them for a new link | Play the computer |
 | | the host's page is gone | guest | Finding your friend again (three calls), then: Could not reach the other phone | Back, then Try again |
 | | nobody has the table open | guest | Could not reach the other phone. It may be asleep. If they closed the page, ask for a new link | Try again |
-| | somebody sits there already | the third phone | That table is taken | Play the computer |
+| | somebody sits there already | the third phone | That table is taken (once their game runs and no direct line forms: Could not reach the other phone. It may be asleep. If they closed the page, ask for a new link) | Play the computer |
 | | two versions of the page | both | Two different versions | Load the page again |
 | | the server did not answer | host | The server did not answer. Nothing is lost | Try again |
 | | the other one owes a throw for 45 s | who waits | X is not answering. You may leave | Back |

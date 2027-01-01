@@ -81,3 +81,13 @@ test("write() makes what is missing, heals what was touched and removes what no 
   S.write(dir);
   assert.deepEqual([S.diff(dir).stale, S.diff(dir).extra], [[], []]);
 });
+
+test("an iPhone that cannot mix colours (before iOS 16.2) is given the plain ones, and nobody else is (v9.90)", () => {
+  const OLD = "@supports not (color:color-mix(in srgb,red,red))";
+  assert.equal(S.css(".a,\n.b{width:1px;background:linear-gradient(color-mix(in srgb,var(--c) 70%,#fff) 0 22%,var(--c));box-shadow:0 0 9px color-mix(in srgb,var(--c) 60%,transparent)}\n.c{top:0}").trimEnd(),
+    ".a,\n.b{width:1px;background:linear-gradient(color-mix(in srgb,var(--c) 70%,#fff) 0 22%,var(--c));box-shadow:0 0 9px color-mix(in srgb,var(--c) 60%,transparent)}"
+    + OLD + "{.a,.b{background:linear-gradient(var(--c) 0 22%,var(--c));box-shadow:0 0 9px transparent}}\n.c{top:0}");
+  assert.throws(() => S.css(".a{color:color-mix(in oklch,red,blue)}"), /mixes a colour in a way/);
+  for(const f of S.list().filter(f => /\.css$/.test(f))){ const src = S.css(fs.readFileSync(path.join(__dirname, "..", f), "utf8")), own = S.noPlain(src);
+    assert.equal(own.split("color-mix(").length > 1, src.includes(OLD), f); assert.equal((own.match(/\{[^{}]*color-mix\([^{}]*\}/g) || []).length, src.split(OLD).length - 1, f + ": one plain rule for each that mixes"); }
+});

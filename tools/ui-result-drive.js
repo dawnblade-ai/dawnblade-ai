@@ -88,8 +88,9 @@ async function run(engine){
         const p = await page.evaluate(READ), ps = [p.paper, p.plate, p.cap, ...p.btns].filter(Boolean);
         for(const x of ps){ if(!inside(x, scr, 3)) bad.push("off the screen: " + x.s); if(x.light < .99) bad.push("dimmed (" + x.light.toFixed(2) + "): " + x.s); }
         ps.forEach((x, i) => ps.slice(i + 1).forEach(y => { if(over(x, y) && !(x === p.paper && y === p.plate && x.b - y.t < 4)) bad.push(x.s + " lies over " + y.s); }));
-        for(const x of p.parts) if(x.none && (clock || vp[1] < 600 && vp[0] < 350) && x.s === '[data-b="res-line"]') continue; else if(x.none || x.h < 1 || !inside(x, p.paper, 3)) bad.push("not inside the paper: " + x.s + " " + JSON.stringify(x));
-        if(clock){ const c = p.time; if(!c || !inside(c, p.paper, 3) || c.cut || c.light < .99 || (p.chips || []).some(y => lies(c, y) || !inside(y, p.paper, 3)) || !p.parts[5].none && lies(c, p.parts[5]) || lies(c, p.parts[0])) bad.push("the time's line is cut, off the paper or on another: " + JSON.stringify([c, p.paper, p.chips, p.parts[5]])); }
+        const bare = engine === "ios15" && vp[1] <= 700;   /* iOS 15 cannot ask the paper its height: there a short phone is told the head, the line and both totals, no facts (ui/result.css) */
+        for(const x of p.parts) if(x.none && (clock || bare || vp[1] < 600 && vp[0] < 350) && x.s === '[data-b="res-line"]') continue; else if(x.none || x.h < 1 || !inside(x, p.paper, 3)) bad.push("not inside the paper: " + x.s + " " + JSON.stringify(x));
+        if(clock && !bare){ const c = p.time; if(!c || !inside(c, p.paper, 3) || c.cut || c.light < .99 || (p.chips || []).some(y => lies(c, y) || !inside(y, p.paper, 3)) || !p.parts[5].none && lies(c, p.parts[5]) || lies(c, p.parts[0])) bad.push("the time's line is cut, off the paper or on another: " + JSON.stringify([c, p.paper, p.chips, p.parts[5]])); }
         const ln = p.parts[4], hd = p.parts[0]; if(!ln.none && !hd.none && ln.b > hd.t + 1) bad.push("the life line runs into the column heads");
         if(!ln.none && ln.h < 34) bad.push("the life line is only " + ln.h.toFixed(0) + " px tall");
         if(hd && !hd.none && !p.parts[5].none && p.parts[5].t < hd.b - 1) bad.push("the facts lie over the column heads");

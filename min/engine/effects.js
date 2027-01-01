@@ -220,6 +220,9 @@ const{L,act,actMut,actorOf,bAct,bFoe,db,foe,foeMut,
 gy,gyDisc,had6ThisTurn,mkRune,openPrompt,tokSeq,typeAbbr,winCheck}=ctx;
 
 
+const worthOf=(n,c)=>advValue(c,actorOf(n)===1?{...n,sides:[n.sides[1],n.sides[0]]}:n,{});
+
+
 
 const tap=typeof ctx.tap==="function"?ctx.tap:null;
 
@@ -925,7 +928,7 @@ const r=rngInt(n.rng,_h.length);n.rng=r.rng;
 pool.push(_h[r.v]);_h=_h.filter((_,j)=>j!==r.v);
 }
 }else{
-pool=act(n).hand.map((c2,i2)=>({c2,i2,v:advValue(c2,n,{runeDmg:bAct(n).runeDmg})})).sort((a,b)=>a.v-b.v).slice(0,fx.addCost.discard);
+pool=act(n).hand.map((c2,i2)=>({c2,i2,v:worthOf(n,c2)})).sort((a,b)=>a.v-b.v).slice(0,fx.addCost.discard);
 }
 const ids=new Set(pool.map(p=>p.i2));
 
@@ -7061,7 +7064,7 @@ if(o&&o.exact&&act(n).res<cost){
 const pool=spendable();
 if(pool.length<=12){
 const set=A.advBestPitch(pool,cost-act(n).res,null,
-h=>advValue(h,n,{runeDmg:bAct(n).runeDmg}));
+h=>worthOf(n,h));
 if(!set)return null;
 for(const i of set.idxs){
 const p=pool[i];
@@ -7072,7 +7075,7 @@ return act(n).res<cost?null:n;
 }
 while(act(n).res<cost&&spendable().length){
 const pool=spendable();
-const p=pool.map(h=>({h,v:advValue(h,n,{runeDmg:bAct(n).runeDmg})})).sort((a,b)=>a.v-b.v||a.h.uid-b.h.uid)[0].h;
+const p=pool.map(h=>({h,v:worthOf(n,h)})).sort((a,b)=>a.v-b.v||a.h.uid-b.h.uid)[0].h;
 pitchOne(p);
 }
 return act(n).res<cost?null:n;
@@ -7172,7 +7175,7 @@ n=L(n,`${c.name} is discarded to pay for its own ability.`);
 
 
 const pool=P.handFree(act(n),c)
-.map(h=>({h,v:advValue(h,n,{runeDmg:bAct(n).runeDmg})}))
+.map(h=>({h,v:worthOf(n,h)}))
 .sort((a,b)=>a.v-b.v);
 if(!pool.length)return{game:s,why:c.name+": nothing spare in hand to discard"};
 

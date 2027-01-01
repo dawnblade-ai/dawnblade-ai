@@ -106,6 +106,13 @@ html[data-band=compact] .stage.fl .f7 .rescol .plate.beats .beat+.beat{display:n
 /* a paper with no room left for the facts lets them go, one after the other: two players' result has more words under it than any other (v9.50) */
 @container (max-height:226px){.stage.fl .paper.res .sum{height:34px}.stage.fl .paper.res .sum .sl{display:none}}
 @container (max-height:200px){.stage.fl .paper.res .sum{display:none}}
+/* iOS 15 cannot ask a box its height (v9.90): on a short phone its paper keeps the head, the line and both totals */
+@supports not (width:1cqw){@media (max-height:700px){
+  .stage.fl .paper.res{--gh:46px}
+  .stage.fl .paper.res .ph{top:26px}.stage.fl .paper.res .ph h3{font-size:26px;line-height:26px}.stage.fl .paper.res .ph p{font-size:18px;line-height:18px}
+  .stage.fl .paper.res .gg{font-size:50px;line-height:48px;top:22px}.stage.fl .paper.res .lline{top:80px}
+  .stage.fl .paper.res .cols{top:calc(88px + var(--gh));bottom:auto;height:32px;overflow:hidden;-webkit-mask-image:none;mask-image:none}.stage.fl .paper.res .sum{display:none}
+}}
 @media (min-width:700px){
   .stage.fl .f7 .rescol{left:max(0px,calc(50% - 250px));right:max(0px,calc(50% - 250px))}
   /* a wide screen: the art alone, never the card's own frame (it is taller than the window is wide) */

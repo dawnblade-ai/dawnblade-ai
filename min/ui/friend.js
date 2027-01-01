@@ -81,11 +81,11 @@ if(o.guest)return{title:"Could not reach the other phone",text:"It may be asleep
 return{title:o.peer?"Could not reach the other phone":"The server did not answer",text:"Check your connection, then try again. Nothing is lost, and the computer is always at the table.",go:again};
 }
 
-function refused(why,code,ranked){
-if(ranked&& /^(no-table|auth|taken)$/.test(why||""))return rejoinWords(why,code);
+function refused(why,ranked){
+if(ranked&& /^(no-table|auth|taken)$/.test(why||""))return rejoinWords(why);
 if(ranked&&why==="old-save")return{title:"That game cannot be picked up",text:"Dawnblade was updated while you were away and this ranked game no longer plays the same. The judge gives it to the player who is still there.",dim:true};
 if(why==="old-save")return{title:"That game cannot be picked up",text:"Dawnblade was updated while you were away and this game no longer plays the same. Start a new table together.",dim:true};
-return{title:"No connection",text:"Your game at table "+code+" is kept on this phone. Check your connection, then try again.",dim:true,again:true};
+return{title:"No connection",text:"Your game is kept on this phone. Check your connection, then try again.",dim:true,again:true};
 }
 
 
@@ -147,11 +147,11 @@ return ST.savedSeats(r.DawnUISession.pageStore(r),names,Date.now(),SEAT_MAX_AGE)
 }catch(e){return null;}
 }
 
-function rejoinWords(why,code){
-if(why==="no-table")return{title:"That table is gone",text:"Table "+code+" closed while you were away. It is not coming back.",dim:true};
-if(why==="taken")return{title:"Your seat was taken",text:"Another phone has claimed your seat at table "+code+".",dim:true};
-if(why==="auth")return{title:"That seat is not yours now",text:"Table "+code+" no longer knows this phone's seat.",dim:true};
-return{title:"The server did not answer",text:"Your seat at table "+code+" is kept. Check your connection, then try again.",dim:true,again:true};
+function rejoinWords(why){
+if(why==="no-table")return{title:"That table is gone",text:"It closed while you were away. It is not coming back.",dim:true};
+if(why==="taken")return{title:"Your seat was taken",text:"Another phone has claimed your seat at that table.",dim:true};
+if(why==="auth")return{title:"That seat is not yours now",text:"That table no longer knows this phone's seat.",dim:true};
+return{title:"The server did not answer",text:"Your seat at the table is kept. Check your connection, then try again.",dim:true,again:true};
 }
 
 

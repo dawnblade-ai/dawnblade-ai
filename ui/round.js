@@ -132,7 +132,7 @@ function acts(i, name){
 function Between(p){
   var html = root.htmPreact.html, i = p.pair.info(), a = acts(i, p.name), T = root.DawnUIFlow.Thumb, st = stand(i, p.name), sc = score(i, p.name);
   return html`<div class="scr hs-page" data-b="between"><div class="frame">
-    <div class="hdr"><h1><span class="sub">${"Table " + p.pair.code}</span>${"You and " + p.name}</h1></div>
+    <div class="hdr"><h1>${"You and " + p.name}</h1></div>
     <div class="hbody">${i.last ? html`<div class="rscore" aria-hidden="true" data-b="round-count">${(i.rounds === 3 ? i.match : i.won).map(function(n, k){ return html`<div class=${k ? "o" : "y"}><b>${n}</b><span>${k ? p.name : "You"}</span></div>`; })}</div>` : null}
       <p class="hlead" data-b="round-score">${sc}</p>
       ${p.why ? html`<p class="hlead" role="alert" data-b="round-why">${p.why}</p>` : null}<p class="hlead" role="status" data-b="round-stand">${st}</p>

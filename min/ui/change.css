@@ -12,7 +12,7 @@
 .fan>.arenahit:not(.top){flex:none;width:var(--st);min-width:0}
 .fan>.arenahit>.cd{rotate:var(--r,0deg);transform-origin:50% 100%}
 .fan>.badge.xn{left:auto;right:calc(var(--cw-mat)/2);transform:translateX(50%);pointer-events:none}
-.half.opp .fan>.badge.xn{bottom:auto;top:-9px}
+.half.opp .fan>.badge.xn{bottom:auto;top:-3px}
 
 .arenahit.gone{z-index:2}
 .fan>.arenahit.gone.thin:not(.top){margin-right:calc(0px - var(--st))}

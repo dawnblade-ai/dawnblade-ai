@@ -3770,7 +3770,7 @@ return{short:Math.max(0,want-have),
 uids:PR.handFree(sd,p.card)
 .filter(c=>PR.chiValue(c)>0)
 .map(c=>c.uid)
-.sort((a,b)=>String(a).localeCompare(String(b)))};
+.sort((a,b)=>String(a)<String(b)?-1:String(a)>String(b)?1:0)};
 }
 
 

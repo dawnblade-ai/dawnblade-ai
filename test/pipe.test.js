@@ -47,6 +47,12 @@ test("frames said in one breath travel together, a quiet line says almost nothin
   x.g.destroy(); x.h.destroy();
 });
 
+test("the last words go before the goodbye: said and closed in one breath, they are still heard (v9.90)", async () => {
+  const bus = fakeBus(), x = await pair(bus, P.newKey(), CALM), order = []; x.hc.on("data", m => order.push(m.left ? "left" : "other")); x.hc.on("close", () => order.push("closed"));
+  x.gc.send({left: true}); x.gc.close(); assert.ok(await until(() => order.length === 2)); assert.deepEqual(order, ["left", "closed"]); x.g.destroy(); x.h.destroy();
+  const y = await pair(fakeBus(), P.newKey(), CALM), seen = []; y.gc.on("data", m => seen.push(m.n)); y.hc.send({n: 1}); y.hc.send({n: 2}); y.h.destroy(); assert.ok(await until(() => y.closed.length === 2)); assert.deepEqual(seen, [1, 2], "and where the whole page's line goes");
+});
+
 test("the service reads nothing: no word of a frame, no key and no table is in what crosses", async () => {
   const bus = fakeBus(), key = P.newKey(), x = await pair(bus, key); x.gc.send({t: "secret-move", uid: "iyslander"}); await until(() => x.hs.length);
   const all = bus.log.map(e => e.topic + e.s).join("\n"); assert.ok(bus.log.length > 3);

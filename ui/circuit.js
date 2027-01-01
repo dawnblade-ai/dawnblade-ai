@@ -21,7 +21,7 @@
      streak(store, today)      -> {cur, best, today}   (today = "YYYY-MM-DD")
      bests(store, extra?)      -> {fastWin, closeWin, run, peak, streak, dummy}; extra = {rating, best} (a live server rating, the legacy map)
      cells(games, pick?)       -> {"me|foe|first"|"me|foe|second": {w,l,d}} over ANY receipts; cellKey(me, foe, first) names one
-     field(store)              the campaign's cells (Sharp AI games + store.foldCells); matchRecord(store, me, foe) -> {first, second}
+     field(store)              the campaign's cells (Sharp AI games + store.foldCells)
      campaign(store, heroes)   -> {total, green, open:[{me,foe,first}], hero:{k:{green,total}}}; pickUnbeaten(store, heroes, rnd?) -> open half | null
      legacyRead(storage?)      -> {ai, people, best, mine}: the classic page's dawnblade.aiRecord / dawnblade.best, READ ONLY, never written
      cleanGame(g), cleanStore(raw) the clean-on-load discipline (unknown fields dropped, bad games dropped alone)
@@ -330,11 +330,6 @@ function field(store){
   Object.keys(store.foldCells || {}).forEach(function(k){ var c = store.foldCells[k], o = (out[k] = out[k] || zero()); o.w += c.w; o.l += c.l; o.d += c.d; });
   return out;
 }
-/* your record in one matchup, both turn orders (the pre-match line): {first: {w,l,d}, second: {w,l,d}} */
-function matchRecord(store, me, foe, f){
-  f = f || field(store);
-  return {first: f[cellKey(me, foe, true)] || zero(), second: f[cellKey(me, foe, false)] || zero()};
-}
 /* the campaign over the pool: every hero x every foe (mirrors in) x both orders. -> {total, green, open: [{me, foe, first}], hero: {k: {green, total}}} */
 function campaign(store, heroes){
   var keys = (heroes || root.HEROES || []).map(keyOf).filter(Boolean), f = field(store), open = [], per = {}, green = 0;
@@ -425,7 +420,7 @@ function record(store, game, heroes){
 }
 
 return {KEY: KEY, CACHE_KEY: CACHE_KEY, FOLD: FOLD, RANKS: RANKS, empty: empty, load: load, save: save, record: record,
-  cellKey: cellKey, campaignGame: campaignGame, cells: cells, field: field, matchRecord: matchRecord, campaign: campaign, pickUnbeaten: pickUnbeaten,
+  cellKey: cellKey, campaignGame: campaignGame, cells: cells, field: field, campaign: campaign, pickUnbeaten: pickUnbeaten,
   dailyDeal: dailyDeal, dayOf: dayOf, prevDay: prevDay, tallies: tallies, mastery: mastery, road: road, streak: streak,
   bests: bests, sideOf: sideOf, sideBests: sideBests, curRun: curRun, runOf: runOf, legacyRead: legacyRead, cleanGame: cleanGame, cleanStore: cleanStore};
 });

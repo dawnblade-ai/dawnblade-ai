@@ -1,4 +1,4 @@
-/* test/campaign.test.js — THE FIELD's cells (Alpha M7b, docs/ALPHA.md §4): ui/circuit.js cells / field / matchRecord / campaign /
+/* test/campaign.test.js — THE FIELD's cells (Alpha M7b, docs/ALPHA.md §4): ui/circuit.js cells / field / campaign /
    pickUnbeaten. Pure drills on store fields. SABOTAGE LOG (each applied to ui/circuit.js, this file run, the named drill seen to FAIL,
    then reverted): campaignGame without the sharp gate -> "steady"; fold drops foldCells -> "fold"; cellKey ignores first -> "orders";
    campaign skips mirrors (me === foe) -> "mirrors"; pickUnbeaten ignores green -> "random"; M7c: no `field` event, a `half` on every win ->
@@ -12,11 +12,12 @@ const HEROES = loadData().HEROES, N = HEROES.length;
 let seq = 0;
 const G = o => Object.assign({id: "c" + (++seq), at: 1e12 + seq, kind: "ai", me: "iyslander", foe: "gravy", level: "sharp", result: "w", how: "life",
   turns: 6, life: [7, 0], first: 1, seed: "1", dv: "x"}, o || {});
+const rec = (s, me, foe) => { const f = C.field(s), at = first => f[C.cellKey(me, foe, first)] || {w: 0, l: 0, d: 0}; return {first: at(true), second: at(false)}; };   /* a matchup, both turn orders */
 const play = (s, list) => list.reduce((st, o) => C.record(st, G(o), HEROES).store, s);
 
 test("orders: a win going first greens only the first half", () => {
   const s = play(C.empty("d"), [{first: 1}, {first: 0, result: "l"}]);
-  const r = C.matchRecord(s, "iyslander", "gravy");
+  const r = rec(s, "iyslander", "gravy");
   assert.deepStrictEqual(r.first, {w: 1, l: 0, d: 0});
   assert.deepStrictEqual(r.second, {w: 0, l: 1, d: 0});
   const c = C.campaign(s, HEROES);
@@ -38,17 +39,17 @@ test("steady, dummy, friend and ranked games are not the campaign", () => {
 test("mirrors are cells", () => {
   const s = play(C.empty("d"), [{me: "kayo", foe: "kayo", first: 0}]);
   assert.strictEqual(C.campaign(s, HEROES).green, 1);
-  assert.deepStrictEqual(C.matchRecord(s, "kayo", "kayo").second, {w: 1, l: 0, d: 0});
+  assert.deepStrictEqual(rec(s, "kayo", "kayo").second, {w: 1, l: 0, d: 0});
 });
 
 test("fold: a game folded at FOLD still counts in its cell, and the cells survive a save/load", () => {
   let s = play(C.empty("d"), [{me: "fai", foe: "lyath", first: 0}]);
   for(let i = 0; i < C.FOLD; i++) s = play(s, [{kind: "dummy", foe: "dummy", level: null}]);
   assert.ok(!s.games.some(g => g.me === "fai"), "the fai game folded away");
-  assert.deepStrictEqual(C.matchRecord(s, "fai", "lyath").second, {w: 1, l: 0, d: 0});
+  assert.deepStrictEqual(rec(s, "fai", "lyath").second, {w: 1, l: 0, d: 0});
   const mem = {}, st = {getItem: k => mem[k] == null ? null : mem[k], setItem: (k, v) => { mem[k] = v; }};
   assert.ok(C.save(s, st));
-  assert.deepStrictEqual(C.matchRecord(C.load(st), "fai", "lyath").second, {w: 1, l: 0, d: 0});
+  assert.deepStrictEqual(rec(C.load(st), "fai", "lyath").second, {w: 1, l: 0, d: 0});
 });
 
 test("cells over any receipts (M18 reuses it)", () => {

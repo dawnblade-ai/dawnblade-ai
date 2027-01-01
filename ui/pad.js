@@ -12,7 +12,7 @@
      RESULT SHEET (F7), pure
        finals(pad) · lifeLine(pad, turn) · biggestHit(pad) · coachLine(pad, names) · chips(model, DawnUICircuit)
      RENDER (Preact + htm)
-       Paper({pad, names, first, turn, result, winner})   the paper, inside the stage
+       Paper({pad, names, first, turn, result, winner, how, light})   the paper, inside the stage
        PadSheet({...})                                    scrim + paper + close (F6)
    Every figure comes from the engine's own marks; this file adds none.
    ============================================================ */
@@ -138,13 +138,19 @@ function LifeLine(p){
     ${L.hit ? html`<i class="big" style=${"left:" + Math.min(97, L.hit.x * 100).toFixed(1) + "%;top:" + (L.hit.y * 100).toFixed(1) + "%"}></i>` : null}</div>`;
 }
 
+/* the result in a line: who won, or, where nobody ran out of life, what ended it (the walk, v9.90). `o` = the engine's {winner, how, light}, its winner as this player counts: 0 is you */
+function resultLine(o, names){
+  var foe = (names && names[1]) || "They", w = o.winner, lost = w === 0 ? foe : "You", won = w === 0 ? "You won" : w == null ? "A draw" : foe + " won";
+  return w == null || o.how !== "clock" && !/^conce/.test(o.how || "") ? won : o.light ? won + " at Last Light" : lost + (o.how === "clock" ? " ran out of time" : " conceded");
+}
+
 /* the paper. `result` = the result sheet (winner's final total ringed, GG); `names` = [you, them] hero names. */
 function Paper(p){
   var cols = columns(p.pad, p.names), ref = useRef(null);
   /* the working pad opens at its newest line; the RESULT opens at the top so both columns show (the shorter one used to scroll out of sight: a blank page) */
   useEffect(function(){ var e = ref.current; if(e) e.scrollTop = p.result ? 0 : e.scrollHeight; }, [p.pad, p.result]);
   var heading = (p.names[0] || "You") + " vs " + (p.names[1] || "Them");
-  var sub = p.result ? (p.winner === 0 ? "You won" : p.winner == null ? "A draw" : (p.names[1] || "They") + " won") + " · turn " + p.turn
+  var sub = p.result ? resultLine(p, p.names) + " · turn " + p.turn
     : (p.first === 0 ? "You went first" : (p.names[1] || "They") + " went first") + " · turn " + p.turn;
   return html`<div class=${"paper" + (p.result ? " res" : "")} data-b="paper" style=${p.style || ""}>
     <i class="tape a"></i><i class="tape b"></i>
@@ -175,5 +181,5 @@ function PadSheet(p){
   </div></div>`;
 }
 
-return {empty: empty, record: record, columns: columns, finals: finals, lifeLine: lifeLine, biggestHit: biggestHit, coachLine: coachLine, chips: chips, signed: signed, lineText: lineText, Paper: Paper, PadSheet: PadSheet};
+return {empty: empty, record: record, columns: columns, finals: finals, lifeLine: lifeLine, biggestHit: biggestHit, resultLine: resultLine, coachLine: coachLine, chips: chips, signed: signed, lineText: lineText, Paper: Paper, PadSheet: PadSheet};
 });

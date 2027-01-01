@@ -9030,7 +9030,7 @@ if(sv)out.push({uid:p.uid,name:p.name,kind:"spellvoid",amount:sv,cost:0});
 }
 
 
-return out.sort((a,b)=>b.amount-a.amount||String(a.uid).localeCompare(String(b.uid)));
+return out.sort((a,b)=>b.amount-a.amount||(String(a.uid)<String(b.uid)?-1:String(a.uid)>String(b.uid)?1:0));
 }
 
 
@@ -10289,7 +10289,7 @@ if(!rx.test(tx))return false;
 
 if(raw.split(/\n+/).some(l=>new RegExp("^\\**"+kw+"\\**\\.?$","i").test(l.trim())))return false;
 
-const sentences=tx.split(/(?<=\.)\s+|\n+/).filter(s=>rx.test(s));
+const sentences=tx.replace(/\.\s+/g,".\n").split(/\n+/).filter(s=>rx.test(s));
 if(!sentences.length)return false;
 return sentences.every(s=>{
 const before=s.slice(0,s.search(rx)).toLowerCase();

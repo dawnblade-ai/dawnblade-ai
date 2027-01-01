@@ -26,16 +26,20 @@ function advPitchPotential(hand, excl){ return hand.reduce((a,c,i)=> i===excl ? 
    (not Cosmo's or the Crucible's quoted grants), so a swing is priced by its
    power plus the pending next-attack grants. */
 const swings = c => isAttack(c) || (isWeapon(c) && (c.power||0) > 0);
+/* A RUNECHANT DEALS 1 (its printed token), unless the caller says otherwise. No build has carried `runeDmg` for a long time, so every caller in
+   effects.js handed `undefined`, and the worth of EVERY attack card was NaN: a sort with a NaN in it is each browser's own answer (Safari 16 and
+   today's pitched different cards for the same Cold Snap), and the card given up was not the cheapest (v9.90; test/samegame.test.js). */
+const runeDmgOf = ctx => ctx && ctx.runeDmg != null ? ctx.runeDmg : 1;
 function advCardOut(c, g, ctx){
   const fx = fxParse(c);
   let dmg = 0;
   if(swings(c)){
-    dmg = (c.power||0) + (fx.self||0) + you(g).buffNext + runeCount(you(g))*ctx.runeDmg;
+    dmg = (c.power||0) + (fx.self||0) + you(g).buffNext + runeCount(you(g))*runeDmgOf(ctx);
     fx.conds.forEach(cd=>{ if(cd.op[0]==="self" && ((cd.cond==="atk"&&you(g).hist.atk>0)||(cd.cond==="non"&&you(g).hist.non>0))) dmg += cd.op[1]; });
     /* USURP (v6.43): +2 when a Runechant is there to destroy, and that
        Runechant is the cost, so it deals no arcane on this swing. A hand
        card is a card played, so the cost site's weapon/ally exclusion holds. */
-    if(P.usurps(c) && P.usurpTarget(you(g))) dmg += 2 - (ctx.runeDmg || 0);
+    if(P.usurps(c) && P.usurpTarget(you(g))) dmg += 2 - runeDmgOf(ctx);
     /* THE CARD'S OWN ON-ATTACK BOO (SPXBOOSELF's reader, `ctx.effPowerNow` = judge.effPowerNow):
        Mocking Blow ahead on life swings booed, so its own "+N if booed" applies. Only the boo's
        share is added (the reader with `selfBoo` minus without), so nothing else here moves. */
@@ -55,7 +59,7 @@ function advValue(c, g, ctx){
   fx.ops.concat(swings(c)?fx.onHit:[]).forEach(op=>{
     if(op[0]==="draw") v += 1.6*op[1];
     else if(op[0]==="res") v += op[1];
-    else if(op[0]==="rune") v += ctx.runeDmg*op[1]*0.9;
+    else if(op[0]==="rune") v += runeDmgOf(ctx)*op[1]*0.9;
     else if(op[0]==="buffNext") v += op[1]*0.6;
     else if(op[0]==="life") v += op[1]*0.4;
     /* A "this turn" prevention is worth nothing in YOUR action phase: the

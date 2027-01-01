@@ -85,7 +85,7 @@ function stopFinder(){if(finder){let p;try{p=finder.cancel();}catch(e){}quit=Pro
 
 const serverDoor=()=>{const ST=root.DawnServerTable;return{transport:ST.defaultTransport(root.SERVER_TABLE,root),identity:ST.defaultIdentity(root.SERVER_TABLE,root.DawnUISession.pageStore(root),root)};};
 
-const savedSeat=r=>root.DawnUIFriend.savedSeat(r||root),rejoinWords=(why,code)=>root.DawnUIFriend.rejoinWords(why,code);
+const savedSeat=r=>root.DawnUIFriend.savedSeat(r||root),rejoinWords=why=>root.DawnUIFriend.rejoinWords(why);
 let rejoinGen=0,rankGen=0;
 
 function wear(){
@@ -459,12 +459,12 @@ body=LO?html`<${LO.Loadout} key=${s.hero+(foeK||"")} hero=${s.hero} foe=${mine?f
 break;
 }
 case "f9":if(s.kind==="rejoin"){
-const code=(s.rj&&s.rj.code)||"",W={title:"Back to your table",text:"Reaching table "+code+"…"};
+const code=(s.rj&&s.rj.code)||"",W={title:"Back to your table",text:"Reaching your table…"};
 let w=W,again=null;
-if(s.netErr&&s.rj&&s.rj.friend){w=FR.refused(s.netErr.why,code,!!s.rj.friend.srv);if(w.again)again=()=>backTo(s.rj.friend);}
-else if(s.netErr){w=rejoinWords(s.netErr.why,code);if(w.again)again=()=>rejoin({code,role:s.rj&&s.rj.role});}
-else if(stage==="end")w={title:"That game is over",text:"Table "+code+" finished while you were away. Nothing is waiting for you there.",dim:true};
-else if(stage==="fail"||stage==="drop")w={title:"The table closed",text:"Table "+code+" closed before the game came back.",dim:true};
+if(s.netErr&&s.rj&&s.rj.friend){w=FR.refused(s.netErr.why,!!s.rj.friend.srv);if(w.again)again=()=>backTo(s.rj.friend);}
+else if(s.netErr){w=rejoinWords(s.netErr.why);if(w.again)again=()=>rejoin({code,role:s.rj&&s.rj.role});}
+else if(stage==="end")w={title:"That game is over",text:"It finished while you were away. Nothing is waiting for you there.",dim:true};
+else if(stage==="fail"||stage==="drop")w={title:"The table closed",text:"It closed before the game came back.",dim:true};
 else if(s.net)w={title:"Seated at table "+code,text:"Waiting for the table to give your game back. If it never starts, go back to the title."};
 body=html`<${K.Waiting} v="rejoin" title=${w.title} text=${w.text} dim=${!!w.dim} onAgain=${again}
         onBack=${()=>{rejoinGen++;dropNet();go("f1",{net:null,netErr:null,rj:null,kind:"ai"});}} onLeave=${()=>{rejoinGen++;dropNet();go("f1",{net:null,netErr:null,rj:null,kind:"ai"});}}/>`;
@@ -485,7 +485,7 @@ const away=()=>{dropNet();K.spendLink(root);go("f1",{join:null,guest:false,choos
 if(asks&&HU&&tr){
 const hk=s.net.lobby().heroes[0],down=k=>{const why=s.net.sitDown(k);if(!why)nav({choosing:false,hero:s.net.pick.hero});};
 body=s.choosing&&tr.heroes==="own"?html`<${K.Heroes} key="invited" mode="hero" current=${s.hero} join=${String(s.roomCode||"")} ban=${tr.ban} onBack=${()=>nav({choosing:false})} onPick=${down}/>`
-:html`<${HU.Invite} rules=${tr} code=${String(s.roomCode||"")} who=${s.mate} foe=${hk?K.fullName(hk):null} wait=${tr.heroes==="same"&&!hk} onBack=${away} onSit=${()=>tr.heroes==="own"?nav({choosing:true}):down(null)}/>`;
+:html`<${HU.Invite} rules=${tr} who=${s.mate} foe=${hk?K.fullName(hk):null} wait=${tr.heroes==="same"&&!hk} onBack=${away} onSit=${()=>tr.heroes==="own"?nav({choosing:true}):down(null)}/>`;
 break;
 }
 const here=!lost&&!!(s.net&&s.net.here&&s.net.here()),blind=s.kind==="online"?!!s.ranked:s.kind==="phones"&&(s.guest?!(s.net&&s.net.lobby&&s.net.lobby()&&s.net.lobby().heroes[1]):root.DawnHouse.heroless(tr));

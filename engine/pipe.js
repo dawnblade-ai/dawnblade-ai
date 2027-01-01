@@ -101,8 +101,8 @@ function lib(o){
       const again = () => { againT = setTimeout(() => { againT = null; if(c.closed || !out.length) return; wait = Math.min(wait * 2, T.slow); flush(true); }, wait); };
       const say = extra => { clearTimeout(ackT); ackT = null; post("d", g, c.h, () => frame(extra)); };
       const end = told => {
-        if(c.closed) return; c.closed = true; c.open = false; [flushT, ackT, againT].forEach(clearTimeout); clearInterval(tickT); lines.delete(g);
-        if(!told && c.h) leave();
+        if(c.closed) return; if(!told) flush(); c.closed = true; c.open = false; [flushT, ackT, againT].forEach(clearTimeout); clearInterval(tickT); lines.delete(g);
+        if(!told && c.h) outQ = outQ.then(leave);   /* the last words first, then the goodbye: on a busy phone it overtook "I have left the table", and the friend read "away" (v9.90) */
         L.fire("close");
       };
       /* the word goodbye is sealed beforehand: a page on its way out has no time to seal one */

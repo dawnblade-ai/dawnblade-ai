@@ -375,7 +375,7 @@ function open(o){
         });
       },
       close(){
-        if(keep && !closed) goodbye();
+        if(keep && !closed && !(conn && conn.leave)) goodbye();   /* the second pipe says its own, behind the last words (engine/pipe.js `end`) */
         closed = true; clearInterval(stillT); shutDoors(); left(); clearTimeout(again); clearTimeout(dialT); clearTimeout(helloT); clearInterval(beatT);
         try { if(conn) conn.close(); } catch(_){}
         try { if(peer) peer.destroy(); } catch(_){}

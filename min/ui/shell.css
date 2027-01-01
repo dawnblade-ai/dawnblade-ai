@@ -98,7 +98,7 @@ font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:v
 
 
 .cd.hand.ready{transform:translateY(-3px)}html[data-band="compact"] .cd.hand.ready{transform:translateY(-1px)}
-.cd.hand.ready::before{inset:0;height:auto;border-radius:inherit;background:none;box-shadow:0 0 0 2px var(--you),0 0 12px 2px color-mix(in srgb,var(--you) 60%,transparent)}
+.cd.hand.ready::before{inset:0;height:auto;border-radius:inherit;background:none;box-shadow:0 0 0 2px var(--you),0 0 12px 2px color-mix(in srgb,var(--you) 60%,transparent)}@supports not (color:color-mix(in srgb,red,red)){.cd.hand.ready::before{box-shadow:0 0 0 2px var(--you),0 0 12px 2px transparent}}
 .cd.mat.ready{transform:none}
 .cd.mat.ready::before{bottom:-5px}
 .half.opp .cd.mat.ready::before{background:var(--opp);box-shadow:0 0 8px rgba(var(--opp-rgb),.6)}
@@ -143,7 +143,7 @@ font-size:11px;line-height:13px;padding:0 5px 1px;border-radius:5px;background:v
 .btn.sec{height:var(--btn-sec-h);min-width:var(--btn-sec-h);padding:0 14px;font-size:16px;letter-spacing:.06em;color:var(--ink-0);background:var(--mat-3);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,inset 0 0 0 1px var(--sec-ring),0 3px 0 #0b1013,0 6px 12px rgba(0,0,0,.4);border-radius:22px}
 .btn.sec.sq{padding:0;width:var(--btn-sec-h)}
 
-.hub .btn.sec.sq:not(.dis){box-shadow:0 1px 0 rgba(255,255,255,.08) inset,inset 0 0 0 1.5px color-mix(in srgb,var(--brass) 72%,var(--mat-3)),0 3px 0 #0b1013,0 6px 12px rgba(0,0,0,.4)}
+.hub .btn.sec.sq:not(.dis){box-shadow:0 1px 0 rgba(255,255,255,.08) inset,inset 0 0 0 1.5px color-mix(in srgb,var(--brass) 72%,var(--mat-3)),0 3px 0 #0b1013,0 6px 12px rgba(0,0,0,.4)}@supports not (color:color-mix(in srgb,red,red)){.hub .btn.sec.sq:not(.dis){box-shadow:0 1px 0 rgba(255,255,255,.08) inset,inset 0 0 0 1.5px var(--brass),0 3px 0 #0b1013,0 6px 12px rgba(0,0,0,.4)}}
 .btn.sec:active,.btn.sec.pressed{top:2px;background:#2a373d;box-shadow:inset 0 0 0 1px var(--sec-ring),0 1px 0 #0b1013}
 .btn.dis{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px var(--rail);pointer-events:none}
 .btn.ref{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 4px 0 #8f8671,0 0 0 2px var(--refused),0 8px 16px rgba(0,0,0,.5)}

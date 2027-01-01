@@ -9030,7 +9030,7 @@ function arcaneSoaks(sd, o){
   }
   /* A TOTAL ORDER, ties broken on uid. An unordered list is a desync
      waiting for two equal pieces — the same rule sparring.js is held to. */
-  return out.sort((a, b) => b.amount - a.amount || String(a.uid).localeCompare(String(b.uid)));
+  return out.sort((a, b) => b.amount - a.amount || (String(a.uid) < String(b.uid) ? -1 : String(a.uid) > String(b.uid) ? 1 : 0));
 }
 
 /* ---- ARSENAL CAPACITY (v2.34) ---------------------------------------
@@ -10289,7 +10289,7 @@ const kwGated = (c, k) => {
      then read as the gate. */
   if(raw.split(/\n+/).some(l => new RegExp("^\\**" + kw + "\\**\\.?$", "i").test(l.trim()))) return false;
   /* otherwise: is EVERY sentence mentioning it gated? */
-  const sentences = tx.split(/(?<=\.)\s+|\n+/).filter(s => rx.test(s));
+  const sentences = tx.replace(/\.\s+/g, ".\n").split(/\n+/).filter(s => rx.test(s));   /* no lookbehind: Safari before 16.4 refuses the whole FILE for one (v9.90; test/oldphone.test.js) */
   if(!sentences.length) return false;
   return sentences.every(s => {
     const before = s.slice(0, s.search(rx)).toLowerCase();

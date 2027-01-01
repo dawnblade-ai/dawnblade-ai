@@ -375,7 +375,7 @@ setTimeout(()=>{if(!done){done=true;sink=prev;res(null);}},ms||2500);
 });
 },
 close(){
-if(keep&&!closed)goodbye();
+if(keep&&!closed&&!(conn&&conn.leave))goodbye();
 closed=true;clearInterval(stillT);shutDoors();left();clearTimeout(again);clearTimeout(dialT);clearTimeout(helloT);clearInterval(beatT);
 try{if(conn)conn.close();}catch(_){}
 try{if(peer)peer.destroy();}catch(_){}

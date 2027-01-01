@@ -59,7 +59,16 @@ const { pathToFileURL } = require("url");
 const { makeAnswer, depsDir } = require("./page");
 
 const ROOT = path.join(__dirname, "..");
-const PLAY = path.join(ROOT, "play.html");
+/* AN IPHONE ON iOS 15 (v9.90): `--engine ios15` in any one-phone drive is Chromium reading a copy of the page whose sheets have lost what Safari 15 does not know (`color-mix`, 16.2; container
+   units and questions, 16.0), so their fallbacks are what stands there. What the scripts may use is read off them in test/samegame.test.js. */
+function ios15(play){
+  const root = path.dirname(play), to = fs.mkdtempSync(path.join(require("os").tmpdir(), "ios15-"));
+  for(const d of ["play.html", "min", "data", "icons"]) fs.cpSync(path.join(root, d), path.join(to, d), { recursive: true });
+  for(const f of fs.readdirSync(path.join(to, "min", "ui")).filter(f => /\.css$/.test(f))){ const at = path.join(to, "min", "ui", f);
+    fs.writeFileSync(at, fs.readFileSync(at, "utf8").replace(/color-mix\(/g, "color-none(").replace(/(\d)cq([wh])\b/g, "$1none$2").replace(/@container/g, "@none").replace(/container-type/g, "none-type")); }
+  process.on("exit", () => fs.rmSync(to, { recursive: true, force: true })); return path.join(to, "play.html");
+}
+const PLAY = (p => process.argv.includes("ios15") ? ios15(p) : p)(path.join(ROOT, "play.html"));
 /* THE PITCH ORDER (v7.31): play.html asks the person at the end phase's (c) (judge `pitchFor`). Every section but PLAY deals the person
    unasked, so a section about blocks or the arsenal is not held by a sheet it never answers; PLAY answers it and checks the deck bottom. */
 const UNASKED = "&pitch=0";
@@ -145,8 +154,15 @@ function webkitBinary(){
   return null;
 }
 
+/* AN IPHONE AND AN ANDROID AT ONE TABLE (v9.90): `--engine mixed` in any two-phone drive gives the first phone of each run Chromium and the second WebKit,
+   `mixed2` the other way round. The commonest pair of friends there is, and until v9.90 every drive had seated two of a kind. A run is known by its own list
+   of errors; whatever is asked of "the browser" itself (can it open a line?) is asked of WebKit, the one that here cannot. */
+const MIXED = { mixed: ["chromium", "webkit"], mixed2: ["webkit", "chromium"] }, seated = new WeakMap();
+const nextOf = (engine, errors) => { const n = seated.get(errors) || 0; seated.set(errors, n + 1); return MIXED[engine][n % 2]; };
+
 async function launch(pw, engine){
-  if(engine === "chromium") return pw.chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+  if(MIXED[engine]){ const [c, w] = await Promise.all([launch(pw, "chromium"), launch(pw, "webkit")]); return { chromium: c, webkit: w, newContext: o => w.newContext(o), close: () => Promise.all([c.close(), w.close()]) }; }
+  if(engine === "chromium" || engine === "ios15") return pw.chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
   return pw.webkit.launch({ executablePath: webkitBinary() });
 }
 
@@ -170,6 +186,7 @@ function artFile(url){
 }
 
 async function openPage(pw, browser, engine, vp, url, errors, art, init){
+  if(MIXED[engine]){ engine = nextOf(engine, errors); browser = browser[engine]; }
   /* a third viewport entry "desktop" = a mouse and a fine pointer (matchMedia hover:hover), the R6 drives */
   const ctxOpts = vp[2] === "desktop"
     ? { viewport: { width: vp[0], height: vp[1] }, deviceScaleFactor: 1 }
@@ -933,7 +950,7 @@ async function runArena(pw, browser, engine, vp, opts){
     const P = a.page; await P.waitForSelector(".stage .bout", { timeout: 15000 }); await P.waitForTimeout(400);
     const measure = () => P.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
       return { cw: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cw-mat")), W: innerWidth,
-        boxes: ["stage", "you-arena", "tray"].map(b => R(document.querySelector('[data-b="' + b + '"]'))),
+        boxes: ["stage", "you-arena", "tray"].map(b => R(document.querySelector('[data-b="' + b + '"]'))), marks: [...document.querySelectorAll(".half .ap")].map(R),
         fans: ["you", "opp"].map(s => [...document.querySelectorAll('[data-b="' + s + '-arena"] .fan')].map(f => { const b = f.querySelector(".badge.xn"), hits = [...f.querySelectorAll(".arenahit")], top = hits[hits.length - 1].querySelector(".cd");
           const B = R(f), t0 = R(top); B[2] = Math.max(B[0] + B[2], t0[0] + t0[2]) - B[0];   /* to the edge of the card that lies on top, whatever the group says of itself */
           return { box: B, n: b ? +b.textContent.slice(1) : 1, bad: b ? R(b) : null, top: R(top), thin: f.classList.contains("thin"), cells: hits.map(R),
@@ -948,6 +965,8 @@ async function runArena(pw, browser, engine, vp, opts){
     const sound = (m, ns, say) => m.fans.forEach((fs, i) => { ask(fs.length === ns.length && fs.every((f, k) => f.n === ns[k]), `arena ${say}: ${fs.map(f => f.n)} for ${ns}`);
       fs.forEach((f, k) => { ask(f.box[0] >= 0 && f.box[0] + f.box[2] <= m.W, `arena ${say}: fan ${k} is off the screen ${f.box}`); ask(f.top[2] >= m.cw - 1, `arena ${say}: the top card of fan ${k} shrank ${f.top}`); ask(!f.blind.length, `arena ${say}: ${f.blind.length} copies of fan ${k} cannot be touched, there is ${[...new Set(f.blind)]}`);
         ask(f.cells.every(c => Math.abs(c[1] - f.cells[0][1]) < 2), `arena ${say}: fan ${k} broke over two rows`); ask(!f.bad || (f.bad[0] >= 0 && f.bad[0] + f.bad[2] <= m.W), `arena ${say}: the number of fan ${k} is off the screen ${f.bad}`);
+        /* J572, J573: the number hangs over its own cards and over nothing else, not the next row and not the coins under it */
+        if(f.bad) fs.filter(o => o !== f).map(o => o.box).concat(m.marks).forEach(o => ask(!(o[0] < f.bad[0] + f.bad[2] - 1 && f.bad[0] < o[0] + o[2] - 1 && o[1] < f.bad[1] + f.bad[3] - 1 && f.bad[1] < o[1] + o[3] - 1), `arena ${say}: the number of fan ${k} ${f.bad} lies on ${o}`));
         ask(!fs.slice(0, k).some(o => o.box[0] < f.box[0] + f.box[2] - 1 && f.box[0] < o.box[0] + o.box[2] - 1 && o.box[1] < f.box[1] + f.box[3] - 1 && f.box[1] < o.box[1] + o.box[3] - 1), `arena ${say}: fan ${k} lies on another kind`); }); });
     await P.addStyleTag({ content: ".ord{display:none!important}" });   /* the raised card's own plate stands over the row: not what is asked here */
     const base = await measure(), one = await fill(1), seen = {}, was = {}; sound(one, [1], "one");

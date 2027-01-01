@@ -52,7 +52,7 @@ test("backup: export then import gives the same player and record; junk is refus
   const t = mem(), back = B.restore(t, r, C);
   assert.strictEqual(back.secret, rec.secret);
   assert.strictEqual(back.name, "Tester");
-  assert.strictEqual(C.matchRecord(C.load(t), "fai", "kayo").first.w, 1);
+  assert.strictEqual(C.field(C.load(t))[C.cellKey("fai", "kayo", true)].w, 1);
   for(const bad of ["nope", "{}", JSON.stringify({kind: "other", v: 1, secret: rec.secret}), JSON.stringify({kind: "dawnblade-backup", v: 1, secret: "short"}), JSON.stringify({kind: "dawnblade-backup", v: 9, secret: rec.secret})]){
     const x = B.importText(bad);
     assert.strictEqual(x.ok, false); assert.ok(x.why.length > 10);
@@ -66,8 +66,8 @@ test("merge: restoring onto a record that has games keeps both", () => {
   const back = C.record(C.empty("e"), G("there", "briar")).store;
   B.restore(t, B.importText(B.exportText(I.ensure(mem()), back)), C);
   const f = C.load(t);
-  assert.strictEqual(C.matchRecord(f, "lyath", "kayo").second.w, 1);
-  assert.strictEqual(C.matchRecord(f, "briar", "kayo").second.w, 1);
+  assert.strictEqual(C.field(f)[C.cellKey("lyath", "kayo", false)].w, 1);
+  assert.strictEqual(C.field(f)[C.cellKey("briar", "kayo", false)].w, 1);
 });
 
 /* ---------------- the whole save (v9.16; user, 2026-12-24: "single player progress included in save state") ----------------

@@ -150,7 +150,7 @@ async function run(browser, vp, web, R){
   const base = "http://127.0.0.1:" + web.address().port + "/play.html", port = await R.up(), open = [];
   const go = async (u, clip) => { const a = await phone(browser, vp, u, port, errors, clip, Bus); open.push(a); const me = { ctx: a.context, init: a.init, page: a.page, tap: async x => { await me.page.locator(b_(x)).first().click(); await me.page.waitForTimeout(250); }, see: (x, ms) => me.page.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), text: q => me.page.locator(q).first().innerText(),
       shot: async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await me.page.screenshot({ path: path.join(shots, `link-${k}-${engine}-${vp[0]}.png`) }); } },
-      fits: m => me.page.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .codes b,.f9 .hbrief,.f9 button,.f3 h1,.f3 .hdr .sub,.f4 .slab .lab,.lo .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e, r]) => e.textContent.slice(0, 40) + " [" + [r.left, r.top, r.right, r.bottom].map(Math.round) + "]").concat(
+      fits: m => me.page.evaluate(() => [...document.querySelectorAll(".f9 h1,.f9 .h p,.f9 .hbrief,.f9 button,.f3 h1,.f3 .hdr .sub,.f4 .slab .lab,.lo .hdr .sub")].map(e => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.width && (r.left < -.5 || r.right > innerWidth + .5 || r.top < -.5 || r.bottom > innerHeight + .5 || (e.tagName === "BUTTON" && r.height < 43.5) || e.scrollWidth > e.clientWidth + 1)).map(([e, r]) => e.textContent.slice(0, 40) + " [" + [r.left, r.top, r.right, r.bottom].map(Math.round) + "]").concat(
         (() => { const p = document.querySelector(".f9 .h p"), t = document.querySelector(".f9 .btns"); return p && t && p.getBoundingClientRect().bottom > t.getBoundingClientRect().top ? ["the words lie under the button"] : []; })())).then(o => ok(!o.length, m, o.join("; "))),
       /* a rules page: one column that scrolls; nothing is cut on either side, no word runs out of its box, every control is a thumb wide */
       page_: m => me.page.evaluate(() => { const b = document.querySelector(".hbody"), f = document.querySelector(".hfoot").getBoundingClientRect(), h = document.querySelector(".hs-page .hdr").getBoundingClientRect(); return [...document.querySelectorAll(".hs-page h1,.hs-page h2,.hs-page p,.hs-page li,.hs-page button,.hs-page .hl span")].map(e => [e, e.getBoundingClientRect()])
@@ -172,12 +172,11 @@ async function run(browser, vp, web, R){
     await A.page.locator('.f3 [aria-label="Back"]').first().click(); await A.see("house-create"); ok(await A.page.locator(b_("set-standard") + '[aria-checked="true"]').count() === (OWN ? 0 : 1), "Back from the heroes is the same table"); await A.tap("house-open"); await A.see("heroes");
     await A.tap("tile-iyslander"); await A.tap("sit"); await A.see("waiting-phone");
     ok(OWN ? /10 life/.test(await A.text(b_("rules-brief"))) && /Your friend \+5 life/.test(await A.text(b_("rules-brief"))) : /Standard rules/.test(await A.text(b_("rules-brief"))), "the wait names the rules", await A.text(b_("rules-brief")));
-    const code = (await A.page.locator(".f9 .codes b").allInnerTexts()).join("");
     ok(/link/.test(await A.text(b_("share-said"))) && /Keep Dawnblade open/.test(await A.text(b_("share-said"))), "the wait says what to send, and to stay");
     await A.fits("the host's wait fits"); await A.shot("host");
     await A.page.waitForFunction(() => window.DawnRoom); await A.page.waitForTimeout(600);
     await A.tap("share"); const link = await A.page.evaluate(() => (window.__shared[0] || {}).url);
-    ok(link.replace(/#k=[0-9a-f]{32}$/, "") === base + "?join=" + code && /#k=/.test(link), "the link is this page with the table in it", link);
+    ok(link.startsWith(base + "?join=") && /\?join=[A-Z0-9]{4}#k=[0-9a-f]{32}$/.test(link), "the link is this page with the table in it"); const letters = new URL(link).searchParams.get("join"), bare = async X => !(await X.page.evaluate(() => document.body.innerText)).includes(letters); ok(await bare(A), "the table's letters are nowhere on the host's page: no screen takes them");
     ok(/^(Sent|Link copied)/.test(await A.text(b_("share-said"))), "sending it is answered", await A.text(b_("share-said"))); await A.fits("the answer fits");
 
     /* the host is in Messages; the rendezvous lets go, and comes back */
@@ -193,7 +192,7 @@ async function run(browser, vp, web, R){
     await B.tap("house-sit"); await B.see("heroes"); if(OWN) ok(await B.page.locator(b_("tile-fai") + ":disabled").count() === 1, "nor can the friend choose it");
     ok(!(await B.page.locator(".f3 .tile.last").count()), "no hero is marked LAST for a person who never played");
     ok(await B.page.evaluate(() => !localStorage.getItem("dawnblade.crescendo.last")), "the friend's phone is empty");
-    ok((await B.text(".f3 .hdr .sub")).toUpperCase().includes("TABLE " + code), "the grid says who waits", await B.text(".f3 .hdr .sub")); await B.fits("the grid's words fit"); await B.shot("friend-grid");
+    ok(/^your friend is waiting$/i.test(await B.text(".f3 .hdr .sub")) && await bare(B), "the grid says who waits", await B.text(".f3 .hdr .sub")); await B.fits("the grid's words fit"); await B.shot("friend-grid");
     await B.tap("tile-viserai"); await B.tap("sit");
     { await Promise.all([A, B].map(X => X.see("pick-rock", 45000))); for(const X of [A, B]){ const hit = await X.page.evaluate(() => { const r = q => [...document.querySelectorAll(q)].map(e => [q, e.getBoundingClientRect()]), a = r('.f4 .seatpick .btn').concat(r('.f4 .coin'), r('.f4 .slab')), o = r('.f4 .namey>*').concat(r('.f4 .nameo>*'), r('.f4 .swap'), r('.f4 .hub'));
       const f = document.querySelector('.f4 .face'), x = document.createRange(); x.selectNodeContents(f); const t = x.getBoundingClientRect(), c = document.querySelector('.f4 .coin').getBoundingClientRect();

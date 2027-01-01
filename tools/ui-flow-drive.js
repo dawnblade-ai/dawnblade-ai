@@ -47,7 +47,7 @@ const SCREENS = [
     sel: S(".hit", ".ib", ".nameo", ".swap", ".coin", ".slab", ".namey", ".hub .btn") },
   { id: "F4 sideboard", mock: "flow-10-sideboard.html", app: "?screen=f4&hero=iyslander&foe=viserai&first=0", root: ".lo", steps: ["deck"],
     sel: S(".hdr h1", ".lo-turn", ".lo-t", ".lo-sum", ".lo-sum .lo-reset", ".lo-body", ".lo-note", ".lo-bar .ib", ".lo-bar .btn") },
-  { id: "F9 phone", mock: "flow-9-waiting.html?v=phone", app: "?screen=f9&v=phone", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".h p", ".codes b", ".btns .btn") },
+  { id: "F9 phone", mock: "flow-9-waiting.html?v=phone", app: "?screen=f9&v=phone", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".h p", ".btns .btn") },
   { id: "F9 server", mock: "flow-9-waiting.html?v=server", app: "?screen=f9&v=server", root: ".f9", sel: S(".ib", ".sunrise", ".h h1", ".h p", ".btns .btn"),
     skip: { ".h h1": "the stack's width follows its sentence: the mockup says \"The usual wait is about 20 seconds.\", a number only the server may give; with none the page says \"Looking for another player.\"", ".h p": "same sentence" } },
   { id: "F9 quiet", mock: "flow-9-waiting.html?v=quiet", app: "?screen=f9&v=quiet", root: ".f9", sel: S(".scrim", ".panel", ".panel h2", ".panel p", ".panel .btn"),
@@ -271,7 +271,7 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
     /* J202: a real tap (press, then click) on the tile marked LAST opens it: a leaked transform once moved it from under the finger */
     { const L = page.locator(".f3 .tile.last"); if(await L.count()){ await L.click(); await need('[data-b="sit"]', "the hero you last played can be picked"); await tapB(page, "peek-close"); await need('[data-b="gback"], .gback, [data-b="gfade"]', "back at the grid"); } else bad.push("J202: no tile is marked LAST"); }
     await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="waiting-phone"]', "F9 phone waits for the friend");
-    const code = await page.evaluate(() => [...document.querySelectorAll(".f9 .codes b")].map(b => b.textContent).join(""));
+    const code = await page.evaluate(() => new Promise(r => { Object.defineProperty(navigator, "share", { configurable: true, value: x => { r(new URL(x.url).searchParams.get("join") || ""); return Promise.resolve(); } }); document.querySelector('[data-b="share"]').click(); }));
     if(!/^[A-Z0-9]{4}$/.test(code)) bad.push("the room code reads " + JSON.stringify(code));
     await page.evaluate(code => { const S = window.DawnUISession; window.__guest = S.openNetworked({ how: "room-guest", code, hero: "viserai", throwPick: () => "scissors", ...{ Peer: window.__dawnPeer } }, window); return window.__guest.start(); }, code);
     steps.push("a friend joined by the code");
@@ -1145,7 +1145,7 @@ async function rejoinJourney(pw, browser, engine, vp, o){
     await tapB(page, "back-table");
     await need('[data-b="waiting-rejoin"] [data-b="leave"]', "a table the server does not know is answered", 15000);
     for(let i = 0; i < 40 && (await txt('[data-b="waiting-rejoin"] h1')) === "Back to your table"; i++) await page.waitForTimeout(100);
-    want((await txt('[data-b="waiting-rejoin"] h1')) === "That table is gone" && /ZZZZ22/.test(await txt('[data-b="waiting-rejoin"] p')), "it says the table is gone and names it: " + (await txt('[data-b="waiting-rejoin"] h1')));
+    want((await txt('[data-b="waiting-rejoin"] h1')) === "That table is gone", "it says the table is gone: " + (await txt('[data-b="waiting-rejoin"] h1')));
     want(!(await page.evaluate(() => !!document.querySelector('[data-b="again"]'))), "no Try again for a table that is gone");
     want(await page.evaluate(() => JSON.parse(localStorage.getItem("dawnblade.srv.ZZZZ22") || "null")) == null, "the dead seat was deleted from this phone");
     await tapB(page, "leave"); await need(".f1", "Back to the title");
@@ -1270,8 +1270,6 @@ async function selectFor(pw, browser, engine, vp){
     if(f.step !== "foe") bad.push("picking your hero does not move to the foe pick");
     if(f.halves.join() !== "true,false") bad.push(`Viserai's halves read ${f.halves.join()} (want first won, second not)`);
     await tapB(page, "sel-viserai");
-    const rec = await q(() => [document.querySelector('[data-b="rec-first"]').textContent, document.querySelector('[data-b="rec-second"]').textContent]);
-    if(!/1\u20130/.test(rec[0]) || !/0\u20130/.test(rec[1])) bad.push(`the pre-match record reads ${rec.join(" | ")}`);
     await tapB(page, "sel-second"); await tapB(page, "sel-fight");
     await page.waitForSelector(".f4", { timeout: 6000 }); await settle(page, 2600);
     const seat = await q(() => document.querySelector('[data-b="slab"]').textContent);

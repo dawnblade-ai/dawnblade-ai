@@ -174,3 +174,11 @@ test("the chips come from the Circuit's own tallies: Saved always for a recorded
   assert.deepEqual(PAD.chips({kind: "ranked", ranked: {state: "ok"}, store: st}, CIRCUIT).map(c => c.t), ["Saved to your record"]);
   assert.deepEqual(PAD.chips({kind: "ai", store: st}, null).map(c => c.t), ["Saved to your record"], "no Circuit: the one fact we still know");
 });
+
+test("the result's line says what ended it where nobody ran out of life (v9.90)", () => {
+  const L = (winner, how, light) => PAD.resultLine({winner, how, light}, ["You", "Briar"]);
+  assert.deepStrictEqual([L(0, "life"), L(1, "life"), L(null, "stalemate"), L(null, "clock", true)], ["You won", "Briar won", "A draw", "A draw"]);
+  assert.deepStrictEqual([L(0, "clock"), L(1, "clock")], ["Briar ran out of time", "You ran out of time"]);
+  assert.deepStrictEqual([L(0, "clock", true), L(1, "clock", true)], ["You won at Last Light", "Briar won at Last Light"]);
+  assert.deepStrictEqual([L(0, "concession"), L(1, "concession"), L(1, "forfeit")], ["Briar conceded", "You conceded", "Briar won"]);
+});

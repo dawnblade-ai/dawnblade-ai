@@ -19,7 +19,7 @@ const ROWS = () => {
   const rows = [...document.querySelector(".stack").children].map(e => [e.dataset.b || e.className || "text", Math.round(e.getBoundingClientRect().bottom)]);
   if(!/resets in \d+ h \d+ m/i.test(document.querySelector(".c8 .hdr").textContent)) return ["the time left is not shown"];   /* J396 */
   return rows.length < 3 ? ["only " + rows.length + " rows"] : rows.filter(r => r[1] > bar).map(r => `${r[0]} ends at ${r[1]}, the bar starts at ${bar}`); };
-const NAMES = () => [...document.querySelectorAll('[data-b="sel-rec"] .lab,[data-b="vs"] .nm b,[data-b="vs"] .nm small')].filter(e => e.scrollWidth > e.clientWidth + 1)
+const NAMES = () => [...document.querySelectorAll('[data-b="vs"] .nm b,[data-b="vs"] .nm small')].filter(e => e.scrollWidth > e.clientWidth + 1)
   .map(e => `"${e.innerText.replace(/\s+/g, " ")}" is ${e.scrollWidth} px in ${e.clientWidth}`);
 const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at(document.querySelector('[data-b="medal"]')), mid = (m.left + m.right) / 2;
   if(Math.abs(mid - innerWidth / 2) > 1.5) bad.push(`the turn medal stands at ${mid}, the middle is ${innerWidth / 2}`);
@@ -55,7 +55,7 @@ const PLAYED = () => { if(!localStorage.getItem("dawnblade.circuit")) localStora
       if(errors.length) say(q, errors.slice(0, 3)); await context.close(); };
     await Promise.all([
       each("?screen=c8", '[data-b="c8"]', async (P, t) => say(t + " Today's challenge", await P.evaluate(ROWS))),
-      each("?screen=sel&hero=viseraibw&foe=dorinthea", '[data-b="sel-rec"]', async (P, t) => { const bad = [];
+      each("?screen=sel&hero=viseraibw&foe=dorinthea", '[data-b="sel-record"]', async (P, t) => { const bad = [];
         await P.evaluate(() => document.querySelector('[data-b="vs-foe"]').click()); await P.waitForTimeout(60);
         for(const k of await P.evaluate(() => HEROES.map(x => x.k))){ await P.evaluate(x => document.querySelector('[data-b="sel-' + x + '"]').click(), k); await P.waitForTimeout(40); bad.push(...await P.evaluate(NAMES)); }
         say(t + " Hero Select", bad); }, PLAYED),
