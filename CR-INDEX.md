@@ -1045,7 +1045,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 *drills:* test/shred.test.js:405
 
 **CR 1.8.3b** — engine/effects.js:11146, engine/effects.js:13226, engine/parser.js:6408, engine/prompts.js:741, engine/prompts.js:1074  
-*drills:* test/crindex.test.js:85, test/huntsman.test.js:99, test/huntsman.test.js:105, test/jab.test.js:314, test/speccensus.test.js:334
+*drills:* test/crindex.test.js:85, test/huntsman.test.js:99, test/huntsman.test.js:105, test/jab.test.js:314, test/speccensus.test.js:336
 
 **CR 7.6.4** — engine/judge.js:6250, engine/priority.js:45, engine/priority.js:114, engine/priority.js:347  
 *drills:* test/judge.test.js:566, test/priority.test.js:148, test/priority.test.js:171, test/priority.test.js:188, test/priority.test.js:218, test/priority.test.js:251
