@@ -26,6 +26,7 @@
    no names, so nothing the other player kept to themself can come out of it. What a card did is public the moment it does it, and the two phones count the same
    (test/tally-friend.test.js). A card that only went from one hidden place to another is not counted: nobody at this phone saw it used.
      count(rec, env, start?) -> {turns, seats: [seat, seat], over, turn, life, loose, line: [{i, life}] each change of either life}   left(g, seat, env)   per(x, n)
+     brief(c) -> {d, b, h, by}: what the record keeps of a game (ui/circuit.js `number`): damage dealt and blocked, the biggest hit that landed and whose it was
      mine(c)  the count of a phone that sat in seat 1, turned round: seat 0 is the reader everywhere on the page
    ============================================================ */
 (function(root, factory){
@@ -332,6 +333,13 @@ function reach(c, P){
 /* the value of the cards used: sent, stopped and healed, for each one. Null when none was used */
 function worth(s){ return s.sent + s.blocked + s.prevented + s.gained; }
 function per(x, n){ return n > 0 ? x / n : null; }
+/* what the record keeps of the reader's own side: the life the other hero lost, what the defenders stopped, and the most that one card put past the
+   defense at once. The blow that ends a game counts whole, as it is told at the table: 14 against a hero on 3 life is a hit for 14 */
+function brief(c){
+  var o = {d: c.seats[0].through | 0, b: c.seats[0].blocked | 0, h: 0, by: null};
+  c.turns.forEach(function(t){ t.hits.forEach(function(h){ var n = (h.through | 0) + (h.past | 0); if(h.by === 0 && n > o.h){ o.h = n; o.by = h.name; } }); });
+  return o;
+}
 
-return {count: count, mine: mine, left: left, worth: worth, per: per, plain: plain};
+return {count: count, brief: brief, mine: mine, left: left, worth: worth, per: per, plain: plain};
 });

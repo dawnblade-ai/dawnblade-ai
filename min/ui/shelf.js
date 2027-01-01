@@ -78,9 +78,9 @@ return out.sort(function(a,b){return when(b)-when(a);});
 function has(id,env){var s=box(env);try{return!!(s&&s.getItem(KEY+id));}catch(e){return false;}}
 function drop(id,env){try{box(env).removeItem(KEY+id);}catch(e){}}
 function clear(env){ids(env).forEach(function(id){drop(id,env);});}
-function keep(id,rec,env){
+function keep(id,rec,env,c){
 env=env||root;var s=box(env),TL=env.DawnUITally||root.DawnUITally;if(!s)return false;
-var c=TL.count(rec,env),SM=env.DawnUISums||root.DawnUISums;if(SM)SM.keep(id,rec,c,env);
+c=c||TL.count(rec,env);var SM=env.DawnUISums||root.DawnUISums;if(SM)SM.keep(id,rec,c,env);
 var text=JSON.stringify({v:V,r:packRec(rec),c:packCount(c,env)}),all=ids(env).filter(function(x){return x!==String(id);});
 while(all.length>=MOST)drop(all.pop(),env);
 

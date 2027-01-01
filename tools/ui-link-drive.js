@@ -137,6 +137,8 @@ async function after(A, B, ok, OWN){
     await X.tap("look-close"); got.push({ rows: rows.slice(0, 4), mine, theirs, ms });
     if(OWN){ const g = await X.page.evaluate(() => JSON.parse(localStorage.getItem(window.DawnCircuit.KEY)).games.slice(-1)[0]); ok(g && g.house === 1 && g.kind === "friend", "the game is in the history as one by house rules", JSON.stringify(g)); }
     ok(!(await X.page.evaluate(() => Object.keys(localStorage).some(k => /^dawnblade\.(shelf|sum)\./.test(k)))), "nothing of it is kept"); }
+  const nums = []; for(const X of [A, B]) nums.push(await X.page.waitForFunction(() => { const g = JSON.parse(localStorage.getItem(window.DawnCircuit.KEY) || "{}").games; return g && g.length && g[g.length - 1].num || null; }, null, { timeout: 20000 }).then(h => h.jsonValue(), () => null));
+  ok(nums.every(Boolean) && nums[0].b === +got[0].rows[2][0] && nums[1].b === +got[1].rows[2][0] && nums.every(x => x.d > 0 && x.h > 0 && x.h <= 60 && x.by), "four numbers of its own side are what each phone keeps (v9.92)", JSON.stringify([nums, got.map(x => x.rows[2])]));
   const said = r => r.map(x => x.replace(/lost to [^,.]+?( once| twice| \d+ times)/, "lost$1")), [a, b] = got;
   ok(JSON.stringify(a.rows) === JSON.stringify(b.rows.map(r => r.slice().reverse())), "the two phones count the same", JSON.stringify([a.rows, b.rows]));
   ok(a.mine.length > 5 && JSON.stringify(said(a.mine)) === JSON.stringify(said(b.theirs)) && JSON.stringify(said(a.theirs)) === JSON.stringify(said(b.mine)), "and name the same cards", JSON.stringify([a.mine, b.theirs]).slice(0, 600)); /* the closest call is each reader's own (ui/moments.js: yours first), so the two phones may name different ones */

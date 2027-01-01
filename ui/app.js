@@ -155,7 +155,7 @@ function App(){
   /* THE RECORD's doors (ui/circuit-play.js, circuit-view.js); `side` = whose record it is, the computer's or people's (J563): every one starts a real game through the same F3 / F4 / session path */
   const CCx = root.DawnCircuit, heroKeys = () => K.catalog.list().map(h => h.k);
   const circ = {
-    go: id => go(id), back: () => /^f\d$/.test(s.from || "") ? go(s.from) : go("c1", {side: "people"}),
+    go: (id, patch) => go(id, patch), back: () => /^f\d$/.test(s.from || "") ? go(s.from) : go("c1", {side: "people"}),
     toPlay: () => go("sel", {selStep: "hero"}), toRecord: () => go("c1", {side: "solo"}), home: () => go(s.side === "people" ? "doors" : "sel"),
     findOpponent: () => startRanked(),
     sitAs: (hero, foe) => sit({hero, foe: foe || cat.draw(hero), kind: "ai", ctx: null, fixedFoe: null, peek: null}),

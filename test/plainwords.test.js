@@ -68,7 +68,7 @@ test("one long choice is read as a sentence and answered DO IT", () => {
 /* ---- ESCAPE (J234) ---- */
 function page(){
   const L = {}, hit = [], see = {}, btn = n => ({click: () => hit.push(n), disabled: false});
-  const Q = {reader: '.scr [data-b="reader"]', scrim: '.scr [data-b="scrim"]'}, BACK = '.scr [aria-label="Back"]';
+  const Q = {reader: '.scr [data-b="reader"]', scrim: '.scr [data-b="scrim"]'}, BACK = Full.BACK;
   const d = {activeElement: null, querySelector: q => { for(const k in Q) if(q === Q[k]) return see[k] ? btn(k) : null; return q === BACK && see.back ? btn(see.back[0]) : null; }, querySelectorAll: q => q === BACK ? (see.back || []).map(btn) : []};
   const root = {document: d, setTimeout: g => g(), history: {state: null, pushState(s){ this.state = s; }, back(){}}, addEventListener: (n, g) => { L[n] = g; }, removeEventListener: n => { delete L[n]; }};
   return {root, L, hit, see, d, key: o => L.keydown(Object.assign({key: "Escape", repeat: false, defaultPrevented: false}, o))};

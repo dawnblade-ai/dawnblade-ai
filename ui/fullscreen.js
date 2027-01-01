@@ -157,11 +157,12 @@ function trail(e, off){
 }
 /* ---- BACK ON THE FLOW SCREENS (P16a) ----
    Off the title and off the table (the table keeps its own entries, above), the app holds ONE history entry; a back gesture that pops
-   it presses the screen's own Back button (every flow screen draws one, `aria-label="Back"`), so the gesture steps back exactly as the
+   it presses the screen's own Back button (every flow screen draws one, `BACK` below), so the gesture steps back exactly as the
    button does and never leaves play.html from F2/F3/F4/the select/WHO. On the title the entry is let go (the next back leaves, as a
    page should). A pop that lands ON our own entry is the table unwinding its own above it (it may exit onto a flow screen), not a back past ours:
    it is ignored.
    `f` is {held, skip, screen}; `screen()` names the screen now. Pure of React: a drive and a node drill may call it with a fake `root`. */
+const BACK = '.scr [aria-label="Back"], .scr [aria-label^="Back to "][data-b="back"]';   /* the record's names its door (ui/circuit-view.js `Bk`) */
 function holdFlow(r, f){
   const H = r.history;
   if(!H || !H.pushState) return { sync: () => {}, off: () => {} };
@@ -183,7 +184,7 @@ function holdFlow(r, f){
     if(sc === "table" || ours(H.state)) return;
     if(!f.held) return;
     f.held = false;
-    const d = r.document, b = d && (d.querySelector('.scr [data-b="sums-close"]') || d.querySelector('.scr [aria-label="Back"]'));
+    const d = r.document, b = d && (d.querySelector('.scr [data-b="sums-close"]') || d.querySelector(BACK));
     if(b && !b.disabled) b.click();
     r.setTimeout(sync, 0);                      /* still on a flow screen (or one with no Back): hold again */
   };
@@ -192,7 +193,7 @@ function holdFlow(r, f){
   const esc = e => { if(e.key !== "Escape" || e.repeat) return; const d = r.document, on = d.activeElement;
     if(on && /^(INPUT|TEXTAREA)$/.test(on.tagName)) return on.blur();
     r.setTimeout(() => { if(e.defaultPrevented || f.screen() === "table") return;
-      const b = d.querySelector('.scr [data-b="reader"]') || d.querySelector('.scr [data-b="scrim"]') || [...d.querySelectorAll('.scr [aria-label="Back"]')].pop();
+      const b = d.querySelector('.scr [data-b="reader"]') || d.querySelector('.scr [data-b="scrim"]') || [...d.querySelectorAll(BACK)].pop();
       if(b && !b.disabled) b.click(); }, 0); };
   const keep = e => trail(e, () => f.screen() === "table"); r.addEventListener("keydown", keep, true);
   r.addEventListener("popstate", pop); r.addEventListener("keydown", esc);
@@ -201,5 +202,5 @@ function holdFlow(r, f){
 
 
 return {KEY: KEY, state: state, toggle: toggle, enter: enter, leave: leave, install: install, installable: installable, onChange: onChange, wants: wants,
-  start: start, Corner: Corner, Rows: Rows, Steps: Steps, holdFlow: holdFlow};
+  start: start, Corner: Corner, Rows: Rows, Steps: Steps, holdFlow: holdFlow, BACK: BACK};
 });

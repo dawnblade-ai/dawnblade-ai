@@ -84,11 +84,11 @@ const initFor = (o) => ({ store: o.store || null, cache: o.cache || null, mode: 
 const S = (...a) => a;
 const FULL = { store: fixtureStore(), cache: CACHE };
 const ONE = JSON.stringify(Object.assign({}, CC.record(CC.empty("d_one"), mk(1, "ai", "iyslander", "kayo", "w", 6, [11, 0], NOW - DAY), H).store, { flag: undefined }));   /* a phone that has played: the daily and the record are there from the first game on */
-const TOP = S(".cx-back", ".cx-seg", ".cx-seg button");   /* the head's own words changed with the two sides */
+const TOP = S(".cx-seg", ".cx-seg button");   /* Back names its door since v9.92: peopleFlow holds it */   /* the head's own words changed with the two sides */
 const PEOPLE = "&side=people";
 const SCREENS = [
-  { id: "C1 solo", app: "?screen=c1", root: ".c1", fx: FULL, has: { ".cx-seg button": 3, ".cx-card": 3, '[data-b="field-door"]': 1, ".dots17 i": H.length, ".rowl": 2, ".tile2": 4, ".gm": 5, '[data-b="erase"]': 1, '[data-b="see-ladder"],[data-b="ladder"]': 0, ".mv": 0 } },
-  { id: "C1 people", app: "?screen=c1" + PEOPLE, root: ".c1", fx: FULL, has: { ".cx-seg button": 2, ".cx-card": 2, '[data-b="ranked-card"]': 1, '[data-b="ladder"]': 1, '[data-b="field-door"]': 0, ".rowl": 2, ".tile2": 4, ".gm": 2, '[data-b="erase"]': 0 } },
+  { id: "C1 solo", app: "?screen=c1", root: ".c1", fx: FULL, has: { ".cx-seg button": 3, ".cx-card": 3, '[data-b="field-door"]': 1, ".dots17 i": H.length, ".rowl": 2, ".tile2": 6, '.sides button': 2, ".cx-back.to": 1, ".gm": 5, '[data-b="erase"]': 1, '[data-b="see-ladder"],[data-b="ladder"]': 0, ".mv": 0 } },
+  { id: "C1 people", app: "?screen=c1" + PEOPLE, root: ".c1", fx: FULL, has: { ".cx-seg button": 2, ".cx-card": 2, '[data-b="ranked-card"]': 1, '[data-b="ladder"]': 1, '[data-b="field-door"]': 0, ".rowl": 2, ".tile2": 6, '.sides button': 2, ".cx-back.to": 1, ".gm": 2, '[data-b="erase"]': 0 } },
   { id: "C1 new", app: "?screen=c1", root: ".c1", fx: {}, has: { ".empty": 1, '[data-b="field-door"]': 1, ".hub .btn": 1, ".tile2": 0 } },
   { id: "C1 new people", app: "?screen=c1" + PEOPLE, root: ".c1", fx: {}, has: { ".empty": 1, '[data-b="see-ladder"]': 1, ".hub .btn": 1, ".tile2": 0 } },
   { id: "C1 signedout", app: "?screen=c1" + PEOPLE, root: ".c1", fx: { store: FULL.store }, has: { ".empty": 0, '[data-b="see-ladder"]': 1, '[data-b="ladder"]': 0 } },
@@ -189,6 +189,7 @@ async function flows(pw, browser, engine, vp){
     const day = await page.evaluate(() => window.DawnCircuit.dayOf());
     if (!rec || rec.games.length !== 2 || rec.games[1].kind !== "daily" || rec.games[1].result !== "l" || rec.games[1].how !== "concession" || !rec.marks.days[day] || rec.games[1].seed !== daily.seed) bad.push("the store did not take the official loss: " + JSON.stringify(rec && rec.games));
     else ok("the store holds ONE game more: the daily, lost by concession, official, with the deal's seed");
+    if (!(await page.waitForFunction(() => JSON.parse(localStorage.getItem("dawnblade.circuit")).games[1].num, null, { timeout: 15000 }).then(() => true, () => false))) bad.push("the game's own numbers never came into the record"); else ok("its four numbers follow a moment later");
     const bt = await page.evaluate(() => [...document.querySelectorAll('.acts2 .btn')].map(b => b.textContent.trim()).join("|"));
     if (!/^Look back\|Share\|Leave\|Practice this deal$/.test(bt)) bad.push("daily-loss buttons: " + bt);
     await tapB(page, "leave"); await need('[data-b="title"]', "LEAVE -> title");
@@ -277,6 +278,12 @@ async function peopleFlow(pw, browser, engine, vp){
     await tapB(page, "door-record"); await need('[data-b="c1"][data-side="people"]', "the doors -> the record against people");
     if (await kinds() !== "people,people") bad.push("C1's games: " + await kinds());
     await tapB(page, "tab-c3"); await need('[data-b="c3"][data-side="people"]', "-> their games"); if (await kinds() !== "people,people") bad.push("C3's games: " + await kinds());
+    /* THE SWITCH (v9.92, the user's wish): one tap between the two sides, the same page on the other one where there is one; and Back says where it goes, and goes there */
+    const head = () => page.evaluate(() => { const e = document.querySelector(".cx-back"), r = e.getBoundingClientRect(), on = document.querySelector(".sides button.on"); return [e.textContent.trim(), e.getAttribute("aria-label"), on.textContent, r.right <= innerWidth && r.height >= 44 && e.scrollWidth <= e.clientWidth + 1].join("|"); });
+    if (await head() !== "Multiplayer|Back to Multiplayer|Multiplayer|true") bad.push("the head of their side: " + await head());
+    await tapB(page, "side-solo"); await need('[data-b="c3"][data-side="solo"]', "the switch keeps the page"); if (await page.evaluate(() => [...document.querySelectorAll(".cx .gm .ss")].some(e => /Friendly|Ranked/.test(e.textContent))) || await head() !== "Single player|Back to Single player|Single player|true") bad.push("after the switch: " + await kinds() + " " + await head());
+    await tapB(page, "tab-c2"); await need('[data-b="c2"]', "-> Heroes, which one side has"); await tapB(page, "side-people"); await need('[data-b="c1"][data-side="people"]', "-> the other side's first page"); await tapB(page, "side-solo"); await need('[data-b="c1"][data-side="solo"]', "-> and over again");
+    await tapB(page, "back"); await need('[data-b="select"]', "Back follows the switch -> Single player"); await tapB(page, "sel-record"); await need('[data-b="c1"][data-side="solo"]', "-> in again"); await tapB(page, "side-people"); await tapB(page, "tab-c3"); await need('[data-b="c3"][data-side="people"]', "-> their games");
     await tapB(page, "tab-c1"); await need('[data-b="c1"][data-side="people"]', "-> and back"); await tapB(page, "ladder"); await need('[data-b="c4"]', "-> the ladder");
     await tapB(page, "back"); await need('[data-b="c1"][data-side="people"]', "the ladder's Back -> the record it was opened from");
     await tapB(page, "back"); await need('[data-b="doors"]', "the record's Back -> the doors");

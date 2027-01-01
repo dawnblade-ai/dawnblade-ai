@@ -28,6 +28,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUITally=factory(root);
@@ -333,5 +334,12 @@ return n;
 function worth(s){return s.sent+s.blocked+s.prevented+s.gained;}
 function per(x,n){return n>0?x / n:null;}
 
-return{count:count,mine:mine,left:left,worth:worth,per:per,plain:plain};
+
+function brief(c){
+var o={d:c.seats[0].through|0,b:c.seats[0].blocked|0,h:0,by:null};
+c.turns.forEach(function(t){t.hits.forEach(function(h){var n=(h.through|0)+(h.past|0);if(h.by===0&&n>o.h){o.h=n;o.by=h.name;}});});
+return o;
+}
+
+return{count:count,brief:brief,mine:mine,left:left,worth:worth,per:per,plain:plain};
 });

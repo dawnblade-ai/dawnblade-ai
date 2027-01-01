@@ -252,7 +252,7 @@ test("history: leaving the table unwinds what it pushed; with no history API not
 
 /* v9.90: on a slow phone the table's own step back lands after the next screen stands. It was taken for the player's Back: a replay opened from the result shut by itself */
 async function slow(FL, TSC){
-  const f = fakeRoot(60), pressed = [], F = {held: false, skip: 0, screen: () => scr}; let scr = "f1"; Object.assign(f.root, {setTimeout: (g, ms) => setTimeout(g, ms), document: {querySelector: q => q === '.scr [aria-label="Back"]' ? {click(){ pressed.push(scr); scr = "f1"; }} : null}});
+  const f = fakeRoot(60), pressed = [], F = {held: false, skip: 0, screen: () => scr}; let scr = "f1"; Object.assign(f.root, {setTimeout: (g, ms) => setTimeout(g, ms), document: {querySelector: q => q === Full.BACK ? {click(){ pressed.push(scr); scr = "f1"; }} : null}});
   const h = FL.holdFlow(f.root, F), wait = ms => new Promise(r => setTimeout(r, ms)); h.sync(); scr = "table"; const off = TSC.holdHistory(f.root, {sentinel: false, mat: false, skip: 0, over: true}, {go(){}}); h.sync();
   scr = "replay"; off(); h.sync(); await wait(200); const alone = pressed.join(), held = F.held, n = f.stack.length; f.H.go(-1); await wait(120); h.off(); return {alone, held, n, pressed: pressed.join(), state: f.H.state.dawn};
 }
@@ -267,7 +267,7 @@ test("SABOTAGE: a screen that holds its entry before the table's step has landed
 test("history: on a flow screen a back gesture presses the screen's Back button; the title lets go; a table on top unwinds past it (P16a)", async () => {
   const f = fakeRoot(), F = {held: false, skip: 0, screen: () => scr}, pressed = [];
   let scr = "f1", back = {disabled: false, click(){ pressed.push(scr); scr = scr === "f3" ? "f2" : "f1"; }};
-  Object.assign(f.root, {setTimeout: (g, ms) => setTimeout(g, ms), document: {querySelector: q => q === '.scr [aria-label="Back"]' ? back : null}});
+  Object.assign(f.root, {setTimeout: (g, ms) => setTimeout(g, ms), document: {querySelector: q => q === Full.BACK ? back : null}});
   const h = Full.holdFlow(f.root, F);
   h.sync(); assert.strictEqual(f.stack.length, 1, "the title holds nothing");
   scr = "f2"; h.sync(); scr = "f3"; h.sync();

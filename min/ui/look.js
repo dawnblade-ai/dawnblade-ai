@@ -228,5 +228,5 @@ return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-l
   </div><${AG().Read} c=${read} onClose=${function(){setRead(null);}}/>`;
 }
 
-return{Sheet:Sheet,near:near,Face:Face,voice:voice,STATS:STATS,moreRows:moreRows,rowWords:rowWords,giftWords:giftWords,lent:lent,valueOf:valueOf,total:total,hitWords:hitWords,grouped:grouped,chartOf:chartOf,BOX:BOX,times:times};
+return{Sheet:Sheet,counted:counted,near:near,Face:Face,voice:voice,STATS:STATS,moreRows:moreRows,rowWords:rowWords,giftWords:giftWords,lent:lent,valueOf:valueOf,total:total,hitWords:hitWords,grouped:grouped,chartOf:chartOf,BOX:BOX,times:times};
 });

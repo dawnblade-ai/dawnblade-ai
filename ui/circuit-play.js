@@ -83,9 +83,13 @@ function recordGame(g){
 /* the game itself is kept beside its line (ui/shelf.js; A4), a moment later: the end is told first, and the files it needs come with Look back */
 var SHELVE_MS = 2500;
 function shelve(id, s){
-  var L = root.DawnUILazy, rec = null; try { rec = s.replay && s.replay(); } catch(e){}
+  var L = root.DawnUILazy, rec = null, net = !!s.networked; try { rec = net ? s.story && s.story() : s.replay && s.replay(); } catch(e){}
   if(!rec || !L || !L.can("review")) return;
-  setTimeout(function(){ L.load("review", root).then(function(){ root.DawnUIShelf.keep(id, rec, root); }).then(null, function(){}); }, SHELVE_MS);
+  setTimeout(function(){ L.load("review", root).then(function(){
+    var c = net ? root.DawnUILook.counted(rec, root) : root.DawnUITally.count(rec, root);   /* a game between two phones is counted and not kept: four numbers of this side */
+    if(!net) root.DawnUIShelf.keep(id, rec, root, c);
+    var Vw = V(), st = CC().number(Vw.store(), id, root.DawnUITally.brief(c)); if(st) Vw.commit(st);
+  }).then(null, function(){}); }, SHELVE_MS);
 }
 /* the table's one call at `over`. Local / friendly games record now. A ranked game waits (up to `wait` ms) for the server's own move of the
    rating and is recorded as a receipt; `update(model)` is called as the plate's facts arrive. -> the first model. */
@@ -94,11 +98,12 @@ function finish(s, over, ctx, o){
   var g = gameOf(s, over, ctx, o.now), update = o.update || function(){};
   if(!g) return {kind: "none", events: [], store: V().store()};
   if(g.kind !== "ranked"){
-    var rec = recordGame(g); if(rec && g.seed) shelve(g.id, s);
+    var rec = recordGame(g); if(rec && (g.seed || s.networked)) shelve(g.id, s);
     return {kind: g.kind, game: rec ? rec.game : g, events: rec ? rec.events : [], store: rec ? rec.store : V().store(), ranked: null};
   }
   /* ranked: what the cache knew BEFORE this read (for "was #14 when you last looked") */
   var was = V().readCache(), model = {kind: "ranked", game: g, events: [], store: V().store(), ranked: {state: "wait", was: was && was.you && was.you.rank != null && Date.now() - was.at < 7 * 86400000 ? was.you.rank : null}};
+  var told = null; try { told = s.story && s.story(); } catch(e){}   /* asked now: the table may be gone when the server answers */
   var seat = s.seat, t0 = Date.now(), wait = o.wait == null ? 12000 : o.wait, stop = false, timer = null;
   var rank = function(){ try { return s.channel().rank(); } catch(e){ return null; } };
   /* the seat that did not make the move that ended the game is never TOLD the result: the channel's own `result()` asks the function for it (a few tries, a second apart;
@@ -109,7 +114,7 @@ function finish(s, over, ctx, o){
     var rk = rank(), res = rk && rk.result, ch = res && res.change && res.change[seat];
     if(ch && isFinite(ch.from) && isFinite(ch.to)){
       g.rating = {from: ch.from, to: ch.to};
-      var rec2 = recordGame(g);
+      var rec2 = recordGame(g); if(rec2) shelve(g.id, {networked: true, story: function(){ return told; }});
       model = Object.assign({}, model, {store: rec2 ? rec2.store : V().store(), events: rec2 ? rec2.events : [], ranked: Object.assign({}, model.ranked, {state: "ok", from: ch.from, to: ch.to, stand: "loading"})});
       update(model);
       V().ladderLoad().then(function(r){

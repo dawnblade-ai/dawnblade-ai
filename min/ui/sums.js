@@ -13,6 +13,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUISums=factory(root);
@@ -73,6 +74,19 @@ return ids(env).filter(function(id){var w=whose(id);return w&&w.hero===hero&&(!f
 function foes(hero,env){
 var by={};ids(env).forEach(function(id){var w=whose(id);if(w&&w.hero===hero)by[w.foe]=(by[w.foe]||0)+1;});
 return Object.keys(by).map(function(k){return{foe:k,n:by[k]};}).sort(function(a,b){return b.n-a.n||(a.foe<b.foe?-1:1);});
+}
+
+
+
+function numOf(id,env){
+var s=box(env),SH=(env||root).DawnUIShelf||root.DawnUIShelf,TL=(env||root).DawnUITally||root.DawnUITally,o=null;
+try{o=s.getItem(SH.KEY+id);if(o)return TL.brief(SH.openCount(JSON.parse(o).c,function(name,pitch){return{name:name,pitch:pitch,img:null};}));}catch(e){}
+o=open_(id,env);return o?{d:o.seats[0].through,b:o.seats[0].blocked,h:0,by:null}:null;
+}
+function fill(store,env){
+var C=(env||root).DawnUICircuit||root.DawnUICircuit,out=null;
+C.owed(store,env).forEach(function(id){var x=C.number(out||store,id,numOf(id,env));if(x)out=x;});
+return out;
 }
 
 
@@ -172,5 +186,5 @@ return html`<div class="lk-c" data-b="sums-card" key=${r.name}><${L.Face} c=${pi
   </div><${root.DawnUIAgain.Read} c=${read} onClose=${function(){setRead(null);}}/>`;
 }
 
-return{KEY:KEY,MOST:MOST,TOT:TOT,ROW:ROW,sumOf:sumOf,keep:keep,adopt:adopt,ids:ids,whose:whose,games:games,foes:foes,gather:gather,total:total,value:value,ranked:ranked,headWords:headWords,cardWords:cardWords,noteWords:noteWords,Page:Page};
+return{KEY:KEY,MOST:MOST,TOT:TOT,ROW:ROW,sumOf:sumOf,keep:keep,adopt:adopt,ids:ids,whose:whose,games:games,foes:foes,gather:gather,fill:fill,total:total,value:value,ranked:ranked,headWords:headWords,cardWords:cardWords,noteWords:noteWords,Page:Page};
 });

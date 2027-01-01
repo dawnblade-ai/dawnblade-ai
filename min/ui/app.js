@@ -155,7 +155,7 @@ const titleHero=()=>{const h=(K.readLast()||{}).hero;return h&&cat.byKey(h)?h:ca
 
 const CCx=root.DawnCircuit,heroKeys=()=>K.catalog.list().map(h=>h.k);
 const circ={
-go:id=>go(id),back:()=> /^f\d$/.test(s.from||"")?go(s.from):go("c1",{side:"people"}),
+go:(id,patch)=>go(id,patch),back:()=> /^f\d$/.test(s.from||"")?go(s.from):go("c1",{side:"people"}),
 toPlay:()=>go("sel",{selStep:"hero"}),toRecord:()=>go("c1",{side:"solo"}),home:()=>go(s.side==="people"?"doors":"sel"),
 findOpponent:()=>startRanked(),
 sitAs:(hero,foe)=>sit({hero,foe:foe||cat.draw(hero),kind:"ai",ctx:null,fixedFoe:null,peek:null}),

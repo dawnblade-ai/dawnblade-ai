@@ -175,10 +175,11 @@ return c?{you:c.you,mine:c.mine,above:c.above||null,at:c.at,live:false}:null;
 }
 
 
+
+function Bk(p){return html`<button class=${"ib dk cx-back"+(p.to?" to":"")} aria-label=${p.to?"Back to "+p.to:"Back"} data-tap data-b="back" onClick=${p.onBack}>${Ic("back")}${p.to?html`<span>${p.to}</span>`:null}</button>`;}
 function Hdr(p){
 
-return html`<div class="hdr" style="height:60px"><h1>${p.sub?html`<span class="sub">${p.sub}</span>`:null}${p.title}</h1></div>
-    <button class="ib dk cx-back" aria-label="Back" data-tap data-b="back" onClick=${p.onBack}>${Ic("back")}</button>`;
+return html`<div class="hdr" style="height:60px"><h1>${p.sub?html`<span class="sub">${p.sub}</span>`:null}${p.title}</h1></div><${Bk} onBack=${p.onBack}/>`;
 }
 function Seg(p){
 return html`<div class=${"cx-seg"+(p.two?" two":"")} role="tablist" data-b="seg" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${p.tabs.map(function(t,i){
@@ -188,9 +189,11 @@ return html`<button role="tab" aria-selected=${i===p.active?"true":"false"} clas
 var TABS={solo:[{id:"c1",label:"You"},{id:"c2",label:"Heroes"},{id:"c3",label:"Games"}],people:[{id:"c1",label:"You"},{id:"c3",label:"Games"}]};
 var sideOf=function(p){return p.side==="people"?"people":"solo";};
 
+var SIDE={solo:"Single player",people:"Multiplayer"};
 function Top(p){
 var tabs=TABS[p.side],at=tabs.map(function(t){return t.id;}).indexOf(p.id);
-return[html`<${Hdr} sub=${p.side==="people"?"Multiplayer":"Single player"} title=${p.title} onBack=${p.nav.home}/>`,html`<${Seg} two=${tabs.length===2} tabs=${tabs} active=${at} onGo=${p.nav.go}/>`];
+var side=function(k){var on=p.side===k;return html`<button role="tab" aria-selected=${on?"true":"false"} class=${on?"on":""} data-tap data-b=${"side-"+k} onClick=${function(){if(!on)p.nav.go(TABS[k].some(function(t){return t.id===p.id;})?p.id:"c1",{side:k});}}>${SIDE[k]}</button>`;};
+return[html`<div class="hdr sides" style="height:60px"><h1 class="sub">Your record</h1><div role="tablist" aria-label="Your record" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${side("solo")}${side("people")}</div></div>`,html`<${Bk} to=${SIDE[p.side]} onBack=${p.nav.home}/>`,html`<${Seg} two=${tabs.length===2} tabs=${tabs} active=${at} onGo=${p.nav.go}/>`];
 }
 function Pips(p){
 var out=[],n=p.n|0,names=CC().RANKS;
@@ -242,7 +245,7 @@ return html`<svg viewBox="0 0 353 64" width="100%" height="64" role="img" aria-l
     ${xy.map(function(a,i){return html`<circle cx=${a[0].toFixed(0)} cy=${a[1].toFixed(0)} r=${i===xy.length-1?4.5:2.4} fill=${i===xy.length-1?"var(--brass-hi)":"var(--ink-2)"}/>`;})}</svg>`;
 }
 function rankedCard(p){
-var srv=p.srv,you=srv&&srv.you,nav=p.nav,offline=p.offline,age=srv&&!srv.live&&Date.now()-srv.at>600000?Date.now()-srv.at:0;
+var peak=CC().bests(store(),{rating:p.srv&&p.srv.you&&p.srv.you.games>0?p.srv.you.rating:null}).peak,srv=p.srv,you=srv&&srv.you,nav=p.nav,offline=p.offline,age=srv&&!srv.live&&Date.now()-srv.at>600000?Date.now()-srv.at:0;
 if(!you||you.games===0){
 return html`<div class="cx-card"><div class="row"><h2 class="ct">Ranked</h2><span class="sp"></span><span class="mono i1">Not rated yet</span></div>
       <div class="row" style="margin-top:8px"><span class="nn" style="color:var(--ink-2)">1200</span><span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="see-ladder" onClick=${function(){nav.go("c4");}}>Ladder</button></div></div>`;
@@ -260,18 +263,20 @@ return html`<div class="cx-card" style=${offline?"opacity:.92":""} onClick=${p.o
       ${path?html`<span style="text-align:right"><${Mv} d=${path.move} big=${true}/><div class="mono" style="margin-top:6px">over ${plural(path.n,"game")}</div></span>`:null}</div>
     ${path&&!offline?html`<div style="margin-top:8px"><${Spark} pts=${path.pts} from=${path.from} to=${path.to}/></div><div class="row" style="justify-content:space-between"><span class="mono">${path.from}</span><span class="mono">${path.to}</span></div>`:null}
     ${hook?html`<div class="nxt" data-b="next-up">${hook}</div>`:null}
-    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${offline?(you.listed&&you.rank!=null?" · #"+you.rank+" on the ladder then":""):""}</span>${offline?null:html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){e.stopPropagation();nav.go("c4");}}>Ladder</button>`}</div></div>`;
+    <div class="row" style="margin-top:8px"><span class="t13"><b>${you.wins}</b> won · <b>${you.losses}</b> lost${peak>you.rating?html` · best <b>${peak}</b>`:null}${offline?(you.listed&&you.rank!=null?" · #"+you.rank+" on the ladder then":""):""}</span>${offline?null:html`<span class="sp"></span><button class="btn sec sm" style="min-width:0;padding:0 16px" data-tap data-b="ladder" onClick=${function(e){e.stopPropagation();nav.go("c4");}}>Ladder</button>`}</div></div>`;
 }
 
-function bestTiles(s,srv,side){
-var b=CC().sideBests(s,side),st=CC().streak(s,CC().dayOf()),no="\u00a0",day=Math.max(st.best,st.cur);
-var peak=CC().bests(s,{rating:srv&&srv.you&&srv.you.games>0?srv.you.rating:null}).peak;
+
+function sep(n){return String(n).replace(/\B(?=(\d{3})+$)/g,",");}
+function sixTiles(s,side){
+var b=CC().sideBests(s,side),l=CC().lifetime(s,side),no="\u00a0",of=l.known<l.n?"in "+plural(l.known,"game"):no,f=l.fav;
 return[
-{k:"Fastest win",v:b.fastWin?b.fastWin.turns:null,u:b.fastWin&&b.fastWin.turns===1?"TURN":"TURNS",p:b.fastWin?hname(b.fastWin.me)+" vs "+hname(b.fastWin.foe):no},
-{k:"Closest win",v:b.closeWin?b.closeWin.life:null,u:"LIFE LEFT",p:b.closeWin?hname(b.closeWin.me)+" vs "+hname(b.closeWin.foe):no},
-{k:"Longest winning run",v:b.run>0?b.run:null,u:b.run===1?"GAME":"GAMES",p:no},
-side==="people"?{k:"Peak rating",v:peak,u:"",p:no}
-:{k:"Daily, best run",v:day>0?day:null,u:day===1?"DAY":"DAYS",p:st.cur>0?cap1(numw(st.cur))+(st.cur===1?" day":" days")+" running now":no}
+{k:"Damage dealt",v:l.known?sep(l.d):null,p:l.known?of:no},
+{k:"Damage blocked",v:l.known?sep(l.b):null,p:l.known?of:no},
+{k:"Biggest hit",v:l.h||null,p:l.by||no},
+{k:"Favorite hero",v:f?hname(f.k):null,p:f?plural(f.n,"game"):no,face:f&&f.k},
+{k:"Best winning run",v:b.run>0?b.run:null,u:b.run===1?"GAME":"GAMES",p:no},
+{k:"Fastest win",v:b.fastWin?b.fastWin.turns:null,u:b.fastWin&&b.fastWin.turns===1?"TURN":"TURNS",p:b.fastWin?hname(b.fastWin.me)+" vs "+hname(b.fastWin.foe):no}
 ];
 }
 
@@ -294,6 +299,8 @@ var t="DAWNBLADE-RECORD 1 "+JSON.stringify(Object.assign({},s,{flag:undefined}))
 try{root.navigator.clipboard.writeText(t).then(function(){setMsg("Copied");},function(){setMsg("Could not copy here");});}catch(e){setMsg("Could not copy here");}
 };
 
+useEffect(function(){if(CC().owed(s).length&&root.DawnUILazy&&root.DawnUILazy.can("review"))root.DawnUILazy.load("review",root).then(function(){var n=root.DawnUISums.fill(store());if(n)commit(n);}).then(null,function(){});},[]);
+
 var kinds=parts.every(function(t){return t.w+t.l+t.d>0;})?(solo?["Against the AI","The Dummy"]:["Friends","Ranked"]):[];
 var top=solo?html`<${fieldCard} s=${s} nav=${nav}/>`:rankedCard({srv:srv,nav:nav,offline:offline,onRefresh:refresh}),body;
 if(fresh)body=html`<div class="sc" style="top:116px;bottom:76px"><div class="scin">
@@ -306,14 +313,14 @@ else body=html`<div class="sc" style="top:116px;bottom:0"><div class="scin">
       <div class="cx-card" style=${"padding:14px 0 "+(kinds.length?"4px":"6px")}><div class="row" style="padding:0 14px 8px"><h2 class="ct">The record</h2><span class="sp"></span><span class="mono i1">${plural(total,"game")}</span></div>
         <div class="row" style="padding:0 14px 10px;gap:18px"><span><span class="nn m">${sum.w}</span><div class="mono">won</div></span><span><span class="nn m">${sum.l}</span><div class="mono">lost</div></span><span><span class="nn m">${sum.d}</span><div class="mono">drawn</div></span></div>
         ${kinds.map(function(k,i){return html`<div class="rowl"><span class="k">${k}</span><span class="v">${lineOf(parts[i])}</span></div>`;})}</div>
-      <div><div class="row" style="padding:2px 4px 8px"><h2 class="ct">Personal bests</h2></div><div class="tiles">${bestTiles(s,srv,side).map(function(t){
-return html`<div class="tile2"><span class="mono">${t.k}</span><b>${t.v!=null?t.v:"–"}${t.v!=null&&t.u?html`<small>${t.u}</small>`:null}</b><p>${t.p}</p></div>`;})}</div></div>
+      <div class="tiles" data-b="six">${sixTiles(s,side).map(function(t){
+return html`<div class="tile2"><span class="mono">${t.k}</span><b class=${t.face?"fav":""}>${t.v!=null?t.v:"–"}${t.v!=null&&t.u?html`<small>${t.u}</small>`:null}</b><p>${t.p}</p>${t.face?html`<${Pt} k=${t.face} s=${34} cls="you" pos="50% 18%"/>`:null}</div>`;})}</div>
       <div><div class="row" style="padding:2px 4px 0"><h2 class="ct">Recent games</h2><span class="sp"></span><button class="link2" data-tap data-b="all-games" onClick=${function(){nav.go("c3");}}>All games ${Ic("next",18)}</button></div>
         <div class="lst">${recent.length?recent.map(function(g){return html`<${Gm} g=${g} mode="recent" now=${now}/>`;}):html`<div class="gm"><span class="sp"><div class="ss">Nothing yet</div></span></div>`}</div></div>
       ${solo?html`<div class="cx-card" style="padding:12px 14px"><div class="t13" style="margin-bottom:8px">Kept on this device. Ranked games, by the server.</div>
         <div class="row" style="gap:10px"><button class="btn sec sm sp" style="min-width:0" data-tap data-b="save" onClick=${function(){setMsg("");setSheet("manage");}}>${Ic("copy",20)}Save a copy</button><button class="btn sec sm dng sp" style="min-width:0" data-tap data-b="erase" onClick=${function(){setSheet("erase");}}>${Ic("trash",20)}Erase</button></div></div>`:null}</div></div>`;
 return html`<div class="scr cx c1" data-b="c1" data-side=${side}><${Sprite}/><div class="frame">
-    <${Top} side=${side} id="c1" title="Your record" nav=${nav}/>
+    <${Top} side=${side} id="c1" nav=${nav}/>
     <div class="vw">${body}
       ${sheet==="manage"?html`<${Sheet} b="manage-sheet" onClose=${function(){setSheet(null);}}><div class="ttl2">Save a copy</div>
         <p class="t13" style="margin-top:8px;color:var(--ink-1);font-size:15px;line-height:21px">Copies your whole record as plain text. Paste it into a note to keep it, or to move to another device later. It holds heroes, results and dates, no names.</p>
@@ -356,7 +363,7 @@ var inner=html`<${Pt} k=${h.k}/><span class="sp" style="text-align:left"><div cl
       <div class="row" style="gap:8px;margin-top:5px"><${Pips} n=${r.m.rank} px=${12} gap=${2}/>${r.m.rank>=1?html`<span class="mono br">${plain?cap1(CC().RANKS[r.m.rank].toLowerCase()):CC().RANKS[r.m.rank]}</span>`:null}</div></span>`;
 if(plain)return html`<div class="hrow none">${inner}</div>`;
 return html`<button class=${"hrow"+(none?" none":"")} data-tap data-b=${"hero-"+h.k} onClick=${function(){setSel(h.k);}}>${inner}
-      ${none?null:html`<span style="text-align:right"><div class="ttl2" style="font-size:24px">${lineOf(r.ln)}</div><div class="mono">${r.m.beat} of ${r.m.n} foes</div></span>`}${Ic("next",20)}</button>`;
+      ${none?null:html`<span style="text-align:right"><div class="ttl2" style="font-size:24px">${lineOf(r.ln)}</div><div class="mono">${r.m.beat} of ${r.m.n}<i class="wd"> foes</i></div></span>`}${Ic("next",20)}</button>`;
 };
 var empty=tried===0;
 var sh=sel?rows.filter(function(r){return r.h.k===sel;})[0]:null;
@@ -381,7 +388,7 @@ return html`<div class=${"f"+(done?"":" no")}><${Pt} k=${x.k}>${done?html`<span 
         <div class="sitbar"><button class="btn" style="width:100%;max-width:370px" data-tap data-b="sit" onClick=${function(){nav.sitAs(h.k,nextFoe&&nextFoe!==h.k?nextFoe:null);}}>Sit down as ${first(h.k)}</button></div></div>`;
 }
 return html`<div class="scr cx c2 f3" data-b="c2"><${Sprite}/><div class="frame">
-    <${Top} side="solo" id="c2" title="Heroes" nav=${nav}/>
+    <${Top} side="solo" id="c2" nav=${nav}/>
     <div class="vw">
       ${empty?html`<div class="sc" style="top:114px;bottom:70px"><div class="scin"><${Empty} ic="heroes" title="Pick your first hero" text="Beat every deck with one hero." w=${300}/>
           <div class="lst">${rows.map(function(r){
@@ -446,7 +453,7 @@ sheet=html`<${Sheet} b="detail-sheet" onClose=${function(){setDetail(null);}}><d
       <button class="btn sec" style="width:100%;margin-top:10px" data-tap data-b="close" onClick=${function(){setDetail(null);}}>Close</button></div><//>`;
 }
 return html`<div class="scr cx c3" data-b="c3" data-side=${side}><${Sprite}/><div class="frame">
-    <${Top} side=${side} id="c3" title="Games" nav=${nav}/>
+    <${Top} side=${side} id="c3" nav=${nav}/>
     <div class="vw"><div class="fchips" role="tablist" onKeyDown=${(root.DawnUIMenu||{}).tabKeys}>${FILTERS[side].filter(function(x){return!x[2]||own.some(function(g){return g.kind===x[0];});}).map(function(x){return html`<button role="tab" aria-selected=${f===x[0]?"true":"false"} class=${"fc"+(f===x[0]?" on":"")} data-tap data-b=${"chip-"+x[0]} onClick=${function(){setF(x[0]);setLimit(40);}}>${x[1]}</button>`;})}</div>
       ${body}${sheet}</div></div></div>`;
 }
@@ -517,7 +524,7 @@ return html`<div class="scr cx c4" data-b="c4"><${Sprite}/><div class="frame">
 
 return{C1:C1,C2:C2,C3:C3,C4:C4,
 store:store,commit:commit,reload:reload,wipe:wipe,legacy:legacy,useStore:useStore,readCache:readCache,ladderLoad:ladderLoad,serverNow:serverNow,serverRoute:serverRoute,net:function(){return _net;},
-ago:ago,ladAgo:ladAgo,agoLong:agoLong,clock:clock,dayHead:dayHead,rowSub:rowSub,ratingPath:ratingPath,heroRows:heroRows,bestTiles:bestTiles,rankedRows:rankedRows,
+ago:ago,ladAgo:ladAgo,agoLong:agoLong,clock:clock,dayHead:dayHead,rowSub:rowSub,ratingPath:ratingPath,heroRows:heroRows,sixTiles:sixTiles,sep:sep,rankedRows:rankedRows,
 numbers:numbers,Numbers:Numbers,
 parts:{html:html,Sprite:Sprite,Ic:Ic,Hdr:Hdr,Seg:Seg,Pips:Pips,Pt:Pt,Mv:Mv,Empty:Empty,Sheet:Sheet,Gm:Gm,hname:hname,first:first,short:shortOf,heroOf:heroOf,art:art,plural:plural,numw:numw,cap1:cap1,lineOf:lineOf,
 WEEKDAY:WEEKDAY,MONTH:MONTH,useStore:useStore,useNet:useNet}};

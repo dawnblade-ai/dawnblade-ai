@@ -56,6 +56,17 @@ test("a game kept before v9.37 is taken in from its kept numbers, knows no gifts
 test("the shelf writes the sum with the game, and a sum outlives the thirty", () => {
   const env = on(), r = RECS[0]; H.keep(id(r, AT(0)), r, env); assert.deepEqual(N.ids(env), [id(r, AT(0))]); H.clear(env); assert.deepEqual(N.ids(env), [id(r, AT(0))], "clearing the kept games leaves the numbers");
 });
+/* v9.92: the record's own numbers (ui/circuit.js `lifetime`). Sabotaged: the hits of both sides asked, the last blow cut at the life that was left, a sum read as the other seat's */
+test("four numbers a game for the record, and the games from before get theirs from what this phone still has", () => {
+  const C = globalThis.DawnUICircuit = require("../ui/circuit.js"), env = on();
+  CS.forEach(c => { const b = T.brief(c), mine = c.turns.flatMap(t => t.hits).filter(h => h.by === 0), top = Math.max(...mine.map(h => h.through + h.past));
+    assert.deepEqual([b.d, b.b, b.h], [c.seats[0].through, c.seats[0].blocked, top]); assert.ok(b.h > 0 && mine.some(h => h.name === b.by && h.through + h.past === b.h)); });
+  assert.ok(CS.some(c => c.over.winner === 0 && c.seats[0].past > 0), "a game here ends past 0 life, or the last blow is not asked");
+  let s = C.empty("d"); RECS.forEach((r, i) => { const w = CS[i].over.winner; s = C.record(s, {id: id(r, AT(i)), at: AT(i), kind: "ai", me: r.hero, foe: r.foe, level: "sharp", result: w === 0 ? "w" : w === 1 ? "l" : "d", how: "life", turns: CS[i].turn, life: [0, 0], first: 0}, []).store; });
+  H.keep(id(RECS[0], AT(0)), RECS[0], env); N.keep(id(RECS[1], AT(1)), RECS[1], CS[1], env);   /* one whole game, one sum, one gone */
+  const f = N.fill(s, env); assert.deepEqual(f.games[0].num, T.brief(CS[0])); assert.deepEqual(f.games[1].num, {d: CS[1].seats[0].through, b: CS[1].seats[0].blocked, h: 0, by: null}); assert.equal(f.games[2].num, undefined);
+  assert.equal(N.fill(f, env), null, "once"); const l = C.lifetime(f, "solo"); assert.deepEqual([l.n, l.known, l.d, l.h], [3, 2, CS[0].seats[0].through + CS[1].seats[0].through, T.brief(CS[0]).h]);
+});
 test("two hundred and no more, oldest out; the same game twice is one", () => {
   const env = on(), r = RECS[0]; env.localStorage.setItem("dawnblade.circuit", "the record"); for(let i = 0; i < 203; i++) env.localStorage.setItem(N.KEY + id(r, AT(i)), "{}");
   N.keep(id(r, AT(300)), r, CS[0], env); let all = N.ids(env); assert.equal(all.length, N.MOST); assert.equal(all[199], id(r, AT(300))); assert.equal(all[0], id(r, AT(4))); N.keep(all[199], r, CS[0], env); assert.equal(N.ids(env).length, N.MOST); assert.equal(env.localStorage.getItem("dawnblade.circuit"), "the record");

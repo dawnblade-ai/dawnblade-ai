@@ -241,6 +241,7 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - Auto pitch and auto pass are off until switched on there. Auto pass never ends your turn and does nothing against a person.
 - An over-pitch is refused only when a pitched card was not needed in ANY order: red then blue for a cost of 3 is legal (CR 1.14.3b).
 - Copies of one card in the arena stand as a fan with their number on it (x 3), and lie as one card with its number only when the row is full (v9.89, J564, J565).
+- **Your record's numbers** (v9.92): "in N games" under damage dealt and blocked means the other games ended before the phone kept such numbers (the biggest hit is known for the last thirty games only). Games by house rules and against the old Dummy are in none of the six. The second side is called Multiplayer because friends' games stand on it beside ranked ones.
 - **There is no Circuit any more** (v9.89, J563): the record against the computer is "Your record" on the hero select, the one against people is "Your record" on Multiplayer. A phone that has finished no game has neither that word nor the Daily tile on the hero select.
 
 - On a screen 600 px high or less a first-time tip is its title and one short line, and a tap on the words opens the rest (v9.20). Taller phones show the whole tip.

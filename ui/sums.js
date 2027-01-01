@@ -8,6 +8,7 @@
      keep(id, rec, count, env)      the sum of one finished game (`count` = ui/tally.js's). `id` is the game's own in the Circuit's store: seed.hero.foe.when
      adopt(env)                     the games on the shelf from before v9.37 get theirs from the numbers kept with them; those never knew who gave a bonus
      games(hero, foe | null, env)   every sum, oldest first · gather(list) -> {n, known, won, lost, drawn, seats: [totals, totals], cards: [rows, rows]}
+     fill(store, env)               the record with the numbers of the games from before v9.92 written in (ui/circuit.js `number`, `owed`), or null
      Page({hero, foe, onClose})     the page
    A card's row holds ui/tally.js's fields added up, `in` (the games it did something in) and `uses`. `known` = the games that know who gave each bonus: in
    the others a gift has no number, and none is not 0.
@@ -73,6 +74,19 @@ function games(hero, foe, env){
 function foes(hero, env){
   var by = {}; ids(env).forEach(function(id){ var w = whose(id); if(w && w.hero === hero) by[w.foe] = (by[w.foe] || 0) + 1; });
   return Object.keys(by).map(function(k){ return {foe: k, n: by[k]}; }).sort(function(a, b){ return b.n - a.n || (a.foe < b.foe ? -1 : 1); });
+}
+
+/* ---- the record's own numbers, for the games from before v9.92 (ui/circuit.js `lifetime`). A game still on the shelf has all of them, one with a sum alone
+   has damage dealt and blocked and no biggest hit; the rest have none, and the page says how many games it counted ---- */
+function numOf(id, env){
+  var s = box(env), SH = (env || root).DawnUIShelf || root.DawnUIShelf, TL = (env || root).DawnUITally || root.DawnUITally, o = null;
+  try { o = s.getItem(SH.KEY + id); if(o) return TL.brief(SH.openCount(JSON.parse(o).c, function(name, pitch){ return {name: name, pitch: pitch, img: null}; })); } catch(e){}
+  o = open_(id, env); return o ? {d: o.seats[0].through, b: o.seats[0].blocked, h: 0, by: null} : null;
+}
+function fill(store, env){
+  var C = (env || root).DawnUICircuit || root.DawnUICircuit, out = null;
+  C.owed(store, env).forEach(function(id){ var x = C.number(out || store, id, numOf(id, env)); if(x) out = x; });
+  return out;
 }
 
 /* ---- the sum of sums ---- */
@@ -172,5 +186,5 @@ function Page(p){
   </div><${root.DawnUIAgain.Read} c=${read} onClose=${function(){ setRead(null); }}/>`;
 }
 
-return {KEY: KEY, MOST: MOST, TOT: TOT, ROW: ROW, sumOf: sumOf, keep: keep, adopt: adopt, ids: ids, whose: whose, games: games, foes: foes, gather: gather, total: total, value: value, ranked: ranked, headWords: headWords, cardWords: cardWords, noteWords: noteWords, Page: Page};
+return {KEY: KEY, MOST: MOST, TOT: TOT, ROW: ROW, sumOf: sumOf, keep: keep, adopt: adopt, ids: ids, whose: whose, games: games, foes: foes, gather: gather, fill: fill, total: total, value: value, ranked: ranked, headWords: headWords, cardWords: cardWords, noteWords: noteWords, Page: Page};
 });

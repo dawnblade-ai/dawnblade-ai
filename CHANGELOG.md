@@ -1,3 +1,15 @@
+## v9.92 — Your record
+
+A wish of the user's (J592, carried by Gem).
+
+- **Six numbers, the same six on both sides:** damage dealt, damage blocked, your biggest hit and the card it was, your favorite hero, your best winning run and your fastest win. They took the place of four bests, two of which stood somewhere else already (the daily's run on the
+  daily's page, the best rating on the Ranked card).
+- **Games you have played already count** as far as this phone still knows them: the last thirty whole, the last two hundred without the biggest hit. When a number stands on fewer games than you have played, it says on how many.
+- **One switch at the top,** Single player | Multiplayer: one tap between the two, on the same page of the other side. Games with friends are on the second one, so it bears the door's own name.
+- **Back says where it goes** ("Single player", "Multiplayer") and follows the switch.
+- **Games against people are counted too.** A moment after the end each phone keeps four numbers of its own side, and nothing of the other player's (`ui/tally.js` `brief`). The game itself is still kept nowhere.
+- On the smallest phones the foes beaten no longer run into the hero's class under Heroes.
+
 ## v9.91 — Ranked is open
 
 - **Ranked is open to everybody.** *Multiplayer*, then *Ranked*: you are found an opponent, you both ban and draft, and the result moves your rating. The Alpha season has begun and its board is empty.

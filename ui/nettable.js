@@ -377,7 +377,7 @@ function openNetworked(o0, env){
     kept: () => !!sess, stuck: () => line ? line.stuck() : null, away: () => !!line && line.gone(),
     past: () => sess && sess.past ? sess.past() : [], resumed: !!o.resume,
     /* a finished game between two phones, for Look back: this phone's own copy from the first deal (the other's hidden cards have no names in it) and the moves both agreed on.
-       It is read here and nowhere kept, sent or logged */
+       It is read here and nowhere kept, sent or logged; the record keeps four numbers of this phone's own side (ui/tally.js `brief`) */
     story: () => sess && dealt0 && surface.state().over ? {seat, start: dealt0, over: surface.state().over, actions: (BK() ? BK().effective(sess.log()) : sess.log()).map(c => ({s: c.seat, a: unpackFn(c.action), ...(c.s ? {n: c.s} : {})}))} : null,
     state: () => { const st = sess ? sess.state() : null; return ruled && st && !st.over ? {...st, over: ruled} : st; },
     /* this phone's copy, re-masked (its own side stays whole: its own screen) */

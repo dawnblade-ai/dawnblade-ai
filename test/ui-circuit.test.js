@@ -223,6 +223,36 @@ test("the bests of a side are that side's own", () => {
   assert.deepStrictEqual(["ai", "daily", "road", "dummy", "friend", "ranked"].map(C.sideOf), ["solo", "solo", "solo", "solo", "people", "people"]);
 });
 
+/* v9.92 (the user's wish, J592): what a side's games came to. Sabotaged: a game without numbers counted as 0 damage of a known game, people's damage let
+   into the computer's side, the folded numbers dropped, a tie for the favorite hero left to the order of the keys */
+test("lifetime: four numbers a game, each side its own, and a game without them is not a nought", () => {
+  let s = C.empty("d"); const add = o => { s = rec(s, o).store; }, N = (d, b, h, by) => ({d, b, h, by});
+  assert.deepStrictEqual(C.lifetime(s, "solo"), {n: 0, known: 0, d: 0, b: 0, h: 0, by: null, fav: null});
+  add({id: "a", num: N(40, 22, 9, "Command and Conquer")}); add({id: "b", result: "l"}); add({id: "c", me: "fai", num: N(31, 8, 12, "Phoenix Flame")});
+  add({id: "p", kind: "friend", level: null, seed: null, me: "kayo", foe: "fai", num: N(20, 30, 14, "Mandible Claw")}); add({id: "h", kind: "friend", level: null, seed: null, me: "dash", foe: "fai", house: 1, num: N(99, 99, 99, "X")});
+  add({id: "u", kind: "dummy", foe: "dummy", level: null, num: N(20, 0, 7, "Y")});
+  const solo = C.lifetime(s, "solo"), ppl = C.lifetime(s, "people");
+  assert.deepStrictEqual([solo.n, solo.known, solo.d, solo.b, solo.h, solo.by, solo.fav.k, solo.fav.n], [3, 2, 71, 30, 12, "Phoenix Flame", "iyslander", 2], "one of three has no numbers; the Dummy counts for nothing");
+  assert.deepStrictEqual([ppl.n, ppl.known, ppl.d, ppl.b, ppl.h, ppl.by, ppl.fav.k], [1, 1, 20, 30, 14, "Mandible Claw", "kayo"], "a game by house rules is in no count");
+  /* written a moment after the game, once, and never onto a game that has them */
+  const w = C.number(s, "b", N(11, 5, 4, "Ice Bolt")); assert.ok(w && !s.games[1].num, "the store given is not touched"); assert.strictEqual(C.lifetime(w, "solo").d, 82);
+  assert.strictEqual(C.number(w, "b", N(1, 1, 1, "Z")), null); assert.strictEqual(C.number(s, "nobody", N(1, 1, 1, "Z")), null); assert.strictEqual(C.number(s, "u", N(1, 1, 1, "Z")), null);
+  for(const bad of [null, {}, N(-1, 0, 0), N(1.5, 0, 0), N(1, 2, "9"), N(1e9, 0, 0)]) assert.strictEqual(C.number(s, "b", bad), null, JSON.stringify(bad));
+  assert.strictEqual(C.cleanGame({...w.games[1], num: N(1, 1, 3, "x".repeat(99))}).num.by, null, "a name from a damaged backup is no name");
+  /* the favorite: most games, then most wins, then the newest */
+  let t = C.empty("d"); const two = o => { t = rec(t, o).store; }; two({id: "1", me: "kayo", result: "w", at: 10}); two({id: "2", me: "dash", result: "l", at: 20}); assert.strictEqual(C.lifetime(t, "solo").fav.k, "kayo"); two({id: "3", me: "bravo", result: "w", at: 30}); assert.strictEqual(C.lifetime(t, "solo").fav.k, "bravo");
+  /* it all outlives the list of games, and a save */
+  const L = C.lifetime(s, "solo"); let f = JSON.parse(JSON.stringify(s)); for(let i = 0; i < C.FOLD; i++) f.games.push({...f.games[1], id: "x" + i, at: 1e13 + i, me: "iyslander", num: N(1, 1, 1, "Zap")});
+  f = C.cleanStore(JSON.parse(JSON.stringify(rec(f, {id: "last", at: 2e13}).store))); assert.strictEqual(f.games.length, C.FOLD); const a = C.lifetime(f, "solo");
+  assert.deepStrictEqual([a.n, a.known, a.d, a.b, a.h, a.by], [L.n + C.FOLD + 1, L.known + C.FOLD, L.d + C.FOLD, L.b + C.FOLD, L.h, L.by]); assert.strictEqual(C.lifetime(f, "people").d, 20);
+});
+/* the games from before: the shelf knows everything, a sum knows two of the four, the rest have none */
+test("owed: only the games this phone still holds something of", () => {
+  let s = C.empty("d"); ["a", "b", "c", "d"].forEach(id => { s = rec(s, {id}).store; }); s = C.number(s, "d", {d: 1, b: 1, h: 1, by: "Z"});
+  const m = {"dawnblade.shelf.a": "{}", "dawnblade.sum.a": "{}", "dawnblade.sum.b": "{}", "dawnblade.sum.d": "{}"};
+  assert.deepStrictEqual(C.owed(s, {localStorage: {getItem: k => k in m ? m[k] : null}}), ["a", "b"]); assert.deepStrictEqual(C.owed(s, {localStorage: null}), []);
+});
+
 test("a rating nobody has is no peak", () => {
   assert.strictEqual(C.bests(C.empty("d"), {rating: null}).peak, null); assert.strictEqual(C.bests(C.empty("d"), {rating: 1230}).peak, 1230);
 });

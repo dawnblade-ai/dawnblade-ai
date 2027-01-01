@@ -5,7 +5,7 @@
    THE NUMBERS ARE KEPT WITH THE GAME, not worked out later: a new version of Dawnblade can play an old record out differently. On opening, the record is
    counted again; when it reaches the same winner, life and turn, that count is shown and everything works. When it does not, the kept numbers are shown and
    the page says that the replay is gone (`old`).
-     keep(id, rec, env)     `id` is the game's own in the Circuit's store (its last part is when it ended). Oldest out past MOST, or when the phone is full.
+     keep(id, rec, env, c?)  `id` is the game's own in the Circuit's store (its last part is when it ended). Oldest out past MOST, or when the phone is full.
      has(id) · ids() · clear()                          open(id, env) -> {rec, res, old} | null
      packRec/openRec · packCount/openCount              small and lossless, held by test/ui-shelf.test.js
      Page({look, pace, onExit, onClose})                the page: `look` = {shelf: id, foe, steady, rec?, res?, ...} (a second try or the replay hands it back whole)
@@ -78,9 +78,9 @@ function ids(env){
 function has(id, env){ var s = box(env); try { return !!(s && s.getItem(KEY + id)); } catch(e){ return false; } }
 function drop(id, env){ try { box(env).removeItem(KEY + id); } catch(e){} }
 function clear(env){ ids(env).forEach(function(id){ drop(id, env); }); }
-function keep(id, rec, env){
+function keep(id, rec, env, c){
   env = env || root; var s = box(env), TL = env.DawnUITally || root.DawnUITally; if(!s) return false;
-  var c = TL.count(rec, env), SM = env.DawnUISums || root.DawnUISums; if(SM) SM.keep(id, rec, c, env);   /* its small sum outlives it (your numbers over many games) */
+  c = c || TL.count(rec, env); var SM = env.DawnUISums || root.DawnUISums; if(SM) SM.keep(id, rec, c, env);   /* its small sum outlives it (your numbers over many games) */
   var text = JSON.stringify({v: V, r: packRec(rec), c: packCount(c, env)}), all = ids(env).filter(function(x){ return x !== String(id); });
   while(all.length >= MOST) drop(all.pop(), env);
   /* a full phone: the oldest kept games give way, and nothing else on the phone does */

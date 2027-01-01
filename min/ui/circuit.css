@@ -70,6 +70,9 @@
 .stage.fl .tile2 b{display:block;font:900 30px/30px var(--f-display);letter-spacing:.01em;color:var(--ink-0);margin-top:4px;font-variant-numeric:tabular-nums}
 .stage.fl .tile2 b small{font:800 14px/1 var(--f-display);letter-spacing:.06em;color:var(--ink-1);margin-left:4px}
 .stage.fl .tile2 p{font:var(--t-small);color:var(--ink-2);margin-top:2px}
+.stage.fl .tile2{position:relative}
+.stage.fl .tile2 .pt{position:absolute;right:12px;bottom:12px}
+.stage.fl .tile2 b.fav{font-size:26px;letter-spacing:.02em;text-transform:uppercase;padding-right:40px}
 .stage.fl .cx .hint{font:var(--t-small);color:var(--ink-2)}
 .stage.fl .cx .link2{font:600 14px/18px var(--f-text);color:var(--ink-1);min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .stage.fl .cx .btn.sec.sm{height:44px}
@@ -234,6 +237,7 @@ html[data-band=compact] .stage.fl .c8 .vsm{top:30px;margin-top:-20px}
 .stage.fl .gm .ss{font:500 12px/16px var(--f-text);letter-spacing:0;text-transform:none;color:var(--ink-1)}
 .stage.fl .gm .rgt{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 
+.stage.fl .c2 .wd{font-style:normal}@media (max-width:350px){.stage.fl .c2 .wd{display:none}}
 .stage.fl .c2 .nums-b{width:100%;margin-top:12px;flex-direction:column;gap:1px}.stage.fl .c2 .nums-b small{font:500 12px/15px var(--f-text);letter-spacing:0;text-transform:none;opacity:.8}
 html[data-band="compact"] .stage.fl .c3 .kept-say{display:none}html[data-band="compact"] .stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .btn{margin-top:8px!important}html[data-band="compact"] .stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .rowl{min-height:36px}
 @media (max-width:379px){.stage.fl .c3 .kept-say{display:none}.stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .btn{margin-top:8px!important}.stage.fl .c3 [data-b="detail-sheet"]:has([data-b="look-back"]) .rowl{min-height:36px}}
@@ -261,4 +265,12 @@ html[data-band="compact"] .stage.fl .c3 .kept-say{display:none}html[data-band="c
 
 .stage.fl .cx .cx-back{position:absolute;left:var(--gut);bottom:calc(14px + (var(--btn-h) - 44px) / 2);z-index:calc(var(--z-hub) + 1)}
 .stage.fl .cx .hub:not(.two){left:calc(var(--gut) + 54px)}
+
+.stage.fl .cx .cx-back.to{width:auto;border-radius:22px;display:inline-flex;align-items:center;gap:2px;padding:0 16px 0 9px;font:800 16px/44px var(--f-display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:rgba(10,14,16,.88)}
+.stage.fl .cx .cx-back.to ~ .vw .hub:not(.two){left:calc(var(--gut) + 156px)}
+.stage.fl .cx .hdr.sides{display:block}
+.stage.fl .cx .hdr.sides h1.sub{position:absolute;left:var(--gut);top:9px;margin:0;font:600 12px/14px var(--f-mono);letter-spacing:var(--track-caps);color:var(--ink-1)}
+.stage.fl .cx .hdr.sides > div{position:absolute;left:0;top:18px;display:flex}
+.stage.fl .cx .hdr.sides button{height:44px;padding:4px 10px 0 var(--gut);font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+.stage.fl .cx .hdr.sides button.on{color:var(--ink-0)}
 .stage.fl .cx .scin{padding-bottom:72px}

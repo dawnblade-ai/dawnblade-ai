@@ -23,6 +23,10 @@
      cells(games, pick?)       -> {"me|foe|first"|"me|foe|second": {w,l,d}} over ANY receipts; cellKey(me, foe, first) names one
      field(store)              the campaign's cells (Sharp AI games + store.foldCells)
      campaign(store, heroes)   -> {total, green, open:[{me,foe,first}], hero:{k:{green,total}}}; pickUnbeaten(store, heroes, rnd?) -> open half | null
+     number(store, id, num)    -> the store with one game's own numbers written beside it ({d, b, h, by}: damage dealt and blocked, the biggest hit and
+                               whose it was; ui/tally.js `brief`), or null when there is nothing to write
+     owed(store, env?)         -> [ids] of the games without numbers that this phone can still find them for
+     lifetime(store, side)     -> {n, known, d, b, h, by, fav: {k, n}|null}: one side's games added up; `known` = the games that have numbers
      legacyRead(storage?)      -> {ai, people, best, mine}: the classic page's dawnblade.aiRecord / dawnblade.best, READ ONLY, never written
      cleanGame(g), cleanStore(raw) the clean-on-load discipline (unknown fields dropped, bad games dropped alone)
    Decisions where the doc is silent (also in test/ui-circuit.test.js): record() takes an optional `heroes`; `best` events are the
@@ -59,7 +63,7 @@ function think(t){
 function empty(device){
   return {v: V, device: device || "d_" + Math.random().toString(36).slice(2, 10), created: Date.now(), games: [],
     marks: {beat: {}, road: {}, days: {}, best: {fastWin: null, closeWin: null, run: 0, peak: null}, streak: {best: 0}, summit: null},
-    folded: {}, foldCells: {}, sync: {at: null}, flag: null};
+    folded: {}, foldCells: {}, foldNum: {}, sync: {at: null}, flag: null};
 }
 
 /* ---------- days: the game's calendar is New Zealand's (user, 2026-12-27); a day already kept keeps its name ---------- */
@@ -74,6 +78,11 @@ function prevDay(day){
 }
 
 /* ---------- cleaning ---------- */
+/* a game's own numbers (v9.92). A game from before them, or one the phone closed on, has none, and none is not 0 */
+function cleanNum(x){
+  if(!isObj(x) || ![x.d, x.b, x.h].every(function(n){ return Number.isInteger(n) && n >= 0 && n < 1e5; })) return null;
+  return {d: x.d, b: x.b, h: x.h, by: x.h && typeof x.by === "string" && x.by && x.by.length <= 60 ? x.by : null};
+}
 function cleanGame(g){
   if(!isObj(g)) return null;
   var id = typeof g.id === "string" && g.id && g.id.length <= 120 ? g.id : null;
@@ -89,6 +98,7 @@ function cleanGame(g){
     day: null, rating: null, dv: typeof g.dv === "string" ? g.dv : ""};
   if(g.kind === "daily"){ out.day = typeof g.day === "string" && /^\d{4}-\d\d-\d\d$/.test(g.day) ? g.day : dayOf(at); out.official = g.official === true; }
   var th = think(g.think); if(th) out.think = th;
+  var nm = g.kind !== "dummy" && cleanNum(g.num); if(nm) out.num = nm;
   if(g.kind === "friend" && g.house) out.house = 1;   /* by a house rule (B6a): in the history, and in no count */
   if(g.kind === "ranked" && isObj(g.rating) && isFinite(g.rating.from) && isFinite(g.rating.to)) out.rating = {from: +g.rating.from, to: +g.rating.to};
   return out;
@@ -122,6 +132,9 @@ function cleanStore(raw){
   });
   if(isObj(raw.foldCells)) Object.keys(raw.foldCells).forEach(function(k){
     var c = raw.foldCells[k]; if(CELL_RE.test(k) && isObj(c)) s.foldCells[k] = {w: cnt(c.w), l: cnt(c.l), d: cnt(c.d)};
+  });
+  if(isObj(raw.foldNum)) ["solo", "people"].forEach(function(k){
+    var x = raw.foldNum[k]; if(isObj(x)) s.foldNum[k] = {known: cnt(x.known), d: cnt(x.d), b: cnt(x.b), h: cnt(x.h), by: cnt(x.h) && typeof x.by === "string" && x.by ? x.by.slice(0, 60) : null};
   });
   if(isObj(raw.sync)) s.sync.at = typeof raw.sync.at === "number" ? raw.sync.at : null;
   return s;
@@ -302,6 +315,27 @@ function sideBests(store, side){
   if(side === "solo" && !store.games.some(function(g){ return sideOf(g.kind) === "people"; })) out.run = Math.max(out.run, b.run);
   return {fastWin: fast, closeWin: close, run: out.run};
 }
+/* ---------- one game's numbers, and a side's added up (v9.92; the user's wish) ---------- */
+function number(store, id, num){
+  var c = cleanNum(num), at = -1; store.games.forEach(function(g, i){ if(g.id === id) at = i; });
+  if(!c || at < 0 || store.games[at].num || store.games[at].kind === "dummy") return null;
+  var s = copy(store); s.flag = store.flag || null; s.games[at].num = c; return s;
+}
+/* the games without numbers that this phone can still find them for: on the shelf or among the sums (ui/sums.js `fill`, which comes with Look back) */
+function owed(store, env){
+  var ls = pickStorage(env ? env.localStorage : undefined); if(!ls) return [];
+  return store.games.filter(function(g){ if(g.num || g.house || g.kind === "dummy") return false; try { return ls.getItem("dawnblade.shelf." + g.id) != null || ls.getItem("dawnblade.sum." + g.id) != null; } catch(e){ return false; } }).map(function(g){ return g.id; });
+}
+function plusNum(t, x, n){ t.known += n; t.d += x.d; t.b += x.b; if(x.h > t.h){ t.h = x.h; t.by = x.by; } }
+function lifetime(store, side){
+  var out = {n: 0, known: 0, d: 0, b: 0, h: 0, by: null, fav: null}, by = {}, met = function(k, n, w, at){ var x = by[k] = by[k] || {k: k, n: 0, w: 0, at: 0}; x.n += n; x.w += w; x.at = Math.max(x.at, at); out.n += n; };
+  store.games.forEach(function(g){ if(g.house || g.kind === "dummy" || sideOf(g.kind) !== side) return; met(g.me, 1, g.result === "w" ? 1 : 0, g.at); if(g.num) plusNum(out, g.num, 1); });
+  Object.keys(store.folded).forEach(function(k){ if(k === "dummy" || sideOf(k) !== side) return; Object.keys(store.folded[k]).forEach(function(h){ var c = store.folded[k][h]; met(h, c.w + c.l + c.d, c.w, 0); }); });
+  var f = (store.foldNum || {})[side]; if(f) plusNum(out, f, f.known);
+  /* the hero played most; a tie goes to the one who won more, then to the one played last */
+  Object.keys(by).forEach(function(k){ var a = by[k], o = out.fav; if(!o || a.n > o.n || a.n === o.n && (a.w > o.w || a.w === o.w && a.at > o.at)) out.fav = a; });
+  return out;
+}
 function bests(store, extra){
   var b = store.marks.best, peak = b.peak ? b.peak.rating : null;
   if(extra && extra.rating != null && isFinite(extra.rating) && (peak == null || extra.rating > peak)) peak = +extra.rating;
@@ -371,6 +405,7 @@ function record(store, game, heroes){
   while(s.games.length > FOLD){
     var o = s.games.shift(); if(o.house) continue; var f = (s.folded[o.kind] = s.folded[o.kind] || {});
     (f[o.me] = f[o.me] || zero())[o.result] += 1;
+    if(o.num) plusNum(s.foldNum[sideOf(o.kind)] = s.foldNum[sideOf(o.kind)] || {known: 0, d: 0, b: 0, h: 0, by: null}, o.num, 1);
     if(campaignGame(o)){ var ck = cellKey(o.me, o.foe, o.first === 1); (s.foldCells[ck] = s.foldCells[ck] || zero())[o.result] += 1; }
   }
 
@@ -422,5 +457,5 @@ function record(store, game, heroes){
 return {KEY: KEY, CACHE_KEY: CACHE_KEY, FOLD: FOLD, RANKS: RANKS, empty: empty, load: load, save: save, record: record,
   cellKey: cellKey, campaignGame: campaignGame, cells: cells, field: field, campaign: campaign, pickUnbeaten: pickUnbeaten,
   dailyDeal: dailyDeal, dayOf: dayOf, prevDay: prevDay, tallies: tallies, mastery: mastery, road: road, streak: streak,
-  bests: bests, sideOf: sideOf, sideBests: sideBests, curRun: curRun, runOf: runOf, legacyRead: legacyRead, cleanGame: cleanGame, cleanStore: cleanStore};
+  bests: bests, sideOf: sideOf, sideBests: sideBests, curRun: curRun, runOf: runOf, number: number, owed: owed, lifetime: lifetime, legacyRead: legacyRead, cleanGame: cleanGame, cleanStore: cleanStore};
 });
