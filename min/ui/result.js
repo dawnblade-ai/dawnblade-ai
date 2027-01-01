@@ -42,6 +42,8 @@ function told(env){try{env.localStorage.setItem(K_ASK,"told");}catch(e){}}
 
 
 
+
+function takes(el){if(el)Promise.resolve().then(function(){if(el.isConnected)el.focus({preventScroll:true});});}
 function Result(p){
 
 var st=useState(p.back?"pad":p.conceded?"frame":"ko"),phase=st[0],setPhase=st[1];
@@ -82,7 +84,7 @@ var C=ac.c||{label:p.rematchLabel||"Rematch",onClick:p.onRematch,busy:p.rematchB
 
 
 var chips=PAD().chips(p.saved,root.DawnUICircuit||null);
-return html`<div class=${"scr f7"+(ex?" "+ex.cls:"")} key="pad" data-b="result-pad"><div class="frame">
+return html`<div class=${"scr f7"+(ex?" "+ex.cls:"")} key="pad" data-b="result-pad" role="dialog" aria-modal="true" aria-label="Result" ref=${(root.DawnUIMenu||{}).dlg}><div class="frame">
       <div class="veil res" aria-hidden="true"></div>
       <div class="rescol" data-b="rescol"><div class="pwrap"><${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} how=${p.how} light=${p.light} chips=${chips} clock=${p.clock} beside=${p.beside} fork=${p.fork}/></div>
       ${ex&&ex.plate}${p.onAsk&&asks?html`<button class="cap ask" data-tap data-b="ask" onClick=${function(){p.onAsk(function(){setAsks(false);});}}>Was anything unclear? <b>Tell us</b></button>`:ex&&ex.cap&&!p.cap?html`<div class="cap" data-b="cap">${p.winner===0?"One more?":"Run it back?"}</div>`:null}
@@ -102,7 +104,7 @@ return html`<div class=${"scr f7 ko-"+res.kind} key="ko" data-b="result-ko"><div
     <${Sky} kind=${res.kind} heroes=${p.heroes} innerRef=${sky} hidden=${phase==="ko"&&!!p.director}/>
     <div class=${"word "+res.kind} ref=${word} data-b="word" style=${phase==="ko"&&p.director?"opacity:0":""}><b>Dawn</b><b>break</b><span>${res.line}</span><small>${res.sub}</small></div>
     <div class="blade" ref=${blade} data-b="blade" style=${phase==="ko"?"opacity:0":""}></div>
-    ${tapReady?html`<span class="tapon">Tap to continue</span><button class="tapfull" aria-label="Continue" data-tap data-b="continue" onClick=${function(){setPhase("pad");}}></button>`:null}
+    ${tapReady?html`<span class="tapon">Tap to continue</span><button class="tapfull" aria-label="Continue" data-tap data-b="continue" ref=${takes} onClick=${function(){setPhase("pad");}}></button>`:null}
   </div></div>`;
 }
 

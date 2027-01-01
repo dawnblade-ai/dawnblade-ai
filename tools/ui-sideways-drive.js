@@ -26,7 +26,7 @@ const STATE = () => { const s = DawnUIApp.session(), r = e => { const q = e.getB
   const br = await D.launch(pw, engine), bad = [], answer = makeAnswer(depsDir());
   const open = async (o, q) => { const c = await br.newContext(Object.assign({ deviceScaleFactor: 1 }, o)), p = await c.newPage(), errs = [];
     p.on("pageerror", e => errs.push(String(e).split("\n")[0]));
-    await c.route(/^https:/, rt => { const a = answer(rt.request().url(), rt.request().resourceType()); rt.fulfill({ status: a.status || 200, contentType: a.contentType, body: a.body || "", headers: { "access-control-allow-origin": "*" } }); });
+    await c.route(/^https:/, rt => { const a = answer(rt.request().url(), rt.request().resourceType(), rt.request().postData()); rt.fulfill({ status: a.status || 200, contentType: a.contentType, body: a.body || "", headers: { "access-control-allow-origin": "*" } }); });
     await p.addInitScript(() => { window.DAWN_CHANNEL = 0; try { localStorage.setItem("dawnui.story", "1"); } catch(e){} });
     await p.goto(URL0 + q); await p.waitForSelector(q === TITLE ? '[data-b="title"]' : ".handrow .cd.hand", { state: "attached", timeout: 20000 }); await D.settle(p); await p.waitForTimeout(1800); return { c, p, errs }; };
   const say = (name, why) => { console.log((why.length ? "FAIL " : "ok   ") + engine + "  " + name + why.map(w => "\n       " + w).join("")); bad.push(...why); };

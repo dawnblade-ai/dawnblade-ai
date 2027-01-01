@@ -89,7 +89,7 @@ function makeAnswer(deps){
     return ok("text/css", Buffer.from(out.join("\n")));
   };
 
-  return function answer(url, type){
+  return function answer(url, type, body){
     const u = new URL(url), h = u.hostname;
     let m;
     if(h === "cdnjs.cloudflare.com" && (m = u.pathname.match(/^\/ajax\/libs\/([^/]+)\/([\d.]+)\/(.+)$/)) && CDN_PKG[m[1]]){
@@ -107,6 +107,8 @@ function makeAnswer(deps){
     /* a picture by its name too: WebKit labels one asked for while the page is closing "ping", not "image" (a reload under the art preloader) */
     if(type === "image" || /\.(webp|png|jpe?g)$/i.test(u.pathname)) return ok("image/png", png);
     if(type === "font") return ok("font/woff2", Buffer.alloc(0));
+    /* the Ranked door asks who is looking while it is on the glass (v9.91): nobody is. Every other question to the server is a drive's own to answer */
+    if(/\/functions\/v1\/table$/.test(u.pathname) && /"op":"looking"/.test(body || "")) return ok("application/json", Buffer.from('{"ok":true,"ranked":0}'));
     return { status: 404, contentType: "text/plain", body: Buffer.from("offline harness: unrouted"),
              error: `unrouted external request: ${url}` };
   };

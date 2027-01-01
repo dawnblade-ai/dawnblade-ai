@@ -31,7 +31,7 @@ const srv = http.createServer(async (q, r) => {
     let open; held = hold || ENGINE; gate = new Promise(ok => { open = ok; }); dead = never;
     const c = await browser.newContext({viewport: {width: 393, height: 852}, deviceScaleFactor: 1, isMobile: engine === "chromium", hasTouch: true}), p = await c.newPage(), errs = [];
     p.on("pageerror", e => errs.push(String(e).split("\n")[0]));
-    await c.route(/^https:/, rt => { const a = answer(rt.request().url(), rt.request().resourceType()); rt.fulfill({status: a.status || 200, contentType: a.contentType, body: a.body || "", headers: {"access-control-allow-origin": "*"}}); });
+    await c.route(/^https:/, rt => { const a = answer(rt.request().url(), rt.request().resourceType(), rt.request().postData()); rt.fulfill({status: a.status || 200, contentType: a.contentType, body: a.body || "", headers: {"access-control-allow-origin": "*"}}); });
     await p.addInitScript(() => { window.DAWN_CHANNEL = 0; try { localStorage.setItem("dawnui.story", "1"); } catch(e){} });
     const ask = async (what, want) => { const got = await till(p, want); if(got !== want) bad.push(name + ": " + what + ", wanted " + want + ", saw " + got); };
     try { await p.goto("http://127.0.0.1:" + srv.address().port + "/play.html" + query, {waitUntil: "commit"}); await steps(p, ask, open); }

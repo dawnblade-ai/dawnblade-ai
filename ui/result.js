@@ -42,6 +42,8 @@ function told(env){ try { env.localStorage.setItem(K_ASK, "told"); } catch(e){} 
 /* ============================================================
    F7 The result: the KO frame (the word DAWN / BREAK, split by the blade), then the result pad
    ============================================================ */
+/* the whole screen is one button: Enter and Space press it too (J588) */
+function takes(el){ if(el) Promise.resolve().then(function(){ if(el.isConnected) el.focus({preventScroll: true}); }); }
 function Result(p){
   /* `back`: a finished game laid out again after a second try (W4): its sheet and its Look back, no second dawn */
   var st = useState(p.back ? "pad" : p.conceded ? "frame" : "ko"), phase = st[0], setPhase = st[1];
@@ -82,7 +84,7 @@ function Result(p){
     /* what the sheet says is read, never invented: the Circuit's own tallies for the chips, the pad's own lines for the rest.
        The Circuit's plain line ("Saved to your record on this phone.") is now a chip on the paper; its slot is the "one more" nudge; the pad's one fact (the biggest hit) is the paper's own line. */
     var chips = PAD().chips(p.saved, root.DawnUICircuit || null);
-    return html`<div class=${"scr f7" + (ex ? " " + ex.cls : "")} key="pad" data-b="result-pad"><div class="frame">
+    return html`<div class=${"scr f7" + (ex ? " " + ex.cls : "")} key="pad" data-b="result-pad" role="dialog" aria-modal="true" aria-label="Result" ref=${(root.DawnUIMenu || {}).dlg}><div class="frame">
       <div class="veil res" aria-hidden="true"></div>
       <div class="rescol" data-b="rescol"><div class="pwrap"><${PAD().Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} result=${true} winner=${p.winner} how=${p.how} light=${p.light} chips=${chips} clock=${p.clock} beside=${p.beside} fork=${p.fork}/></div>
       ${ex && ex.plate}${p.onAsk && asks ? html`<button class="cap ask" data-tap data-b="ask" onClick=${function(){ p.onAsk(function(){ setAsks(false); }); }}>Was anything unclear? <b>Tell us</b></button>` : ex && ex.cap && !p.cap ? html`<div class="cap" data-b="cap">${p.winner === 0 ? "One more?" : "Run it back?"}</div>` : null}
@@ -102,7 +104,7 @@ function Result(p){
     <${Sky} kind=${res.kind} heroes=${p.heroes} innerRef=${sky} hidden=${phase === "ko" && !!p.director}/>
     <div class=${"word " + res.kind} ref=${word} data-b="word" style=${phase === "ko" && p.director ? "opacity:0" : ""}><b>Dawn</b><b>break</b><span>${res.line}</span><small>${res.sub}</small></div>
     <div class="blade" ref=${blade} data-b="blade" style=${phase === "ko" ? "opacity:0" : ""}></div>
-    ${tapReady ? html`<span class="tapon">Tap to continue</span><button class="tapfull" aria-label="Continue" data-tap data-b="continue" onClick=${function(){ setPhase("pad"); }}></button>` : null}
+    ${tapReady ? html`<span class="tapon">Tap to continue</span><button class="tapfull" aria-label="Continue" data-tap data-b="continue" ref=${takes} onClick=${function(){ setPhase("pad"); }}></button>` : null}
   </div></div>`;
 }
 

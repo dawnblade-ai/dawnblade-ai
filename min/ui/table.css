@@ -446,7 +446,7 @@ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hi
 .btn.charging .chfill,.sh-btn.charging .chfill{animation:chfill var(--ch-ms,1000ms) linear forwards}
 .btn.fired .chfill,.sh-btn.fired .chfill{transform:scaleX(1);opacity:.4;animation:chdone .26s ease-out forwards}
 
-.btn:focus-visible,.sh-btn:focus-visible,.ordb:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+:where(button,a,input,textarea,select,[role="tab"]):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @keyframes chfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes chdone{from{opacity:.45}to{opacity:0}}
 

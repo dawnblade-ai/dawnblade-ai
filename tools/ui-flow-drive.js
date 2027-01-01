@@ -119,7 +119,9 @@ async function drive(page, steps){
     else if(st === "report") await tapB(page, "row-report");
     else if(st === "ask-concede") await tapB(page, "row-concede");
     else if(st === "concede") { await page.evaluate(() => (document.querySelector('[data-b="row-concede"]') || document.querySelector('[data-b="concede"]')).click()); await page.waitForTimeout(150); await tapB(page, "concede"); }
-    else if(st === "continue") { await page.waitForSelector('[data-b="continue"]', { timeout: 6000 }); await tapB(page, "continue"); }
+    else if(st === "continue") { await page.waitForSelector('[data-b="continue"]', { timeout: 6000 });
+      /* the whole screen is one button, and a keyboard presses it too (J588) */
+      await page.waitForFunction(() => document.activeElement && document.activeElement.dataset.b === "continue", null, { timeout: 3000 }); await page.keyboard.press("Enter"); }
     else if(st === "deck") { await page.waitForTimeout(2600); await tapB(page, "gear"); await page.waitForSelector('[data-b="loadout"]', { timeout: 6000 }); await page.waitForTimeout(300); }
     else throw new Error("unknown step " + st);
   }

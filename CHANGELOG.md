@@ -6,6 +6,10 @@
 - **The Ranked door says one thing:** how many are looking right now, or with nobody there the hour of table night, on your own clock. While you wait the page says so too when nobody else is looking.
 - **The search is hardier.** A minute in a tunnel does not end it. A page that closes takes its search along, so the next player is not sent to an empty table. An opponent whose phone never answers is no end of it: it looks on by itself. And five searches you gave up on no longer
   shut the door on you for two days.
+- **Every honest ranked game counts.** The server replays one game in ten to check it, and for some games its copy could not reach the phones' end, so the result was lost: whenever an ability had asked for its cost or its target in the same step that turned a card over.
+  All 289 pairs of heroes now come out the same on the server.
+- **A question left in the middle is the question you come back to** (J583): twenty kinds of question, each left by locking the phone, by Back and by closing the page, with half an answer given; the screen is the same every time (`tools/ui-leave-drive.js`).
+- **With a keyboard** (J588): Enter and Space go past "Tap to continue", the result is a dialog like every other sheet, and every button a key can reach wears the same gold ring.
 - **The old table is gone** (RULING, user, 2027-01-01: "Scrap the old table"). The server once held both decks and played every move for both phones; nobody had used it since v7.92. About ten thousand lines less, a lighter download for two phones, and one kind of table to think about
   (`docs/REFEREED.md`).
 - **Look back's Replay has its place from the first moment** (J584).

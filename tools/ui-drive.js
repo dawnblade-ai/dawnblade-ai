@@ -212,7 +212,7 @@ async function openPage(pw, browser, engine, vp, url, errors, art, init){
       const f = await artFile(req.url());
       if(f) return route.fulfill({ status: 200, contentType: /\.webp/.test(req.url()) ? "image/webp" : "image/png", body: fs.readFileSync(f), headers: { "access-control-allow-origin": "*" } }).catch(() => {});   /* the page may be gone by now */
     }
-    const r = answer(req.url(), req.resourceType());
+    const r = answer(req.url(), req.resourceType(), req.postData());
     if(r.error) fail(r.error);
     route.fulfill({ status: r.status || 200, contentType: r.contentType, body: r.body, headers: { "access-control-allow-origin": "*" } }).catch(() => {});
   });

@@ -159,6 +159,7 @@ All applied in v7.25.
 | any one-phone drive with `--engine ios15` | the page as an iPhone on iOS 15 reads it: no `color-mix`, no container units (`ui-mat-drive`, `ui-result-drive`, `ui-small-drive` are the three to run) |
 | `ui-rope-drive` `ui-learn-drive` `ui-front-drive` `ui-hero-drive` | the practice clock · the tutorial · the opening and the title · the hero sheet |
 | `ui-look-drive` `ui-replay-drive` `ui-shelf-drive` `ui-sums-drive` `ui-send-drive` `ui-again-drive` | Look back |
+| `ui-leave-drive` | every kind of question left in the middle (hidden, Back, the page opened anew, half an answer given) and found as it was (J583) |
 | `ui-ward-drive` `ui-lastact-drive` `ui-middle-drive` | a choice of ward · the last act at rest · an attack in an iPhone's short middle |
 | `ui-early-drive` `ui-door-drive` `ui-autosave-drive` `ui-sound-drive` `sw-drive` | the first load · the old links · the saved game · sound · the service worker |
 | `ui-chaos.js` · `contrast.js` | random taps through whole games · every text's contrast and size |

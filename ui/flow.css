@@ -296,7 +296,7 @@ html[data-band=compact] .stage.fl .f4 .coin.die svg{width:72px;height:72px}
 html[data-band=compact] .stage.fl .paper .pc{height:26px;padding:0 8px;font-size:15px}
 .stage.fl .mn{max-height:calc(100% - var(--h-bout) - 10px);display:flex;flex-direction:column;z-index:var(--z-menu)}
 .stage.fl .f8 .scrim{z-index:calc(var(--z-menu) - 1)}
-.stage.fl .sheet.mn:focus{outline:none}
+.stage.fl .sheet.mn:focus,.stage.fl .f7:focus,.stage.fl .f7 .tapfull:focus{outline:none}
 .stage.fl .mn .mh{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px 8px 16px;height:64px}
 .stage.fl .mn .mh h2{font:var(--t-title);letter-spacing:.04em;text-transform:uppercase;flex:1}
 .stage.fl .mn .mb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:0 10px 10px}
