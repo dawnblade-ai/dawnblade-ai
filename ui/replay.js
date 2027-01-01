@@ -76,12 +76,12 @@ function stateAt(t, p, env){
   for(var i = from.at; i < p; i++){ var x = t.rec.actions[i], next = J.reduce(g, x.a, x.s).state; steps.push({seat: x.s, action: x.a, prev: g, next: next}); g = next; }
   return {state: g, steps: steps};
 }
-/* both life totals as steps down the page: the one line says who was ahead, and when it turned */
-function lifePath(t, seat){
+/* both life totals as steps down the page: the one line says who was ahead, and when it turned. `upto`: no further than that position */
+function lifePath(t, seat, upto){
   var top = 1; t.life.forEach(function(v){ top = Math.max(top, v[0], v[1]); });
   var y = function(v){ return (100 - 100 * Math.max(0, v) / top).toFixed(1); }, was = t.life[0][seat], d = "M0 " + y(was);
-  t.life.forEach(function(v, p){ if(v[seat] !== was){ was = v[seat]; d += "H" + (1000 * xOf(t, p)).toFixed(1) + "V" + y(was); } });
-  return d + "H1000";
+  t.life.forEach(function(v, p){ if(v[seat] !== was && !(p > upto)){ was = v[seat]; d += "H" + (1000 * xOf(t, p)).toFixed(1) + "V" + y(was); } });
+  return d + "H" + (upto == null ? 1000 : +(1000 * xOf(t, upto)).toFixed(1));
 }
 
 /* ---------------- the session ---------------- */
@@ -144,18 +144,20 @@ function Icon(p){ return html`<svg viewBox="0 0 24 24" aria-hidden="true"><path 
 function Line(p){
   var t = p.s.tape, box = P.useRef(null), held = P.useRef(false), n = t.turns.length, every = Math.ceil(n / 12), x = t.xs[p.s.at()], g = p.s.state(), T = t.turns[p.s.turn()];
   var to = function(e){ var r = box.current.getBoundingClientRect(); p.onGo(stopNear(t, Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)))); };
+  /* ANOTHER TABLE OF YOUR TOURNAMENT (J576): nobody has told you how it ends, so its line is drawn only as far as you have watched */
+  var far = P.useRef(0), paths = p.veil ? [0, 1].map(function(i){ return lifePath(t, i, far.current = Math.max(far.current, p.s.pos())); }) : p.paths;
   var down = function(e){ held.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} to(e); }, up = function(){ held.current = false; };
   return html`<div class="rp-line" data-b="replay-line" role="slider" tabindex="0" aria-label="The game, from its first move to its last" aria-valuemin="0" aria-valuemax=${p.s.last()} aria-valuenow=${p.s.at()}
       aria-valuetext=${"Turn " + T.turn + ", " + (T.who === SEAT ? "yours" : p.foe + "'s") + ". You " + g.sides[SEAT].hp + " life, " + p.foe + " " + g.sides[1 - SEAT].hp} onPointerDown=${down} onPointerMove=${function(e){ if(held.current) to(e); }} onPointerUp=${up} onPointerCancel=${up}>
     <div class="rp-plot" ref=${box}>${t.turns.map(function(q, i){ return html`<i class=${"tk " + (q.who === SEAT ? "y" : "o")} style=${"left:" + 100 * i / n + "%;width:" + 100 / n + "%"}>${i % every === 0 ? html`<b class=${i / every % 2 ? "x" : ""}>${q.turn}</b>` : null}</i>`; })}
-      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="o" d=${p.paths[1]}/><path class="y" d=${p.paths[0]}/></svg>
+      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="o" d=${paths[1]}/><path class="y" d=${paths[0]}/></svg>
       <i class="knob" data-b="replay-knob" style=${"left:" + (100 * x).toFixed(2) + "%"}></i></div></div>`;
 }
 function Bar(p){
   var s = p.s, a = s.at(), end = a === s.last(), d = s.choice(), T = s.turn();
   var b = function(id, words, label, off, fn){ return html`<button class="rp-b" data-tap data-b=${"replay-" + id} aria-label=${label} disabled=${off} onClick=${fn}><span>${words[0]}</span><span>${words[1]}</span></button>`; };
   return html`<div class="rp-bar scr" data-b="replay-bar" role="group" aria-label="Replay">
-    <${Line} s=${s} foe=${p.foe} paths=${p.paths} onGo=${p.onGo}/>
+    <${Line} s=${s} foe=${p.foe} paths=${p.paths} veil=${p.veil} onGo=${p.onGo}/>
     <button class=${"rp-w eye" + (p.open ? " on" : "")} data-tap data-b="replay-eye" aria-pressed=${p.open} onClick=${p.onEye}><span>Their hand:</span> <span>${p.open ? "shown" : "hidden"}</span></button>
     <button class="rp-w try" data-tap data-b="replay-try" disabled=${!d} aria-label=${d ? "Play from here, turn " + d.turn : "Play from here. Only where the next move was a choice of yours"} onClick=${function(){ p.onTry(d); }}><span>Play from</span> <span>here</span></button>
     <${root.DawnUISend.Button} b="replay-send" cls="rp-w snd" label=${a && !end ? "Send this moment" : "Send this game"} onClick=${p.onSend}/>
@@ -224,7 +226,7 @@ function Screen(p){
     if(pager.g && pager.g.page !== "table") return pager.go("table", "key"); leave();
   };
   act.current = pad ? {} : {on: stepOn, back: stepBack, play: play};
-  var bar = html`<${Bar} s=${s} foe=${names[1]} paths=${made.paths} open=${both} playing=${playing} onGo=${quiet(s.go)} onEye=${function(){ setBoth(!both); }} onTry=${function(c){ halt(); doors.again(home, c); }}
+  var bar = html`<${Bar} s=${s} foe=${names[1]} paths=${made.paths} veil=${!!(home.cup && home.me)} open=${both} playing=${playing} onGo=${quiet(s.go)} onEye=${function(){ setBoth(!both); }} onTry=${function(c){ halt(); doors.again(home, c); }}
     onSend=${function(){ halt(); var i = s.at(); sent.go(i && i < s.last() ? {turn: s.tape.turns[s.turn()].turn, from: s.pos(), to: null} : null); }}
     onBack=${back} onTurnBack=${quiet(s.turnBack)} onStepBack=${stepBack} onPlay=${play} onStepOn=${stepOn} onTurnOn=${quiet(s.turnOn)}/>`;
   /* a card's tap reads it (nothing can be played), and the replay waits while it is read */

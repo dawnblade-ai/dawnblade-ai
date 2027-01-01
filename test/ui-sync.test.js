@@ -92,7 +92,7 @@ test("the mat pages: play.html links ui/mat.css and loads ui/mat.js before ui/ta
 /* THE MAT'S RULES STAY ON THE MAT: the menu sheet shares the class names .mn .mh .mb (ui/flow.css), and v7.25's first merge let the
    board's nowrap and 44 px header reach the menu, the report and the concede sheets. Every selector is scoped to the board or the pile browser. */
 test("every rule in ui/mat.css is scoped under .mat-page or .pilelayer (never a bare class another sheet shares)", () => {
-  const css = read("ui/mat.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = read("ui/mat.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@supports[^{]*\{/g, "}");   /* what stands inside one is asked like any other */
   const sels = [...css.matchAll(/(^|})([^{}]+)\{/g)].flatMap(m => m[2].split(",")).map(x => x.trim()).filter(Boolean);
   assert.ok(sels.length > 40, "read the selectors (" + sels.length + ")");
   const bare = sels.filter(x => !/^(html\[[^\]]+\] )?\.(mat-page|pilelayer)\b/.test(x));

@@ -16115,3 +16115,7 @@ the evening it was dealt.
 - **A LIST OF VALUES IS A LIST OF EVENINGS.** Twelve values of the table's rules had unit drills and words and had never been played by two phones. All twelve worked. Now a drill names the thirteenth.
 - **THE GOODBYE CAN OVERTAKE THE LAST WORD.** `send` waited in a queue to be sealed, `leave` was sealed beforehand and went at once. What closes a line goes through the same queue as what is said on it. It showed as one failure in fifty-seven "under load", and it was true.
 - **A PLAYTESTER'S TRUE SENTENCE IS NOT YET A BUG** (J571): 14 px was the text's box, not the finger's. Measure what the finger meets (`elementFromPoint`) first.
+- **A SECRET HAS A SHAPE TOO** (J576). The tournament promised that nobody learns how another table ends before watching it, the words kept the promise, and the slider under the game drew the whole life line on its first move. Where something is a secret, look at every
+  picture drawn from the same record.
+- **"TOO SMALL FOR A TICKET" IS WHERE TO MEASURE** (J577). One clipped line in one question was a box of fixed height that cut 299 of 451 cards on the smallest phone. Ask the whole pool, not the card that was seen.
+- **A CHECK IN A PLACE NOTHING REACHES IS ASLEEP.** The first home of that measurement was a section of `ui-drive` that never meets a question in today's deal, and no gate runs it. Break it first, in the place where it will live.

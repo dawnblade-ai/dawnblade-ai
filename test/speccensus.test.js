@@ -144,8 +144,10 @@ const drive = () => {
   /* AND THE 46th (v8.73, R11c): `ctrStamp` LEFT A THIRD TIME. Azalea's seat now loads with Death Dealer before the
      Bracers (SPXKEEPPIECE), so the ring's games moved off the counter sheet that reached it. Searched over every pairing
      and both chairs: Dash v Enigma (seed "ctr-3-8") with Enigma's chair first reaches it, and neither seat is Azalea's.
-     ADDED, for v4.58's reason; every other field it brings is pinned. */
-  { const r = T.leg(E[3], E[8], "ctr-3-8", 1); legs++; if(r && r.threw) threw++; }
+     ADDED, for v4.58's reason; every other field it brings is pinned.
+     MOVED AT v9.90: what the rules call the cheapest card of a hand was a NaN until then, and other cards were given up once it was a number, so that
+     game went another way. Asked of Enigma against everybody, both chairs: eight games reach it, Enigma v Dash under "ctr-8-3" among them. SWAPPED, one leg for one field. */
+  { const r = T.leg(E[8], E[3], "ctr-8-3", 1); legs++; if(r && r.threw) threw++; }
   for(let i = 0; i < E.length; i++)
     for(const j of [(i + 1) % E.length, (i + 4) % E.length]){
       if(i === j) continue;

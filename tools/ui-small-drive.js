@@ -7,6 +7,7 @@
      HAND     its right edge fades while cards wait past it, and only then (J417)
      HEADER   the longest names at the table: the turn medal stands in the middle, the hand count and both portraits are on the glass
      REASON   why a card cannot be played: two lines at most (J450)
+     WORDS    the asking card's text in a question, for every card of the pool: whole on every phone where no cards stand below it, on a tall phone always (J577)
    RUN      node tools/ui-small-drive.js [--engine chromium|webkit] [--vp 320x568]      DEPS as tools/ui-drive.js
    ============================================================ */
 "use strict";
@@ -38,6 +39,9 @@ const HEAD = () => { const bad = [], at = e => e.getBoundingClientRect(), m = at
   if(more() !== past()) bad.push(`the hand ${past() ? "goes on" : "ends"}, and the edge ${more() ? "fades" : "does not"}`);
   if(past()){ const at = row.scrollLeft; row.scrollLeft = 1e5; row.dispatchEvent(new Event("scroll")); if(more()) bad.push("the edge still fades at the row's end"); row.scrollLeft = at; row.dispatchEvent(new Event("scroll")); }
   return bad; };
+const WORDS = new Map(require("../data/pool.js").filter(c => c.functional_text).map(c => [c.name, c.functional_text.replace(/\*\*/g, "").replace(/\{.\}/g, "R").split("\n").filter(Boolean)]));
+const CUT = l => { const o = []; for(const k of innerHeight < 760 ? ["pay", "soak"] : ["pay", "soak", "cards", "modes"]){ const w = document.createElement("div"), miss = []; w.className = "sh-wrap"; w.style.visibility = "hidden"; w.innerHTML = `<div class="sh-sheet ${k}"><div class="sh-cardtx"></div></div>`; document.querySelector(".stage").appendChild(w);
+  const x = w.querySelector(".sh-cardtx"); for(const [n, t] of l){ x.replaceChildren(...t.map(s => { const p = document.createElement("p"); p.textContent = s; return p; })); if(!x.clientHeight || x.scrollHeight > x.clientHeight + 1) miss.push(n); } w.remove(); if(miss.length) o.push(`${miss.length} cards' words are cut under "${k}": ${miss.slice(0, 4).join(", ")}`); } return o; };
 /* the pre-match record stands only on a phone that has played (v9.63) */
 const PLAYED = () => { if(!localStorage.getItem("dawnblade.circuit")) localStorage.setItem("dawnblade.circuit", JSON.stringify({v: 1, device: "d_drive", created: 1, games: [{id: "s.1", at: 1e12, kind: "ai", me: "iyslander", foe: "viserai", level: "sharp",
   result: "w", how: "life", turns: 7, life: [5, 0], first: 1, seed: "1", dv: ""}], marks: {beat: {iyslander: ["viserai"]}, road: {}, days: {}, best: {}, streak: {best: 0}, summit: null}, folded: {}, sync: {at: null}})); };
@@ -59,7 +63,7 @@ const PLAYED = () => { if(!localStorage.getItem("dawnblade.circuit")) localStora
         await P.evaluate(() => document.querySelector('[data-b="vs-foe"]').click()); await P.waitForTimeout(60);
         for(const k of await P.evaluate(() => HEROES.map(x => x.k))){ await P.evaluate(x => document.querySelector('[data-b="sel-' + x + '"]').click(), k); await P.waitForTimeout(40); bad.push(...await P.evaluate(NAMES)); }
         say(t + " Hero Select", bad); }, PLAYED),
-      each("?hero=viseraibw&foe=dorinthea&seed=404&first=0&pace=0", '[data-b="opp-hn"]', async (P, t) => say(t + " the table's header", await P.evaluate(HEAD))) ]);
+      each("?hero=viseraibw&foe=dorinthea&seed=404&first=0&pace=0", '[data-b="opp-hn"]', async (P, t) => { say(t + " the table's header", await P.evaluate(HEAD)); say(t + " a question's words", await P.evaluate(CUT, [...WORDS])); }) ]);
     await browser.close();
   }
   console.log(fails ? `ui-small-drive: ${fails} FAILED` : "ui-small-drive: all PASS"); process.exit(fails ? 1 : 0);

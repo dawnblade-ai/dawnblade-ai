@@ -5,6 +5,9 @@
 - **An iPhone and an Android at one table**, the commonest pair of friends there is, play every evening our tests know (link, Pub, draft, best of three, Ranked, tournament, and every way a table can end). So do the twelve table rules no test had ever played (B12: `docs/MULTIPLAYER.md`, "The walk").
 - **The result sheet says how it ended** when it was not by damage: out of time, conceded, at Last Light.
 - **"Has left the table" arrives before the line closes.** On a busy phone the goodbye was faster than the word, and the friend read that the phone was away.
+- **Watching another table of your tournament no longer tells you how it ends** (J576): its life line is drawn as far as you have watched, and grows with the game.
+- **A card's words stand whole in the question it asks** (J577: Cold Snap's last line was cut). On the smallest phone that was so for 299 of 451 cards.
+- **Inner Chi's picture is there when a card turns into it**, like every other picture of the match.
 - **From Gem's round:** the number on a fan of tokens never lies on the fan below it or on the action points (J572, J573), "1 game" and "1 day" are said as such (J571), and the small row of wins and losses is gone from Single player (J574): the numbers are in *Your record*.
 - **The four letters of a friends' table are gone** from every screen: a friend comes by the link, and nowhere could the letters be typed.
 

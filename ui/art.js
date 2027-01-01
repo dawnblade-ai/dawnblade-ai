@@ -31,6 +31,8 @@ function urlsOf(db, builds, heroes){
   var also = tokensNamed(db, text);
   /* the Agents a hero may become ("you become a random agent of chaos"), by the engine's own reader of them */
   text.forEach(function(t){ var m = /become a random agent of ([a-z]+)/i.exec(t); if(m && BD && BD.agentsOf) also = also.concat(BD.agentsOf(db, m[1].toLowerCase())); });
+  /* a card that transcends comes back as its other face, and both faces of it are one name in the database (engine/effects.js "transcends") */
+  if(text.some(function(t){ return /\btranscends?\b/i.test(t); })) also = also.concat(((db.byName || {})["inner chi"] || []).slice(0, 1));
   also.forEach(function(c){ var u = faceOf(db, c); if(u && !seen.has(u)){ seen.add(u); out.push(u); } });
   return out;
 }

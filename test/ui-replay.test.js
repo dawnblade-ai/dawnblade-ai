@@ -47,7 +47,9 @@ test("turns: one on, one back, and back again from inside one; the line runs fro
   assert.ok(t.xs.every((x, k) => x >= 0 && x <= 1 && (!k || x >= t.xs[k - 1]))); assert.equal(t.xs[0], 0); assert.equal(t.xs[t.xs.length - 1], 1);
   t.xs.forEach((x, k) => assert.equal(t.xs[RP.stopNear(t, x)], x, "a finger on a stop is that stop"));
   for(const i of [0, 1]){ const d = RP.lifePath(t, i), y = d.match(/V([\d.]+)/g).map(v => +v.slice(1)), top = Math.max(...t.life.map(v => Math.max(...v)));
-    assert.match(d, /^M0 [\d.]+(H[\d.]+V[\d.]+)+H1000$/); assert.equal(y[y.length - 1].toFixed(1), (100 - 100 * Math.max(0, t.end.sides[i].hp) / top).toFixed(1), "the line ends at the life the game ended at"); }
+    assert.match(d, /^M0 [\d.]+(H[\d.]+V[\d.]+)+H1000$/); assert.equal(y[y.length - 1].toFixed(1), (100 - 100 * Math.max(0, t.end.sides[i].hp) / top).toFixed(1), "the line ends at the life the game ended at");
+    /* another table of a tournament: nothing past the place that was watched (J576) */
+    const cut = p => RP.lifePath(t, i, p); assert.equal(cut(t.n), d); assert.match(cut(0), /^M0 [\d.]+H0$/); for(const p of t.turns.map(x => x.at)){ const c = cut(p), x = c.match(/H([\d.]+)/g).map(v => +v.slice(1)); assert.ok(d.startsWith(c.replace(/H[\d.]+$/, ""))); assert.ok(x.every(v => v <= +(1000 * RP.xOf(t, p)).toFixed(1))); } }
 });
 test("a step on is told move by move, a jump in silence", () => {
   const {rec} = GAMES[0], s = RP.reel(rec, env); let told = [], jumps = [], drawn = 0;
