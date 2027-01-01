@@ -51,7 +51,7 @@ async function run(browser, vp, web, part){
     if(part === "friend"){ t("the doors as everybody");
     /* the doors as everybody has them until the list is opened */
     const Z = await phone("Zed", "?pub=0&pace=0"); await Z.tap("multi"); await Z.see("doors"); await Z.fits(".doors", "the doors fit"); await Z.shot("doors-closed");
-    { ok(await Z.n("door-ranked") === 1 && await Z.n("door-find") === 1 && await Z.n("door-link") === 1 && !(await Z.n("door-join")) && !(await Z.n("door-create")), "with the list closed the Pub is a search and a link");
+    { ok(await Z.n("door-ranked") === 1 && await Z.n("door-cup") === 1 && await Z.n("door-link") === 1 && !(await Z.n("door-find")) && !(await Z.n("door-join")) && !(await Z.n("door-create")), "with the list closed the Pub is a tournament and a link");
       await Z.page.goto(base + "?screen=pub&pub=0"); await Z.see("doors"); ok(!(await Z.n("pub")), "and its address opens the doors"); }
     await Z.ctx.close();
 
