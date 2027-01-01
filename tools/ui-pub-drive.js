@@ -113,7 +113,8 @@ async function run(browser, vp, web, part){
 
     t("a knock that");
     /* a knock that is turned down: the bell rings over Ada's practice game */
-    const board = () => A.page.evaluate(() => { const s = window.DawnUIApp.session(); return JSON.stringify([s.state().turn, s.state().sides.map(x => x.hp)]); });
+    const board = async () => { await A.page.waitForFunction(() => !!window.DawnUIApp.session(), null, { timeout: 15000 });   /* the table is drawn a moment before its game can be asked for (v9.91) */
+      return A.page.evaluate(() => { const s = window.DawnUIApp.session(); return JSON.stringify([s.state().turn, s.state().sides.map(x => x.hp)]); }); };
     await row(C, "Ada").click(); await C.see("house-invite"); ok(/Ada/i.test(await C.text(".hs-page")) , "the table's rules are read first", await C.text(".hs-page .hdr")); await C.fits(".hs-page", "the table's rules fit"); await C.shot("invite");
     await C.tap("house-sit"); await C.see("heroes"); await C.tap("tile-viserai"); await C.tap("sit"); await C.see("pub-asking"); await A.see("bell"); const was = await board(); await C.page.waitForFunction(() => /bell is ringing/i.test(document.querySelector('[data-b="pub-asking"] h1').textContent));
     ok(/Cy is here/i.test(await A.text(b_("bell"))) && /practice game is kept/.test(await A.text(b_("bell"))) && await A.n("bell-time") === 1, "the bell says who, and that the game is kept", await A.text(b_("bell"))); await C.fits('[data-b="pub-asking"]', "the knock fits"); await A.fits('[data-b="bell"]', "the bell fits"); await C.shot("asking"); await A.shot("bell");
