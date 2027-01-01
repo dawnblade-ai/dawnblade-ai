@@ -398,7 +398,7 @@ Drills: `test/cup.test.js`, `test/ui-cup.test.js`, `tools/ui-cup-drive.js`. On s
 - **A pool of n + 3 heroes** is needed (every way the bans can fall was counted), so a tournament of eight cannot bar more than six of the 17.
 - **Computers want different heroes.** Left alone, seven of eight brought Prism: a hero loses worth in a computer's eyes for every chair that already holds it (`CROWD`). Seven computers bring four to seven different heroes now.
 - **The other tables are real games,** played by the computer's quick hand in both seats out of the tournament's own seed, a few milliseconds at a time while you look at the bracket, and worked out again when they are watched. Nothing of them is stored.
-- **No result is told before its time.** While you are in it, a round's results come in when your own game is over; once you are out, "Show results" tells the next round, so every table can be watched first. Watching one tells you that one.
+- **No result is told before its time.** While you are in it, a round's results come in when your own game is over; once you are out, "Show results" tells the next round, so every table can be watched first. Watching one tells you that one, and no sooner than you have watched it: its life line is drawn as far as you have got (J576; `ui/replay.js` `Line`, `veil`).
 - **It waits.** One tournament is kept on the phone, in the middle of a word or of a game; Back asks nothing, End asks once. It is counted when you are out or have won ("Won 1 of 3").
 - A deck seed (`seedOf`) is for games a page plays by itself, NEVER for a game between people: the salt is public.
 
