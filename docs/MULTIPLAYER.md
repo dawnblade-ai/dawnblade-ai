@@ -585,6 +585,7 @@ server's channel. WebKit cannot form a direct line in our container, so W and M 
 | a stranger's table: the knock, the bell, a password, somebody quicker | the Pub's list | `ui-pub-drive` | C W M |
 | a ranked draft and its game, signed in, judged and rated; rejoin; a minute away | Ranked, Draft | `ui-ranked-drive` | C M |
 | a tournament: two people, two computers, the real room | its own link | `ui-friends-drive` | C W M |
+| a tournament of four people: two tables at once, the final between the winners, one champion on four phones | its own link | `ui-friends-drive --part crowd` | C M |
 | every way a table can end, 57 of them | all of these | `ui-ends-drive` | C W M |
 | a game that was sent | `#g=` | `ui-send-drive` | C W |
 
@@ -594,7 +595,7 @@ server's channel. WebKit cannot form a direct line in our container, so W and M 
 (a comparator that says NaN or contradicts itself is named with its line) and reads the loaded scripts for what an older iPhone cannot parse; `tools/ui-same-drive.js` plays the same seeds in the real browsers, Safari 16.0's own engine among
 them where it is installed. What an iPhone may be: **iOS 16.0 and later, played on that engine; iOS 15, by a copy of the page without what it lacks** (`--engine ios15`).
 
-**What no drive can tell:** two real phones on two real networks (job aid 120); a direct line between iPhones; more than two people in one tournament (`test/cuproom.test.js` plays eight seats, no page does); a Pub with a crowd in it.
+**What no drive can tell:** two real phones on two real networks (job aid 120); a direct line between iPhones; eight people in one tournament (`test/cuproom.test.js` plays eight seats, pages play four); a Pub with a crowd in it.
 
 ### The launch list (for the user to read; nothing on it is done without a typed yes)
 

@@ -152,7 +152,7 @@ All applied in v7.25.
 | `ui-start-drive` | the sideboard's card the hero starts with, and its tiles when no picture loads |
 | `ui-practice-drive` | a draft against the computer, from Single player to the dealt game, the board measured at every word |
 | `ui-cup-drive` | a tournament from Single player's door to its last result: every word of the draft measured, left and gone on with, a table watched, lost to the end, won (393x852), its pace, less motion |
-| `ui-friends-drive` | a tournament with friends: two real phones and two computers around the real room, from the door to the champion, `--part gone` when somebody vanishes, `--pipe` with no direct line |
+| `ui-friends-drive` | a tournament with friends: two real phones and two computers around the real room, from the door to the champion, `--part gone` when somebody vanishes, `--part crowd` four people and no computer, `--pipe` with no direct line |
 | `ui-link-drive` `ui-draft-drive` `ui-round-drive` `ui-ranked-drive` `ui-pub-drive` `ui-ends-drive` | two real phones (`--pipe` = no direct line; ranked `--part 1\|2\|3`; `--engine mixed` = an Android and an iPhone, `mixed2` = the iPhone hosts) |
 | `ui-walk-drive` | the walk: the table's rules no other drive plays, each game played out (`--only asleep` = a phone nobody touches, until the clock has lost its game) |
 | `ui-same-drive` | the same game in every browser, seed by seed; `OLD_WEBKIT` = Safari 16.0's engine too |
