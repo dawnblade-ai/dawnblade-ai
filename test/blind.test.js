@@ -13,13 +13,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const V = require("../engine/view.js");
-const R = require("../engine/referee.js");
 const H = require("./helpers/judged.js");
 const {blind} = require("./helpers/blind.js");
 const J = H.J;
 const skip = !H.hasDb() && "no cached card database";
 const mk = (nm, p, uid) => Object.assign({}, H.card(nm, p), {uid});
-const check = (g, seat) => blind(R.seatView(g, seat), seat, null, V.isPh);
+const check = (g, seat) => blind(V.view(g, seat), seat, null, V.isPh);
 
 /* seat 0 plays Scout the Periphery and looks at seat 1's deck (scout.test.js's fixture) */
 function looked(){
@@ -38,7 +37,7 @@ function looked(){
 test("THE LOOK IS A GRANT — the looker sees the other seat's top card, unmarked, and the check names it a look", {skip}, () => {
   const n = looked();
   assert.equal(n.revealed && n.revealed._from, 1, "the look read seat 1's deck");
-  const v = R.seatView(n, 0);
+  const v = V.view(n, 0);
   assert.equal(v.sides[1].deck[0].name, "Theirs One", "face up to the looker");
   assert.ok(!v.sides[1].deck[0]._kt && !v.sides[1].deck[0]._kb, "with no known mark: the old check's blind spot");
   const b = check(n, 0);
@@ -48,14 +47,14 @@ test("THE LOOK IS A GRANT — the looker sees the other seat's top card, unmarke
 
 test("…and ONLY the looker: the looked-at seat sees nothing new, and is blind", {skip}, () => {
   const n = looked();
-  const v = R.seatView(n, 1);
+  const v = V.view(n, 1);
   assert.equal(v.revealed, null, "the other seat is not shown the look");
   assert.ok(check(n, 1).ok);
 });
 
 test("SABOTAGE — the same face-up card without the look's stamp is a LEAK; so is a look stamped for the other deck", {skip}, () => {
   const n = looked();
-  const v = R.seatView(n, 0);
+  const v = V.view(n, 0);
   const noFrom = {...v, revealed: {...v.revealed, _from: undefined}};
   assert.equal(blind(noFrom, 0, null, V.isPh).ok, false, "a face-up foe deck card with no grant fails");
   const ownDeck = {...v, revealed: {...v.revealed, _from: 0}};
@@ -70,7 +69,7 @@ test("THE LOOK ENDS WHEN THE DECK MOVES — once that top card is gone, the look
   const n0 = looked();
   /* the looked-at card leaves the top (drawn): the stale look must not show the next card */
   const n = {...n0, sides: n0.sides.map((sd, i) => i !== 1 ? sd : {...sd, deck: sd.deck.slice(1), hand: [...sd.hand, sd.deck[0]]})};
-  const v = R.seatView(n, 0);
+  const v = V.view(n, 0);
   assert.ok(V.isPh(v.sides[1].deck[0]), "the new top card is face down to the looker");
   assert.ok(check(n, 0).ok);
 });

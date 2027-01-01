@@ -12,7 +12,7 @@ const assert = require("node:assert/strict");
 const S = require("../ui/session.js");
 const F = require("../ui/flow.js");
 const {loadData} = require("./helpers/extract.js");
-const T = require("./helpers/judgetable.js");
+const T = require("./helpers/dealer.js");
 
 const W = loadData(), E = {};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view",
@@ -95,13 +95,12 @@ test("seatingNet: the throw, the seating call, then the coin's answer", () => {
   const theirs = F.seatingNet(fake({phase: "playing", coin: {winner: 1, first: 1}}), "Fai");
   assert.deepEqual([theirs.text, theirs.first], ["Fai goes first", 1]);
   assert.equal(F.seatingNet(fake({phase: "lobby", coin: {winner: 1, first: 1}}), "Fai").ready, false, "SHUFFLE UP waits until the table has dealt");
-  /* v9.64: a refereed table says "playing" a moment before its deal arrives; a tap in between opened the table on no game */
+  /* v9.64: a tap between "playing" and the deal opened the table on no game */
   assert.equal(F.seatingNet(fake({phase: "playing", coin: {winner: 0, first: 0}}), "Fai").ready, false, "and until the deal is on THIS phone");
 });
 
-test("rematchKind: local, server, and a room's honest 'New table'", () => {
+test("rematchKind: local, and a room's honest 'New table'", () => {
   assert.equal(F.rematchKind({networked: false}), "local");
-  assert.equal(F.rematchKind({networked: true, server: true}), "server");
   assert.equal(F.rematchKind({networked: true, server: false}), "none");
   assert.equal(F.rematchKind(null), "none");
 });

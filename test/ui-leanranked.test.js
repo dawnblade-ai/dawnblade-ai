@@ -6,10 +6,10 @@ const test = require("node:test");
 const assert = require("node:assert");
 const S = require("../ui/session.js");
 const {loadData} = require("./helpers/extract.js");
-const T = require("./helpers/judgetable.js");
+const T = require("./helpers/dealer.js");
 const F = require("./helpers/serverfakes.js");
 const {makeWorld} = require("./helpers/servertransport.js");
-const {FAST} = require("./helpers/serverphone.js");
+const {FAST} = require("./helpers/servertransport.js");
 const {dealLikeThePage} = require("./helpers/pagedeal.js");
 const {fakePeerLib} = require("./helpers/fakepeer.js");
 

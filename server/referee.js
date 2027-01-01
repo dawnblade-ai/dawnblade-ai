@@ -1,43 +1,45 @@
 /* ============================================================
-   Dawnblade server — referee.js (SERVER S1: the hosted referee's pure core)
+   Dawnblade server — referee.js: THE RANKED TABLE'S PURE CORE
 
-   The judge's table (engine/hub.js) as a STATELESS function. A hosted
-   referee on an Edge Function (Deno) lives for one request and is gone: so
-   every call here LOADS the table's row, REHYDRATES a hub from it, APPLIES
-   the one frame, SAVES the row (optimistic version check) and PUSHES each
-   seat the frames addressed to it on that seat's own channel.
+   Two phones play a ranked game to each other and each steps its own copy of it. This function never
+   deals a card or takes a move: it knows who sits where, keeps what both phones promised before the
+   deal (the commitments), times a phone that falls silent, and settles the two records of the finished
+   game into one result. It is a STATELESS function on an Edge Function (Deno): every call LOADS the
+   table's row, does one thing, SAVES the row (optimistic version check) and POKES the other seat on
+   that seat's own channel.
 
      handle(request, deps) -> Promise<response>      (handleNow: same body, sync deps)
 
-   NOT LOADED BY THE PAGE (headless, like engine/actions.js: test/serverref
-   .test.js is the ledger that keeps it off index.html). It re-declares no
-   engine export: hub.js owns the seats, the lobby and the keys, net.js the
-   referee session, wire.js the snapshot, sha256.js the seat secrets.
+   (Until v9.91 it also refereed whole games itself, move by move, for a table no player had used
+   since v7.92. docs/REFEREED.md is the record of that table and of how it went.)
+
+   NOT LOADED BY THE PAGE. It re-declares no engine export: lobby.js owns the record and the
+   commitments, heads.js the signatures, court.js the judge's clock, parley.js the words before the
+   deal, net.js the audit of a record, sha256.js the seat secrets.
 
    ---- deps ---------------------------------------------------------------
      store      {get(id) -> {version, row}|null, put(id, row, expectedVersion)
-                 -> {ok, version}}   (expectedVersion 0 = "must not exist";
-                 a put against any other version than the stored one is
-                 {ok:false} — that is the whole concurrency story). Either
-                 may return a promise.
+                 -> {ok, version}}   (a put against any other version than the
+                 stored one is {ok:false} — that is the whole concurrency
+                 story). Either may return a promise.
+     store.createCapped  (id, row, creator, cap) -> {ok:true, version} | {ok:false, exists:true} | {ok:false, capped:true, open:[ids]}   (S4.4;
+                may return a promise) — create a table unless its creator already holds `cap` open ones, the count and
+                the insert ONE atomic step (005_table_cap.sql table_create_capped).
      broadcast  (topic, payload) — fire the payload at the seat's channel
-     deal       (spec) -> {state, catalog}   hub.js's `deal`: the card
-                database lives with the caller, as in the page and the isolate
-     build      the build id both phones must match (hub.js's)
+     deal       (spec) -> {state}   a match from its spec, for the audit of a record: the card database lives with the caller
+     heroes     the hero keys a lobby may name, or () -> them
+     build      the build id both phones must match
      now        () -> ms      rand  () -> a [0,1) function (default: crypto)
      log        (error) -> void   server-side only; never in a response
-     identify   (token) -> {player, name?} | null   (S4.1, optional; may return a promise) — who a sign-in token is, as OUR
-                player id; null when the token is forged, expired or unknown. Only called when a join presents one.
+     identify   (token) -> {player, name?} | null   (S4.1; may return a promise) — who a sign-in token is, as OUR
+                player id; null when the token is forged, expired or unknown.
      rename     (player, name, fold) -> "ok" | "taken"   (S4.2, optional; may return a promise) — store the player's display
                 name; "taken" when another player holds a name with the same fold. Only called by op "me" with a name.
      mint       (player, hash, days) -> "ok"   (S4.3, optional; may return a promise) — store a recovery code's SHA-256 hex for the
                 player, retiring that player's older unused codes (004_recovery.sql recovery_mint). Only called by op "recovery-mint".
-     store.createCapped  (id, row, creator, cap) -> {ok:true, version} | {ok:false, exists:true} | {ok:false, capped:true, open:[ids]}   (S4.4,
-                optional; may return a promise) — create a table for a SIGNED-IN player unless they already hold `cap` open ones, the count and
-                the insert ONE atomic step (005_table_cap.sql table_create_capped). Only called by op "create" with an identity.
      rating     (player) -> {rating, games, wins, losses, draws}   (S5.1, optional; may return a promise) — 006_ratings.sql rating_get. Only called by op "me"
-                and by a join at a ranked table. record  (result) -> {recorded, ratings:[{from,to},{from,to}]}   (S5.1, optional; may return a
-                promise) — 006_ratings.sql result_record, once per game (see "ranked tables" below). A function without both cannot make a ranked table.
+                and by a first join. record  (result) -> {recorded, ratings:[{from,to},{from,to}]}   (S5.1, optional; may return a
+                promise) — 006_ratings.sql result_record, once per game. A function without both cannot make a table.
      ladder     ({player|null, floor, limit, recent}) -> {ladder:[...], recent:[...], you?}   (S5.3, optional; may return a promise) — 008_ladder.sql ladder_get: the public
                 ladder, the last recorded results and, when `player` (OUR id) is given, that player's own line. Only called by op "ladder"; a function without it answers
                 `unavailable`. It is handed the three numbers below (LADDER_FLOOR, LADDER_CAP, LADDER_RECENT): the rules live in this file, the database only bounds them.
@@ -45,92 +47,58 @@
                 code and move the token's sign-in to the code's player (recovery_redeem). null: the token is not a sign-in. Only
                 called by op "recovery-redeem". The Edge Function owns the provider subject; this file never sees it.
 
-   ---- requests (one JSON frame; the payloads are hub.js's own) ----------
-     {op:"create", table?}                       a fresh table (lobby open)
-     {op:"join", table, claim?}                  the first seat nobody has
-                                                 sat in; the answer carries
-                                                 {ch:"judge", seat, key}.
-                                                 `claim`: a token the phone
-                                                 chose (16-64 of A-Za-z0-9_-);
-                                                 asked again with the same
-                                                 token the answer is the SAME
-                                                 seat, key and lobby (a lost
-                                                 answer can be retried)
-     {op:"join", table, seat, key}               a returning phone's claim; the
-                                                 answer's `n` is where its frame
-                                                 counter resumes (above it)
-     {op:"frame", table, seat, key, n, frame}    `frame` is a hub frame:
-                {ch:"lobby", m} | {ch:"net", m} (intent, hello, resync…)
-     {op:"rematch", table, seat, key, identity?, cancel?}   v6.83: both seats
-                                                 ask; the second opens a NEW
-                                                 table of the same kind and
-                                                 both are handed its code (see
-                                                 "REMATCH" below the claim op)
-     {op:"resync", table, seat, key, have?}      shorthand for the net
-                                                 resync frame; never writes
-     `key` is the secret hub.js dealt that seat. `n` is the phone's frame
-     counter: a frame whose n is not above the last one APPLIED for that seat
-     is stale (a replay, or one that overtook a newer) and is refused.
+   ---- requests -----------------------------------------------------------
+     {op:"create", identity:{token}, ranked:true, lean:true, table?}   a fresh table (needs a signed-in creator with a chosen name)
+     {op:"join", table, identity:{token}, claim?}   a chair; the answer carries {ch:"judge", seat, key}. `claim`: a token the phone
+                chose (16-64 of A-Za-z0-9_-); asked again with the same token the answer is the SAME seat and key (a lost
+                answer can be retried)
+     {op:"join", table, seat, key}                a returning phone's own chair: nothing is written
+     {op:"sit" | "say" | "commit" | "call" | "claim" | "submit", table, seat, key, ...}   see "THE TABLE" below
+     {op:"seek" | "looking" | "close" | "me" | "ladder" | "recovery-mint" | "recovery-redeem" | "report" | "cup", ...}   each at its own code
+     `ranked` and `lean` are asked for by name though there is no other kind of table left: a page of before v9.91 sends them, and one that
+     asks for the table that is gone (either word missing) is told `unavailable`. `key` is the secret a seat was dealt.
 
-   ---- identity (S4.1: a seat can belong to a player) ----------------------
-     {op:"join", table, identity:{token}, claim?}        (a display name is set with op "me", S4.2 — never at a join)
+   ---- identity (S4.1: a seat belongs to a player) ------------------------
         `token` is whatever the sign-in provider issued; THIS FILE NEVER SEES HOW IT IS VERIFIED: `deps.identify(token)
         -> {player, name?} | null` (promise or not) is the whole seam (the Edge Function wires it to Supabase, the
         drills to a fake). `player` is OUR player id (players table, server/supabase/002_players.sql), never the
-        provider's subject. A request with no `identity` is handled byte for byte as in v6.28.
-        - first unkeyed join: the seat dealt is BOUND to the player in the stored row (`owners`);
-        - a later unkeyed join by the SAME player (no key; a claim token is optional) TAKES THE SEAT OVER: a fresh seat
+        provider's subject.
+        - a first join: the seat dealt is BOUND to the player in the stored row (`owners`); no identity is `ranked-signin`, a player
+          with no name `ranked-name`; the two chairs are two different players;
+        - a later unkeyed join by the SAME player (a claim token is optional) TAKES THE SEAT OVER: a fresh seat
           key is dealt and the old key RETIRED (its hash is kept, never the key), the old claim token stops working,
           and the old phone gets (a) a sealed push on its own channel `{ch:"judge", taken:true}` and (b) on any request
-          it makes with the old key `{ok:false, refused:"auth", taken:true}` — never a hang. A v6.28 page reads that as
-          its ordinary fatal `auth`; the S4.4 page reads `taken`. A player never holds both seats (a join by a player who
-          already owns a seat is a takeover of THAT seat, never the second one);
+          it makes with the old key `{ok:false, refused:"auth", taken:true}` — never a hang;
         - a keyed join (the key holds the chair) that also presents a token of ANOTHER player, or a claim token
           replayed by another player, is refused `seat-owned`; nothing is written;
         - `identity` that is not an object with a string token, or that carries a `name`: `bad-request` (a name
           adds `field:"name"`, `reason:"at-join"`); `identify` answered null (forged, expired, unknown): `identity`; the
           function has no `identify`: `identity` (it never guesses); `identify` THROWING (provider down) is an
           `internal` answer, not a verdict on the token.
-        The answers carry `names:[n0,n1]` (public: both seats may read both) only when some seat has a display name, and
-        `owned:true` on a join that bound/kept the caller's seat. The player id, the token and the provider's subject
+        The answers carry `names:[n0,n1]` and `ratings:[r0|null, r1|null]` (each player's rating as they SAT DOWN; public: both seats
+        read both), and `owned:true` on a join that bound/kept the caller's seat. The player id, the token and the provider's subject
         are never in any response to anyone, any broadcast, or a report (they live only in the row's `owners`).
 
    ---- at most 5 open tables per player (S4.4; RULING user 2026-11-14 "cap 5 open tables per player") ---------------------
-     {op:"create", identity:{token}, table?}
-        a SIGNED-IN create: the row is stamped v3 with `creator` (OUR player id, in the row only) and the table is made through
-        `deps.store.createCapped` — the count of the creator's OPEN tables and the insert in one atomic step. OPEN = created by this
-        player, game not finished (the referee sets `over` when the session ends) and not closed by its creator, and not idle for 48
-        hours (forgotten). A player holding OPEN_CAP of them is refused `{ok:false, refused:"table-cap", cap, open:[their codes]}`
-        and nothing is written. Joining another player's table never counts (only `creator` does). A create with NO identity is the
-        casual create, byte for byte as before (no creator, never counted). Refusals: bad-request | identity | unavailable (the
-        store cannot count) | table-cap | exists (retry:true when the code was ours to pick) | internal.
+        The row has `creator` (OUR player id, in the row only) and the table is made through `deps.store.createCapped` — the count of the
+        creator's OPEN tables and the insert in one atomic step. OPEN = created by this player, game not finished (`over`) and not closed
+        by its creator, and not idle for 48 hours (forgotten). A player holding OPEN_CAP of them is refused `{ok:false, refused:"table-cap",
+        cap, open:[their codes]}` and nothing is written. Joining another player's table never counts (only `creator` does).
+        Refusals: bad-request | identity | unavailable | ranked-signin | ranked-name | table-cap | exists (retry:true when the code was ours to pick) | internal.
      {op:"close", table, identity:{token}}
         the creator closes their own table (the smallest way out of the cap: a table nobody will play still counts as open until it is
-        48 hours idle). Marks the row `over` and `closed`: a closed table is then answered `no-table` to every join, frame and resync,
-        for both seats. -> {ok:true}; refusals: bad-request | identity | no-table | not-creator | conflict (retry:true) | internal.
+        48 hours idle). Marks the row `over` and `closed`: a closed table is then answered `no-table` to everything, for both seats.
+        -> {ok:true}; refusals: bad-request | identity | no-table | not-creator | conflict (retry:true) | internal.
         Closing a table that is already over or closed is {ok:true} and writes nothing.
-        A RANKED game that has begun is given up by closing it: {ok:true, conceded:true, result?}; `early` where a lean game's record is in and waits for the other one.
+        A game that has begun is given up by closing it: {ok:true, conceded:true, result?}; `early` where a record is in and waits for the other one.
 
-   ---- ranked tables: results and ratings (S5.1) ----------------------------------------------------------------------------------
-     {op:"create", identity:{token}, ranked:true}
-        a RANKED table (casual stays the default: no `ranked`, byte for byte v6.31). Needs a signed-in creator who has a chosen name: no
-        identity `ranked-signin`; a nameless creator `ranked-name`; a function with no `record`/`rating` `unavailable`. The row is v4 with
-        `ranked:true`, `ratings:[null,null]` (each player's rating as they SAT DOWN) and, later, `result`. `ranked` that is not `true`: bad-request.
-     {op:"join", table, identity:{token}} at a ranked table: every chair needs a signed-in player with a chosen name, and the two are two
-        different players (a player who already holds a chair takes THAT chair over, never the other). A join with no identity is refused
-        `ranked-signin`, one whose player has no name `ranked-name` (nothing is written); a phone that already holds its chair (a keyed
-        join) is not asked again. The answers carry `ranked:true`, `ratings:[r0|null, r1|null]` and, once recorded, `result`.
-     THE RESULT. When the move that ends a ranked game has been saved (win, loss, the engine's dead-position draw, or a concession — the
-        reducer's `concede` action is the only way out a table has), the function reads who won and how from ITS OWN game state, calls
-        `deps.record({game, table, players, names, heroes, winner, how, turns, build, started, ended})` -> {recorded, ratings:[{from,to},
-        {from,to}]} (006_ratings.sql result_record: one row per game id and both ratings moved in ONE transaction, idempotent), keeps the
-        public summary {winner, how, turns, heroes, change:[{from,to},{from,to}]} in the row (`result`) and answers it to the caller as `result`
-        (the other seat reads it from its next join/resync answer, as `result`). A failed record never undoes the game: the NEXT request on
-        that table (any op) finds a ranked game that is over and has no `result`, and records it first. A table CLOSED by its creator before
-        the game ended records nothing in this release (the forfeit clock will close that gap); a close that finds a decided, unrecorded game
-        records it first (and refuses `internal` if it cannot), and a decided game's table is never closed over: a result cannot be erased.
-     {op:"me"} also answers `rating, games, wins, losses, draws` when the function can read ratings (`deps.rating(player) -> {rating, games,
-        wins, losses, draws}`; an unrated player is at the starting rating with no games). Ratings and names are public; the player id, the
+   ---- results and ratings (S5.1) ---------------------------------------------------------------------------------------------------
+     THE RESULT comes from the two records alone ("THE TABLE" below), or from the judge's clock, or from a player who gave the game up. No request field
+        ever names a winner. `deps.record({game, table, players, names, heroes, winner, how, turns, build, started, ended})` -> {recorded, ratings:[{from,to},
+        {from,to}]} (006_ratings.sql result_record: one row per game id and both ratings moved in ONE transaction, idempotent); the row keeps the
+        public summary {winner, how, turns, heroes, change:[{from,to},{from,to}]} (`result`) and every later answer carries it. A record that fails is
+        `internal`, nothing is saved, and the same request asked again settles it. The rating arithmetic lives in SQL only; this file never computes one.
+     {op:"me"} also answers `rating, games, wins, losses, draws` when the function can read ratings. Ratings and names are public; the player id, the
         token and the subject never are.
 
    ---- the ladder (S5.3: PUBLIC, read without signing in) ---------------------------------------------------------------------------
@@ -166,55 +134,34 @@
         Refusals: bad-request | identity | unavailable | recovery | recovery-limited | recovery-seated | internal.
 
    ---- responses ----------------------------------------------------------
-     {ok:true, version, frames:[...]}   `frames`: what the CALLER's seat
-        receives from this call, in order — its commits, a nack, a hello's
-        snapshot (a join's include its key, in the judge frame; no other
-        response and no broadcast ever does). A caller that never got the
-        response asks `resync`.
-     {ok:false, refused: "auth"|"stale"|"conflict"|"no-table"|"exists"|
-                 "full"|"not-dealt"|"bad-request"|"wire"|"internal"|
+     {ok:true, version, ...}   a join's also carries `frames: [{ch:"judge", seat, key}]`: its seat and, on a first join, that seat's key
+        (no other response and no broadcast ever does).
+     {ok:false, refused: "auth"|"conflict"|"no-table"|"exists"|"full"|"bad-request"|"wire"|"internal"|
                  "identity"|"seat-owned"|"table-cap"|"not-creator"|"ranked-signin"|"ranked-name"|"unavailable"|
-                 "rematch-playing"|"rematch-alone"|"too-big"|"busy", retry?}
-        (`too-big` and `busy` answer only {op:"report"}: see opReport.)
+                 "too-big"|"busy", retry?}      (and the table's own, at "THE TABLE")
         `conflict` (someone else wrote first) is the only retry:true.
 
    ---- broadcasts ---------------------------------------------------------
-     topic table:<id>:<hash of the seat's key> (sha256.js seatTopic; PUBLIC
-     channel — see there for the trade-off), payload {ver, frames:[{ch, m}...],
-     mac} — `mac` is HMAC-SHA256 under the seat's key (sha256.js frameMac):
-     a phone applies a push only if it verifies. ONLY
-     that seat's frames (net.js sends each seat its own view), and only
-     frames a CALLER is not already holding in its response: the other
-     seat's. Sent after a successful save, never for a refused, read-only or
-     conflicted call. No response ever names a topic: a phone derives its OWN from the key it was dealt,
-     and the other seat's name is never sent to anyone.
+     topic table:<id>:<hash of the seat's key> (sha256.js seatTopic; a PUBLIC channel — see there for the trade-off), payload
+     {ver, frames:[...], mac} — `mac` is HMAC-SHA256 under the seat's key (sha256.js frameMac). Two frames exist: {ch:"court"}, "look at
+     the table", with no contents, and the old phone's {ch:"judge", taken:true}. Sent after a successful save, never for a refused, read-only or
+     conflicted call. No response ever names a topic: a phone derives its OWN from the key it was dealt, and the other seat's is never sent to anyone.
    ============================================================ */
 (function(root, factory){
-  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/hub.js"), require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/invariants.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"), require("../engine/heads.js"), require("../engine/court.js"), require("../engine/parley.js"), require("./cuproom.js"));
-  else root.DawnServer = factory(root.DawnHub, root.DawnWire, root.DawnJudge, root.DawnInvariants, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView, root.DawnHeads, root.DawnCourt, root.DawnParley, root.DawnCupRoom);
-})(typeof self!=="undefined" ? self : this, function(Hub, W, J, INV, SHA, L, N, V, HD, Court, P, Rooms){
+  if(typeof module==="object" && module.exports) module.exports = factory(require("../engine/wire.js"), require("../engine/judge.js"), require("../engine/sha256.js"), require("../engine/lobby.js"), require("../engine/net.js"), require("../engine/view.js"), require("../engine/heads.js"), require("../engine/court.js"), require("../engine/parley.js"), require("./cuproom.js"));
+  else root.DawnServer = factory(root.DawnWire, root.DawnJudge, root.DawnSHA, root.DawnLobby, root.DawnNet, root.DawnView, root.DawnHeads, root.DawnCourt, root.DawnParley, root.DawnCupRoom);
+})(typeof self!=="undefined" ? self : this, function(W, J, SHA, L, N, V, HD, Court, P, Rooms){
 
-/* the stored row's own version: 1 (S1) -> 2 (S3: `claims`, the join tokens) -> 3 (S4.1: `owners`, `names`, `retired`) -> 4 (S5.1: a RANKED
-   table: `ranked`, `ratings`, `result`; written only by a ranked create, so a v6.31 function refuses it as `wire` — a rollback can never
-   turn a ranked table into a casual one that records nothing) -> 5 (S5.2: a ranked table also keeps `clock` and, once a claim ended it, `forfeit`; a
-   v6.32 function refuses a v5 row as `wire`, so a rollback cannot keep playing a ranked game without maintaining its forfeit clock). READ: 2, 3, 4 and 5
-   (a v4 ranked row, made by v6.32, simply has no clock until its next saved move). (Earlier note, v3's:) READ: 2 and 3 (a v2 row — the live project's — reads as owners [null,null], names [null,null], retired [[],[]]:
-   a table nobody identified into; no migration, nothing is rewritten by reading). WRITE: a row stays v2 until an
-   identity binds into it (`stamp`), so a casual table's row is byte for byte v6.28's and the v6.28 function can
-   still read it; a v3 row is refused `wire` by v6.28 (it cannot honour owners), the safe way to roll back. */
-const ROW_V = 3, ROW_V_CASUAL = 2, ROW_V_RANKED = 5, ROW_V_RANKED_4 = 4;
-const rowOk = v => v === ROW_V || v === ROW_V_CASUAL || v === ROW_V_RANKED || v === ROW_V_RANKED_4;
-/* S5.2: THE FORFEIT CLOCK'S LIMIT, in ONE place. A claim is refused until the player the game is waiting on has made no accepted move for this long
-   (server time, from the row's own stamp). A placeholder the user may rule on; `deps.forfeitMs` replaces it (the drills' injected clock). */
-const FORFEIT_MS = 7.5 * 60 * 1000;      /* RULING (user, 2026-11-15): seven and a half minutes - "sometimes there is a lot to consider" */
-const forfeitLimit = deps => Number.isInteger(deps && deps.forfeitMs) && deps.forfeitMs >= 0 ? deps.forfeitMs : FORFEIT_MS;
+/* the stored row's own version. 1 to 4 were the refereed tables of v6.31 to v9.90; 5 is a ranked table, and every one since v7.92 is lean.
+   A row of another version is refused `wire`; a v5 row that is not lean is one of theirs too, and nobody can sit at it any more (`no-table`). */
+const ROW_V = 5;
+const rowOk = v => v === ROW_V;
 const ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 /* a seat's channel: derived from its secret key by a one-way hash (sha256.js `seatTopic`), so the name is
    unguessable and never reveals the key. PUBLIC channel, CEO decision (casual stage): see sha256.js. */
 const topic = (id, seat, key) => SHA.seatTopic(id, seat, key);
 const CLAIM_RE = /^[A-Za-z0-9_-]{16,64}$/;
-const clone = v => JSON.parse(JSON.stringify(v));
 
 /* a value that may or may not be a promise: the core runs synchronously
    over synchronous deps (the drills' fakes) and asynchronously over a
@@ -255,69 +202,22 @@ function validateName(raw){
 const keyEq = (a, b) => { if(typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
   let d = 0; for(let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 
-/* ---- one request's hub --------------------------------------------------
-   `data` is the stored table (null: a new one). A seat the request needs is
-   bound to a capturing connection through hub.js's own `connect` and claim,
-   so the seat rules (a phone speaks for its own seat, a claim needs the key)
-   are the hub's, not a copy. Frames the hub sends while a seat is being
-   bound (its lobby replay) are dropped unless `replay` asks for them. */
-function rig(id, data, deps){
-  const out = [[], []], cap = [false, false], events = [], links = [null, null];
-  const hub = Hub.createHub({code: id, build: deps.build, deal: deps.deal, reduce: J.reduce, legal: J.legal, check: INV.errors,
-    rand: deps.rand ? deps.rand() : null, resume: data ? data.hub : null, onEvent: e => events.push(e)});
-  /* a game already over when this instance woke has no reveal in memory:
-     set it BEFORE any seat is bound, so it goes nowhere now and a returning
-     phone's hello still gets it */
-  const s0 = hub.session();
-  if(s0 && s0.over()) s0.reveal({seedH: hub.seedH()});
-  return {hub, out, cap, events, links,
-    seat(seat, key, replay){
-      cap[seat] = false;
-      const link = hub.connect({send: f => { if(cap[seat]) out[seat].push(clone(f)); }, close: () => {}});
-      cap[seat] = !!replay;
-      link.receive({ch: Hub.CH.JUDGE, claim: seat, key});
-      cap[seat] = true;
-      links[seat] = link;
-      return link;
-    },
-    /* a phone with no seat yet: whatever the hub says to it, in order */
-    fresh(){
-      const got = [];
-      const link = hub.connect({send: f => got.push(clone(f)), close: () => {}});
-      return {link, got};
-    },
-    mark: () => ({lob: hub.lobby(), seq: hub.info().seq})};
-}
+/* the row a table is stored as. `hub.keys`: each seat's secret, where the tables of before v9.91 kept them (the function of that day can still read this row).
+   `claims`: the join tokens; `line`: the first key of the two phones' second pipe (`lineOf`) */
+const newRow = (id, creator, deps) => ({v: ROW_V, wireV: W.WIRE_V, id, build: deps.build || null, hub: {keys: [null, null]}, claims: [null, null],
+  owners: [null, null], names: [null, null], retired: [[], []], creator, ranked: true, ratings: [null, null],
+  lean: true, commits: {seedC: null, deckCs: [null, null]}, records: [null, null], line: SHA.nonce(),
+  created: deps.now ? deps.now() : 0, updated: deps.now ? deps.now() : 0});
+/* a seat as its phone is told of it; the key only in the answer that deals it */
+const seatFrame = (seat, key) => ({ch: "judge", seat, ...(key == null ? {} : {key})});
+const dealKey = deps => SHA.nonce(deps.rand ? deps.rand() : undefined);
 
-/* the row a table is stored as */
-const newRow = (id, hub, deps) => ({v: ROW_V_CASUAL, wireV: W.WIRE_V, id, build: deps.build || null, hub: hub.persistTable(),
-  nonces: [0, 0], claims: [null, null], created: deps.now ? deps.now() : 0, updated: deps.now ? deps.now() : 0});
-
-/* ---- S4.1 row readers/writers: a v2 row has none of these fields ---------------------------------------------- */
 const ownersOf = row => Array.isArray(row.owners) ? row.owners : [null, null];
 const namesOf = row => Array.isArray(row.names) ? row.names : [null, null];
 const retiredOf = row => Array.isArray(row.retired) ? row.retired : [[], []];
-/* the public part of the stored identity: display names only, and only when there is one */
-const pub = (row, deps) => { const n = namesOf(row); return {...(n[0] != null || n[1] != null ? {names: n.slice()} : {}), ...rankPub(row, deps), ...rematchPub(row, deps)}; };
-/* ---- S5.1 row readers: a casual row has none of these fields, and rankPub answers {} for it (a casual answer is byte for byte v6.31's) ---- */
 const ratingsOf = row => Array.isArray(row.ratings) ? row.ratings : [null, null];
-/* public by design: that the table is ranked, the two ratings as each player SAT DOWN, and, once recorded, how the game ended and the rating moves */
-const rankPub = (row, deps) => row.ranked === true ? {ranked: true, ratings: ratingsOf(row).slice(), ...(row.result ? {result: row.result} : {}), ...clockPub(row, deps)} : {};
-/* ---- S5.2: the forfeit clock's public face. `row.clock` = {on: the seat the game is waiting on, since: SERVER ms of that seat's last accepted move (or of
-   the moment the wait on it began)}. What a phone is told is {on, age, limit}: which seat, how long it has waited as the SERVER counts it, and the limit; the phone
-   adds only the time elapsed on its own clock since it heard (never its wall clock against ours). That the game waits on a seat is already public (priority,
-   a pending question and a sheet's side are in both seats' views); WHAT is being decided never is. A casual row, a finished game and a wait on nobody have none. */
-const clockOn = row => row.clock && (row.clock.on === 0 || row.clock.on === 1) && Number.isFinite(row.clock.since) ? row.clock : null;
-const clockAge = (row, deps) => Math.max(0, (deps && deps.now ? deps.now() : 0) - row.clock.since);
-const clockPub = (row, deps) => row.over !== true && clockOn(row) ? {clock: {on: row.clock.on, age: clockAge(row, deps), limit: forfeitLimit(deps)}} : {};
-/* the same fact as a sealed frame (a push rides the seat's own seal, so a listener on the public channel cannot forge it); phones that do not know the channel skip it */
-const CH_CLOCK = "clock";
-const clockFrame = (row, deps) => ({ch: CH_CLOCK, m: clockOn(row) && row.over !== true ? {on: row.clock.on, age: clockAge(row, deps), limit: forfeitLimit(deps)} : {on: null}});
-/* make the row v3 (first identity write): defaults filled, nothing else touched */
-function stamp(row){
-  row.v = row.v === ROW_V_RANKED || row.v === ROW_V_RANKED_4 ? row.v : ROW_V; row.owners = ownersOf(row).slice(); row.names = namesOf(row).slice(); row.retired = retiredOf(row).map(l => l.slice());
-  return row;
-}
+/* public by design: the display names, the two ratings as each player SAT DOWN and, once recorded, how the game ended and the rating moves */
+const pub = row => { const n = namesOf(row); return {...(n[0] != null || n[1] != null ? {names: n.slice()} : {}), ranked: true, ratings: ratingsOf(row).slice(), ...(row.result ? {result: row.result} : {})}; };
 /* a retired key is remembered by hash, never by value */
 const retireHash = (id, seat, key) => SHA.sha256("dawnblade-retired|" + id + "|" + seat + "|" + key);
 const RETIRED_CAP = 8;
@@ -334,7 +234,7 @@ function newId(deps){
 }
 
 /* send every payload in turn; a failed push is reported, never thrown (the
-   row is already saved — a seat that missed it resyncs) */
+   row is already saved — a phone that missed one asks on its own beat) */
 function pushAll(list, deps, i, failed){
   if(i >= list.length) return !failed;
   let res;
@@ -345,7 +245,7 @@ function pushAll(list, deps, i, failed){
 
 /* write the row if nobody wrote since it was read, then tell each seat its
    own frames. `reply`: the caller's response frames. */
-function save(id, row, version, deps, frames, reply, extra, also, settle){
+function save(id, row, version, deps, frames, reply, extra, also){
   row.updated = deps.now ? deps.now() : row.updated;
   return then(deps.store.put(id, row, version), p => {
     if(!p || !p.ok) return no("conflict", {retry: true});
@@ -356,19 +256,10 @@ function save(id, row, version, deps, frames, reply, extra, also, settle){
       if(frames[s].length && key != null) list.push([topic(id, s, key), {ver: p.version, frames: frames[s], mac: SHA.frameMac(key, id, s, p.version, frames[s])}]);
     }
     if(also) for(const a of also(p.version)) list.push(a);
-    /* S5.1: the move that ENDS a ranked game is recorded here, after the row is saved and before the other seat is told (a failure is logged, never
-       fatal: the next request that finds the game decided and unrecorded settles it, and the record is idempotent) */
-    return then(settle ? settleSafe(settle, p.version, deps) : null, st => then(pushAll(list, deps, 0, false), sent => ({ok: true, version: p.version, ...(extra || {}),
-      ...(st && st.result ? {result: st.result} : {}), frames: reply, ...(sent ? {} : {broadcast: "failed"})})));
+    return then(pushAll(list, deps, 0, false), sent => ({ok: true, version: p.version, ...(extra || {}), frames: reply, ...(sent ? {} : {broadcast: "failed"})}));
   });
 }
 
-/* ---- S5.1: ranked results and ratings ---------------------------------------------------------------------------------------------
-   The RESULT of a ranked game comes from one place only: the referee's own game state (`hub.session().full().over`, written by judge.js's
-   reducer), read by this function after the move that decided it was SAVED. No request field is ever read for it: a phone that says "winner"
-   (in a frame, a lobby message or the envelope) is talking to a reducer that has no such action. `deps.record(result)` stores it ONCE and moves
-   both ratings in the same transaction (006_ratings.sql result_record: idempotent on the game id, so a replay, a resync, a takeover or a second
-   request answers the stored result and moves nothing). The rating arithmetic lives in SQL only; this file never computes a rating. */
 const intIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 /* what `deps.rating(player)` must answer: the rating and the record, as integers (a malformed answer is a bug, answered `internal`) */
 function ratingOf(rt){
@@ -380,137 +271,27 @@ const RANKED_HOW = ["life", "concession", "stalemate", "forfeit", "clock"];
 const winnerFits = (winner, how) => how === "clock" || (winner === null) === (how === "stalemate");
 /* the record's key: the table code AND the moment the table was made, so a code that is drawn again after the old table was forgotten is a new game */
 const gameId = row => row.id + "-" + (Number.isInteger(row.created) ? row.created : 0);
-/* the result of a finished ranked game as the function knows it, or null (logged) when it is not a result that may be recorded */
-function resultOf(row, hub, deps){
-  const bad = why => { try { if(deps.log) deps.log(new Error("ranked result not recorded: " + why)); } catch(_){} return null; };
-  const sess = hub.session(), owners = ownersOf(row);
-  const fl = row.forfeit && (row.forfeit.loser === 0 || row.forfeit.loser === 1) ? row.forfeit.loser : null;
-  /* a forfeit claimed in the who-goes-first lobby (both heroes chosen, the match not dealt): no game was played; the lobby has the heroes and the row the ending */
-  const lobbyEnd = fl !== null && !sess;
-  const spec = lobbyEnd ? {heroes: (hub.lobby() || {}).heroes} : hub.spec();
-  if(!spec || (!lobbyEnd && (!sess || !sess.over()))) return bad("the game is not over");
-  const g = lobbyEnd ? {turn: 0, over: {winner: 1 - fl, how: "concession"}} : sess.full(), over = g.over;
-  if(!over || RANKED_HOW.indexOf(over.how) < 0) return bad("an ending that is not life, concession, stalemate, forfeit or clock");
-  const winner = over.winner === 0 || over.winner === 1 ? over.winner : null;
-  let how = over.how;
-  /* a CLAIMED FORFEIT ends the game through the reducer's concession for the absent seat; the record says what it was */
-  if(fl !== null){ if(how !== "concession" || winner !== 1 - fl) return bad("a forfeit that is not the absent seat's concession"); how = "forfeit"; }
-  if(!winnerFits(winner, how)) return bad("a winner that does not fit how the game ended");
-  if(typeof owners[0] !== "string" || typeof owners[1] !== "string" || owners[0] === owners[1]) return bad("the two seats do not belong to two different players");
-  if(!Array.isArray(spec.heroes) || typeof spec.heroes[0] !== "string" || typeof spec.heroes[1] !== "string") return bad("no heroes");
-  const names = namesOf(row);
-  return {game: gameId(row), table: row.id, players: owners.slice(), names: names.slice(), heroes: spec.heroes.slice(), winner, how,
-    turns: Number.isInteger(g.turn) && g.turn >= 0 ? g.turn : 0, build: row.build || null, started: Number.isInteger(row.created) ? row.created : 0, ended: deps.now ? deps.now() : 0};
-}
-/* record the decided game and keep its public summary in the row. Returns {result, version} or null. `row` gets `result` in memory even when the
-   second write loses a race (the record itself is what counts, and any later request reads it back from there). */
-function settleRow(id, row, version, deps, hub){
-  if(typeof deps.record !== "function") throw new Error("a ranked table without a way to record its result");
-  const res = resultOf(row, hub, deps);
-  if(!res) return null;
-  return then(deps.record(res), rec => {
-    if(!rec || !Array.isArray(rec.ratings) || rec.ratings.length !== 2 || !rec.ratings.every(x => x && intIn(x.from, 0, 100000) && intIn(x.to, 0, 100000))) throw new Error("record answered something that is not a result");
-    const shown = {winner: res.winner, how: res.how, turns: res.turns, heroes: res.heroes.slice(), change: rec.ratings.map(x => ({from: x.from, to: x.to}))};
-    row.result = shown;
-    return then(deps.store.put(id, row, version), p => ({result: shown, version: p && p.ok ? p.version : version, saved: !!(p && p.ok)}));
-  });
-}
-/* the version of settleRow that logs and goes on (the move that decided the game, a heal on any request) */
-function settleSafe(settle, version, deps){
-  const bad = e => { try { if(deps.log) deps.log(e); } catch(_){} return null; };
-  try { const v = settle(version); return isP(v) ? v.then(x => x, bad) : v; } catch(e){ return bad(e); }
-}
-/* a request found a ranked game over and unrecorded: record it first, then serve the request on the row as it now is */
-function healSoft(id, got, deps){
-  const bad = e => { try { if(deps.log) deps.log(e); } catch(_){} return got; };
-  try {
-    const r = rig(id, got.row, deps), v = settleRow(id, got.row, got.version, deps, r.hub), ok = st => st ? {version: st.version, row: got.row} : got;
-    return isP(v) ? v.then(ok, bad) : ok(v);
-  } catch(e){ return bad(e); }
-}
-/* the same, but a failure is the caller's: `close` must not close over a result it could not record */
-function healStrict(id, got, deps){
-  const r = rig(id, got.row, deps);
-  return then(settleRow(id, got.row, got.version, deps, r.hub), st => st ? {version: st.version, row: got.row} : got);
-}
-
-/* ---- S5.2: THE FORFEIT CLOCK ---------------------------------------------------------------------------------------------------
-   WHO THE TABLE IS WAITING ON — one reader per stage, both read-only: once the match is dealt `judge.waitingOn(full game)` (a pending question, a sheet's
-   side, the arsenal choice, else the priority holder: judge.js says why); before it, in the who-goes-first lobby, `lobby.waitingOn` — and only once BOTH heroes
-   are chosen (a table where a player sat down and never picked has nothing to forfeit: it ages out). In the lobby a seat is waited on when it alone still owes
-   the step (a throw's seal or open, the seat choice by the throw's winner, a sideboard, the seed answer). NO CLOCK RUNS (the answer is null) when the game is over,
-   when the engine walks on by itself (priority null), when the lobby is still choosing heroes, or when BOTH seats owe the step (both unsealed, both unopened,
-   both without a sideboard): a wait on both is a wait on neither. Never guessed from whose turn it is. */
-function waitedOn(hub){
-  const sess = hub.session();
-  if(sess) return J.waitingOn(sess.full());
-  const lob = hub.lobby();
-  if(!lob) return null;
-  const step = L.stepOf(lob);
-  if(step === "fault" || step === "hero" || step === "ready") return null;
-  let w = L.waitingOn(lob).filter(x => x === 0 || x === 1);
-  if(step === "throw" && lob.seals[0] != null && lob.seals[1] != null) w = [0, 1].filter(x => lob.throws[x] == null);   /* both sealed: whoever has not opened */
-  return w.length === 1 ? w[0] : null;
-}
-/* after a saved move by `moved` on a RANKED row: who the game waits on now, and since when. The stamp restarts when the wait changes seat or when the
-   waited-on seat itself moved (any accepted move by that player restarts it); a move by the OTHER seat leaves it running. Returns true when it changed. */
-function stampClock(row, hub, moved, deps){
-  if(row.ranked !== true) return false;
-  const was = JSON.stringify(row.clock == null ? null : row.clock);
-  if(row.over === true){ row.clock = null; return was !== "null"; }
-  const w = waitedOn(hub), prev = clockOn(row), now = deps.now ? deps.now() : 0;
-  row.clock = w === null ? null : {on: w, since: prev && prev.on === w && moved !== w ? prev.since : now};
-  return JSON.stringify(row.clock) !== was;
-}
-/* the function concedes for a seat THROUGH THE HUB'S OWN SEAT AND REDUCER (the reducer's `concede` is the only way a game ends by a person leaving it; this
-   is a close or a claimed forfeit, never a phone's word). Returns {r, mine, theirs} (frames for the loser's and the winner's phones) or null when the match
-   has not been dealt or somehow did not end. The caller saves. */
-function concedeAs(id, row, deps, loser){
-  const r = rig(id, row, deps), s0 = r.hub.session();
-  if(!s0 || s0.over()) return null;
-  const other = 1 - loser;
-  r.seat(loser, row.hub.keys[loser], false);
-  r.seat(other, row.hub.keys[other], false);
-  r.links[loser].receive({ch: Hub.CH.NET, m: {t: "intent", id: 0, seat: loser, action: {t: "concede"}}});
-  if(!r.hub.session().over()) return null;
-  row.hub = r.hub.persistTable();
-  row.over = true;
-  return {r, mine: r.out[loser], theirs: r.out[other]};
-}
 
 /* ---- ops ------------------------------------------------------------- */
 
 const OPEN_CAP = 5;
+/* the one kind of table there is, asked for by name: {ranked: true, lean: true}. A page of before v9.91 that asks for the refereed one is told it cannot have it */
+const wanted = req => (req.ranked !== undefined && req.ranked !== true) || (req.lean !== undefined && (req.lean !== true || req.ranked !== true)) ? "bad-request" : req.lean !== true ? "unavailable" : null;
+/* who may open or sit at one: a player with a chosen name, at a function that can read ratings and record a result */
+const readyFor = (who, deps) => { if(typeof deps.record !== "function" || typeof deps.rating !== "function") return "unavailable"; const v = who.name != null ? validateName(who.name) : null; return v && v.ok ? null : "ranked-name"; };
 function create(req, deps){
-  const given = req.table != null;
-  const id = given ? req.table : newId(deps);
+  const given = req.table != null, id = given ? req.table : newId(deps), w = wanted(req);
   if(typeof id !== "string" || !ID_RE.test(id)) return no("bad-request");
-  if(req.ranked !== undefined && req.ranked !== true) return no("bad-request");
-  if(req.lean !== undefined && (req.lean !== true || req.ranked !== true)) return no("bad-request");
-  if(req.ranked === true && req.identity === undefined) return no("ranked-signin");     /* a ranked table is only for signed-in players */
-  if(req.identity !== undefined) return createAs(req, id, given, deps);
-  const r = rig(id, null, deps);
-  const row = newRow(id, r.hub, deps);
-  return then(deps.store.put(id, row, 0), p => p && p.ok ? {ok: true, table: id, version: p.version} : no("exists", {retry: !given}));
+  if(w) return no(w);
+  if(req.identity === undefined) return no("ranked-signin");
+  return createAs(req, id, given, deps);
 }
-/* S4.4: a signed-in create. The decision (count, then insert) is the STORE's, in one atomic step; this only says who and what. */
+/* S4.4: the decision (count, then insert) is the STORE's, in one atomic step; this only says who and what. */
 function createAs(req, id, given, deps){
   return recoveryWho(req, deps, who => {
-    if(typeof deps.store.createCapped !== "function") return no("unavailable");      /* never create an unchecked table for a signed-in player */
-    const ranked = req.ranked === true;
-    /* S5.1: a ranked table needs a way to record its result and to read ratings, and a creator with a chosen name (never an unchecked ranked table) */
-    if(ranked){
-      if(typeof deps.record !== "function" || typeof deps.rating !== "function") return no("unavailable");
-      const v = who.name != null ? validateName(who.name) : null;
-      if(!v || !v.ok) return no("ranked-name");
-    }
-    const r = rig(id, null, deps);
-    const row = stamp(newRow(id, r.hub, deps));
-    row.creator = who.player;
-    if(ranked){ row.v = ROW_V_RANKED; row.ranked = true; row.ratings = [null, null]; }
-    /* M13 S5b: a LEAN ranked table (the phones play peer to peer; this function keeps the commitments and settles the records) */
-    if(ranked && req.lean === true){ row.lean = true; row.commits = {seedC: null, deckCs: [null, null]}; row.records = [null, null]; row.line = SHA.nonce(); }
-    return then(deps.store.createCapped(id, row, who.player, OPEN_CAP), p => {
+    if(typeof deps.store.createCapped !== "function") return no("unavailable");      /* never an unchecked table */
+    const bad = readyFor(who, deps); if(bad) return no(bad);
+    return then(deps.store.createCapped(id, newRow(id, who.player, deps), who.player, OPEN_CAP), p => {
       if(p && p.ok) return {ok: true, table: id, version: p.version};
       if(p && p.capped === true) return no("table-cap", {cap: OPEN_CAP, open: (Array.isArray(p.open) ? p.open : []).filter(x => typeof x === "string" && ID_RE.test(x)).slice(0, 10)});
       if(p && p.exists === true) return no("exists", {retry: !given});
@@ -607,31 +388,10 @@ function opCloseTable(req, deps){
     if(!got || !got.row || got.row.closed === true) return no("no-table");
     if(!rowOk(got.row.v) || got.row.wireV !== W.WIRE_V) return no("wire");
     if(got.row.creator == null || got.row.creator !== who.player) return no("not-creator");
-    /* S5.1: a decided ranked game is recorded BEFORE anything else, and the table is not closed over it (it is already over): closing is never
-       a way to erase a result. If the record cannot be made now this refuses `internal` and the table stays as it is. A game still being
-       played is closed as before and records nothing (the forfeit clock, a later release, closes that gap). */
-    if(got.row.ranked === true && got.row.over === true && got.row.result == null)
-      return then(healStrict(req.table, got, deps), () => ({ok: true}));
     if(got.row.over === true) return {ok: true};
-    /* S5.2: CLOSING A STARTED RANKED GAME IS A CONCESSION. STARTED = the match has been dealt (the table's row holds the spec: both seats sat down and the
-       who-goes-first lobby is finished, so there is a game) and is not over. The creator, if they hold a chair, concedes through the reducer exactly as the
-       board's Concede button does (how: "concession", the closer the loser) and the table is NOT closed over it (it is over, with a result, and the other phone
-       reads the ending). A ranked table closed before the deal, a creator with no chair, and every casual table close as they always did and record nothing. */
-    if(got.row.ranked === true && got.row.hub && got.row.hub.spec){
-      const row = got.row, seat = ownersOf(row).indexOf(who.player);
-      if(seat >= 0){
-        const c = concedeAs(req.table, row, deps, seat);
-        if(!c) return no("internal");
-        stampClock(row, c.r.hub, seat, deps);
-        const pushed = [[], []]; pushed[1 - seat] = c.theirs;
-        const ck = clockFrame(row, deps); pushed[1 - seat] = pushed[1 - seat].concat([ck]);
-        return then(save(req.table, row, got.version, deps, pushed, [], undefined, undefined, ver => settleRow(req.table, row, ver, deps, c.r.hub)),
-          a => a.ok ? {ok: true, conceded: true, ...(a.result ? {result: a.result} : {})} : a);
-      }
-    }
-    /* A LEAN GAME IS NEVER DEALT HERE, SO `spec` SAYS NOTHING ABOUT IT (v9.89): until then its creator could close a ranked game they were losing, and it counted for nobody.
-       It has begun when both have sat down, or both decks are committed; from there closing it is giving it up. A record that is in already, or the closer's
-       own claim, is waited for (`early`), never closed over; a disputed game has no result to lose and closes as before. */
+    /* CLOSING A GAME THAT HAS BEGUN IS GIVING IT UP (v9.89): until then its creator could close a ranked game they were losing, and it counted for nobody.
+       It has begun when both have sat down, or both decks are committed. A record that is in already, or the closer's own claim, is waited for (`early`), never
+       closed over; a disputed game has no result to lose and closes like an empty table. */
     if(got.row.lean === true && !got.row.disputed && leanBegun(got.row)){
       const row = got.row, seat = ownersOf(row).indexOf(who.player);
       if(seat >= 0) return recsOf(row).some(Boolean) || halvesOf(row)[seat] ? no("early")
@@ -643,28 +403,21 @@ function opCloseTable(req, deps){
 }
 
 function join(req, got, deps){
-  const ranked = got.row.ranked === true, fresh = req.key === undefined;       /* a keyed join is a phone that already holds its chair */
-  if(req.identity === undefined){
-    if(ranked && fresh) return no("ranked-signin");                            /* S5.1: a ranked chair is only for a signed-in player */
-    return joinAs(req, got, deps, null);
-  }
+  const fresh = req.key === undefined;       /* a keyed join is a phone that already holds its chair */
+  if(req.identity === undefined) return fresh ? no("ranked-signin") : joinAs(req, got, deps, null);
   const idn = req.identity;
   if(!idn || typeof idn !== "object" || Array.isArray(idn) || typeof idn.token !== "string" || idn.token.length < 1 || idn.token.length > 4096) return no("bad-request");
   /* S4.2: a display name is the PLAYER'S (op "me": validated, unique on its fold, stored once) and a join shows the stored one.
      A name offered at a join would let anyone wear another player's name for a game, so it is refused, never ignored. */
   if(idn.name !== undefined) return no("bad-request", {field: "name", reason: "at-join"});
-  const name = null;
   if(typeof deps.identify !== "function") return no("identity");
   return then(deps.identify(idn.token), who => {
     if(who == null) return no("identity");
     if(typeof who !== "object" || typeof who.player !== "string" || !PLAYER_RE.test(who.player)) throw new Error("identify answered something that is not a player");
-    let nm = name;
-    if(nm == null && who.name != null){ const v = validateName(who.name); if(v.ok) nm = v.name; }   /* the stored default name; a bad one is dropped */
-    if(!(ranked && fresh)) return joinAs(req, got, deps, {player: who.player, name: nm});
-    /* S5.1: a ranked chair needs a chosen name, and the lobby shows the player's rating as they sit down (read once, kept in the row) */
-    if(nm == null) return no("ranked-name");
-    if(typeof deps.rating !== "function" || typeof deps.record !== "function") return no("unavailable");
-    return then(deps.rating(who.player), rt => joinAs(req, got, deps, {player: who.player, name: nm, rating: ratingOf(rt).rating}));
+    if(!fresh) return joinAs(req, got, deps, {player: who.player});
+    const bad = readyFor(who, deps); if(bad) return no(bad);
+    /* the lobby shows the player's rating as they sit down (read once, kept in the row) */
+    return then(deps.rating(who.player), rt => joinAs(req, got, deps, {player: who.player, name: validateName(who.name).name, rating: ratingOf(rt).rating}));
   });
 }
 const PLAYER_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -774,247 +527,41 @@ function opRedeemCode(req, deps){
   });
 }
 
-/* `who`: null (no identity presented: v6.28's body, untouched) or {player, name} */
 /* B4c: THE FIRST KEY OF THE SECOND PIPE (engine/pipe.js). Two friends' phones have one in their link; two strangers have only this function, so the table makes a random
    key and a join's answer hands it to the seat it seats, and to nobody else: it is in no push, no public reader (`pub`, `leanPub`) and no log. It seals the lobby alone:
    from the deal on the two phones use a secret of their own (lobby.js `lineKeys`), which this function cannot make. A table opened before v9.36 has none: the direct line only */
 const lineOf = row => row.lean === true && typeof row.line === "string" ? {line: row.line} : {};
+/* `who`: {player, name, rating}, or null for a returning phone that brings its key alone */
 function joinAs(req, got, deps, who){
-  const row = got.row, id = row.id;
+  const row = got.row, id = row.id, owners = ownersOf(row), seated = (seat, key, extra) => ({seat, n: 0, ...(extra || {}), ...pub(row), ...lineOf(row), frames: [seatFrame(seat, key)]});
   if(req.key !== undefined){
     /* a returning phone: the key holds the chair (and nothing is written) */
     if((req.seat !== 0 && req.seat !== 1) || !keyEq(req.key, row.hub.keys[req.seat])) return authFail(row, req.seat, req.key);
-    /* a token of ANOTHER player does not ride a key that is not theirs (S4.1); no token: the key alone, as before */
-    if(who && ownersOf(row)[req.seat] != null && ownersOf(row)[req.seat] !== who.player) return no("seat-owned");
-    const r = rig(id, row, deps);
-    r.seat(req.seat, req.key, true);
-    return {ok: true, version: got.version, seat: req.seat, n: row.nonces[req.seat], ...(who && ownersOf(row)[req.seat] === who.player ? {owned: true} : {}), ...pub(row, deps), ...lineOf(row), frames: r.out[req.seat]};
+    /* a token of ANOTHER player does not ride a key that is not theirs (S4.1); no token: the key alone */
+    if(who && owners[req.seat] !== who.player) return no("seat-owned");
+    return {ok: true, version: got.version, ...seated(req.seat, null, who ? {owned: true} : {})};
   }
   /* AN UNKEYED JOIN carries a CLAIM TOKEN the phone chose (128+ random bits). The seat and the token are saved
      in ONE write, so a phone that never got the answer asks again with the same token and is handed the SAME
-     seat, key and lobby — instead of a second seat dealt to nobody. (A token is a bearer secret like the key,
-     stored only in the row.) */
-  const tok = req.claim;
+     seat and key. (A token is a bearer secret like the key, stored only in the row.) */
+  const tok = req.claim, claims = Array.isArray(row.claims) ? row.claims.slice() : [null, null];
   if(tok !== undefined && (typeof tok !== "string" || !CLAIM_RE.test(tok))) return no("bad-request");
-  const claims = Array.isArray(row.claims) ? row.claims : [null, null];
-  if(tok !== undefined){
-    const prior = [0, 1].find(s => claims[s] != null && keyEq(claims[s], tok));
-    if(prior !== undefined){
-      const r = rig(id, row, deps), key = row.hub.keys[prior];
-      r.seat(prior, key, true);
-      /* the first answer's seat offer carried the key; the claim's replay does not, so it is put back */
-      const frames = r.out[prior].map(f => f && f.ch === Hub.CH.JUDGE && f.seat === prior ? {...f, key} : f);
-      if(!who) return {ok: true, version: got.version, seat: prior, n: row.nonces[prior], ...pub(row, deps), frames};
-      /* the same token, now with an identity: another player's seat is refused; an unowned one is bound to this player */
-      const owner = ownersOf(row)[prior];
-      if(owner != null && owner !== who.player) return no("seat-owned");
-      if(owner === who.player) return {ok: true, version: got.version, seat: prior, n: row.nonces[prior], owned: true, ...pub(row, deps), ...lineOf(row), frames};
-      if(ownersOf(row)[1 - prior] === who.player) return no("seat-owned");     /* never both seats */
-      stamp(row); row.owners[prior] = who.player; if(who.name != null) row.names[prior] = who.name; bindRank(row, prior, who);
-      return save(id, row, got.version, deps, [[], []], frames, {seat: prior, n: row.nonces[prior], owned: true, ...pub(row, deps), ...lineOf(row)});
-    }
-  }
-  if(who){
-    const mine = ownersOf(row).indexOf(who.player);
-    if(mine >= 0) return takeOver(row, got, deps, who, mine, tok);
-  }
-  const r = rig(id, row, deps), f = r.fresh(), seat = f.link.seat();
-  if(seat == null) return no("full");
-  row.hub = r.hub.persistTable();          /* the new seat's key is now part of the table */
-  if(tok !== undefined){ row.claims = claims.slice(); row.claims[seat] = tok; }
-  if(who){ stamp(row); row.owners[seat] = who.player; if(who.name != null) row.names[seat] = who.name; bindRank(row, seat, who); }
-  return save(id, row, got.version, deps, [[], []], f.got, {seat, n: row.nonces[seat], ...(who ? {owned: true, ...pub(row, deps), ...lineOf(row)} : {})});
+  const prior = tok === undefined ? undefined : [0, 1].find(s => claims[s] != null && keyEq(claims[s], tok));
+  if(prior !== undefined) return owners[prior] === who.player ? {ok: true, version: got.version, ...seated(prior, row.hub.keys[prior], {owned: true})} : no("seat-owned");
+  const mine = owners.indexOf(who.player), seat = mine >= 0 ? mine : [0, 1].find(s => row.hub.keys[s] == null);
+  if(seat === undefined) return no("full");
+  /* THE SAME PLAYER, A NEW PHONE: the seat's key is replaced and the old one retired; the old claim token is dropped
+     (it would hand the old key back); the old phone is told on its own channel, sealed under the key it holds. */
+  const oldKey = row.hub.keys[seat], key = dealKey(deps), put = (l, x) => l.map((y, s) => s === seat ? x : y);
+  if(mine >= 0) row.retired = put(retiredOf(row), retiredOf(row)[seat].concat([retireHash(id, seat, oldKey)]).slice(-RETIRED_CAP));
+  row.hub = {...row.hub, keys: put(row.hub.keys, key)}; row.claims = put(claims, tok !== undefined ? tok : null);
+  row.owners = put(owners, who.player); row.names = put(namesOf(row), who.name); row.ratings = put(ratingsOf(row), who.rating);
+  const {frames, ...extra} = seated(seat, key, {owned: true}), notice = [{ch: "judge", taken: true, seat}];
+  return save(id, row, got.version, deps, [[], []], frames, extra,
+    mine >= 0 ? ver => [[topic(id, seat, oldKey), {ver, frames: notice, mac: SHA.frameMac(oldKey, id, seat, ver, notice)}]] : null);
 }
 
-/* S5.1: a ranked table remembers each player's rating as they sat down (the lobby's "1200 vs 1216"); a casual row is never touched */
-function bindRank(row, seat, who){
-  if(row.ranked === true && who.rating != null){ row.ratings = ratingsOf(row).slice(); row.ratings[seat] = who.rating; }
-}
-
-/* THE SAME PLAYER, A NEW PHONE: the seat's key is replaced and the old one retired; the old claim token is dropped
-   (it would hand the old key back); the old phone is told on its own channel, sealed under the key it holds. */
-function takeOver(row, got, deps, who, seat, tok){
-  const id = row.id, oldKey = row.hub.keys[seat];
-  const key = SHA.nonce(deps.rand ? deps.rand() : undefined);
-  stamp(row);
-  row.hub = {...row.hub, keys: row.hub.keys.map((k, s) => s === seat ? key : k)};
-  row.retired[seat] = row.retired[seat].concat([retireHash(id, seat, oldKey)]).slice(-RETIRED_CAP);
-  row.claims = (Array.isArray(row.claims) ? row.claims : [null, null]).slice(); row.claims[seat] = tok !== undefined ? tok : null;
-  if(who.name != null) row.names[seat] = who.name;
-  bindRank(row, seat, who);
-  const r = rig(id, row, deps);
-  r.seat(seat, key, true);
-  const frames = r.out[seat].map(f => f && f.ch === Hub.CH.JUDGE && f.seat === seat ? {...f, key} : f);
-  const notice = [{ch: Hub.CH.JUDGE, taken: true, seat}];
-  return save(id, row, got.version, deps, [[], []], frames, {seat, n: row.nonces[seat], owned: true, ...pub(row, deps), ...lineOf(row)},
-    ver => [[topic(id, seat, oldKey), {ver, frames: notice, mac: SHA.frameMac(oldKey, id, seat, ver, notice)}]]);
-}
-
-function frame(req, got, deps){
-  const row = got.row, id = row.id, seat = req.seat, f = req.frame;
-  if((seat !== 0 && seat !== 1) || !keyEq(req.key, row.hub.keys[seat])) return authFail(row, seat, req.key);
-  if(row.lean === true) return no("lean");               /* M13 S5b: a lean table's game is played peer to peer, never here */
-  if(!Number.isInteger(req.n) || req.n <= row.nonces[seat]) return no("stale");
-  if(!f || typeof f !== "object" || (f.ch !== Hub.CH.LOBBY && f.ch !== Hub.CH.NET)) return no("bad-request");
-  if(f.ch === Hub.CH.NET && !row.hub.spec) return no("not-dealt");
-  /* S5.2: a ranked table whose forfeit was claimed before the match was dealt is over: a late lobby frame changes nothing (it reads the ending from the answer) */
-  if(row.ranked === true && row.over === true && row.forfeit && !row.hub.spec) return {ok: true, version: got.version, frames: [], ...pub(row, deps)};
-  const other = 1 - seat;
-  const r = rig(id, row, deps);
-  r.seat(seat, req.key, false);
-  if(row.hub.keys[other] != null) r.seat(other, row.hub.keys[other], false);
-  if(r.links[seat].seat() !== seat) return no("auth");
-  const before = r.mark();
-  r.links[seat].receive(clone(f));
-  const after = r.mark();
-  if(before.lob === after.lob && before.seq === after.seq) return {ok: true, version: got.version, frames: r.out[seat]};   /* a refusal or a read: nothing to save */
-  row.hub = r.hub.persistTable();
-  /* S4.4: the row of a table a signed-in player created learns when its game ends, so the player's count of OPEN tables lets go of it
-     (005_table_cap.sql reads `over`). A casual table has no creator and its row is never touched by this. */
-  if(row.creator != null && row.over !== true){ const s = r.hub.session(); if(s && s.over()) row.over = true; }
-  row.nonces = row.nonces.slice(); row.nonces[seat] = req.n;
-  /* the caller's frames ride its response; only the OTHER seat's are pushed */
-  const pushed = [[], []]; pushed[other] = r.out[other];
-  /* S5.2: on a ranked table the forfeit clock follows the game: who it waits on now, since when, told to both phones as a sealed frame of its own */
-  let mine = r.out[seat];
-  if(row.ranked === true){
-    stampClock(row, r.hub, seat, deps);
-    const ck = clockFrame(row, deps);
-    pushed[other] = pushed[other].concat([ck]); mine = mine.concat([ck]);
-  }
-  /* S5.1: the frame that decided a ranked game; the result comes from THIS hub's own game state, never from anything the phone said */
-  const decided = row.ranked === true && row.over === true && row.result == null;
-  return save(id, row, got.version, deps, pushed, mine, undefined, undefined, decided ? ver => settleRow(id, row, ver, deps, r.hub) : undefined);
-}
-
-/* ---- {op:"claim", table, seat, key} (S5.2): CLAIM THE WIN BY FORFEIT ------------------------------------------------------------
-   The seat that is being kept waiting asks the function to end a RANKED game the other player has abandoned. The function decides, from its own row and its own
-   game: the claimant holds the chair (seat + key, as a frame does), the table is ranked, the game is not over, a clock is running (the row's stamp) AND the
-   game is still waiting on that seat now (re-read from the rehydrated hub, not trusted from the stamp), the waited-on seat is NOT the claimant, and the stamp
-   is older than the limit by the SERVER's clock. Then the absent seat concedes through the reducer (the other phone is pushed the ending like any move), the row is
-   marked over with `forfeit:{loser}` and saved under the row's version check, and the result is recorded as how:"forfeit". Nothing a phone sends names a winner.
-   Refusals, each writing nothing: auth | bad-request | claim-casual | claim-over | claim-idle (no clock is running) | claim-self (the game is waiting on you) |
-   claim-early (+ left: ms to wait) | conflict (retry:true: somebody wrote first; asked again it meets the answers above). THE RACE with the absent player's late
-   move is the row's version: both save against the version they read, exactly one put wins; the loser of the race re-reads (a claim then meets claim-early or
-   claim-idle, a late move meets "the game is over"). */
-function claim(req, got, deps){
-  const row = got.row, id = row.id, seat = req.seat;
-  if(row.lean === true) return leanClaim(req, got, deps);         /* A(3): a lean table has no clock: its claim carries the claimant's half record */
-  if((seat !== 0 && seat !== 1) || !keyEq(req.key, row.hub.keys[seat])) return authFail(row, seat, req.key);
-  if(row.ranked !== true) return no("claim-casual");
-  if(row.over === true || row.result) return no("claim-over");
-  const ck = clockOn(row);
-  if(!ck) return no("claim-idle");
-  if(ck.on === seat) return no("claim-self");
-  const left = forfeitLimit(deps) - clockAge(row, deps);
-  if(left > 0) return no("claim-early", {left});
-  const r0 = rig(id, row, deps);
-  if(waitedOn(r0.hub) !== ck.on) return no("claim-idle");          /* the stamp is old news: the game is not waiting on that seat now */
-  const loser = ck.on;
-  row.forfeit = {loser};
-  let pushed = [[], []], reply = [], hub = r0.hub;
-  if(row.hub.spec){
-    const c = concedeAs(id, row, deps, loser);
-    if(!c) return no("internal");
-    hub = c.r.hub; pushed[loser] = c.mine; reply = c.theirs;
-  } else row.over = true;                                          /* the lobby: no game was dealt, the ending is the row's */
-  stampClock(row, hub, loser, deps);
-  return save(id, row, got.version, deps, pushed, reply, {claimed: true}, undefined, ver => settleRow(id, row, ver, deps, hub));
-}
-
-function resync(req, got, deps){
-  const seat = req.seat;
-  return then(frame({op: "frame", table: req.table, seat, key: req.key,
-    n: Number.isInteger(req.n) ? req.n : (seat === 0 || seat === 1 ? got.row.nonces[seat] + 1 : 0),
-    frame: {ch: Hub.CH.NET, m: {t: "resync", have: req.have | 0, seat, force: req.have == null}}}, got, deps),
-    r => r.ok ? {...r, ...pub(got.row, deps)} : r);
-}
-
-/* ---- {op:"rematch", table, seat, key, identity?, cancel?:true} (v6.83) — REMATCH: THE SAME TWO PLAYERS AGAIN -----------------------------
-   A finished game's two players each ask for a rematch; when BOTH have (each within REMATCH_MS of the other), the function opens a NEW table of the
-   same kind (ranked after ranked, friendly after friendly) and hands its code to both seats, who sit down at it as at any table: back to the hero pick,
-   both seed halves fresh, and a ranked rematch is a NEW ranked game (a new table is a new game id, recorded on its own). Nobody else learns the code:
-   it rides only this table's answers and the two seats' own sealed pushes.
-   Who may ask: the seat's own key (as a frame or a claim), at a table whose game is over (a casual table's row may not say so: the game is read from the
-   rehydrated hub) and where both chairs were dealt. The new table is opened as the player who completed the pair: with `identity` it is a signed-in
-   create counted against that player's open tables like any other (a ranked rematch needs it, and its chairs need two signed-in players with names
-   exactly as at any ranked table); a friendly rematch with no identity is a casual table. The row keeps {at:[ms|null, ms|null], table|null}: an ask
-   older than REMATCH_MS is forgotten (a phone that walked away does not leave a rematch armed for hours).
-   -> {ok:true, state:"waiting", want} (the other player has not asked: they are pushed {ch:"rematch", m:{want, table:null}})
-      {ok:true, state:"ready", table}    (both asked: the new table; the other seat is pushed {want:[true,true], table}; asked again it answers the same)
-      cancel:true -> {ok:true, state:"cancelled"|"none"}, or {state:"ready", table} when it is already too late
-   Refusals: auth | bad-request | rematch-playing (the game is not over) | rematch-alone (the other chair was never dealt) | ranked-signin | ranked-name |
-   table-cap (+ cap, open) | identity | unavailable | conflict (retry:true: the other player wrote first; asked again it meets the answers above) | internal.
-   Every answer to a join or a resync at this table also carries `rematch:{want, table}` once anybody has asked (pub), so a missed push heals. */
-const REMATCH_MS = 2 * 60 * 1000, CH_REMATCH = "rematch";
-function rematchOf(row, deps){
-  const r = row.rematch, now = deps && deps.now ? deps.now() : 0;
-  if(!r || typeof r !== "object") return {at: [null, null], table: null};
-  if(typeof r.table === "string" && ID_RE.test(r.table)) return {at: [null, null], table: r.table};
-  return {at: [0, 1].map(s => Array.isArray(r.at) && Number.isFinite(r.at[s]) && now - r.at[s] < REMATCH_MS ? r.at[s] : null), table: null};
-}
-function rematchPub(row, deps){
-  if(!row.rematch) return {};
-  const r = rematchOf(row, deps);
-  return {rematch: {want: r.table ? [true, true] : r.at.map(x => x != null), table: r.table}};
-}
-function gameOver(id, row, deps){
-  if(row.over === true) return true;
-  const s = rig(id, row, deps).hub.session();
-  return !!(s && s.over());
-}
-/* a table opened for a rematch whose save then lost the race: closed at once (nobody has its code), a failure logged and left to age out */
-function rematchDrop(code, deps){
-  const soft = e => { try { if(deps.log) deps.log(e); } catch(_){} return null; };
-  try {
-    return then(deps.store.get(code), got => {
-      if(!got || !got.row || got.row.closed === true) return null;
-      const orphan = got.row; orphan.over = true; orphan.closed = true;
-      const v = save(code, orphan, got.version, deps, [[], []], []);
-      return isP(v) ? v.then(() => null, soft) : null;
-    });
-  } catch(e){ return soft(e); }
-}
-function rematch(req, got, deps){
-  const row = got.row, id = row.id, seat = req.seat;
-  if((seat !== 0 && seat !== 1) || !keyEq(req.key, row.hub.keys[seat])) return authFail(row, seat, req.key);
-  if(req.cancel !== undefined && req.cancel !== true) return no("bad-request");
-  if(!gameOver(id, row, deps)) return no("rematch-playing");
-  const other = 1 - seat;
-  if(row.hub.keys[other] == null) return no("rematch-alone");
-  const cur = rematchOf(row, deps), now = deps.now ? deps.now() : 0;
-  if(cur.table) return {ok: true, state: "ready", table: cur.table};
-  const tell = (want, table) => { const p = [[], []]; p[other] = [{ch: CH_REMATCH, m: {want: want.slice(), table}}]; return p; };
-  if(req.cancel === true){
-    if(cur.at[seat] == null) return {ok: true, state: "none"};
-    const at = cur.at.slice(); at[seat] = null;
-    row.rematch = {at, table: null};
-    return then(save(id, row, got.version, deps, tell(at.map(x => x != null), null), []), a => a.ok ? {ok: true, state: "cancelled"} : a);
-  }
-  if(cur.at[other] == null){
-    const at = cur.at.slice(); at[seat] = now;
-    row.rematch = {at, table: null};
-    const want = at.map(x => x != null);
-    return then(save(id, row, got.version, deps, tell(want, null), []), a => a.ok ? {ok: true, state: "waiting", want} : a);
-  }
-  /* both have asked: open the new table (a code drawn twice is drawn again, as a seek does) */
-  const ranked = row.ranked === true;
-  if(ranked && req.identity === undefined) return no("ranked-signin");      /* a ranked table is only for signed-in players, as at a create */
-  const open1 = tries => then(req.identity !== undefined || ranked ? createAs({identity: req.identity, ...(ranked ? {ranked: true} : {})}, newId(deps), false, deps) : create({}, deps), c => {
-    if(!c.ok && c.refused === "exists" && tries < SEEK_TRIES) return open1(tries + 1);
-    return c;
-  });
-  return then(open1(1), c => {
-    if(!c.ok) return c;
-    row.rematch = {at: cur.at.slice(), table: c.table};
-    return then(save(id, row, got.version, deps, tell([true, true], c.table), []), a => {
-      if(a.ok) return {ok: true, state: "ready", table: c.table};
-      return then(rematchDrop(c.table, deps), () => a);
-    });
-  });
-}
-
-/* ---- {op:"seek", identity:{token}, ranked?:true, table?, cancel?:true} (S6.1) — FIND A MATCH -------------------------------------------
+/* ---- {op:"seek", identity:{token}, ranked:true, lean:true, table?, cancel?:true} (S6.1) — FIND A MATCH -------------------------------------------
    A QUEUE OF PLAYERS LOOKING FOR AN OPPONENT (009_seek.sql). The phone asks; the answer is one of
      {ok:true, state:"matched", table}   somebody was waiting: sit down at THEIR table (as the second player)
      {ok:true, state:"waiting", table}   nobody was: this player now waits at `table` (opened here when they had none) — sit down at it and ask
@@ -1022,22 +569,21 @@ function rematch(req, got, deps){
      {ok:true, state:"taken", table}     this player's seek was taken: someone is on their way to `table` — keep waiting there
      cancel:true -> {ok:true, state:"cancelled"|"none"} (the waiting table is closed: nobody was matched to it) or {state:"taken", table} (too late:
                                          go and sit there)
-   A signed-in player only (`identity`): the queue is keyed by OUR player id, one seek each. `ranked:true` queues for a ranked table (a chosen
-   name, as at any ranked table) and never meets a friendly seeker. `table` (the heartbeat) is honoured only for a table this player created,
+   A signed-in player with a chosen name only (`identity`): the queue is keyed by OUR player id, one seek each. `table` (the heartbeat) is honoured only for a table this player created,
    still open, with no other player in it; any other code is ignored (it never moves a stranger's table into the queue).
-   A MATCHED table is checked before it is handed out (it exists, is open, has an empty chair, is the right kind, and its creator is not the
+   A MATCHED table is checked before it is handed out (it exists, is open, has an empty chair, and its creator is not the
    caller); a stale one is skipped (it stays marked taken and ages out) and the queue is asked again, at most SEEK_TRIES times.
-   Tables the caller leaves behind (`drop`: its own waiting table when it is matched elsewhere, or when it switches kind) are closed here when
+   Tables the caller leaves behind (`drop`: its own waiting table when it is matched elsewhere) are closed here when
    nobody else sits in them; a close that fails is logged and the table ages out like any idle table.
-   Refusals: bad-request | identity | ranked-name | unavailable (no queue wired, or a ranked seek with no ratings) | table-cap (opening the waiting
+   Refusals: bad-request | identity | ranked-name | unavailable (no queue wired, no ratings, or a page of before v9.91 asking for the table that is gone) | table-cap (opening the waiting
    table met the cap of open tables; `open` names them) | internal. */
 const SEEK_TTL = 60, SEEK_BEAT = 20000, SEEK_TRIES = 3;
-const seekOpen = (row, player) => !!row && row.closed !== true && row.over !== true && rowOk(row.v) && row.wireV === W.WIRE_V && !(row.hub && row.hub.spec);
-function seekMine(code, who, deps, lean){
+const seekOpen = (row, player) => !!row && row.closed !== true && row.over !== true && rowOk(row.v) && row.lean === true && row.wireV === W.WIRE_V;
+function seekMine(code, who, deps){
   if(code == null) return null;
   return then(deps.store.get(code), got => {
     const row = got && got.row;
-    if(!seekOpen(row) || row.creator !== who.player || (row.lean === true) !== (lean === true)) return null;
+    if(!seekOpen(row) || row.creator !== who.player) return null;
     const o = ownersOf(row);
     return o.every(x => x == null || x === who.player) ? code : null;
   });
@@ -1061,46 +607,44 @@ function seekDrop(code, who, deps){
     });
   } catch(e){ return soft(e); }
 }
-function seekGood(code, who, ranked, deps, lean){
+function seekGood(code, who, deps){
   return then(deps.store.get(code), got => {
     const row = got && got.row;
-    if(!seekOpen(row) || (row.ranked === true) !== ranked || (row.lean === true) !== (lean === true) || row.creator === who.player) return false;
+    if(!seekOpen(row) || row.creator === who.player) return false;
     const o = ownersOf(row);
     return o.indexOf(who.player) < 0 && o.some(x => x == null);
   });
 }
-/* {op:"looking"} (S6.1, PUBLIC, never signs anyone in): how many players are in the queue right now, by kind — the first screen's "2 players looking".
-   -> {ok:true, friendly:n, ranked:n}; `unavailable` when no count is wired. Numbers only: no names, no tables. */
+/* {op:"looking"} (S6.1, PUBLIC, never signs anyone in): how many players are in the queue right now — the first screen's "2 players looking".
+   -> {ok:true, ranked:n}; `unavailable` when no count is wired. A number only: no names, no tables. */
 function opLooking(req, deps){
   if(typeof deps.seekCount !== "function") return no("unavailable");
   return then(deps.seekCount(SEEK_TTL), c => {
-    if(!c || !intIn(c.friendly, 0, 1e6) || !intIn(c.ranked, 0, 1e6)) throw new Error("seek count answered something that is not a count");
-    return {ok: true, friendly: c.friendly, ranked: c.ranked};
+    if(!c || !intIn(c.ranked, 0, 1e6)) throw new Error("seek count answered something that is not a count");
+    return {ok: true, ranked: c.ranked};
   });
 }
 /* HOW LONG PLAYERS USUALLY WAIT (011_seek_wait.sql): `deps.seekWait(ranked)` -> {n, typical}; `typical` is the median wait in seconds of the day's completed seeks
    and is null under 5 of them. A waiting seeker's answer carries `typical` (a whole number of seconds) ONLY when the count is real: too little data, a missing
    dependency or a failing statement all answer without it — a number that cannot be trusted is left out, and the seek itself never fails over it. */
-const typicalWait = (ranked, deps) => {
+const typicalWait = deps => {
   if(typeof deps.seekWait !== "function") return null;
   const ok = v => v && typeof v === "object" && intIn(v.n, 5, 1e9) && intIn(v.typical, 5, 86400) ? v.typical : null;
-  try { const r = deps.seekWait(ranked); return isP(r) ? r.then(ok, () => null) : ok(r); } catch(_){ return null; }
+  try { const r = deps.seekWait(true); return isP(r) ? r.then(ok, () => null) : ok(r); } catch(_){ return null; }
 };
-/* WHO ELSE IS LOOKING (S6.1, approximate on purpose): a WAITING seeker's answer carries `looking`, one of "none" | "one" | "few" | "many": the other live, untaken seeks of the
-   same kind, never a number, a name or an id. The caller's own seek is in the count (it was just refreshed) and is taken out of it. A missing dependency, a nonsense answer or a
+/* WHO ELSE IS LOOKING (S6.1, approximate on purpose): a WAITING seeker's answer carries `looking`, one of "none" | "one" | "few" | "many": the other live, untaken
+   seeks, never a number, a name or an id. The caller's own seek is in the count (it was just refreshed) and is taken out of it. A missing dependency, a nonsense answer or a
    failing statement leaves the word out: the seek itself never fails over it. */
 const lookingBucket = n => n <= 0 ? "none" : n === 1 ? "one" : n <= 4 ? "few" : "many";
-const crowdWord = (ranked, deps) => {
+const crowdWord = deps => {
   if(typeof deps.seekCount !== "function") return null;
-  const ok = c => c && typeof c === "object" && intIn(c.friendly, 0, 1e6) && intIn(c.ranked, 0, 1e6) ? lookingBucket((ranked ? c.ranked : c.friendly) - 1) : null;
+  const ok = c => c && typeof c === "object" && intIn(c.ranked, 0, 1e6) ? lookingBucket(c.ranked - 1) : null;
   try { const r = deps.seekCount(SEEK_TTL); return isP(r) ? r.then(ok, () => null) : ok(r); } catch(_){ return null; }
 };
 function opSeek(req, deps){
-  if(req.ranked !== undefined && req.ranked !== true) return no("bad-request");
+  const w = wanted(req); if(w === "bad-request") return no(w);
   if(req.cancel !== undefined && req.cancel !== true) return no("bad-request");
   if(req.table !== undefined && (typeof req.table !== "string" || !ID_RE.test(req.table))) return no("bad-request");
-  if(req.lean !== undefined && (req.lean !== true || req.ranked !== true)) return no("bad-request");
-  const ranked = req.ranked === true, lean = req.lean === true;   /* M13 S5c: a lean seeker opens (and is matched only to) a LEAN ranked table */
   return recoveryWho(req, deps, (who, token) => {
     if(typeof deps.seek !== "function") return no("unavailable");
     if(req.cancel === true){
@@ -1112,34 +656,30 @@ function opSeek(req, deps){
         throw new Error("seek cancel answered something that is neither cancelled, taken nor none");
       });
     }
-    if(ranked){
-      if(typeof deps.record !== "function" || typeof deps.rating !== "function") return no("unavailable");
-      const v = who.name != null ? validateName(who.name) : null;
-      if(!v || !v.ok) return no("ranked-name");
-    }
-    const step = (table, tries, made) => then(deps.seek({player: who.player, ranked, ...(lean ? {lean: true} : {}), table, ttl: SEEK_TTL}), a => {   /* 014_seek_lean.sql: the queue pairs a lean seek only with a lean seek */
+    const bad = w || readyFor(who, deps); if(bad) return no(bad);
+    const step = (table, tries, made) => then(deps.seek({player: who.player, ranked: true, lean: true, table, ttl: SEEK_TTL}), a => {
       if(!a || typeof a !== "object" || ["matched", "waiting", "taken", "none"].indexOf(a.state) < 0) throw new Error("seek answered something that is not a seek");
       const dropped = typeof a.drop === "string" ? a.drop : null;
       const fin = ans => then(seekDrop(dropped, who, deps), () => ans);
       if(a.state === "none"){
         if(made) throw new Error("seek forgot the table it was just given");
         /* nobody waiting: open this player's table (counted against the cap like any table they open) and queue it */
-        return then(seekDrop(dropped, who, deps), () => then(createAs({identity: req.identity, ...(ranked ? {ranked: true} : {}), ...(lean ? {lean: true} : {})}, newId(deps), false, deps), c => {
+        return then(seekDrop(dropped, who, deps), () => then(createAs({identity: req.identity}, newId(deps), false, deps), c => {
           if(!c.ok) return c.refused === "exists" && tries < SEEK_TRIES ? step(null, tries + 1, false) : c;
           return step(c.table, tries, true);
         }));
       }
       if(typeof a.table !== "string" || !ID_RE.test(a.table)) throw new Error("seek answered no table");
-      if(a.state === "waiting") return then(typicalWait(ranked, deps), t => then(crowdWord(ranked, deps), l => fin({ok: true, state: "waiting", table: a.table, beat: SEEK_BEAT, ...(t == null ? {} : {typical: t}), ...(l == null ? {} : {looking: l})})));
+      if(a.state === "waiting") return then(typicalWait(deps), t => then(crowdWord(deps), l => fin({ok: true, state: "waiting", table: a.table, beat: SEEK_BEAT, ...(t == null ? {} : {typical: t}), ...(l == null ? {} : {looking: l})})));
       if(a.state === "taken") return fin({ok: true, state: "taken", table: a.table, beat: SEEK_BEAT});
       /* matched: hand it out only if it is still a table the caller can sit at */
-      return then(seekGood(a.table, who, ranked, deps, lean), good => {
+      return then(seekGood(a.table, who, deps), good => {
         if(good) return fin({ok: true, state: "matched", table: a.table});
         if(tries >= SEEK_TRIES) return then(seekDrop(dropped, who, deps), () => no("unavailable", {retry: true}));
         return then(seekDrop(dropped, who, deps), () => step(null, tries + 1, false));
       });
     });
-    return then(seekMine(req.table === undefined ? null : req.table, who, deps, lean), mine => step(mine, 1, false));
+    return then(seekMine(req.table === undefined ? null : req.table, who, deps), mine => step(mine, 1, false));
   });
 }
 
@@ -1171,10 +711,8 @@ function opReport(req, deps){
   });
 }
 
-/* ---- the entry ------------------------------------------------------- */
-/* ---- M13 S5b: THE LEAN RANKED TABLE — the phones play peer to peer; the server keeps the commitments and settles the RECORDS ----------------
-   {op:"create", identity, ranked:true, lean:true} makes one (a ranked row that also carries `lean`, `commits`, `records`); seats join as on any
-   ranked table (`join`: the seat, its key, its owner, its rating). The game itself never reaches this function: a `frame` is refused `lean`.
+/* ---- THE TABLE (M13 S5b): the phones play peer to peer; the server keeps the commitments and settles the RECORDS --------------------------
+   `create` makes one and `join` seats a player; the game itself never reaches this function.
      {op:"sit", table, seat, key, pk}   B7c: THIS SEAT IS AT THE TABLE, sent once its phone has heard the other one, before either names a hero or bans one. `pk`: the public
          half of its key for this one game, write-once. From the moment both have sat down THE GAME COUNTS: whoever leaves it, or stays silent too long, loses it
      {op:"say", table, seat, key, words?, call?, left?, have?, quit?}   B7c, engine/parley.js: the two lists of signed words this lobby is made of, as far as this phone
@@ -1217,7 +755,7 @@ function opReport(req, deps){
    for the other's log loses, and with no signature the mover's own log stands. A game that is over there has its result. One that is not
    goes on: the server keeps where it `stands`, forgets the halves, and the judge's clock runs again from the next call. A seat may ask
    for this twice a game (`claim-cap`): two replays each is the dearest thing this function does.
-   A table where nobody has sat (`sit`) counts for nobody; one where both have is lost by the seat that walks away, however early (CEO, B7c; the refereed tables keep their own rule).
+   A table where nobody has sat (`sit`) counts for nobody; one where both have is lost by the seat that walks away, however early (CEO, B7c).
    `close` is walking away too (v9.89): `early` while a record waits for the other one.
    OPEN: the spot-check rate (RECORD_SPOT) against the edge CPU limit. */
 const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000, RECORD_SPOT = 0.1;
@@ -1230,12 +768,11 @@ const wordsOf = row => row.pre && Array.isArray(row.pre.ws) ? row.pre.ws : null;
 const halvesOf = row => Array.isArray(row.halves) ? row.halves : [null, null];   /* A(3): the claims' half records (`row.claims` is the join's seat tokens) */
 /* public by design: the commitments are what the two phones exchange anyway; whether each seat has recorded; how the check went */
 const heroesOf = row => Array.isArray(commitsOf(row).heroes) ? commitsOf(row).heroes : [null, null];
-const leanPub = row => row.lean === true ? {lean: true, commits: {seedC: commitsOf(row).seedC, deckCs: commitsOf(row).deckCs.slice(), pks: pksOf(row).slice(), heroes: heroesOf(row).slice()},
-  recorded: recsOf(row).map(r => !!r), claimed: halvesOf(row).map(r => !!r), ...(row.audit ? {audit: {checked: row.audit.checked, failed: row.audit.failed.slice()}} : {}), ...(row.disputed ? {disputed: true} : {})} : {};
+const leanPub = row => ({lean: true, commits: {seedC: commitsOf(row).seedC, deckCs: commitsOf(row).deckCs.slice(), pks: pksOf(row).slice(), heroes: heroesOf(row).slice()},
+  recorded: recsOf(row).map(r => !!r), claimed: halvesOf(row).map(r => !!r), ...(row.audit ? {audit: {checked: row.audit.checked, failed: row.audit.failed.slice()}} : {}), ...(row.disputed ? {disputed: true} : {})});
 function leanSeat(req, got){
   const row = got.row, seat = req.seat;
   if((seat !== 0 && seat !== 1) || !keyEq(req.key, row.hub.keys[seat])) return {bad: authFail(row, seat, req.key)};
-  if(row.lean !== true) return {bad: no("not-lean")};
   return {row, seat};
 }
 function opCommit(req, got, deps){
@@ -1255,7 +792,7 @@ function opCommit(req, got, deps){
   };
   if(!satOf(row).some(Boolean)) return put();      /* two programs that never sat down: nothing is judged before their deal */
   if(!wordsOf(row)) return no("unseated");
-  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row), ...leanPub(row)};
   return then(absorb(row, seat, req.words, deps), a => {
     if(a.refused) return no(a.refused, a.have ? {have: a.have} : {});
     if(a.foul != null) return walkover(row, got, deps, 1 - a.foul, [a.foul]);
@@ -1271,12 +808,12 @@ function opSit(req, got, deps){
   const z = leanSeat(req, got); if(z.bad) return z.bad;
   const {row, seat} = z, pks = pksOf(row), sat = satOf(row).slice();
   if(typeof req.pk !== "string" || !L.PK_RE.test(req.pk)) return no("bad-request");
-  if(sat[seat] && pks[seat] === req.pk) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(sat[seat] && pks[seat] === req.pk) return {ok: true, version: got.version, ...pub(row), ...leanPub(row)};
   if(pks[seat] != null && pks[seat] !== req.pk) return no("committed");
   sat[seat] = true; row.sat = sat;
   row.commits = {...commitsOf(row), heroes: heroesOf(row)[0] == null ? undefined : heroesOf(row).slice(), pks: pks.map((x, s) => s === seat ? req.pk : x)};
   if(sat[0] && sat[1]) row.pre = {ws: [[], []]};
-  return save(row.id, row, got.version, deps, poke(1 - seat), [], {...pub(row, deps), ...leanPub(row)});
+  return save(row.id, row, got.version, deps, poke(1 - seat), [], {...pub(row), ...leanPub(row)});
 }
 const lobbyOf = (row, ws, deps) => P.joined(ws, {code: row.id, pool: typeof deps.heroes === "function" ? deps.heroes() : deps.heroes});
 /* a phone's words put beside what the server holds -> {lob, at, own: did the caller say something new} | {refused, have?} | {foul: seat}. The row is changed only when all of it holds */
@@ -1314,7 +851,7 @@ function walkover(row, got, deps, winner, failed, how){
 function opSay(req, got, deps){
   const z = leanSeat(req, got); if(z.bad) return z.bad;
   const {row, seat} = z, foe = 1 - seat, now = deps.now ? deps.now() : 0, t = judgeT(deps);
-  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row), ...leanPub(row)};
   if(!wordsOf(row)) return no("unseated");
   if(req.quit === true) return walkover(row, got, deps, foe, []);
   const c = Court.courtOf(row.court), pre = row.ready !== true, seen = Array.isArray(req.have) && intIn(req.have[foe], 0, P.WORDS_MAX) ? req.have[foe] : 0;
@@ -1345,7 +882,7 @@ function recordAnchored(rec, row){
     JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
     (row.first == null || rec.first === row.first) && (row.build == null || rec.build === row.build);
 }
-/* THE DISPUTE REPLAYER: net.js auditRecord against the stored commitments, over the caller's own deal (deps.deal answers {state, catalog}).
+/* THE DISPUTE REPLAYER: net.js auditRecord against the stored commitments, over the caller's own deal (deps.deal answers {state}).
    The result is the replayed game's own ending, never the record's `end`. */
 function replayRecord(rec, row, deps){
   if(!recordAnchored(rec, row)) return {ok: false, why: "the record does not stand on this table's commitments"};
@@ -1363,7 +900,7 @@ function opRecord(req, got, deps){
   const {row, seat} = z, id = row.id;
   let text = null; try { text = JSON.stringify(req.record); } catch(_){ text = null; }
   if(typeof text !== "string" || text.length > RECORD_MAX) return no("too-big", {max: RECORD_MAX});
-  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row), ...leanPub(row)};
   if(!bothIn(row)) return no("uncommitted");
   const recs = recsOf(row).slice(), now = deps.now ? deps.now() : 0;
   if(recs[seat] && recs[seat].text !== text) return no("recorded");
@@ -1387,7 +924,7 @@ function leanClaim(req, got, deps){
   const {row, seat} = z, id = row.id;
   let text = null; try { text = JSON.stringify(req.record); } catch(_){ text = null; }
   if(typeof text !== "string" || text.length > RECORD_MAX) return no("too-big", {max: RECORD_MAX});
-  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row), ...leanPub(row)};
   if(!bothIn(row)) return no("claim-idle");
   if(wordsOf(row) && row.ready !== true) return no("not-dealt");      /* a lobby that never came to its deal is `say`'s to judge: a half record would time a phone that has no game yet */
   if(recsOf(row)[seat]) return no("recorded");
@@ -1506,7 +1043,7 @@ function vouchedTo(row, s, rec, trail, court){
 function opCall(req, got, deps){
   const z = leanSeat(req, got); if(z.bad) return z.bad;
   const {row, seat} = z, id = row.id, now = deps.now ? deps.now() : 0, t = judgeT(deps), c = Court.courtOf(row.court), foe = 1 - seat;
-  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row, deps), ...leanPub(row)};
+  if(row.result || row.disputed) return {ok: true, version: got.version, ...pub(row), ...leanPub(row)};
   if(!bothIn(row)) return no("uncommitted");
   if(wordsOf(row) && row.ready !== true) return no("not-dealt");
   const gone = () => leanResult(id, row, got, deps, {winner: 1 - c.on, how: "forfeit", turns: Math.max(Court.turnsSeen(c), intIn(req.turn, 0, 100000) ? req.turn : 0)}, now, {checked: false, failed: []}, poke(0, 1));
@@ -1529,7 +1066,7 @@ function opCall(req, got, deps){
 /* the settled game: the result recorded once (Elo), or no result (`disputed`) */
 function leanResult(id, row, got, deps, end, now, audit, pushed){
   row.audit = audit; if(row.pre) row.pre = {ws: [[], []]};      /* the words have done their work */
-  if(!end){ row.disputed = true; return save(id, row, got.version, deps, pushed, [], {...pub(row, deps), ...leanPub(row)}); }
+  if(!end){ row.disputed = true; return save(id, row, got.version, deps, pushed, [], {...pub(row), ...leanPub(row)}); }
   if(typeof deps.record !== "function") throw new Error("a ranked table without a way to record its result");
   const owners = ownersOf(row);
   if(typeof owners[0] !== "string" || typeof owners[1] !== "string" || owners[0] === owners[1]) return no("internal");
@@ -1539,10 +1076,12 @@ function leanResult(id, row, got, deps, end, now, audit, pushed){
     if(!rec || !Array.isArray(rec.ratings) || rec.ratings.length !== 2 || !rec.ratings.every(x => x && intIn(x.from, 0, 100000) && intIn(x.to, 0, 100000))) throw new Error("record answered something that is not a result");
     row.result = {winner: end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice(), change: rec.ratings.map(x => ({from: x.from, to: x.to}))};
     row.over = true;
-    return save(id, row, got.version, deps, pushed, [], {...pub(row, deps), ...leanPub(row)});
+    return save(id, row, got.version, deps, pushed, [], {...pub(row), ...leanPub(row)});
   });
 }
 
+/* ---- the entry ------------------------------------------------------- */
+const AT_TABLE = {join, commit: opCommit, sit: opSit, say: opSay, submit: opRecord, call: opCall, claim: leanClaim};
 function serve(req, deps){
   if(!req || typeof req !== "object" || !deps || !deps.store) return no("bad-request");
   if(req.op === "create") return create(req, deps);
@@ -1555,15 +1094,12 @@ function serve(req, deps){
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
   if(req.op === "report") return opReport(req, deps);
   if(req.op === "cup") return Rooms.handle(req, deps, {newId});      /* a tournament between people: a file of its own (cuproom.js) */
-  if(typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
-  const fn = req.op === "join" ? join : req.op === "frame" ? frame : req.op === "resync" ? resync : req.op === "claim" ? claim : req.op === "rematch" ? rematch : req.op === "commit" ? opCommit : req.op === "sit" ? opSit : req.op === "say" ? opSay : req.op === "submit" ? opRecord : req.op === "call" ? opCall : null;
-  if(!fn) return no("bad-request");
+  const fn = typeof req.op === "string" && Object.prototype.hasOwnProperty.call(AT_TABLE, req.op) ? AT_TABLE[req.op] : null;
+  if(!fn || typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
   return then(deps.store.get(req.table), got => {
     if(!got || !got.row || got.row.closed === true) return no("no-table");       /* a closed table (S4.4) is gone for both seats */
     if(!rowOk(got.row.v) || got.row.wireV !== W.WIRE_V) return no("wire");
-    /* S5.1: a ranked game that is over and has no recorded result (its recording failed when it ended) is settled by whoever asks next */
-    if(got.row.ranked === true && got.row.over === true && got.row.result == null) return then(healSoft(req.table, got, deps), g2 => fn(req, g2, deps));
-    return fn(req, got, deps);
+    return got.row.lean === true ? fn(req, got, deps) : no("no-table");
   });
 }
 /* a failure inside is logged for the operator and answered as a bare
@@ -1582,5 +1118,5 @@ function handleNow(req, deps){
   return v;
 }
 
-return {handle, handleNow, topic, JUDGE_MS: Court.T.TOTAL, RECORD_MAX, RECORD_WAIT_MS, RECORD_SPOT, REPORT_MAX, REPORT_NOTE, REPORT_KINDS, REMATCH_MS, CH_REMATCH, SEEK_TTL, SEEK_BEAT, OPEN_CAP, FORFEIT_MS, LADDER_FLOOR, LADDER_CAP, LADDER_RECENT, ROW_V, ROW_V_CASUAL, ROW_V_RANKED, ROW_V_RANKED_4, validateName, nameFold, recoveryNormal, recoveryHash, RECOVERY_DAYS, RECOVERY_CHARS, RECOVERY_LEN};
+return {handle, handleNow, topic, JUDGE_MS: Court.T.TOTAL, RECORD_MAX, RECORD_WAIT_MS, RECORD_SPOT, REPORT_MAX, REPORT_NOTE, REPORT_KINDS, SEEK_TTL, SEEK_BEAT, OPEN_CAP, LADDER_FLOOR, LADDER_CAP, LADDER_RECENT, ROW_V, validateName, nameFold, recoveryNormal, recoveryHash, RECOVERY_DAYS, RECOVERY_CHARS, RECOVERY_LEN};
 });

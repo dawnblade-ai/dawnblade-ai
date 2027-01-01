@@ -21,13 +21,11 @@
          openLocal({query, first: 0|1}) takes the result's `first` (default, unchanged: ?first=1 or seat 0).
      local:  s.rematch({seed?, choice?, first?}) -> a NEW surface (same heroes, a fresh seed, first by the coin; `choice`
          defaults to "first" when the person wins it); it disposes s. The result carries .seating (the call). Not started: call start().
-     server / room:  openNetworked option `manual: {throw: true, seat: true}` pauses the lobby at the person's own throw / seating
+     two phones:  openNetworked option `manual: {throw: true, seat: true}` pauses the lobby at the person's own throw / seating
          call (default: automatic, as before). Then  s.awaiting() -> null|"throw"|"seat",  s.onAwait(fn) -> unsub,
          s.throwNow("rock"|"paper"|"scissors"), s.callSeating("first"|"second") (each returns null or a reason), and s.coin() ->
          {winner: seat|null, first: seat|null, throws} read from the lobby (winner/first are null until decided).
-     server only:  s.rematch() -> {want, table, mine, theirs}|null, s.onRematch(fn), s.askRematch(cancel) (the referee decides; both
-         must ask; rejects with .why), s.again() -> Promise of a NEW started surface sat at the rematch table (rejects without one).
-         Two phones ask for another round by their PAIR (ui/round.js; ui/nettable.js `next`): rematch() is null there and again() rejects.
+         Another round is asked for by their PAIR (ui/round.js; ui/nettable.js `next`).
    With no hero/foe in the URL the last choice (localStorage, try/catch) is used, else the first two heroes.
    ============================================================ */
 (function(root, factory){

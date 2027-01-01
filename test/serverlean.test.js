@@ -6,7 +6,7 @@
      (3) A LIAR'S RECORD (a false end, a cut log) is replayed beside the honest one: the honest game's result stands and the liar is named.
      (4) THE SERVER'S COMMITMENTS ANCHOR: records whose commitments are not the ones the seats sent here are disputed — no rating moves.
      (5) A LONE RECORD waits, then is replayed alone.
-     (6) REFUSALS: a second commitment, a record before both commitments, an oversized record, a game frame, a wrong key, a casual create.
+     (6) REFUSALS: a second commitment, a record before both commitments, an oversized record, a game frame, a wrong key.
    A(3), v7.94 — THE CLAIM (a seat whose foe went silent posts its HALF record: its log, its own deck seed):
      (7) A LONE HALF waits a rope, two candles and the judge's two minutes, then the silent seat FORFEITS — one result, how "forfeit".
      (8) A HALF BESIDE THE FOE'S FULL RECORD is filled with the foe's seed; it waits for its own seat's full record, then settles on the game's winner.
@@ -55,7 +55,7 @@ function world(server, o){
   const go = req => json(server.handleNow(req, deps));
   const player = (id, name) => { const tok = idp.issue(id); idp.rename(id, name, server.nameFold(name)); return {id, tok}; };
   const A = player("P-alpha", "Alpha One"), B = player("P-bravo", "Bravo Two");
-  const made = go({op: "create", identity: {token: A.tok}, ranked: true, lean: o.casualLean ? undefined : true});
+  const made = go({op: "create", identity: {token: A.tok}, ranked: true, lean: true});
   const id = made.table, keys = [null, null];
   for(const pl of [A, B]){ const a = go({op: "join", table: id, identity: {token: pl.tok}}); keys[a.seat] = (a.frames.find(f => f.ch === "judge" && f.key) || {}).key; }
   const commit = (seat, c) => go({op: "commit", table: id, seat, key: keys[seat], heroes: g.s.heroes, ...(c || (seat === 0 ? {seedC: g.s.seedC, deckC: g.s.deckCs[0], pk: g.s.pks[0]} : {deckC: g.s.deckCs[1], pk: g.s.pks[1]}))});
@@ -169,11 +169,9 @@ function refusals(server){
   want("a commitment without a game key", w.commit(1, {deckC: g.s.deckCs[1]}), "bad-request");
   want("a wrong key", w.go({op: "commit", table: w.id, seat: 0, key: "x".repeat(32), seedC: g.s.seedC, deckC: g.s.deckCs[0], pk: g.s.pks[0]}), "auth");
   want("an oversized record", w.record(0, {...g.recs[0], pad: "x".repeat(w.server.RECORD_MAX)}), "too-big");
-  want("a game frame", w.go({op: "frame", table: w.id, seat: 0, key: w.keys[0], n: 1, frame: {ch: "net", m: {}}}), "lean");
+  want("a game frame", w.go({op: "frame", table: w.id, seat: 0, key: w.keys[0], n: 1, frame: {ch: "net", m: {}}}), "bad-request");
   w.record(0);
   want("a second, different record from the same seat", w.record(0, {...g.recs[0], chain: "0".repeat(32)}), "recorded");
-  const plain = world(server, {casualLean: true});
-  want("a commit on a refereed ranked table", plain.commit(0), "not-lean");
   return bad;
 }
 

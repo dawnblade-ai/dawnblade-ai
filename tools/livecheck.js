@@ -7,17 +7,15 @@
    Nothing is served locally: the LIVE page, its scripts and its CDNs, the live function, the real Realtime socket.
    (a) fetches the live page: its APP_VER and DATA_VER; index.html must send you on, and every <script src> play.html names must answer 200;
    (b) GETs the server table function's health and compares its build with the page's  v<APP_VER> · <DATA_VER>;
-   (c) TWO PAIRS of phones (393x852, four Chromium contexts) on the live play.html, side by side, by the page's own buttons (R2 of docs/archive/RELICS.md):
-       THE LINK   "Send a friend the link" on one, that very link opened on the other, the rules, the heroes, the throw, the shuffle, then at least
-                  --actions moves from EACH seat (default 20). It says which way they met (direct = WebRTC, pipe = the sealed second line;
-                  a machine that cannot reach unpkg.com or a UDP road always gets the pipe); at the end both copies must be one game.
-       THE SERVER the same walk through the page's finder ("Find a player", ?pub=0): a friendly table the live function referees, both seated
-                  by its queue. Every remote move must arrive by push (a Realtime message, no function call), and the guest hears the host's name.
-       Neither is ever told its line is gone, and no page or console error is allowed. A ranked game is NOT played.
-   (d) with the server pair's sign-ins, over plain HTTPS: a lean ranked table is refused, accepted, asked before its time and closed (nothing recorded); the public
-       ladder is well formed and carries no id; the queue matches two; the rematch probe. The ladder's floor is 3, its cap 50.
+   (c) A PAIR of phones (393x852, two Chromium contexts) on the live play.html, by the page's own buttons (R2 of docs/archive/RELICS.md): "Send a friend the link"
+       on one, that very link opened on the other, the rules, the heroes, the throw, the shuffle, then at least --actions moves from EACH seat (default 20).
+       It says which way they met (direct = WebRTC, pipe = the sealed second line; a machine that cannot reach unpkg.com or a UDP road always gets the
+       pipe); at the end both copies must be one game. Neither is ever told its line is gone, and no page or console error is allowed.
+   (d) two phones sign in, one takes a name and a recovery code. Over plain HTTPS with their sign-ins: a ranked table is refused, accepted, asked before its time and
+       closed (nothing recorded); the public ladder is well formed and carries no id; the queue takes one search in and lets it go, and only while nobody is really
+       looking. NO RANKED GAME IS PLAYED AND NOBODY IS MET THERE: both would be a stranger's evening. The ladder's floor is 3, its cap 50.
    (e) a fresh phone opens the page's own Ladder (?screen=c4) and is not signed in by looking.
-   (f) recovery: the host's code, redeemed on that fresh phone, makes it the same player; typed again from another it is refused. play.html has
+   (f) recovery: the host's code (d), redeemed on that fresh phone, makes it the same player; typed again from another it is refused. play.html has
        no recovery sheet, so these go through its own server module (DawnServerTable). The host's one-run name ("Lc" + the clock in base 36)
        is the only mark a run leaves; the throwaway player of the redeeming phone is deleted by the redeem.
    (g) a tournament's room: opened, sat down at, begun, a secret ban, left again.
@@ -88,13 +86,7 @@ const RECORD = `
   window.DAWN_CHANNEL = 0; window.__shared = [];
   Object.defineProperty(navigator, "share", {configurable: true, value: x => { window.__shared.push(x); return Promise.resolve(); }});
   window.__net = () => { const A = window.DawnUIApp, s = A && A.session && A.session(); return s && s.session && s.session() ? s : null; };
-  window.__rec = {ws: [], fx: [], seq: [], bad: []};
-  const WS = window.WebSocket; window.WebSocket = function(u, p){ const w = p ? new WS(u, p) : new WS(u);
-    w.addEventListener("message", e => { try { const m = JSON.parse(e.data); window.__rec.ws.push([Date.now(), m.topic, m.event]); } catch(_){} }); return w; };
-  window.WebSocket.prototype = WS.prototype; for(const k of ["CONNECTING","OPEN","CLOSING","CLOSED"]) window.WebSocket[k] = WS[k];
-  const F = window.fetch; window.fetch = function(u, i){ if(!/functions\\/v1\\/table/.test(String(u))) return F.apply(this, arguments);
-    let op = ""; try { const b = JSON.parse(i.body); op = b.op + (b.frame && b.frame.m ? ":" + b.frame.m.t : ""); } catch(_){} const t0 = Date.now();
-    return F.apply(this, arguments).then(r => { window.__rec.fx.push([t0, Date.now(), op, r.status]); return r; }); };
+  window.__rec = {seq: [], bad: []};
   setInterval(() => { const s = window.__net();
     if(s){ const q = s.session().seq(), l = window.__rec.seq; if(!l.length || l[l.length - 1][1] !== q) l.push([Date.now(), q]); }
     for(const el of document.querySelectorAll('[data-b="waiting-link"], [data-b="waiting-fail"], .failbox')){ const t = el.innerText.replace(/\\s+/g, " ").trim(); if(t && !window.__rec.bad.includes(t)) window.__rec.bad.push(t); } }, 5);
@@ -123,56 +115,21 @@ async function ladderOverHttp(cfg, toks, row){
   check("a forged token", await post({ op: "ladder", identity: { token: "x".repeat(60) } }), toks);
   return { pub, host };
 }
-/* S6.1 — FIND A MATCH over HTTPS: the public count, then one real match through the queue between two signed-in phones (the first waits at a table the
-   function opens, the second is sent to it, the first's heartbeat hears it was taken), a rematch asked before any game is refused (v6.83), then the table is closed. Leaves one closed table; writes nothing else. */
+/* S6.1 — THE QUEUE over HTTPS: one search goes in, is counted, asks again and is called off. It is the live queue real players stand in, so the probe looks first and leaves it
+   alone when somebody is there; the second it stands in it itself is as short as four requests. Called off, it leaves no wait in the log of 011_seek_wait.sql. */
 async function seekOverHttp(cfg, toks, row){
-  const post = functionPost(cfg);
+  const post = functionPost(cfg), [named, nameless] = toks, ask = (t, x) => post({ op: "seek", identity: { token: t }, ranked: true, lean: true, ...x });
   const lk = await post({ op: "looking" });
-  row(lk.ok === true && Number.isInteger(lk.friendly) && Number.isInteger(lk.ranked) && Object.keys(lk).sort().join() === "friendly,ok,ranked", "seek: the public count answers numbers only", JSON.stringify(lk));
-  if(toks.length < 2 || !toks[0] || !toks[1]){ row(false, "seek: two signed-in phones to match", "have " + toks.filter(Boolean).length); return; }
-  /* anyone else waiting on live would take our first seek's place: the check only claims what it can see */
-  const t0 = new Date(Date.now() - 5000).toISOString();
-  const a = await post({ op: "seek", identity: { token: toks[0] } });
-  if(a.ok && a.state === "matched"){ row(true, "seek: a stranger was already waiting on live, so the host was matched to them (no further claim)"); return; }
-  row(a.ok === true && a.state === "waiting" && /^[A-Z0-9]{6}$/.test(a.table || "") && Number.isInteger(a.beat), "seek: the first seeker waits at a table the function opened", JSON.stringify(a));
-  if(!(a.ok && a.state === "waiting")) return;
-  const b = await post({ op: "seek", identity: { token: toks[1] } });
-  row(b.ok === true && b.state === "matched" && b.table === a.table, "seek: the second seeker is sent to the first one's table", JSON.stringify(b));
-  const hb = await post({ op: "seek", identity: { token: toks[0] }, table: a.table });
-  row(hb.ok === true && hb.state === "taken" && hb.table === a.table, "seek: the first seeker's heartbeat hears its seek was taken", JSON.stringify(hb));
-  await forgetProbeWait(t0);
-  const hay = JSON.stringify([a, b, hb]); row(!toks.some(t => hay.indexOf(t) >= 0) && !/"(id|player|subject|token)"/.test(hay), "seek: no id or token rides an answer");
-  /* v6.83 REMATCH: the live function knows the op. The first seeker sits down and asks for a rematch before any game: the honest answer is
-     `rematch-playing` (the game is not over), and nothing is written by it. Proves the deployed referee carries the op without playing a game out. */
-  const claim = "livecheck-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-  const j0 = await post({ op: "join", table: a.table, claim, identity: { token: toks[0] } });
-  const k0 = j0.ok ? ((j0.frames || []).find(f => f && f.ch === "judge" && typeof f.key === "string") || {}).key : null;
-  const rm = k0 ? await post({ op: "rematch", table: a.table, seat: j0.seat, key: k0, identity: { token: toks[0] } }) : null;
-  row(!!rm && rm.ok === false && rm.refused === "rematch-playing", "rematch: the live function knows the op (asked before a game, it answers that the game is not over)", JSON.stringify(rm || j0).slice(0, 160));
-  const cl = await post({ op: "close", table: a.table, identity: { token: toks[0] } });
-  row(cl.ok === true, "seek: the matched table is closed afterwards", JSON.stringify(cl));
-  /* v9.85: whoever stops a search turns its match down, so a new search within the minute is a new one, not the old table */
-  const no1 = await post({ op: "seek", identity: { token: toks[0] }, cancel: true }), re = await post({ op: "seek", identity: { token: toks[0] } });
-  row(no1.ok === true && no1.state === "taken" && re.ok === true && re.table !== a.table, "seek: a match turned down is forgotten, and the next search starts anew", JSON.stringify([no1, re]));
-  if(re.ok && re.state === "waiting") await post({ op: "seek", identity: { token: toks[0] }, cancel: true });
-}
-/* v6.89: 011's seek_wait_log feeds "players usually find a match in about N s". This probe's own match (two scripted phones, ~0 s) is not a
-   player's wait, so it is taken back out: the friendly rows of 2 s or less logged since the probe began (the log holds no player to match
-   on; a real instant friendly match in the same few seconds is the only thing that could share the window). Through the Management API
-   (the session's proxy holds the token); without it the row stays and the run says so — a WARN, not a FAIL. */
-/* THE ONE SHAPE (held by test/livecheckwait.test.js): friendly only, 2 s or less, since the probe began — it must never widen to a real player's wait. */
-const probeWaitQuery = t0 => {
-  if(typeof t0 !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(t0)) throw new Error("probeWaitQuery needs an ISO timestamp");
-  return "delete from public.seek_wait_log where ranked = false and waited_s <= 2 and at >= '" + t0 + "'::timestamptz returning waited_s";
-};
-async function forgetProbeWait(t0){
-  const q = probeWaitQuery(t0);
-  try {
-    const r = await fetchT("https://api.supabase.com/v1/projects/fokcpzplomjsraquaaid/database/query", { method: "POST", headers: { authorization: "Bearer dummy", "content-type": "application/json" }, body: JSON.stringify({ query: q }) });
-    const j = await r.json();
-    if(Array.isArray(j)) console.log("      seek: the probe's own wait taken back out of the wait log (" + j.length + " row" + (j.length === 1 ? "" : "s") + ")");
-    else console.log("WARN  seek: could not take the probe's wait out of the wait log  " + JSON.stringify(j).slice(0, 120));
-  } catch(e){ console.log("WARN  seek: could not take the probe's wait out of the wait log  " + String(e && e.message || e).split("\n")[0]); }
+  row(lk.ok === true && Number.isInteger(lk.ranked) && Object.keys(lk).sort().join() === "ok,ranked", "seek: the public count answers a number only", JSON.stringify(lk));
+  const no = await ask(nameless); row(no.ok === false && no.refused === "ranked-name", "seek: nobody looks without a name", JSON.stringify(no));
+  if(lk.ranked > 0){ row(true, "seek: somebody is really looking right now, so the queue was left alone"); return; }
+  const a = await ask(named), hb = a.ok && a.state === "waiting" ? await ask(named, { table: a.table }) : null, n = await post({ op: "looking" }), off = await ask(named, { cancel: true });
+  if((a.ok && a.state === "matched") || (hb && hb.state === "taken") || off.state === "taken"){ row(true, "seek: a player came looking in that very second; the probe got up at once, and their phone looks on"); return; }
+  row(a.ok === true && a.state === "waiting" && /^[A-Z0-9]{6}$/.test(a.table || "") && Number.isInteger(a.beat), "seek: a search waits at a table the function opened", JSON.stringify(a));
+  row(!!hb && hb.ok === true && hb.state === "waiting" && hb.table === a.table && n.ranked >= 1, "seek: asked again it is the same table, and it is counted", JSON.stringify([hb, n]));
+  const gone = await post({ op: "join", table: a.table, identity: { token: named } });
+  row(off.ok === true && off.state === "cancelled" && gone.refused === "no-table", "seek: called off, its table is gone with it", JSON.stringify([off, gone.refused]));
+  const hay = JSON.stringify([a, hb, off]); row(!toks.some(t => hay.indexOf(t) >= 0) && !/"(id|player|subject|token)"/.test(hay), "seek: no id or token rides an answer");
 }
 /* a fresh phone reads the page's own Ladder, and is nobody still */
 async function ladderScreen(ph){
@@ -187,13 +144,12 @@ async function rankedLight(cfg, toks){
   if(!row(!!named && !!nameless, "ranked: both phones hold a sign-in to check with")) return;
   const me = await post({ op: "me", identity: { token: named } });
   row(me.ok === true && me.rating === 1200 && me.games === 0, "ranked: `me` carries the host player's rating (1200, no ranked games)", JSON.stringify({ rating: me.rating, games: me.games, refused: me.refused }));
-  const no = await post({ op: "create", identity: { token: nameless }, ranked: true });
+  const no = await post({ op: "create", identity: { token: nameless }, ranked: true, lean: true });
   row(no.ok === false && no.refused === "ranked-name", "ranked: a nameless player's ranked create is refused 'ranked-name'", JSON.stringify(no));
   const bad = await post({ op: "create", identity: { token: named }, ranked: "yes" });
   row(bad.ok === false && bad.refused === "bad-request", "ranked: a ranked flag that is not true is refused", JSON.stringify(bad));
-  /* v9.89: at a LEAN table, the kind every ranked game has been played at since v7.92 (docs/REFEREED.md, step 2). No live game is played there: it would stand on the season's ladder */
-  const free = await post({ op: "create", identity: { token: named }, lean: true });
-  row(free.ok === false && free.refused === "bad-request", "ranked: a lean table that is not ranked is refused", JSON.stringify(free));
+  const free = await post({ op: "create", identity: { token: named } });
+  row(free.ok === false && free.refused === "unavailable", "ranked: the refereed table of before v9.91 is gone", JSON.stringify(free));
   const made = await post({ op: "create", identity: { token: named }, ranked: true, lean: true });
   row(made.ok === true && /^[A-Z0-9]{6}$/.test(made.table || ""), "ranked: the host's ranked create is accepted", JSON.stringify(made));
   if(!made.ok) return;
@@ -255,7 +211,7 @@ async function toTheTable(A, B){
 /* whichever phone holds the move plays it, through the page's own session; then both phones' counters must have moved */
 async function play(A, B, label){
   const phones = [A, B], rows = []; let idle = 0;
-  const count = ph => rows.filter(r => r.who === ph.name).length, seqs = () => Promise.all(phones.map(ph => ph.page.evaluate(() => ({ seq: window.__net().session().seq(), ws: window.__rec.ws.length, fx: window.__rec.fx.length }))));
+  const count = ph => rows.filter(r => r.who === ph.name).length, seqs = () => Promise.all(phones.map(ph => ph.page.evaluate(() => ({ seq: window.__net().session().seq() }))));
   const move = ph => ph.page.evaluate(() => { const s = window.__net(), n = s.session(), g = s.state(); if(!g || g.over || n.status() !== "ready" || (n.pending && n.pending()) || s.holder() !== s.seat) return null;
     const a = window.DawnSparring.act(g, s.seat, { search: false }), t = Date.now(); return a && s.submit(a) == null ? t : null; });
   const since = (ph, s0, t) => ph.page.waitForFunction(([s0, t]) => { const x = window.__rec.seq.find(x => x[1] !== s0 && x[0] >= t - 5); return x ? x[0] : null; }, [s0, t], { timeout: 20000, polling: 10 }).then(h => h.jsonValue(), () => null);
@@ -264,10 +220,7 @@ async function play(A, B, label){
     for(const k of rows.length % 2 ? [1, 0] : [0, 1]){ ts = await move(phones[k]); if(ts != null){ i = k; break; } }
     if(i < 0){ idle++; await wait(60); continue; } idle = 0;
     const o = 1 - i, [own, oth] = await Promise.all([since(phones[i], was[i].seq, ts), since(phones[o], was[o].seq, ts)]);
-    await wait(120);
-    const rec = await phones[o].page.evaluate(r0 => ({ ws: window.__rec.ws.length - r0.ws, fx: window.__rec.fx.slice(r0.fx).map(f => f[2]) }), was[o]);
-    const fx = rec.fx.filter(op => op !== "seek");   /* the finder's own heartbeat, every 20 s, asks for nobody's move */
-    rows.push({ who: phones[i].name, ms: own == null || oth == null ? null : oth - ts, push: !fx.length && rec.ws > 0, fx });
+    rows.push({ who: phones[i].name, ms: own == null || oth == null ? null : oth - ts });
     if(own == null || oth == null) break;   /* a lost move: nothing after it means anything */
   }
   const lost = rows.filter(r => r.ms == null).length, ms = rows.map(r => r.ms), sm = { a: count(A), b: count(B), lost, median: pct(ms, .5), p95: pct(ms, .95), max: pct(ms, 1) };
@@ -316,36 +269,15 @@ async function linkPair(mk){
 const DOOR = `async () => { const ST = window.DawnServerTable, keep = window.DawnUISession.pageStore(window); return {ST, o: {transport: ST.defaultTransport(window.SERVER_TABLE, window), identity: ST.defaultIdentity(window.SERVER_TABLE, keep, window)}}; }`;
 const atDoor = (ph, body, x) => ph.page.evaluate(`(async x => { const {ST, o} = await (${DOOR})(); ${body} })(${JSON.stringify(x === undefined ? null : x)})`);
 const moduleUp = ph => ph.page.waitForFunction(() => !!window.DawnServerTable && !!window.DawnUISession && !!window.SERVER_TABLE);
-async function serverPair(mk, cfg, liveName, got){
-  const phones = [], L = "server: "; let t0 = null;
-  await pair(L, phones, async () => {
-    const [A, B] = await Promise.all([mk(phones, "host", PLAY("?pub=0&screen=doors&pace=0")), mk(phones, "guest", PLAY("?pub=0&screen=doors&pace=0"))]);
-    phones.sort((x, y) => x === A ? -1 : 1);
-    await moduleUp(A); const named = await atDoor(A, "return (await ST.setName(o, x)).name;", liveName);
-    got.code = (await atDoor(A, "return (await ST.recoveryMint(o)).code;")).trim();
-    row(named === liveName && /^[A-HJ-KM-NP-Z2-9]{5}(-[A-HJ-KM-NP-Z2-9]{5}){2}$/.test(got.code), L + "the host's player took a name and got a recovery code (three groups of five)", "name " + liveName);
-    for(const [ph, hero] of [[A, "iyslander"], [B, "viserai"]]){ await ph.tap("door-find"); await ph.see("fr"); await ph.tap("tile-" + hero); await ph.see("sit"); }
-    /* somebody waiting in the queue (a run that was cut short leaves its phone there for a while) would be seated with the host */
-    for(let i = 0; i < 30; i++){ const n = await functionPost(cfg)({ op: "looking" }); if(n.ok && n.friendly === 0) break; if(i === 29) throw new Error("somebody else is waiting in the friendly queue: " + JSON.stringify(n)); await wait(3000); }
-    t0 = new Date(Date.now() - 5000).toISOString();
-    await A.tap("sit"); await A.page.waitForFunction(() => window.__rec.fx.some(f => f[2] === "seek"));   /* the host waits at the table the function opened; the guest is sent to it */
-    const tSit = Date.now(); await B.tap("sit");
-    await toTheTable(A, B);
-    got.tokens = [await phoneToken(A.page), await phoneToken(B.page)];
-    row(true, L + "the page's finder seats both at one table the function referees", (Date.now() - tSit) + " ms from the guest's tap to both boards");
-    row(!!got.tokens[0] && !!got.tokens[1] && got.tokens[0] !== got.tokens[1], L + "both phones signed in as players (no email, no password)");
-    const seats = await Promise.all(phones.map(ph => ph.page.evaluate(() => { const s = window.__net(); return { seat: s.seat, names: s.channel().names() }; })));
-    got.table = await A.page.evaluate(() => window.__net().code());
-    row(seats[0].seat + seats[1].seat === 1 && seats[1].names[seats[0].seat] === liveName, L + "a seat each, and the guest hears the host's name", JSON.stringify(seats));
-    const p = await play(A, B, L), slow = p.rows.filter(r => !r.push);
-    out.server = { ...p.sm, push: p.rows.length - slow.length, fallback: slow.length };
-    row(p.rows.length > 0 && !slow.length, L + "every remote move arrived by push", p.rows.length - slow.length + " by push" + (slow.length ? ", " + slow.length + " by a fallback ask (" + [...new Set(slow.flatMap(r => r.fx.length ? r.fx : ["nothing seen"]))].join(", ") + ")" : ""));
-  });
-  if(!t0) return;
-  /* whatever happened, the table is closed and neither phone is left in the queue (a page still open would ask again, so they are closed first) */
-  if(got.table && got.tokens[0]) await functionPost(cfg)({ op: "close", table: got.table, identity: { token: got.tokens[0] } });
-  for(const ph of phones){ const token = await phoneToken(ph.page).catch(() => null); await ph.ctx.close().catch(() => {}); if(token) await functionPost(cfg)({ op: "seek", cancel: true, identity: { token } }); }
-  await forgetProbeWait(t0);
+/* two phones sign in by the page's own module; the first is named and mints a code */
+async function signIn(A, B, liveName, got){
+  await Promise.all([A, B].map(moduleUp));
+  const named = await atDoor(A, "return (await ST.setName(o, x)).name;", liveName);
+  got.code = (await atDoor(A, "return (await ST.recoveryMint(o)).code;")).trim();
+  row(named === liveName && /^[A-HJ-KM-NP-Z2-9]{5}(-[A-HJ-KM-NP-Z2-9]{5}){2}$/.test(got.code), "players: one took a name and got a recovery code (three groups of five)", "name " + liveName);
+  const second = await atDoor(B, "return o.identity.token();");
+  got.tokens = [await phoneToken(A.page), second || await phoneToken(B.page)];
+  row(!!got.tokens[0] && !!got.tokens[1] && got.tokens[0] !== got.tokens[1], "players: both phones signed in (no email, no password)");
 }
 /* (g) A TOURNAMENT'S ROOM (B10, server/cuproom.js) over HTTPS, no sign-in: two sit down, it begins, a ban stays secret, a wrong key hears nothing, and both leave. One shut room stays behind for two days, as a closed table does. */
 async function cupOverHttp(cfg, row){
@@ -374,22 +306,21 @@ async function twoPhones(cfg){
   const tried = (what, f) => f().catch(e => row(false, what, String(e && e.message || e).split("\n")[0]));
   try {
     await tried("tournament check", () => cupOverHttp(cfg, row));
-    await Promise.all([linkPair(mk), serverPair(mk, cfg, liveName, got)]);
-    const late = [], [C, D] = await Promise.all(["third", "fourth"].map(n => mk(late, n, PLAY("?screen=c4&pace=0")))); await moduleUp(D);
-    /* one after another: they share the sign-ins, and the queue. The host's own seek stands as "taken" for a minute (SEEK_TTL), so the queue is asked with the guest and the fourth phone */
+    const late = [], ours = [];
+    await Promise.all([linkPair(mk), (async () => { const [A, B] = await Promise.all(["named", "nameless"].map(n => mk(ours, n, PLAY("?screen=c4&pace=0")))); await tried("sign-in", () => signIn(A, B, liveName, got)); })()]);
+    const [C, D] = await Promise.all(["third", "fourth"].map(n => mk(late, n, PLAY("?screen=c4&pace=0")))); await moduleUp(D);
     if(row(got.tokens.length === 2 && got.tokens.every(Boolean), "two sign-ins to ask the function with")){
       await tried("ranked check", () => rankedLight(cfg, got.tokens));
       await tried("ladder check", () => ladderOverHttp(cfg, got.tokens, row));
-      await tried("seek check", async () => seekOverHttp(cfg, [got.tokens[1], await atDoor(D, "return o.identity.token();")], row));
-      await tried("rematch probe", () => require("./rematchprobe.js").rematchOverHttp(cfg, got.tokens, row));
+      await tried("seek check", () => seekOverHttp(cfg, got.tokens, row));
     }
     await tried("ladder: the page's Ladder", () => ladderScreen(C));
     if(got.code && got.tokens[0]) await tried("recovery check", () => recovery(C, D, liveName, got));
-    await quiet(late, "third and fourth phone: ");
+    await quiet(late.concat(ours), "the four single phones: ");
   } finally { await browser.close().catch(() => {}); }
 }
 
-module.exports = { probeWaitQuery, ladderOverHttp, seekOverHttp, cupOverHttp, makeRow, wait, fetchT, launchBrowser, phoneToken, functionPost, pageAndScripts, health, PAGE_URL, siteText };
+module.exports = { ladderOverHttp, seekOverHttp, cupOverHttp, makeRow, wait, fetchT, launchBrowser, phoneToken, functionPost, pageAndScripts, health, PAGE_URL, siteText };
 if(require.main === module) (async () => {
   const t0 = Date.now();
   console.log("livecheck " + PAGE_URL + "  (" + new Date().toISOString() + ")");

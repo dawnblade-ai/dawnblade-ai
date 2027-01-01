@@ -22,13 +22,12 @@ const assert = require("node:assert/strict");
 const P = require("../engine/parser.js");
 const PM = require("../engine/prompts.js");
 const V = require("../engine/view.js");
-const R = require("../engine/referee.js");
 const H = require("./helpers/judged.js");
 const {blind} = require("./helpers/blind.js");
 const J = H.J;
 const skip = !H.hasDb() && "no cached card database";
-const shown = (g, seer, owner, uid) => { const c = R.seatView(g, seer).sides[owner].hand.find(x => x && String(x.uid) === String(uid)); return !!c && !V.isPh(c); };
-const faceDown = (g, seer, owner) => R.seatView(g, seer).sides[owner].hand.filter(x => V.isPh(x)).length;
+const shown = (g, seer, owner, uid) => { const c = V.view(g, seer).sides[owner].hand.find(x => x && String(x.uid) === String(uid)); return !!c && !V.isPh(c); };
+const faceDown = (g, seer, owner) => V.view(g, seer).sides[owner].hand.filter(x => V.isPh(x)).length;
 
 /* ---- Strongest Survive ---------------------------------------------------- */
 const atk = (nm, pow) => ({name: nm, uid: nm, pitch: 1, power: pow, cost: 0,
@@ -47,7 +46,7 @@ test("STRONGEST SURVIVE — the card revealed to escape stays in hand KNOWN to t
   assert.ok(!shown(before, 0, 1, "spare"), "before the reveal the attacker cannot see it (the drill can tell)");
   assert.ok(shown(after, 0, 1, "spare"), "after it, the attacker sees the revealed card");
   assert.ok(!shown(after, 0, 1, "other"), "and only that card");
-  const b = blind(R.seatView(after, 0), 0, null, V.isPh);
+  const b = blind(V.view(after, 0), 0, null, V.isPh);
   assert.ok(b.ok, b.bad.join("; "));
   assert.deepEqual(b.grants, ["hand[0] spare [_kh]"]);
 });
@@ -81,7 +80,7 @@ test("CRASH AND BASH — the defender's revealed crush card stays in hand KNOWN 
   assert.equal(n.sides[1].hand.length, 2, "shown, not spent");
   assert.ok(shown(n, 0, 1, "h9"), "after: the attacker sees the crush card");
   assert.ok(!shown(n, 0, 1, "h8"), "and not the other card");
-  assert.ok(blind(R.seatView(n, 0), 0, null, V.isPh).ok);
+  assert.ok(blind(V.view(n, 0), 0, null, V.isPh).ok);
 });
 test("SABOTAGE — declining reveals nothing; the same answer on a sheet without the reveal field marks nothing", {skip}, () => {
   const out = crash();
@@ -107,7 +106,7 @@ test("FLAMECALL AWAKENING — the card found, revealed and put into hand is KNOW
   const got = n.sides[0].hand.find(c => c.name === "Phoenix Flame");
   assert.ok(got, "it reached the hand");
   assert.ok(shown(n, 1, 0, got.uid), "the other seat sees the revealed Phoenix Flame");
-  const b = blind(R.seatView(n, 1), 1, null, V.isPh);
+  const b = blind(V.view(n, 1), 1, null, V.isPh);
   assert.ok(b.ok, b.bad.join("; "));
   assert.ok(b.grants.some(x => /Phoenix Flame \[_kh\]/.test(x)));
 });
@@ -115,5 +114,5 @@ test("SABOTAGE — declining the search reveals nothing", {skip}, () => {
   const g = flamecall();
   const n = RD(g, {t: "promptConfirm"}, 0);
   assert.ok(!n.sides[0].hand.some(c => c._kh), "nothing marked");
-  assert.equal(R.seatView(n, 1).sides[0].hand.filter(c => !V.isPh(c)).length, 0, "nothing face up to the other seat");
+  assert.equal(V.view(n, 1).sides[0].hand.filter(c => !V.isPh(c)).length, 0, "nothing face up to the other seat");
 });

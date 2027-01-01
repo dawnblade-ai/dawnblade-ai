@@ -33,7 +33,7 @@
 })(typeof self !== "undefined" ? self : typeof globalThis !== "undefined" ? globalThis : this, function(L){
 
 const T = {
-  TOTAL: 2 * 60 * 1000,            /* THE ONE NUMBER: a phone's silence, in the whole game. CEO default (question 1); the refereed table keeps 7:30 (RULING, user, 2026-11-15) */
+  TOTAL: 2 * 60 * 1000,            /* THE ONE NUMBER: a phone's silence, in the whole game. CEO default (question 1) */
   GRACE: 165 * 1000,               /* the most a phone may say it has left: the longest rope and two candles (clock.js T) */
   GRACE_ALL: 15 * 60 * 1000,       /* and in the whole game: a player's 15 minutes */
   GAP: 40 * 1000,                  /* two calls by one seat stand this far apart: no honest wait is shorter than 42 s */

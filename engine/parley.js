@@ -39,7 +39,7 @@ const lineKeys = (key, seat) => { const k = i => SHA.sha256("dawnblade-line|tabl
 /* the lists in any order they can have been said in: each in its own, and a word that is too early waits for the other list. Nothing here is a race: words that do not
    commute (a draft's) name their place */
 function joined(lists, o){
-  let lob = L.newLobby({code: o && o.code, judge: false, lean: true, pool: o && o.pool});
+  let lob = L.newLobby({code: o && o.code, lean: true, pool: o && o.pool});
   const at = [0, 0];
   for(let went = true; went;){
     went = false;

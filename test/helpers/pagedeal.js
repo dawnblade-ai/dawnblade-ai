@@ -4,7 +4,7 @@
    window.CDN: so the CDN address is the page's, and the catalog comes from the BUILDS' own cards (what the page's guest
    derives), not from the dealt state. A hosted function must deal the same way (server/supabase/entry.template.ts does).
    Used by tools/supabase-rehearse.js. */
-const T = require("./judgetable.js");
+const T = require("./dealer.js");
 const Wr = require("../../engine/wire.js");
 const B_ = require("../../engine/build.js"), G_ = require("../../engine/game.js"), J_ = T.J, HJ_ = require("./judged.js");
 require("../../engine/cards.js").setCDN("https://legendstory-production-s3-public.s3.amazonaws.com/media/cards/normal/");

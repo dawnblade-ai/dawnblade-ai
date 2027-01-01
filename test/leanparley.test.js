@@ -27,7 +27,7 @@ async function table(server, o){
   const go = async req => json(await server.handle(json(req), deps)), pl = (pid, name) => { const tok = idp.issue(pid); idp.rename(pid, name, server.nameFold(name)); return tok; };
   const toks = [pl("P-alpha", "Alpha One"), pl("P-bravo", "Bravo Two")], keys = [null, null], id = (await go({op: "create", identity: {token: toks[0]}, ranked: true, lean: true})).table;
   for(const tok of toks){ const a = await go({op: "join", table: id, identity: {token: tok}}); keys[a.seat] = a.frames.find(f => f.ch === "judge" && f.key).key; }
-  let lob = L.newLobby({code: id, judge: false, lean: true, pool: POOL});
+  let lob = L.newLobby({code: id, lean: true, pool: POOL});
   const lists = [[], []], kept = {}, cm = [null, null], rules = o.rules || L.RANKED_RULES;
   const T = {id, keys, k, rat, pokes, go, lists, deps, lob: () => lob, tick: ms => { clock += ms; }, row: () => store.row(id), heard: [null, null],
     sign: async (seat, i, m, by) => ({m, g: await signs[by == null ? seat : by](P0.text(id, seat, i, m))}),

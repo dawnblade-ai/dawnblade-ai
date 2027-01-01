@@ -437,7 +437,7 @@ test("every engine module is loaded by play.html, or declared headless", () => {
   /* `actions` is the BLANK reference reducer: judge.js replaced it on the page (v3.15), and its drills are a specification for priority.js
      that nothing else provides. A second, quieter rules engine beside the real one is the hazard this list exists to name.
      `court` (B4) is the judge's clock, which only the server runs. */
-  const HEADLESS = ["actions", "court", "hub"];
+  const HEADLESS = ["actions", "court"];
   const mods = fs.readdirSync(path.join(__dirname, "..", "engine")).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3));
   const src = require("./helpers/extract").playHtml();
   const loaded = mods.filter(m => src.includes('<script src="engine/' + m + '.js"') || /* on demand: two phones, a draft, a tournament */ ["net", "cup"].some(g => src.includes('data-group="' + g + '" href="engine/' + m + '.js"')));

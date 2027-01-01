@@ -84,7 +84,9 @@ return{title:o.peer?"Could not reach the other phone":"The server did not answer
 }
 
 function refused(why,ranked){
-if(ranked&& /^(no-table|auth|taken)$/.test(why||""))return rejoinWords(why);
+if(ranked&& /^(no-table|auth|taken)$/.test(why||""))return why==="no-table"?{title:"That table is gone",text:"It closed while you were away. It is not coming back.",dim:true}
+:why==="taken"?{title:"Your seat was taken",text:"Another phone has claimed your seat at that table.",dim:true}
+:{title:"That seat is not yours now",text:"That table no longer knows this phone's seat.",dim:true};
 if(ranked&&why==="old-save")return{title:"That game cannot be picked up",text:"Dawnblade was updated while you were away and this ranked game no longer plays the same. The judge gives it to the player who is still there.",dim:true};
 if(why==="old-save")return{title:"That game cannot be picked up",text:"Dawnblade was updated while you were away and this game no longer plays the same. Start a new table together.",dim:true};
 return{title:"No connection",text:"Your game is kept on this phone. Check your connection, then try again.",dim:true,again:true};
@@ -138,25 +140,6 @@ return html`<${root.DawnUIFlow.Waiting} v="quiet" title=${w.title} text=${w.text
 }
 
 
-
-const SEAT_MAX_AGE=3*24*3600*1000;
-function savedSeat(r){
-try{
-const ST=r.DawnServerTable,ls=r.localStorage,names=[];
-if(!ST||!ST.savedSeats||!ls)return null;
-for(let i=0;i<ls.length;i++){const k=ls.key(i);if(/^dawnblade\.srv\.[A-Z0-9]+$/.test(k||""))names.push(k.slice("dawnblade.".length));}
-return ST.savedSeats(r.DawnUISession.pageStore(r),names,Date.now(),SEAT_MAX_AGE)[0]||null;
-}catch(e){return null;}
-}
-
-function rejoinWords(why){
-if(why==="no-table")return{title:"That table is gone",text:"It closed while you were away. It is not coming back.",dim:true};
-if(why==="taken")return{title:"Your seat was taken",text:"Another phone has claimed your seat at that table.",dim:true};
-if(why==="auth")return{title:"That seat is not yours now",text:"That table no longer knows this phone's seat.",dim:true};
-return{title:"The server did not answer",text:"Your seat at the table is kept. Check your connection, then try again.",dim:true,again:true};
-}
-
-
 const K_PUB="dawnui.pub";
 const pubOn=()=>{const F=root.DawnUIFlow;return!/[?&]pub=0(&|$)/.test(root.location.search)&&!!(root.PUB&&(root.PUB.on||F.store(K_PUB)==="1"))&&!!(root.SERVER_TABLE&&root.SERVER_TABLE.on);};
 
@@ -187,5 +170,5 @@ return{...base,screen:"table",query:Object.fromEntries(q.entries()),game:1};
 return base;
 }
 
-return{cupOf:cupOf,cupEnd:cupEnd,cupBeat:cupBeat,fromQuery:fromQuery,pubOn:pubOn,ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,savedSeat:savedSeat,rejoinWords:rejoinWords,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
+return{cupOf:cupOf,cupEnd:cupEnd,cupBeat:cupBeat,fromQuery:fromQuery,pubOn:pubOn,ahead:ahead,between:between,early:early,keyOf:keyOf,kept:kept,pipe:pipe,onShow:onShow,linkKey:linkKey,gameOf:gameOf,KEY:KEY,read:read,clear:clear,keeper:keeper,mark:mark,marked:marked,straight:straight,words:words,ended:ended,refused:refused,table:table,Gone:Gone};
 });

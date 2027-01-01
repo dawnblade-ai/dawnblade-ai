@@ -1,15 +1,10 @@
-/* DawnUISession's other tables (README step 8): the Dummy on the judge path, a server table and two phones, each behind the SAME
-   surface as the local game. Drilled headless: the Dummy against the judge; the server table against server/referee.js in-process
-   (test/helpers/servertransport.js — never the live network: this branch's engine differs from the deployed function); two phones
-   over a fake PeerJS. Every seat's moves come from the rule policy on THAT SEAT'S VIEW. */
+/* DawnUISession's other tables (README step 8): the tutorial's mirror on the judge path and two phones over a fake PeerJS, each behind the SAME surface as
+   the local game. Every seat's moves come from the rule policy on THAT SEAT'S VIEW. A ranked table: test/ui-leanranked.test.js. */
 const test = require("node:test");
 const assert = require("node:assert");
 const S = require("../ui/session.js");
 const {loadData} = require("./helpers/extract.js");
-const T = require("./helpers/judgetable.js");
-const {makeWorld} = require("./helpers/servertransport.js");
-const {memKeep, FAST} = require("./helpers/serverphone.js");
-const {dealLikeThePage} = require("./helpers/pagedeal.js");
+const T = require("./helpers/dealer.js");
 
 const W = loadData();
 const E = {};
@@ -56,58 +51,6 @@ test("the tutorial's mirror: a hero against itself deals and plays out clean on 
   assert.ok(s.state().turn > 3, "the game moved (turn " + s.state().turn + ")");
   assert.deepStrictEqual(E.DawnInvariants.errors(s.state()), []);
   s.dispose();
-});
-
-/* ---- a server table, in process ---- */
-const settle = (world, ss) => world.settle(ss.map(x => x.channel()).filter(Boolean));
-async function driveTable(world, A, B, maxActs){
-  const ss = [A, B];
-  let acts = 0;
-  for(let i = 0; i < maxActs; i++){
-    let moved = false;
-    for(const x of ss){
-      const st = x.state(); if(!st || st.over) continue;
-      const a = SP.act(st, x.seat, {search: false});
-      if(!a) continue;
-      const why = x.submit(a);
-      assert.strictEqual(why, null, "seat " + x.seat + " refused its own policy's move: " + why + " " + JSON.stringify(a));
-      await settle(world, ss); acts++; moved = true; break;
-    }
-    if(!moved) break;
-  }
-  return acts;
-}
-const throwsOf = [["rock", "scissors"], ["paper", "rock"]];
-
-test("a server table: two surfaces seat, negotiate the lobby, play 60 actions, and agree", async () => {
-  const world = makeWorld({seedKey: "ui-session", build: BUILD, deal: spec => dealLikeThePage(spec)});
-  const mk = (name, hero, how, code, pick) => S.openNetworked({how, code, hero, build: BUILD, transport: world.transport(name), keep: memKeep(), sleep: FAST.sleep, tune: FAST.tune,
-    rand: T.seeded("ui-session|" + name), throwPick: () => pick}, env);
-  const A = mk("A", H[0], "server-create", undefined, "rock"), B0 = mk("B", H[1], "server-join", undefined, "scissors");
-  await A.start();
-  const B = mk("B", H[1], "server-join", A.code(), "scissors");
-  await B.start();
-  await settle(world, [A, B]);
-  for(let i = 0; i < 30 && !(A.phase() === "playing" && B.phase() === "playing"); i++) await settle(world, [A, B]);
-  assert.strictEqual(A.phase(), "playing", "A: " + A.phase() + " " + JSON.stringify(A.events()));
-  assert.strictEqual(B.phase(), "playing", "B: " + B.phase() + " " + JSON.stringify(B.events()));
-  assert.deepStrictEqual([A.seat, B.seat].sort(), [0, 1]);
-  assert.deepStrictEqual(A.heroKeys, B.heroKeys);
-  const seen = []; A.onStep(e => seen.push(e));
-  const acts = await driveTable(world, A, B, 60);
-  assert.ok(acts >= 30, "played " + acts);
-  assert.ok(seen.length > 5, "onStep heard the commits (" + seen.length + ")");
-  assert.ok(seen.every(e => e.prev && e.next && e.action), "onStep carries prev/next/action");
-  const [a0, b0] = [A.view(), B.view()];
-  for(const i of [0, 1]) assert.strictEqual(a0.sides[i].hp, b0.sides[i].hp, "life agrees at seat " + i);
-  assert.strictEqual(A.session().seq(), B.session().seq());
-  assert.deepStrictEqual(world.errors, []);
-  assert.deepStrictEqual(A.events().concat(B.events()).filter(e => e.t === "refused" || e.t === "fault"), []);
-  /* a surface asked before the game begins refuses, never throws */
-  assert.ok(B0.submit({t: "pass"}));
-  assert.strictEqual(B0.state(), null);
-  A.dispose(); B.dispose();
-  assert.strictEqual(A.phase(), "closed");
 });
 
 /* ---- two phones, over a fake PeerJS ---- */
@@ -255,79 +198,27 @@ test("modes(): the ?server= door, read the way index.html does", () => {
   assert.strictEqual(S.modes({...env, SERVER_TABLE: {on: true}, localStorage: {getItem(){ throw new Error("blocked"); }, setItem(){ throw new Error("blocked"); }}, location: {search: ""}}).server, true, "blocked storage never throws");
 });
 
-/* ---- the lobby's coin, driven by the flow; and a server rematch ---- */
-async function seatServer(world, mk, A, B){
-  await A.start(); await B.start();
-  await settle(world, [A, B]);
-}
-test("a server table: the throw and the seating call wait for the person (manual), then the game plays; the coin reads out", async () => {
-  const world = makeWorld({seedKey: "ui-manual", build: BUILD, deal: spec => dealLikeThePage(spec)});
-  const mk = (name, hero, how, code, pick, extra) => S.openNetworked({how, code, hero, build: BUILD, transport: world.transport(name), keep: memKeep(), sleep: FAST.sleep, tune: FAST.tune,
-    rand: T.seeded("ui-manual|" + name), throwPick: () => pick, ...(extra || {})}, env);
-  const A = mk("A", H[0], "server-create", undefined, "rock", {manual: {throw: true, seat: true}});
-  await A.start();
-  const B = mk("B", H[1], "server-join", A.code(), "scissors");
-  await B.start();
-  const seenAwait = []; A.onAwait(x => seenAwait.push(x));
-  for(let i = 0; i < 20 && A.awaiting() !== "throw"; i++) await settle(world, [A, B]);
-  assert.strictEqual(A.awaiting(), "throw", "paused at its own throw: " + A.phase());
+/* ---- the lobby's coin, driven by the flow ---- */
+test("two phones: the throw and the seating call wait for the person (manual), then the game plays; the coin reads out", async () => {
+  const Peer = fakePeerLib(), until = async f => { for(let i = 0; i < 400 && !f(); i++) await new Promise(r => setTimeout(r, 5)); return f(); };
+  const mk = (how, hero, pick, extra) => S.openNetworked({how, code: "MNTH", hero, build: BUILD, Peer, rand: T.seeded("ui-manual|" + how), throwPick: () => pick, ...(extra || {})}, env);
+  const A = mk("room-host", H[0], "rock", {manual: {throw: true, seat: true}}), B = mk("room-guest", H[1], "scissors"), seenAwait = []; A.onAwait(x => seenAwait.push(x));
+  await Promise.all([A.start(), B.start()]);
+  assert.ok(await until(() => A.awaiting() === "throw"), "paused at its own throw: " + A.phase());
   assert.strictEqual(B.phase(), "lobby", "the other seat waits on it");
   assert.ok(A.throwNow("lizard"), "a bad throw is refused");
   assert.strictEqual(A.throwNow("rock"), null);
   assert.ok(A.throwNow("rock"), "a second throw is refused");
-  for(let i = 0; i < 20 && A.awaiting() !== "seat"; i++) await settle(world, [A, B]);
-  assert.strictEqual(A.awaiting(), "seat", "rock beats scissors: A calls the seating");
+  assert.ok(await until(() => A.awaiting() === "seat"), "rock beats scissors: A calls the seating");
   assert.strictEqual(A.coin().winner, A.seat);
   assert.strictEqual(A.coin().first, null);
   assert.ok(A.callSeating("sideways"));
   assert.strictEqual(A.callSeating("second"), null);
-  for(let i = 0; i < 20 && !(A.phase() === "playing" && B.phase() === "playing"); i++) await settle(world, [A, B]);
-  assert.strictEqual(A.phase(), "playing", JSON.stringify(A.events()));
+  assert.ok(await until(() => A.phase() === "playing" && B.phase() === "playing" && A.state()), JSON.stringify(A.events()));
   assert.strictEqual(A.coin().first, B.seat, "second means the other seat goes first");
   assert.strictEqual(A.state().turnPlayer, B.seat);
   assert.deepStrictEqual(seenAwait.filter(Boolean), ["throw", "seat"]);
   assert.strictEqual(A.awaiting(), null);
-  A.dispose(); B.dispose();
-});
-
-test("a server table: a rematch needs both to ask, then again() sits both at the new table", async () => {
-  const world = makeWorld({seedKey: "ui-rematch", build: BUILD, deal: spec => dealLikeThePage(spec)});
-  const mk = (name, hero, how, code, pick) => S.openNetworked({how, code, hero, build: BUILD, transport: world.transport(name), keep: memKeep(), sleep: FAST.sleep, tune: FAST.tune,
-    rand: T.seeded("ui-rematch|" + name), throwPick: () => pick}, env);
-  const A = mk("A", H[0], "server-create", undefined, "rock"); await A.start();
-  const B = mk("B", H[1], "server-join", A.code(), "scissors"); await B.start();
-  for(let i = 0; i < 20 && !(A.phase() === "playing" && B.phase() === "playing"); i++) await settle(world, [A, B]);
-  assert.strictEqual(A.phase(), "playing");
-  await assert.rejects(A.askRematch(), e => e.why === "rematch-playing", "not while the game is on");
-  await assert.rejects(A.again(), e => e.why === "no-rematch");
-  const heard = []; B.onRematch(r => heard.push(r));
-  assert.strictEqual(B.submit({t: "concede"}), null);
-  await settle(world, [A, B]);
-  assert.strictEqual(A.phase(), "ended");
-  assert.strictEqual((await A.askRematch()).state, "waiting");
-  await settle(world, [A, B]);
-  assert.ok(B.rematch().theirs && heard.length, "the other seat hears the ask");
-  const old = A.code();
-  assert.strictEqual((await B.askRematch()).state, "ready");
-  await settle(world, [A, B]);
-  const [A2, B2] = await Promise.all([A.again(), B.again()]);
-  assert.notStrictEqual(A2.code(), old);
-  assert.strictEqual(A2.code(), B2.code());
-  assert.strictEqual(A.phase(), "closed");
-  for(let i = 0; i < 30 && !(A2.phase() === "playing" && B2.phase() === "playing"); i++) await settle(world, [A2, B2]);
-  assert.strictEqual(A2.phase(), "playing", JSON.stringify(A2.events()));
-  assert.strictEqual(B2.phase(), "playing");
-  A2.dispose(); B2.dispose();
-});
-
-test("two phones: a room has no rematch protocol, and says so", async () => {
-  const Peer = fakePeerLib();
-  const mk = (how, hero, pick) => S.openNetworked({how, code: "WXYZ", hero, build: BUILD, Peer, rand: T.seeded("rm|" + how), throwPick: () => pick}, env);
-  const A = mk("room-host", H[0], "rock"), B = mk("room-guest", H[1], "scissors");
-  await Promise.all([A.start(), B.start()]);
-  assert.strictEqual(A.rematch(), null);
-  await assert.rejects(A.askRematch(), e => e.why === "no-rematch");
-  await assert.rejects(A.again(), e => e.why === "no-rematch");
   A.dispose(); B.dispose();
 });
 

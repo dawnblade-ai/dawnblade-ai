@@ -8,8 +8,8 @@
    __DIGEST_LINE__
 
    WHAT RUNS HERE. server/referee.js's `handle(request, deps)`, unchanged: one request, one stored table row
-   loaded, ONE frame applied, the row saved with an optimistic version check, the other seat pushed its own
-   frames. This file is only the plumbing around it:
+   loaded, judged, saved with an optimistic version check, the other seat told to look. The phones play each other
+   directly; no move comes here. This file is only the plumbing around it:
 
      store      the `tables` row in Postgres, through PostgREST with the SERVICE-ROLE key (the key lives in the
                 function's own environment and nowhere else; the page never sees it). get = one SELECT;
@@ -23,9 +23,8 @@
                 finished ranked game with both ratings moved in the same transaction (idempotent on the game id).
      broadcast  Realtime Broadcast over HTTP: POST <project>/realtime/v1/api/broadcast, one message per seat,
                 event "frame", on a PUBLIC channel whose name is derived from the seat key (sha256.js).
-     deal       exactly the page's JudgeRoom.deal (index.html): build.buildMatch over the pinned pool and the hero
-                decks, the catalog from the BUILDS' cards, with the page's own CDN address (the catalog hash covers
-                a card's image address — a deal that differs by a character is "card data mismatch" at the handshake).
+     deal       the page's own deal: build.buildMatch over the pinned pool and the hero decks. Only to play a RECORD again
+                (a spot check, two records that differ, a claim): nothing is dealt here for a game to begin.
      build      DawnLobby.buildId(APP_VER, DATA_VER) of the very page data this bundle was cut from. A page of
                 another release reads as "a different version of the game" on the lobby screen: redeploy after
                 every release (tools/supabase-bundle.js --check says when).
@@ -41,17 +40,12 @@
      TABLE_ORIGINS                     extra comma-separated browser origins allowed by CORS
      TABLE_IDENTITY                    "off" removes the identify seam: a join that presents an identity token is then refused
                                        ("identity"); anything else leaves it wired (it is only ever CALLED when a token is presented)
-     TABLE_UID0                        a test hook (see UID0); leave unset
    ============================================================================================================ */
 __ENGINE_LOAD__
 
 const G: any = globalThis;
 const ORIGINS = ["https://dawnblade-ai.github.io", "null", ...(Deno.env.get("TABLE_ORIGINS") || "").split(",").map((s: string) => s.trim()).filter(Boolean)];
-/* TEST HOOK, leave unset: the first uid a deal hands out. 0 is the page's own (the catalog hash covers card uids, so a
-   deployed function MUST deal from 0). tools/supabase-rehearse.js sets 100000 so its blindness scan can tell a hidden
-   uid from any other number, as the drills do. */
-const UID0 = Number(Deno.env.get("TABLE_UID0") || 0) || 0;
-const MAX_BODY = 256 * 1024;                 // a request is one frame; the largest is a few KB
+const MAX_BODY = 256 * 1024;                 // the largest request is a whole game's record, a few dozen KB
 const MAX_BROADCAST = 240_000;               // Realtime's HTTP endpoint refuses ~250 KB payloads (measured 2026-11-13: 250,000 ok, 260,000 422)
 
 /* ---- the card database and the deal, built once per instance, on the first request ---------------------- */
@@ -67,11 +61,10 @@ function ready(){
   const heroes = Object.fromEntries(win.HEROES.map((h: any) => [h.k, h]));
   const decks = Object.fromEntries(win.HEROES.map((h: any) => [h.k, G.DawnGame.parseDeck(win.DECKS[h.k])]));
   const deal = (spec: any) => {
-    const m = G.DawnBuild.buildMatch(spec, {db, heroes, decks, ctr0: UID0});
+    const m = G.DawnBuild.buildMatch(spec, {db, heroes, decks, ctr0: 0});
     /* both seats are people: each is asked its pitch order at the end phase's (c) (CR 4.4.3c) */
     const state = G.DawnJudge.newMatch({builds: m.builds, names: m.names, heroKeys: m.heroKeys, first: m.first, seed: m.seed, askPitch: [true, true]});
-    const catalog = G.DawnWire.makeCatalog(m.builds.flatMap((b: any) => [...(b.deck || []), ...(b.gear || []), ...(b.startItem ? [b.startItem.card] : [])]));
-    return {state, catalog};
+    return {state};
   };
   READY = {deal, heroes: Object.keys(decks), build: G.DawnLobby.buildId(win.APP_VER, win.DATA_VER), appVer: win.APP_VER, dataVer: win.DATA_VER};
   return READY;
@@ -90,7 +83,7 @@ function conf(){
 /* ---- timing (PERF, 2026-11-14): every response carries `Server-Timing` and `x-table-meta` headers (never the body, so no page
    or drill can depend on them): where this request's milliseconds went inside the function. `ready` = building the card database
    and deal (cold instance only), `get` = the row SELECT, `put` = table_put, `bc` = the Realtime broadcast call(s), `app` =
-   everything else (parse, rehydrate the hub, apply the frame, serialise); `inst` names the instance, `seq` counts its requests,
+   everything else (parse, judge, serialise); `inst` names the instance, `seq` counts its requests,
    `cold` is 1 on its first, `up` is ms since the isolate started, `rowb` is the stored row's size in bytes as read. One ctx per request: instances serve requests
    concurrently. */
 const INST = Math.random().toString(36).slice(2, 8);

@@ -21,7 +21,7 @@ test("play.html names every data and engine script once, and the on-demand group
 });
 
 test("S3: no play.html module that runs before a networked table opens names the on-demand group at load", () => {
-  /* the eager scripts must not read DawnLobby / DawnNet / DawnRoom / DawnReferee / DawnHub at their top level (a factory argument) */
+  /* the eager scripts must not read DawnLobby / DawnNet / DawnRoom at their top level (a factory argument) */
   const eager = srcList(read("play.html")).filter(f => /^engine\//.test(f));
   eager.forEach(f => assert.ok(!/factory\([^)]*root\.Dawn(Lobby|Net|Room|Referee|Hub|Pipe)\b/.test(read(f)), f + " takes an on-demand module as a factory argument"));
 });

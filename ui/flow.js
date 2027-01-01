@@ -181,7 +181,7 @@ function netStage(s, err){
   if(err) return "fail";
   if(!s) return "wait";
   var ph = s.phase(), st = s.state && s.state();
-  /* a room's channel closing is reported by the channel's own status (the app sets `dropped` from openNetworked's onStatus); the referee session's phase does not move */
+  /* a room's channel closing is reported by the channel's own status (the app sets `dropped` from openNetworked's onStatus); the session's phase does not move */
   if((s.dropped || (s.away && s.away())) && st && !st.over) return "drop";
   if(ph === "fault" || ph === "closed") return st ? (st.over ? "end" : "drop") : "fail";
   if(ph === "between") return "between";   /* two phones between two games (B6c, ui/round.js) */
@@ -191,9 +191,9 @@ function netStage(s, err){
   var lob = s.lobby && s.lobby();
   return lob && lob.heroes[0] != null && lob.heroes[1] != null ? "sit" : lob && lob.draft ? "draft" : "wait";   /* draft: the heroes are being banned and picked (B7b, ui/draft.js) */
 }
-/* what Rematch means: local (the session deals a fresh game) | server (both ask; the referee opens a table) | pair (two phones: both ask, on the line they
+/* what Rematch means: local (the session deals a fresh game) | pair (two phones: both ask, on the line they
    have, ui/round.js) | none (a ranked pair: the honest button is "New table") */
-function rematchKind(s){ return !s ? "none" : !s.networked ? "local" : s.server ? "server" : s.pair && s.pair() ? "pair" : "none"; }
+function rematchKind(s){ return !s ? "none" : !s.networked ? "local" : s.pair && s.pair() ? "pair" : "none"; }
 /* FIND AN OPPONENT (F9 server): ask the queue, sit at the table it names, and while it waits ask again every beat; the server decides every
    match. deps: {seek(q), open(table) -> Promise<surface>, setTimer, clearTimer}; hooks: {onSurface(surface, info), onFail(err)}. */
 function findOpponent(deps, hooks){
@@ -281,7 +281,7 @@ function Title(p){
 }
 
 /* THE TWO DOORS (B6b, user 2026-12-26: "Two game modes ranked or pub"): Ranked has no options at all, every option lives in the Pub, and a friend's link keeps
-   its own button. A door shows only what works. p: {modes, pub: the open tables are switched on, count, onRanked, onJoin, onCreate, onFind, onLink, onBack} */
+   its own button. A door shows only what works. p: {modes, pub: the open tables are switched on, count, onRanked, onJoin, onCreate, onLink, onBack} */
 function Doors(p){
   var m = p.modes || {}, n = p.count || 0;
   var B = function(id, text, small, on, ok){ return html`<button class="btn" disabled=${!ok} data-tap data-b=${"door-" + id} onClick=${on}><span>${text}${small ? html`<small>${small}</small>` : null}</span></button>`; };
@@ -291,7 +291,7 @@ function Doors(p){
       <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked", "Draft", null, p.onRanked, !!m.server && !p.busy)}</div></section>
       <section class="door pb">${n ? html`<span class="fact" data-b="door-count">${n} table${n === 1 ? "" : "s"} open</span>` : null}<h2>Pub</h2>
         <div class="two">${B("cup", "Tournament", p.cup, p.onCup, !!m.room && !!m.server)}</div>
-        <div class="two">${p.pub ? [B("join", "Join", null, p.onJoin, !!m.room), B("create", "Create", null, p.onCreate, !!m.room)] : B("find", "Find a player", null, p.onFind, !!m.server)}</div></section>
+        ${p.pub ? html`<div class="two">${B("join", "Join", null, p.onJoin, !!m.room)}${B("create", "Create", null, p.onCreate, !!m.room)}</div>` : null}</section>
     </div>
     <div class="dfoot"><${Thumb} onBack=${p.onBack}><button class="btn sec" disabled=${!m.room} data-tap data-b="door-link" onClick=${p.onLink}>Send a friend the link</button></${Thumb}></div>
   </div></div>`;
@@ -309,8 +309,7 @@ function Heroes(p){
   var title = p.mode === "foe" ? "Choose your opponent" : "Choose your hero";
   return html`<div class="scr f3" data-b="heroes"><div class="frame">
     <div class="hdr"><h1><span class="sub">${p.sub ? p.sub : p.mode === "foe" ? "Across the table" : p.join ? "Your friend is waiting" : ""}</span>${title}</h1>${p.fixedFoe && catalog.byKey(p.fixedFoe) ? html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>` : null}</div>
-    ${p.online ? html`<div class="fr" data-b="fr"><span class="lab" data-b="fr-note">Just for fun. Nothing is recorded.</span></div>` : null}
-    <div class=${"grid sc"} style=${(peek ? "pointer-events:none;" : "") + (p.online ? "top:96px" : "")} data-b="grid"
+    <div class=${"grid sc"} style=${peek ? "pointer-events:none;" : ""} data-b="grid"
         onScroll=${function(e){ var g = e.currentTarget, end = g.scrollTop + g.clientHeight >= g.scrollHeight - 6; if(end !== atEnd) setEnd(end); }}>
       ${heroes.map(function(h){
         var two = second(h.n);   /* the one hero whose first name is taken wears its second name, not its class */

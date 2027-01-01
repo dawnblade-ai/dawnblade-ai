@@ -124,19 +124,18 @@ function's limit: disputes and spot checks only. Re-measure with the replay befo
 A **lean ranked table** (`create` with `ranked:true, lean:true`) keeps three things and plays nothing: each seat's lobby
 commitments (`commit`, write-once, sent BEFORE the foe sees them), each seat's record (`submit`, ≤ 32 KB JSON), and the
 result. Per game that is **4 calls** (2 commits + 2 records) whatever the game's length, against one call per action
-(280–620) on the refereed table. Two equal records anchored to the stored commitments settle with **no replay**; the
+(280–620) on the refereed table of then (gone in v9.91, `docs/REFEREED.md`). Two equal records anchored to the stored commitments settle with **no replay**; the
 replay (~0.4–0.6 s CPU, the number to watch against the edge limit) runs only on unequal records, a lone record past
 2 minutes, or a 10% spot check (`RECORD_SPOT`). Still open (S5c): the page opens no lean ranked table yet; a phone must
 check its foe's lobby commitments against the `commit` answer; a seat that never commits or records is not yet a forfeit.
 
-## The page plays lean ranked (v7.87, M13 S5c — the default since v7.92; `?lean=0` opts out)
+## The page plays lean ranked (v7.87, M13 S5c; the default since v7.92, the only kind since v9.91)
 
-The page's ranked finder (unless `?lean=0`) seeks `lean: true` and sits as a LEAN SEAT (`DawnServerTable.open({lean})`: join, `commit`, `submit`;
+The page's ranked finder seeks `lean: true` and sits as a LEAN SEAT (`DawnServerTable.sitAt`: join, `commit`, `submit`;
 no subscription, no frames). The game is a lean room at the table's own PeerJS id (`DawnRoom.leanIdFor`; seat 0 hosts, seat 1 redials). Each seat
 posts its commitment before the foe sees it, and nothing is dealt until the server holds the commitments the lobby was shown. Both phones post
 their records; the first asks again until it hears the result. **8 calls a game** in the drill (2 joins, 3 commits, 3 submits; 202 actions).
-**The default since v7.92** (`?lean=0` asks a refereed ranked game): 014_seek_lean.sql keys the queue by kind (a `lean` column; the 5-argument
-`seek_step`), so a refereed seeker can no longer take a lean seek the function then refuses. Still open: a seat that
+014_seek_lean.sql keys the queue by kind (a `lean` column; the 5-argument `seek_step`), which mattered while there were two. Still open: a seat that
 never commits/records = forfeit (the claim path); heroes in a lone record are its own word; a host's pending PeerJS claim is not released by
 `dispose()` before the foe connects; ~~a reload loses `deckSeed`~~ (v9.36: the game is kept, docs/MULTIPLAYER.md "B4c as built"); invocations and replay CPU measured on the real edge.
 
@@ -154,5 +153,5 @@ with the other's seed and the records settle as before. A lone half waits the fo
 **Without per-move signatures a game that stopped in the middle cannot be refereed:** a filled half that replays legally but unfinished
 disputes the game (no rating); a full record that stops early is still a liar. So the worst a quitter can force is a dispute (before v7.94 a
 quitter who never revealed left no result at all). (v9.28: both phones now sign the game after every move and `commit` stores their keys; the server does not read them yet, B4 in `docs/MULTIPLAYER.md`.) Still open: per-move signatures (would let a mid-game split be judged: the seat the game
-waits on loses, as on the refereed table); a record's heroes are its own word (bind them at commit); a seat that never commits forfeits nothing
+waits on loses); a record's heroes are its own word (bind them at commit); a seat that never commits forfeits nothing
 (until v9.58: once both have sat, `sit` and `say` judge it, docs/MULTIPLAYER.md "B7c as built").

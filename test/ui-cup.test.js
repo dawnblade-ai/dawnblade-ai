@@ -2,7 +2,7 @@
    The rules themselves are test/cup.test.js's; the page is tools/ui-cup-drive.js's. */
 const test = require("node:test"), assert = require("node:assert"), fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, ".."), C = require("../engine/cup.js"), SHA = require("../engine/sha256.js"), J = require("../engine/judge.js"), SP = require("../engine/sparring.js"), T = require("../data/matchups.js");
-const D = require("./helpers/pagedeal.js"), {W} = require("./helpers/judgetable.js");
+const D = require("./helpers/pagedeal.js"), {W} = require("./helpers/dealer.js");
 const POOL = W.HEROES.map(h => h.k), CLS = h => W.HEROES.find(x => x.k === h).cls;
 const load = edits => { let s = fs.readFileSync(path.join(ROOT, "ui", "cupdesk.js"), "utf8"); (edits || []).forEach(([a, b]) => { assert.equal(s.split(a).length, 2, "the sabotage's anchor: " + a); s = s.replace(a, b); }); const m = {exports: {}}; new Function("module", "exports", "require", s)(m, m.exports, x => require(path.join(ROOT, "ui", x))); return m.exports; };
 const DK = load();

@@ -1,5 +1,5 @@
 /* test/leanstays.test.js — WHAT MUST STAY, ASKED AT THE TABLE PEOPLE PLAY AT (docs/REFEREED.md, step 1). Sign-in, names, the cap of five, closing, one result,
-   no forging and no leak were drilled at the refereed table alone, which no player has used since v7.92. The same questions here, at a LEAN ranked table
+   no forging and no leak were drilled at the refereed table alone until v9.89 (it went in v9.91). The same questions here, at the ranked table there is
    (test/helpers/leantable.js: the real server over the fakes, one whole game two real sessions played), each with its sabotage:
      (1) WHO MAY SIT      two different, named, signed-in players: each refusal has its own word and writes nothing; both names and both ratings on both phones
      (2) THE WAY BACK     the same player on a new phone: a fresh key, the same chair and line; the old phone is told `taken`; the game goes on to its result
@@ -8,7 +8,8 @@
      (5) ONE RESULT       the winner's, both ratings moved once, whatever is asked again; a store that fails loses nothing
      (6) NO FORGING       a winner named in any request changes nothing
      (7) NO LEAK          no player id, token or deck seed in any answer or push
-   What the lean table has of its own (records, halves, the judge's clock, the words before the deal) is test/serverlean, leanjudge and leanparley. */
+     (8) THE TABLE THAT IS GONE   a page of before v9.91 that asks for the refereed table is refused in a word it can say, and nothing is written
+   What else there is (records, halves, the judge's clock, the words before the deal) is test/serverlean, leanjudge and leanparley. */
 const test = require("node:test"), assert = require("node:assert/strict"), H = require("./helpers/leantable.js"), {SERVER, loadServer, world, seated, keyOf, game, winner} = H;
 const probe = f => { try { return f(); } catch(e){ if(/anchor is not unique/.test(e && e.message)) throw e; return ["the probe threw: " + (e && e.message)]; } }, two = w => [w.player("P-alpha", "Alpha One"), w.player("P-bravo", "Bravo Two")];
 const S = JSON.stringify, rate = (w, P) => w.rat.rating(P.id).rating, met = t => { t.sat(0); t.sat(1); return t; }, dealt = t => { t.commit(0); t.commit(1); return t; };
@@ -36,7 +37,7 @@ function theWayBack(server){
   if(!c.ok || c.seat !== s || c.owned !== true) return ["the owner could not come back: " + S(c).slice(0, 90)]; const key = keyOf(c);
   if(!key || key === old) bad.push("no fresh key"); if(w.row(t.id).hub.keys[1 - s] !== other) bad.push("the other seat's key changed"); if(S(w.row(t.id)).includes(old)) bad.push("the old key stands in the row in the clear");
   if(typeof t.joins[0].line !== "string" || c.line !== t.joins[0].line) bad.push("the new phone was not handed the table's line"); if(S(c.commits) !== S(w.row(t.id).commits) && c.commits) bad.push("the commitments changed");
-  const at = w.snap(t.id); for(const req of [{op: "submit", record: game().recs[s]}, {op: "claim", record: game().recs[s]}, {op: "say"}, {op: "resync"}, {op: "join"}]){ const r = w.go({table: t.id, seat: s, key: old, ...req}); if(r.ok || r.refused !== "auth" || r.taken !== true || r.line) bad.push("the old phone's `" + req.op + "` answered " + S(r).slice(0, 80)); }
+  const at = w.snap(t.id); for(const req of [{op: "submit", record: game().recs[s]}, {op: "claim", record: game().recs[s]}, {op: "say"}, {op: "join"}]){ const r = w.go({table: t.id, seat: s, key: old, ...req}); if(r.ok || r.refused !== "auth" || r.taken !== true || r.line) bad.push("the old phone's `" + req.op + "` answered " + S(r).slice(0, 80)); }
   const x = w.go({op: "submit", table: t.id, seat: s, key: "0".repeat(32), record: game().recs[s]}); if(x.refused !== "auth" || "taken" in x) bad.push("a stranger's key was told `taken`"); if(w.snap(t.id) !== at) bad.push("a refused phone changed the table");
   if(w.sent.filter(e => e.payload.frames.some(f => f.taken)).length !== 1) bad.push("the old phone was not told once");
   t.keys[s] = key; t.record(0); const r = t.record(1); if(!r.result || r.result.winner !== winner()) bad.push("the game did not reach its result on the new phone: " + S(r).slice(0, 90));
@@ -80,8 +81,8 @@ function oneResult(server){
 }
 function noForging(server){
   const bad = [], w = world(server), [A, B] = two(w), t = played(w, seated(w, A, B)), forged = {winner: 0, how: "life", result: {winner: 0, how: "life"}, ratings: [3000, 0], over: {winner: 0}, end: {winner: 0, how: "life", turns: 3}};
-  for(const s of [0, 1]) for(const op of ["join", "resync", "commit", "sit", "say", "call", "frame", "rematch", "record", "result", "settle"]) t.as(s, {op, ...forged}); w.go({op: "close", table: t.id, identity: {token: B.tok}, ...forged}); w.go({op: "me", identity: {token: A.tok}, rating: 3000}); w.ranked(A, forged);
-  if(w.rat.records || w.row(t.id).result || w.row(t.id).over) bad.push("a request that named a winner reached the ratings"); const f = t.as(0, {op: "frame", n: 1, frame: {ch: "net", m: {t: "over", winner: 0}}}); if(f.refused !== "lean") bad.push("a move was taken here: " + S(f).slice(0, 80));
+  for(const s of [0, 1]) for(const op of ["join", "commit", "sit", "say", "call", "claim", "frame", "submit", "record", "result", "settle"]) t.as(s, {op, ...forged}); w.go({op: "close", table: t.id, identity: {token: B.tok}, ...forged}); w.go({op: "me", identity: {token: A.tok}, rating: 3000}); w.ranked(A, forged);
+  if(w.rat.records || w.row(t.id).result || w.row(t.id).over) bad.push("a request that named a winner reached the ratings"); const f = t.as(0, {op: "frame", n: 1, frame: {ch: "net", m: {t: "over", winner: 0}}}); if(f.refused !== "bad-request") bad.push("a move was taken here: " + S(f).slice(0, 80));
   const lie = {...game().recs[1 - winner()], end: {...game().recs[0].end, winner: 1 - winner()}}; t.record(1 - winner(), lie); const r = t.record(winner()); if(!r.result || r.result.winner !== winner() || S(r.audit.failed) !== S([1 - winner()])) bad.push("the loser's word stood: " + S(r).slice(0, 120)); return bad;
 }
 function noLeak(server){
@@ -89,15 +90,26 @@ function noLeak(server){
   if(!w.answers.some(a => a.result) || !w.sent.length) bad.push("nothing was asked"); const hay = S([w.answers, w.sent]); for(const [what, x] of [["a player's id", A.id], ["a player's id", B.id], ["a sign-in", A.tok], ["a sign-in", B.tok], ["a deck seed", game().s.deckRs[0]], ["a deck seed", game().s.deckRs[1]]]) if(hay.includes(x)) bad.push(what + " is in an answer or a push");
   if(S(w.sent).includes(w.row(t.id).line)) bad.push("the table's line is in a push"); return bad;
 }
+/* what the page of v9.90 could still ask for at ?lean=0 or ?pub=0, and the rows its tables left behind */
+function theTableThatIsGone(server){
+  const bad = [], w = world(server), [A, B] = two(w), id = {identity: {token: A.tok}}, said = (what, r, want) => { if(r.ok || r.refused !== want) bad.push(what + " answered " + S(r).slice(0, 90) + ", wanted " + want); };
+  const t = seated(w, A, B), all = () => S([...w.store.rows.keys()].map(k => w.snap(k))); for(const [code, row] of [["CASUAL", {v: 2, hub: {keys: ["k".repeat(32), null], spec: null}, nonces: [0, 0]}], ["REFRNK", {v: 5, ranked: true, creator: A.id, owners: [A.id, null], hub: {keys: ["k".repeat(32), null], spec: null}}]]) w.store.put(code, {wireV: w.row(t.id).wireV, id: code, claims: [null, null], ...row}, 0);
+  const at = all();
+  said("a friendly table", w.go({op: "create"}), "unavailable"); said("a friendly table, signed in", w.go({op: "create", ...id}), "unavailable"); said("a refereed ranked table", w.go({op: "create", ranked: true, ...id}), "unavailable");
+  said("a friendly search", w.go({op: "seek", ...id}), "unavailable"); said("a refereed ranked search", w.go({op: "seek", ranked: true, ...id}), "unavailable"); said("a chair at a friendly table", w.go({op: "join", table: "CASUAL"}), "wire");
+  for(const r of [{op: "join", ...id}, {op: "join", seat: 0, key: "k".repeat(32)}, {op: "claim", seat: 0, key: "k".repeat(32)}]) said("`" + r.op + "` at a refereed ranked table", w.go({table: "REFRNK", ...r}), "no-table");
+  for(const op of ["frame", "resync", "rematch", "constructor", "__proto__", 7]) said("`" + op + "`", t.as(0, {op, n: 9, frame: {ch: "net", m: {t: "resync"}}}), "bad-request");
+  if(all() !== at) bad.push("something was written"); if(!w.close("REFRNK", A).ok || w.row("REFRNK").closed !== true || w.rat.records) bad.push("its creator could not put an old table away"); return bad;
+}
 const DRILLS = [
   ["(1) WHO MAY SIT: two different, named, signed-in players, each refusal with its own word and nothing written, both names and ratings on both phones", whoMaySit, [
-    ["no sign-in is asked for", [["if(ranked && fresh) return no(\"ranked-signin\");", ""]]], ["no name is asked for", [["if(nm == null) return no(\"ranked-name\");", ""]]], ["the creator needs no name", [["if(!v || !v.ok) return no(\"ranked-name\");\n    }\n    const r = rig(", "}\n    const r = rig("]]],
-    ["a casual lean table", [["if(req.lean !== undefined && (req.lean !== true || req.ranked !== true)) return no(\"bad-request\");\n  if(req.ranked === true && req.identity", "if(req.ranked === true && req.identity"]]], ["the rating is not kept", [["if(row.ranked === true && who.rating != null){ row.ratings = ratingsOf(row).slice(); row.ratings[seat] = who.rating; }", ""]]]]],
+    ["no sign-in is asked for", [["if(req.identity === undefined) return fresh ? no(\"ranked-signin\") :", "if(req.identity === undefined) return"]]], ["no name is asked for", [["const bad = readyFor(who, deps); if(bad) return no(bad);\n    /* the lobby shows", "const bad = null;\n    /* the lobby shows"], ["name: validateName(who.name).name", "name: null"]]], ["the creator needs no name", [["const bad = readyFor(who, deps); if(bad) return no(bad);\n    return then(deps.store.createCapped", "return then(deps.store.createCapped"]]],
+    ["a lean table that is not ranked", [["(req.lean !== undefined && (req.lean !== true || req.ranked !== true)) ?", "false ?"]]], ["the rating is not kept", [["; row.ratings = put(ratingsOf(row), who.rating);", ";"]]]]],
   ["(2) THE WAY BACK: a new phone gets a fresh key to the same chair, the old one is told `taken`, and the game reaches its result", theWayBack, [
-    ["the old key is just wrong", [["if((seat === 0 || seat === 1) && typeof key === \"string\" && retiredOf(row)[seat].includes(retireHash(row.id, seat, key))) return no(\"auth\", {taken: true});", ""]]], ["the old key stays", [["const key = SHA.nonce(deps.rand ? deps.rand() : undefined);", "const key = oldKey;"]]],
+    ["the old key is just wrong", [["if((seat === 0 || seat === 1) && typeof key === \"string\" && retiredOf(row)[seat].includes(retireHash(row.id, seat, key))) return no(\"auth\", {taken: true});", ""]]], ["the old key stays", [["key = dealKey(deps), put =", "key = oldKey || newKey(deps), put ="]]],
     ["no line for the new phone", [["const lineOf = row => row.lean === true && typeof row.line === \"string\" ? {line: row.line} : {};", "const lineOf = row => row.lean === true && !(row.retired || [[], []]).some(l => l.length) ? {line: row.line} : {};"]]]]],
   ["(3) THE CAP: five open tables, the sixth refused with their codes; a chair at another's costs nothing; a settled game lets go", theCap, [
-    ["a table is made without a count", [["then(deps.store.createCapped(id, row, who.player, OPEN_CAP), p => {", "then(deps.store.put(id, row, 0), p => {"]]], ["a settled game stays open", [["    row.over = true;\n    return save(id, row, got.version, deps, pushed, [], {...pub(row, deps), ...leanPub(row)});", "    return save(id, row, got.version, deps, pushed, [], {...pub(row, deps), ...leanPub(row)});"]]]]],
+    ["a table is made without a count", [["then(deps.store.createCapped(id, newRow(id, who.player, deps), who.player, OPEN_CAP), p => {", "then(deps.store.put(id, newRow(id, who.player, deps), 0), p => {"]]], ["a settled game stays open", [["    row.over = true;\n    return save(id, row, got.version, deps, pushed, [], {...pub(row), ...leanPub(row)});", "    return save(id, row, got.version, deps, pushed, [], {...pub(row), ...leanPub(row)});"]]]]],
   ["(4) CLOSE: an empty table goes quietly, a game that has begun is given up by closing it, and no result is closed over", closing, [
     ["closing a game that has begun costs nothing (v7.92 to v9.88)", [["if(got.row.lean === true && !got.row.disputed && leanBegun(got.row)){", "if(false){"]]], ["it counts for the one who closed it", [["walkover(row, got, deps, 1 - seat, [], bothIn(row)", "walkover(row, got, deps, seat, [], bothIn(row)"]]],
     ["a record is closed over", [["return recsOf(row).some(Boolean) || halvesOf(row)[seat] ?", "return halvesOf(row)[seat] ?"]]], ["one's own claim is closed over", [["return recsOf(row).some(Boolean) || halvesOf(row)[seat] ?", "return recsOf(row).some(Boolean) ?"]]], ["two chairs are enough", [["leanBegun = row => bothIn(row) || satOf(row).every(Boolean);", "leanBegun = row => ownersOf(row).every(Boolean);"]]], ["only a dealt game counts", [["leanBegun = row => bothIn(row) || satOf(row).every(Boolean);", "leanBegun = row => bothIn(row);"]]],
@@ -105,9 +117,11 @@ const DRILLS = [
   ["(5) ONE RESULT: the winner's, both ratings moved once whatever is asked again, and a store that fails loses nothing", oneResult, [
     ["the other seat wins", [["row.result = {winner: end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice()", "row.result = {winner: 1 - end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice()"]]], ["a failure is swallowed", [["ended: now};\n  return then(deps.record(res), rec => {", "ended: now};\n  let kept; try { kept = deps.record(res); } catch(_){ kept = {ratings: [{from: 0, to: 0}, {from: 0, to: 0}]}; }\n  return then(kept, rec => {"]]]]],
   ["(6) NO FORGING: a winner named in a request changes nothing, no move is taken here, and the loser's word does not stand", noForging, [
-    ["a move is taken", [["  if(row.lean === true) return no(\"lean\");", "  if(false) return no(\"lean\");"]]], ["records are believed unread", [["if(texts[1 - seat] != null && texts[1 - seat] === texts[seat] && !spot", "if(texts[1 - seat] != null && !spot"]]]]],
+    ["records are believed unread", [["if(texts[1 - seat] != null && texts[1 - seat] === texts[seat] && !spot", "if(texts[1 - seat] != null && !spot"]]]]],
   ["(7) NO LEAK: no player's id, sign-in or deck seed in any answer or push, nor the table's line in a push", noLeak, [
-    ["the ids ride the result", [["row.result = {winner: end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice()", "row.result = {players: owners, winner: end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice()"]]], ["the records ride the answer", [["  recorded: recsOf(row).map(r => !!r)", "  records: recsOf(row), recorded: recsOf(row).map(r => !!r)"]]]]]];
+    ["the ids ride the result", [["row.result = {winner: end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice()", "row.result = {players: owners, winner: end.winner, how: end.how, turns: end.turns, heroes: res.heroes.slice()"]]], ["the records ride the answer", [["  recorded: recsOf(row).map(r => !!r)", "  records: recsOf(row), recorded: recsOf(row).map(r => !!r)"]]]]],
+  ["(8) THE TABLE THAT IS GONE: a page of before v9.91 is refused in a word it can say, and nothing is written", theTableThatIsGone, [
+    ["any row is a table", [["return got.row.lean === true ? fn(req, got, deps) : no(\"no-table\");", "return fn(req, got, deps);"]]], ["the kind is not asked", [[" : req.lean !== true ? \"unavailable\" : null;", " : null;"]]]]]];
 for(const [name, drill, sabotages] of DRILLS){
   test(name, () => assert.deepEqual(drill(SERVER), []));
   test("SABOTAGE " + name.slice(0, name.indexOf(":")), () => { for(const [what, edits] of sabotages){ const sab = loadServer(edits); assert.ok(probe(() => drill(sab)).length, "must be seen: " + what); } });

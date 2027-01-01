@@ -1,8 +1,8 @@
 /* test/leanline.test.js — A RANKED GAME SURVIVES A LOST LINE AND A PAGE THE PHONE THREW AWAY (B4c; ui/line.js, ui/friend.js, ui/settle.js `lone`; docs/MULTIPLAYER.md "B4c as
    built"). Two page sessions, each with a storage of its own, on the real server in this process (test/helpers/servertransport.js) and a rendezvous that can be cut. */
 const test = require("node:test"), assert = require("node:assert/strict");
-const S = require("../ui/session.js"), FR = require("../ui/friend.js"), {loadData} = require("./helpers/extract.js"), G = require("./helpers/judgetable.js"), F = require("./helpers/serverfakes.js");
-const {makeWorld} = require("./helpers/servertransport.js"), {FAST} = require("./helpers/serverphone.js"), {dealLikeThePage} = require("./helpers/pagedeal.js"), {fakePeerLib} = require("./helpers/fakepeer.js"), {fakeBus} = require("./helpers/fakebus.js");
+const S = require("../ui/session.js"), FR = require("../ui/friend.js"), {loadData} = require("./helpers/extract.js"), G = require("./helpers/dealer.js"), F = require("./helpers/serverfakes.js");
+const {makeWorld, FAST} = require("./helpers/servertransport.js"), {dealLikeThePage} = require("./helpers/pagedeal.js"), {fakePeerLib} = require("./helpers/fakepeer.js"), {fakeBus} = require("./helpers/fakebus.js");
 const env0 = {...loadData(), DAWN_POOL: require("../data/pool.js"), DawnParley: require("../engine/parley.js"), DawnUIParley: require("../ui/parley.js"), DawnHouse: require("../engine/house.js"), DawnDraft: require("../engine/draft.js"), DawnUISettle: require("../ui/settle.js"), DawnUILine: require("../ui/line.js"), DawnUIRope: require("../ui/rope.js"), DawnUIPair: require("../ui/pair.js"), DawnUIFriend: FR};
 for(const [k, f] of Object.entries({DawnCards: "cards", DawnGame: "game", DawnBuild: "build", DawnJudge: "judge", DawnSparring: "sparring", DawnLocal: "local", DawnView: "view", DawnLobby: "lobby", DawnNet: "net", DawnWire: "wire",
   DawnInvariants: "invariants", DawnServerTable: "servertable", DawnRoom: "room", DawnRNG: "rng", DawnRPS: "rps", DawnClock: "clock", DawnHeads: "heads", DawnPipe: "pipe"})) env0[k] = require("../engine/" + f + ".js");

@@ -19,10 +19,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const T = require("./helpers/judgetable.js");
+const T = require("./helpers/dealer.js");
 const F = require("./helpers/serverfakes.js");
 const SHA = require("../engine/sha256.js");
-const {SERVER} = require("./helpers/serverhub.js");
+const SERVER = require("../server/referee.js");
 const {json} = T;
 
 const ROOT = path.join(__dirname, "..");
@@ -41,24 +41,23 @@ function world(server, o){
   const store = F.memStore(), sent = [], idp = F.memIdentity(), rec = F.withRecovery(idp, o);
   let clock = 1700000000000; const rnd = T.seeded("rec|" + (o.salt || ""));
   let n = 0;
-  const deps = {store, broadcast: (t, p) => sent.push({topic: t, payload: json(p)}), deal: T.dealSpec, build: T.BUILD, now: () => clock++, rand: () => rnd,
-    identify: t => idp.identify(t), rename: (p, nm, f) => idp.rename(p, nm, f), mint: (p, h, d) => rec.mint(p, h, d), redeem: (t, h) => rec.redeem(t, h),
+  const deps = {store, broadcast: (t, p) => sent.push({topic: t, payload: json(p)}), build: T.BUILD, now: () => clock++, rand: () => rnd,
+    identify: t => idp.identify(t), rename: (p, nm, f) => idp.rename(p, nm, f), ...F.withRatings().deps(), mint: (p, h, d) => rec.mint(p, h, d), redeem: (t, h) => rec.redeem(t, h),
     /* deterministic, still uniform enough to be a code: a counter-driven byte stream (the real default is crypto) */
     ...(o.realRandom ? {} : {randBytes: len => Uint8Array.from({length: len}, (_, i) => ((++n * 2654435761 + i * 40503) >>> 7) & 255)})};
-  const ID = "RECTAB1";
-  server.handleNow({op: "create", table: ID}, deps);
+  const ID = "RECTAB1", open = (tok, table) => json(server.handleNow({op: "create", table, ranked: true, lean: true, identity: {token: tok}}, deps));
   const go = req => json(server.handleNow(req, deps));
   const keyOf = r => (r.frames.find(f => f.ch === "judge" && f.key) || {}).key;
   const join = (tok, extra) => go({op: "join", table: ID, ...(tok ? {identity: {token: tok}} : {}), ...(extra || {})});
   const mint = tok => go({op: "recovery-mint", identity: {token: tok}});
   const redeem = (tok, code, extra) => go({op: "recovery-redeem", identity: {token: tok}, code, ...(extra || {})});
-  return {server, store, sent, idp, rec, deps, ID, go, keyOf, join, mint, redeem, row: () => store.row(ID)};
+  return {server, store, sent, idp, rec, deps, ID, open, go, keyOf, join, mint, redeem, row: () => store.row(ID)};
 }
 /* two players at a table: P-old (named, seat A) and a rival; a brand-new phone with a throwaway player of its own */
 function scene(server, o){
   const w = world(server, o);
-  const tokOld = w.idp.issue("P-old-player"), tokRival = w.idp.issue("P-rival-player"), tokNew = w.idp.issue("P-throwaway");
-  assert.equal(w.go({op: "me", identity: {token: tokOld}, name: "Dawn Smith"}).name, "Dawn Smith");
+  const tokOld = w.idp.issue("P-old-player"), tokRival = w.idp.issue("P-rival-player", "Rival One"), tokNew = w.idp.issue("P-throwaway");
+  assert.equal(w.go({op: "me", identity: {token: tokOld}, name: "Dawn Smith"}).name, "Dawn Smith"); assert.ok(w.open(tokOld, w.ID).ok);
   const a = w.join(tokOld), b = w.join(tokRival);
   assert.ok(a.ok && b.ok && a.seat !== b.seat);
   return {...w, tokOld, tokRival, tokNew, a, b, keyA: w.keyOf(a)};
@@ -82,7 +81,7 @@ function moveFailures(server, o){
   if(!j.ok || j.seat !== w.a.seat || j.owned !== true) return bad.concat("the recovered phone did not get the player's seat: " + JSON.stringify([j.ok, j.refused, j.seat, j.owned]));
   const k2 = w.keyOf(j);
   if(!k2 || k2 === w.keyA) bad.push("the takeover did not deal a fresh key");
-  const old = w.go({op: "resync", table: w.ID, seat: w.a.seat, key: w.keyA});
+  const old = w.go({op: "sit", table: w.ID, seat: w.a.seat, key: w.keyA, pk: "x".repeat(87)});
   if(old.ok || old.refused !== "auth" || old.taken !== true) bad.push("the old phone was not told 'taken': " + JSON.stringify(old));
   if(w.row().owners.filter(Boolean).length !== 2 || w.row().owners.includes(S.fresh)) bad.push("the row's owners are not the two real players");
   /* the rival's seat is untouched */
@@ -196,7 +195,7 @@ function seatedFailures(server){
   const tokS = w.idp.issue("P-seated-throwaway");
   w.go({op: "me", identity: {token: tokS}, name: "Throw Away"});
   /* a third table where the throwaway holds a chair */
-  const T2 = "RECTAB2"; server.handleNow({op: "create", table: T2}, w.deps);
+  const T2 = "RECTAB2"; w.open(tokS, T2);
   const sj = json(server.handleNow({op: "join", table: T2, identity: {token: tokS}}, w.deps));
   if(!sj.ok || sj.owned !== true) return ["the throwaway did not sit down: " + JSON.stringify(sj.refused)];
   const before = JSON.stringify([w.store.json(T2), w.store.json(w.ID), [...w.rec.codes.entries()], w.idp.names.get("P-seated-throwaway")]);
@@ -279,7 +278,7 @@ function leakFailures(server){
   go({op: "recovery-redeem", identity: {token: w.idp.issue("P-z")}, code: m.code});                  /* used: refused */
   go({op: "recovery-redeem", identity: {token: w.idp.issue("P-y")}, code: "ABCDE-FGHJK-MNPQR"});    /* wrong */
   const j = go({op: "join", table: w.ID, identity: {token: w.tokNew}});
-  go({op: "me", identity: {token: w.tokNew}}); go({op: "resync", table: w.ID, seat: w.a.seat, key: w.keyA});
+  go({op: "me", identity: {token: w.tokNew}}); go({op: "sit", table: w.ID, seat: w.a.seat, key: w.keyA, pk: "x".repeat(87)});
   const answers = log.join("\n");
   /* the code: exactly once, in the mint's own answer */
   if(log[0].indexOf(m.code) < 0) bad.push("the mint did not answer the code");

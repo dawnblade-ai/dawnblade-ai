@@ -67,7 +67,7 @@ const back=()=>env.DawnRoom.open(opts({host:x.at().host,token,keep:secrets(),onS
 
 async function seat(common){
 for(let i=0;;i++){
-try{const srv=await env.DawnServerTable.reclaim({...common,keep:chairs,lean:true});return{srv,said:await(o.resume.pre?srv.say({have:[0,1].map(i=>o.resume.pre.words[i===o.resume.seat?"own":"his"].length)}):srv.call({have:o.resume.net.log.length}))};}
+try{const srv=await env.DawnServerTable.reclaim({...common,keep:chairs});return{srv,said:await(o.resume.pre?srv.say({have:[0,1].map(i=>o.resume.pre.words[i===o.resume.seat?"own":"his"].length)}):srv.call({have:o.resume.net.log.length}))};}
 catch(e){if(x.at().dead||(e&&e.why&&e.why!=="unavailable")||i+1>=T.reach)throw e;await nap(T.dial);}
 }
 }

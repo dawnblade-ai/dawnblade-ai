@@ -1,5 +1,5 @@
 /* test/leanphone.test.js — THE PHONE'S HALF, THE LADDER AND THE RECOVERY CODE, ASKED AT THE TABLE PEOPLE PLAY AT (docs/REFEREED.md, step 1; beside test/leanstays).
-   engine/servertable.js `open({lean: true})` over the fake wire (test/helpers/servertransport.js) and the real referee; the game is test/helpers/leantable.js's:
+   engine/servertable.js `sitAt` and `reclaim` over the fake wire (test/helpers/servertransport.js) and the real referee; the game is test/helpers/leantable.js's:
      (1) SITTING DOWN     each refusal reaches the phone in its own word; an answer that is lost seats the same chair; the key goes to the caller's own keep; no token in anything handed up
      (2) WHO IS THERE     both phones read both names and ratings, and that it counts; the line between the two is the same on both and nobody else's
      (3) THE RESULT       reaches the phone whose record came last at once, and the other when it asks again; a lost version race is asked again; the numbers are the server's
@@ -8,7 +8,7 @@
      (6) A RECOVERY CODE  is not spent on a phone whose throwaway player holds a chair here, and nothing moves; a player who recovers sits in their own chair
    Each against a broken copy too. */
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path");
-const H = require("./helpers/leantable.js"), F = require("./helpers/serverfakes.js"), LP = require("./helpers/leanplay.js"), {makeWorld} = require("./helpers/servertransport.js"), {FAST} = require("./helpers/serverphone.js");
+const H = require("./helpers/leantable.js"), F = require("./helpers/serverfakes.js"), LP = require("./helpers/leanplay.js"), {makeWorld, FAST} = require("./helpers/servertransport.js");
 const {SERVER, loadServer, world, seated, game, winner} = H, ROOT = path.join(__dirname, ".."), S = JSON.stringify, REAL = require("../engine/servertable.js");
 function phoneCopy(edits){ let src = fs.readFileSync(path.join(ROOT, "engine", "servertable.js"), "utf8"); for(const [a, b] of edits){ assert.equal(src.split(a).length - 1, 1, "sabotage anchor is not unique: " + a); src = src.replace(a, () => b); }
   const m = {exports: {}}; new Function("module", "exports", "require", "self", src)(m, m.exports, p => require(path.join(ROOT, "engine", p)), undefined); return m.exports; }
@@ -19,7 +19,7 @@ function wire(o){
   o = o || {}; const ST = o.phone || REAL, g = game(), idp = F.memIdentity(), rat = F.withRatings(), w = makeWorld({server: o.server || SERVER, seedKey: "leanphone", build: g.recs[0].build, deal: spec => ({state: LP.deal(spec)})});
   Object.assign(w.deps, rat.deps(), {identify: t => idp.identify(t), rename: (p, n, f) => idp.rename(p, n, f), recordSpot: 0});
   const pl = (id, name) => { const tok = idp.issue(id); if(name) idp.rename(id, name, SERVER.nameFold(name)); const kept = {}; return {id, tok, kept, keep: {get: (k, d) => k in kept ? kept[k] : d, set: (k, v) => { kept[k] = v; }}}; };
-  const open = (p, code, x) => ST.open({mode: "join", code, lean: true, transport: w.transport(p.id), identity: {token: async () => p.tok}, keep: p.keep, sleep: FAST.sleep, tune: FAST.tune, rand: () => 0.5, ...(x || {})});
+  const open = (p, code, x) => (x && x.back ? ST.reclaim : ST.sitAt)({code, transport: w.transport(p.id), identity: {token: async () => p.tok}, keep: p.keep, sleep: FAST.sleep, tune: FAST.tune, rand: () => 0.5, ...(x || {})});
   const made = async p => (await w.transport("maker").post({op: "create", identity: {token: p.tok}, ranked: true, lean: true})).table;
   const commit = h => h.commit(g.s.deckCs[h.seat], h.seat === 0 ? g.s.seedC : undefined, g.s.pks[h.seat], g.s.heroes);
   return {w, g, idp, rat, pl, open, made, commit, A: pl("P-alpha", "Alpha One"), B: pl("P-bravo", "Bravo Two")};
@@ -28,14 +28,14 @@ const why = p => p.then(() => "sat down", e => e.why);
 
 async function sitting(o){
   const bad = [], x = wire(o), code = await x.made(x.A), N = x.pl("P-nameless"), G = {...x.pl("P-g"), tok: "jwt.forged"}, n = x.w.store.version(code);
-  for(const [what, p, want] of [["nobody signed in", {...N, tok: null}, "ranked-signin"], ["no name yet", N, "ranked-name"], ["a forged sign-in", G, "ranked-signin"]]){ const got = await why(x.open(p, code)); if(got !== want) bad.push(what + ": the phone reads " + got + ", wanted " + want); }
+  for(const [what, p, want] of [["nobody signed in", {...N, tok: null}, "ranked-signin"], ["no name yet", N, "ranked-name"], ["a forged sign-in", G, "identity"]]){ const got = await why(x.open(p, code)); if(got !== want) bad.push(what + ": the phone reads " + got + ", wanted " + want); }
   if(x.w.store.version(code) !== n) bad.push("a refusal wrote something"); if(await why(x.open(x.A, "K7M2PQ")) !== "no-table") bad.push("a code nobody opened");
   x.w.fault.loseUnkeyedJoins(1); const a = await x.open(x.A, code), b = await x.open(x.B, code); if(a.seat === b.seat) return bad.concat("both in one chair");
   const row = x.w.row(code); if(S(row.owners) !== S(a.seat === 0 ? [x.A.id, x.B.id] : [x.B.id, x.A.id])) bad.push("the lost answer cost a chair: " + S(row.owners));
   if(await why(x.open(x.pl("P-charlie", "Charlie Three"), code)) !== "full") bad.push("a third player sat down");
   const k = x.A.kept["srv." + code]; if(!k || k.seat !== a.seat || typeof k.key !== "string") bad.push("the seat's key is not in the caller's keep: " + S(k));
   const up = S([a.names(), a.rank(), a.lean(), a.line(), a.code, a.seat]); for(const s of [x.A.tok, x.B.tok, x.A.id, x.B.id, k && k.key]) if(s && up.includes(s)) bad.push("a secret is handed up to the page");
-  const again = await x.open(x.A, code, {mode: "resume"}); if(again.seat !== a.seat || again.line() !== a.line()) bad.push("the kept key does not hold the chair");
+  const again = await x.open(x.A, code, {back: true}); if(again.seat !== a.seat || again.line() !== a.line()) bad.push("the kept key does not hold the chair");
   return bad;
 }
 async function whoIsThere(o){
@@ -60,7 +60,7 @@ async function dealt(x){
 async function anotherPhone(o){
   const bad = [], x = wire(o), {code, a, b} = await dealt(x), A2 = {...x.A, ...(() => { const kept = {}; return {kept, keep: {get: (k, d) => k in kept ? kept[k] : d, set: (k, v) => { kept[k] = v; }}}; })()};
   const a2 = await x.open(A2, code); if(a2.seat !== a.seat || a2.line() !== a.line()) bad.push("the same player did not get the same chair");
-  const r = await a.submit(x.g.recs[a.seat]); if(r.ok || r.refused !== "auth" || r.taken !== true) bad.push("the old phone is told " + S(r).slice(0, 80)); if(await why(x.open(x.A, code, {mode: "resume"})) !== "taken") bad.push("the old phone's way back does not say `taken`");
+  const r = await a.submit(x.g.recs[a.seat]); if(r.ok || r.refused !== "auth" || r.taken !== true) bad.push("the old phone is told " + S(r).slice(0, 80)); if(await why(x.open(x.A, code, {back: true})) !== "taken") bad.push("the old phone's way back does not say `taken`");
   await b.submit(x.g.recs[b.seat]); await a2.submit(x.g.recs[a2.seat]); const got = a2.rank().result; if(!got || got.winner !== winner()) bad.push("the game did not end on the new phone: " + S(got));
   return bad;
 }
@@ -80,8 +80,8 @@ function recovering(server){
 
 const both = (name, f, sabs) => { test(name, async () => assert.deepEqual(await f({}), [])); test("SABOTAGE: " + name, async () => { for(const [what, o, re] of sabs){ const got = await probe(() => f({...(o.phone ? {phone: phoneCopy(o.phone)} : {}), ...(o.server ? {server: loadServer(o.server)} : {})})); assert.ok(got.some(x => re.test(x)), what + " was not seen: " + S(got)); } }); };
 both("(1) SITTING DOWN, in the phone's own words", sitting, [
-  ["a phone that gives up at the first lost answer", {phone: [["if(++netFails > tune0.joinFailCap) throw e;", "throw e;"]]}, /threw/],
-  ["a key that is not kept", {phone: [["if(o.lean === true) kset(\"srv.\" + code, {seat: res.seat, key});", ""]]}, /./]]);
+  ["a phone that gives up at the first lost answer", {phone: [["if((e && e.status === 404) || ++fails > tune.joinFailCap) throw e;", "throw e;"]]}, /threw/],
+  ["a key that is not kept", {phone: [["  kset({seat: res.seat, key});\n", ""]]}, /./]]);
 both("(2) WHO IS THERE: names, ratings, one line", whoIsThere, [["a phone that reads the names once and never again", {phone: [["    if(r.ok) read(r);\n    return r;", "    return r;"]]}, /reads the names|reads \{/]]);
 both("(3) THE RESULT reaches both", theResult, [["a lost race is not asked again", {phone: [["      if(r.ok || r.refused !== \"conflict\") break;\n      await sleep(Math.min(tune.max, tune.base * Math.pow(2, k)) * (0.5 + rand()));\n    }\n    if(r.ok) read(r);", "      break;\n    }\n    if(r.ok) read(r);"]]}, /the last phone reads/],
   ["the winner turned round", {phone: [["result = {winner: got.winner, how", "result = {winner: 1 - got.winner, how"]]}, /the last phone reads/]]);

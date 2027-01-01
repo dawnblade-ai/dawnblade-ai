@@ -23,15 +23,14 @@ const picks = k => { const o = opts(), h = o.heroes[k];
 /* the lobby up to the seed stage, then the seed stage's messages (the order of these is what the drills vary) */
 function stages(keys, o){
   o = o || {};
-  const judge = !!o.judge;
-  const pre = [L.hello(0, "b", true), L.hello(1, "b", true), ...(judge ? [L.hello(L.JUDGE, "b", true)] : []), L.hero(0, keys[0]), L.hero(1, keys[1])];
+  const pre = [L.hello(0, "b", true), L.hello(1, "b", true), L.hero(0, keys[0]), L.hero(1, keys[1])];
   const a = L.throwSeal(0, 0, "paper", seeded(3)), b = L.throwSeal(1, 0, "rock", seeded(4));
   const bx = L.sideboard(0, picks(keys[0]), {}, seeded(5)), by = L.sideboard(1, picks(keys[1]), {}, seeded(6));
   pre.push(a.seal, b.seal, a.open, b.open, L.seating(0, "first"),
            bx.seal, by.seal, bx.open, by.open);
-  const sc = L.seedCommitMsg(seeded(9), judge ? L.JUDGE : 0);
+  const sc = L.seedCommitMsg(seeded(9), 0);
   const boardsOf = s => s.boards;
-  return {pre, sc, judge, boardsOf};
+  return {pre, sc, boardsOf};
 }
 function run(msgs, s0){
   let s = s0; const errs = [];
@@ -42,10 +41,10 @@ function run(msgs, s0){
 function negotiate(keys, o){
   o = o || {};
   const st = stages(keys, o);
-  let {s, errs} = run(st.pre, L.newLobby({lean: true, judge: st.judge}));
+  let {s, errs} = run(st.pre, L.newLobby({lean: true}));
   const d0 = L.deckCommitMsg(seeded(21), 0, s.boards[0]), d1 = L.deckCommitMsg(seeded(22), 1, s.boards[1]);
-  const answers = st.judge ? [L.seedAnswer(seeded(31), 0), L.seedAnswer(seeded(32), 1)] : [L.seedAnswer(seeded(31))];
-  const tail = [d0.msg, d1.msg, st.sc.msg, ...answers, L.seedReveal(st.sc.seedH, st.judge ? L.JUDGE : 0)];
+  const answers = [L.seedAnswer(seeded(31))];
+  const tail = [d0.msg, d1.msg, st.sc.msg, ...answers, L.seedReveal(st.sc.seedH, 0)];
   const r = run(o.order ? o.order(tail) : tail, s);
   return {s: r.s, errs: errs.concat(r.errs), deckSeeds: [d0.deckSeed, d1.deckSeed], seedH: st.sc.seedH, tail, base: s};
 }
@@ -120,17 +119,6 @@ test("lean lobby: each seat's own copy (the foe's deck a stranger's) IS the audi
     const other = gameFrom({...L.matchSpec(s, {deckSeeds}), seeds: [L.deckSeedOf("stranger", full.seed || "x"), null]});
     assert.notEqual(seen(other, 0), seen(full, 0));
   }
-});
-
-test("lean lobby, JUDGE MODE: the judge commits and reveals; both players commit decks before they answer", () => {
-  const {s, errs, deckSeeds, base, tail} = negotiate(["gravy", "arakni"], {judge: true});
-  assert.deepEqual(errs, []);
-  assert.equal(L.stepOf(s), "ready");
-  assert.equal(s.seedH != null && s.judge, true);
-  const [d0, , sc, g0] = tail;
-  assert.match(run([d0, sc, g0], base).errs[0].why, /committed to their decks/);
-  const a = L.matchSpec(s, {seat: 0, deckSeed: deckSeeds[0]});
-  assert.equal(a.seed, SHA.seedOf(s.seedH, s.seedGs[0] + s.seedGs[1]));
 });
 
 test("a PLAIN lobby is unchanged: no lean fields, no seeds in its spec, the host's half stays private", () => {

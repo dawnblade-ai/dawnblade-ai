@@ -193,7 +193,7 @@ return lob&&lob.heroes[0]!=null&&lob.heroes[1]!=null?"sit":lob&&lob.draft?"draft
 }
 
 
-function rematchKind(s){return!s?"none":!s.networked?"local":s.server?"server":s.pair&&s.pair()?"pair":"none";}
+function rematchKind(s){return!s?"none":!s.networked?"local":s.pair&&s.pair()?"pair":"none";}
 
 
 function findOpponent(deps,hooks){
@@ -291,7 +291,7 @@ return html`<div class="scr doors" data-b="doors"><div class="frame">
       <section class="door rk"><h2>Ranked</h2><div class="two">${B("ranked","Draft",null,p.onRanked,!!m.server&&!p.busy)}</div></section>
       <section class="door pb">${n?html`<span class="fact" data-b="door-count">${n} table${n===1?"":"s"} open</span>`:null}<h2>Pub</h2>
         <div class="two">${B("cup","Tournament",p.cup,p.onCup,!!m.room&&!!m.server)}</div>
-        <div class="two">${p.pub?[B("join","Join",null,p.onJoin,!!m.room),B("create","Create",null,p.onCreate,!!m.room)]:B("find","Find a player",null,p.onFind,!!m.server)}</div></section>
+        ${p.pub?html`<div class="two">${B("join","Join",null,p.onJoin,!!m.room)}${B("create","Create",null,p.onCreate,!!m.room)}</div>`:null}</section>
     </div>
     <div class="dfoot"><${Thumb} onBack=${p.onBack}><button class="btn sec" disabled=${!m.room} data-tap data-b="door-link" onClick=${p.onLink}>Send a friend the link</button></${Thumb}></div>
   </div></div>`;
@@ -309,8 +309,7 @@ var info=peek?catalog.info(peek):null;
 var title=p.mode==="foe"?"Choose your opponent":"Choose your hero";
 return html`<div class="scr f3" data-b="heroes"><div class="frame">
     <div class="hdr"><h1><span class="sub">${p.sub?p.sub:p.mode==="foe"?"Across the table":p.join?"Your friend is waiting":""}</span>${title}</h1>${p.fixedFoe&&catalog.byKey(p.fixedFoe)?html`<span class="chip br" data-b="foe-chip" style="position:absolute;left:253px;top:20px;width:130px;height:28px;justify-content:center">Foe \u00b7 ${firstName(catalog.byKey(p.fixedFoe).n)}</span>`:null}</div>
-    ${p.online?html`<div class="fr" data-b="fr"><span class="lab" data-b="fr-note">Just for fun. Nothing is recorded.</span></div>`:null}
-    <div class=${"grid sc"} style=${(peek?"pointer-events:none;":"")+(p.online?"top:96px":"")} data-b="grid"
+    <div class=${"grid sc"} style=${peek?"pointer-events:none;":""} data-b="grid"
         onScroll=${function(e){var g=e.currentTarget,end=g.scrollTop+g.clientHeight>=g.scrollHeight-6;if(end!==atEnd)setEnd(end);}}>
       ${heroes.map(function(h){
 var two=second(h.n);

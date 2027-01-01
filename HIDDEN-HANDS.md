@@ -1,5 +1,8 @@
 # HIDDEN HANDS — design for the two-phone table
 
+> **What is played today** is `SERVER-LEAN.md`: each phone steps its own copy and never holds the other's cards. The referee designed and built here (H2, H3: `engine/referee.js`,
+> `engine/hub.js`, `tools/serverrun.js`) left the game in v9.91 (`docs/REFEREED.md`; git v9.90 has it). What each seat may SEE (§2, `engine/view.js`, `test/blind`, `test/reveals`) still rules.
+
 Written 2026-11-07 on `research/hidden-hands` from `main` at v5.99.
 RULING (user, 2026-11-07): *"Hidden hands is a must."* A ranked Elo ladder depends on it.
 

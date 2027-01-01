@@ -20,7 +20,6 @@
 
 
 
-
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root);
 else root.DawnUIApp=factory(root);
@@ -84,8 +83,6 @@ let finder=null,quit=null;
 function stopFinder(){if(finder){let p;try{p=finder.cancel();}catch(e){}quit=Promise.race([p,new Promise(r=>setTimeout(r,4000))]);finder=null;}}
 
 const serverDoor=()=>{const ST=root.DawnServerTable;return{transport:ST.defaultTransport(root.SERVER_TABLE,root),identity:ST.defaultIdentity(root.SERVER_TABLE,root.DawnUISession.pageStore(root),root)};};
-
-const savedSeat=r=>root.DawnUIFriend.savedSeat(r||root),rejoinWords=why=>root.DawnUIFriend.rejoinWords(why);
 let rejoinGen=0,rankGen=0;
 
 function wear(){
@@ -101,16 +98,13 @@ const only=(o,ks)=>{const r={};ks.forEach(k=>{if(k in o)r[k]=o[k];});return r;};
 const CLEAR={session:null,query:null,menu:false,rules:false,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,look:null,pre:null,netErr:null,nameAsk:null,hold:null,peek:null,row:null,ask:null,word:"",wrong:false,choosing:false,asked:false};
 const BELL_MS=20000,COMES_MS=30000,MORE=3;
 
-const leanRanked=()=>{try{return!/[?&]lean=0(&|$)/.test(String(root.location&&root.location.search||""));}catch(e){return true;}};
-
 const netReady=()=>root.DawnUINetTable||!root.DawnUILazy?Promise.resolve():root.DawnUILazy.load("net",root);
-function startFinder(hero,ranked,hooks){
-const ST=root.DawnServerTable,S=root.DawnUISession,door=serverDoor(),lean=!!ranked&&leanRanked();
+function startFinder(hero,hooks){
+const ST=root.DawnServerTable,S=root.DawnUISession,door=serverDoor();
 finder=root.DawnUIFlow.findOpponent({
+seek:q=>Promise.resolve(quit).then(()=>ST.seek(door,q)),
 
-seek:q=>Promise.resolve(quit).then(()=>ST.seek(door,{...q,ranked,...(lean?{lean:true}:{})})),
-
-open:(table,matched)=>netReady().then(()=>S.openNetworked({how:lean?"lean-join":"server-join",code:table,hero,manual:MANUAL,...door,...(lean?peerSeam():{}),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),...(lean?{line:()=>root.DawnUIFriend.pipe(root)}:{}),tune:{pollMs:20000,fallbackMs:2000}},root).start()),
+open:(table,matched)=>netReady().then(()=>S.openNetworked({how:"lean-join",code:table,hero,manual:MANUAL,...door,...peerSeam(),keep:S.pageStore(root),...(matched?{}:{role:"creator"}),line:()=>root.DawnUIFriend.pipe(root)},root).start()),
 setTimer:(f,ms)=>setTimeout(f,ms),clearTimer:h=>clearTimeout(h)
 },hooks);
 }
@@ -119,7 +113,7 @@ function App(){
 const P=root.htmPreact,html=P.html,useState=P.useState,useEffect=P.useEffect;
 const K=root.DawnUIFlow,cat=K.catalog,D=dir(),S=root.DawnUISession,FR=root.DawnUIFriend;
 const st=useState(()=>{const q=fromQuery(root.location&&root.location.search,root.location&&root.location.hash),o=q.screen==="table"||q.shared?null:FR.straight(root,q.join);
-return{...q,story:!!root.DawnUIStory&&root.DawnUIStory.due(root,q,!!(FR.read(root)||S.readSave(root)||savedSeat(root))),who:whoNow(),...(o?{screen:"f9",kind:"rejoin",v:"rejoin",hero:o.hero,straight:o,rj:{code:o.code,friend:o}}:{})};}),s=st[0],setS=st[1];
+return{...q,story:!!root.DawnUIStory&&root.DawnUIStory.due(root,q,!!(FR.read(root)||S.readSave(root))),who:whoNow(),...(o?{screen:"f9",kind:"rejoin",v:"rejoin",hero:o.hero,straight:o,rj:{code:o.code,friend:o}}:{})};}),s=st[0],setS=st[1];
 const tk=useState(0),bump=()=>tk[1](n=>n+1);
 const nav=patch=>setS(x=>({...x,...patch}));
 
@@ -234,12 +228,12 @@ useEffect(()=>{if(!trying)return;const t=root.setTimeout(()=>{redialled.current+
 const roomKit=id=>{const gen=++rejoinGen;return{nav:id?into(id):nav,bump,key:s.key,rules:s.house,peer:peerSeam(),door:serverDoor,manual:MANUAL,still:()=>gen===rejoinGen};};
 const openRoom=(hero,how,code0,rules,more)=>{dropPark();FR.table({...roomKit(newSeat()),...(rules?{rules}:{}),...(more||{})},hero,how,code0);};
 const backTo=o=>{dropPark();FR.table(roomKit(),o.hero,o.seat===0?"room-host":"room-guest",o.code,o);};
-const openServer=(hero,ranked,tries,aside)=>{
+const openServer=(hero,tries,aside)=>{
 dropPark();const id=newSeat(),put=into(id);
-const at={kind:"online",net:null,netErr:null,hero,ranked:!!ranked,typical:null,tries:tries||0};
+const at={kind:"online",net:null,netErr:null,hero,ranked:true,typical:null,tries:tries||0};
 if(aside)nav({park:{...at,seat:id,note:aside==="rang"}});else nav({...at,screen:"f9",v:"server",nameAsk:null,finding:false});
 try{
-startFinder(hero,!!ranked,{onSurface:(net,info)=>put({net,typical:info.typical}),
+startFinder(hero,{onSurface:(net,info)=>put({net,typical:info.typical}),
 
 onFail:e=>{if(e&&e.why==="ranked-name"){stopFinder();nav({screen:"doors",netErr:null,nameAsk:hero});}else put({netErr:e||new Error("the server could not be reached")});}});
 }
@@ -247,7 +241,7 @@ catch(e){put({netErr:e});}
 };
 
 const hunt=s.screen==="f9"?s:s.park,lapsed=!!hunt&&hunt.kind==="online"&&hunt.ranked&&!!hunt.net&&(hunt.tries||0)<MORE&& /left before the deal/.test((hunt.net.fault&&hunt.net.fault())||"");
-useEffect(()=>{if(!lapsed)return;stopFinder();letGo(hunt);openServer(hunt.hero,true,(hunt.tries||0)+1,hunt===s.park&&(rang.current.k==="search"||hunt.note?"rang":"quiet"));},[lapsed]);
+useEffect(()=>{if(!lapsed)return;stopFinder();letGo(hunt);openServer(hunt.hero,(hunt.tries||0)+1,hunt===s.park&&(rang.current.k==="search"||hunt.note?"rang":"quiet"));},[lapsed]);
 
 
 const PU=()=>root.DawnUIPub,pubbed=pubOn(),inPub=pubbed&&!late&& /^(doors|pub)$/.test(s.screen),myName=()=>(s.who&&s.who.name)||"";
@@ -266,10 +260,10 @@ if((x.park&&x.park.seat===id)||(x.seat===id&&x.screen==="f9"))return x.park&&x.p
 
 const fresh=any=>()=>go("house",{kind:"phones",any,pass:"",welcome:false});
 
-const meanwhile=()=>s.kind==="online"&&s.ranked?go("draft",{seed:newSeed(),park:only(s,PARKED),kind:"ai",net:null,netErr:null,join:null,guest:false}):sit({foe:cat.draw(s.hero),kind:"ai",park:only(s,PARKED),join:null,guest:false});
+const meanwhile=()=>s.kind==="online"?go("draft",{seed:newSeed(),park:only(s,PARKED),kind:"ai",net:null,netErr:null,join:null,guest:false}):sit({foe:cat.draw(s.hero),kind:"ai",park:only(s,PARKED),join:null,guest:false});
 const unpark=more=>nav({...CLEAR,guest:false,...s.park,park:null,screen:"f9",v:s.park.kind==="online"?"server":s.park.kind==="open"?"open":"phone",game:s.game+1,...(more||{})});
 const stand=s.park||(s.screen==="f9"&&s.kind==="open"?s:null),knocked=stand&&stand.pub?stand.pub.ring():null,pnet=s.park&&s.park.net;
-const pst=pnet||(s.park&&s.park.netErr)?K.netStage(pnet,s.park.netErr):null,came=!!pnet&&(/^(sit|play)$/.test(pst)||((s.park.kind==="phones"||(s.park.ranked&&pnet.table))&&!!pnet.here&&pnet.here()));
+const pst=pnet||(s.park&&s.park.netErr)?K.netStage(pnet,s.park.netErr):null,came=!!pnet&&(/^(sit|play)$/.test(pst)||((s.park.kind==="phones"||pnet.table)&&!!pnet.here&&pnet.here()));
 const rang=P.useRef({k:null,till:0});
 const ringK=knocked?"open":s.park&&s.park.missed?"missed":s.park&&s.park.pub&&s.park.pub.over()?"missed":lapsed?null: /^(fail|between)$/.test(pst)?"gone":came?(s.park.kind==="phones"?"link":"search"):s.park&&s.park.note?"on":null;
 if(!lapsed&&rang.current.k!==ringK)rang.current={k:ringK,till:ringK==="search"?Date.now()+BELL_MS:0};
@@ -310,28 +304,16 @@ useEffect(()=>{if(same&&s.screen==="f9"&&s.net.awaiting()==="sit"){if(!s.net.sit
 
 
 const startRanked=()=>{
-const at=s.screen,gen=++rankGen,still=f=>()=>{if(gen===rankGen&&flowH.current.screen()===at){rankGen++;f();}},find=still(()=>openServer(titleHero(),true)),ask=still(()=>nav({nameAsk:titleHero(),finding:false}));
+const at=s.screen,gen=++rankGen,still=f=>()=>{if(gen===rankGen&&flowH.current.screen()===at){rankGen++;f();}},find=still(()=>openServer(titleHero())),ask=still(()=>nav({nameAsk:titleHero(),finding:false}));
 nav({finding:true});root.setTimeout(find,1200);root.DawnServerTable.whoAmI(serverDoor()).then(w=>w&&w.name?find():ask(),find);
 };
-
-const rejoin=r=>{
-dropPark();
-const gen=++rejoinGen,hero=(K.readLast()||{}).hero,h0=hero&&cat.byKey(hero)?hero:cat.list()[0].k;
-nav({screen:"f9",kind:"rejoin",v:"rejoin",net:null,netErr:null,hero:h0,rj:{code:r.code,role:r.role}});
-netReady().then(()=>{if(gen!==rejoinGen)return;
-const net=S.openNetworked({how:"server-reclaim",code:r.code,hero:h0,manual:MANUAL,...serverDoor(),keep:S.pageStore(root),role:r.role,tune:{pollMs:20000,fallbackMs:2000}},root);
-net.start().then(()=>{if(gen!==rejoinGen){try{net.dispose();}catch(e){}return;}nav({net});},
-e=>{if(gen===rejoinGen)nav({netErr:e||new Error("the table could not be reached")});});
-}).catch(e=>{if(gen===rejoinGen)nav({netErr:e});});
-};
-const saveName=name=>root.DawnServerTable.setName(serverDoor(),name).then(()=>openServer(s.nameAsk,true));
+const saveName=name=>root.DawnServerTable.setName(serverDoor(),name).then(()=>openServer(s.nameAsk));
 
 const picked=k=>{
 if(s.mode==="foe")return sit({foe:k,kind:"ai",peek:null,...(s.ctx&&s.ctx.kind==="tutorial"?{ctx:null}:{})});
 if(s.fixedFoe)return sit({hero:k,foe:s.fixedFoe,kind:"ai",peek:null});
 if(s.kind==="phones"&&s.any){nav({peek:null});return openTable({...s,hero:k});}
 if(s.kind==="phones"){nav({hero:k});return openRoom(k,"room-host");}
-if(s.kind==="online")return openServer(k,false);
 
 const tut=s.kind==="tutorial"||(s.ctx&&s.ctx.kind==="tutorial");
 sit({hero:k,foe:tut?k:s.foe===k||!cat.byKey(s.foe)?cat.draw(k):s.foe,peek:null,...(tut?{ctx:tutCtx(k)}:{})});
@@ -378,16 +360,15 @@ if(s.ask)return html`<${PB.Asking} row=${r} till=${s.ask.till} no=${s.ask.no} on
 if(s.choosing)return html`<${K.Heroes} key="pubhero" mode="hero" current=${s.hero} sub=${(r.n||"A player")+"\u2019s table"} ban=${r.r.ban} onBack=${()=>nav({choosing:false})} onPick=${k=>knock(k,s.word)}/>`;
 return html`<${HU.Invite} locked=${r.p||s.wrong} wrong=${s.wrong} word=${s.word} rules=${r.r} who=${r.n||"A player"} foe=${fn} onBack=${()=>nav({row:null})} onSit=${w=>own&&!s.wrong?nav({choosing:true,word:w}):knock(own?s.hero:r.h||s.hero,w)}/>`;});break;}
 case "doors":body=html`<${K.Doors} modes=${modes} pub=${pubbed} count=${PU()&&inPub?PU().stand().rows.filter(r=>!r.old).length:0} onBack=${()=>go("f1")}
-        busy=${!!s.finding} onRanked=${startRanked} onFind=${()=>go("f3",{mode:"hero",kind:"online",ranked:false})} onJoin=${()=>go("pub")}
+        busy=${!!s.finding} onRanked=${startRanked} onJoin=${()=>go("pub")}
         onCreate=${fresh(true)} onLink=${fresh(false)} onRecord=${()=>go("c1",{side:"people"})} cup=${Sel.cupAt(".room")} onCup=${()=>go("cup",{room:true})}/>`;break;
 
 case "house":{const HU=root.DawnUIHouse;
 body=byDemand("net",HU,()=>html`<${HU.Create} rules=${s.house} page=${s.v} pub=${pubbed} any=${!!s.any} welcome=${s.welcome} word=${s.pass} onBack=${()=>go("doors")}
         onOpen=${(r,o)=>{const w={house:r,any:o.any,welcome:o.welcome,pass:o.word};if(!root.DawnHouse.heroless(r))return go("f3",{mode:"hero",kind:"phones",peek:null,...w});nav(w);if(o.any)openTable({...w,hero:s.hero});else openRoom(s.hero,"room-host",null,r);}}/>`);break;}
 case "f3":body=html`<${K.Heroes} key=${s.mode+(s.peek||"")+(s.fixedFoe||"")} fixedFoe=${s.fixedFoe} mode=${s.mode} current=${s.mode==="foe"?s.foe:s.hero} peek=${s.peek}
-        online=${s.kind==="online"&&s.mode!=="foe"&&!s.fixedFoe}
         ban=${s.kind==="phones"&&s.house?s.house.ban:null}
-        onBack=${()=>s.kind==="phones"&&s.mode!=="foe"?go("house"):s.kind==="online"&&s.mode!=="foe"?go("doors"):go(s.mode==="foe"?"f4":"f1")} onPick=${picked}/>`;break;
+        onBack=${()=>s.kind==="phones"&&s.mode!=="foe"?go("house"):go(s.mode==="foe"?"f4":"f1")} onPick=${picked}/>`;break;
 case "again":{const RD=root.DawnUIRound,i=duo?duo.info():null,l=i&&i.last,fk=l&&l.heroes[1-s.net.seat],name=K.firstName((cat.byKey(fk)||{}).n)||s.mate||"Your friend";
 if(!i){body=html`<${Dealing} onBack=${()=>go("f1")}/>`;break;}
 body=s.picking&&i.hero?html`<${K.Heroes} key="again" mode="hero" current=${s.hero} sub="Another round" ban=${duo.rules?duo.rules.ban:null} onBack=${()=>nav({picking:false})} onPick=${k=>{wish.current=k;nav({picking:false,hero:k});duo.ask(true);}}/>`
@@ -462,7 +443,6 @@ case "f9":if(s.kind==="rejoin"){
 const code=(s.rj&&s.rj.code)||"",W={title:"Back to your table",text:"Reaching your table…"};
 let w=W,again=null;
 if(s.netErr&&s.rj&&s.rj.friend){w=FR.refused(s.netErr.why,!!s.rj.friend.srv);if(w.again)again=()=>backTo(s.rj.friend);}
-else if(s.netErr){w=rejoinWords(s.netErr.why);if(w.again)again=()=>rejoin({code,role:s.rj&&s.rj.role});}
 else if(stage==="end")w={title:"That game is over",text:"It finished while you were away. Nothing is waiting for you there.",dim:true};
 else if(stage==="fail"||stage==="drop")w={title:"The table closed",text:"It closed before the game came back.",dim:true};
 else if(s.net)w={title:"Seated at table "+code,text:"Waiting for the table to give your game back. If it never starts, go back to the title."};
@@ -492,19 +472,19 @@ const here=!lost&&!!(s.net&&s.net.here&&s.net.here()),blind=s.kind==="online"?!!
 const v=stage==="fail"&&!lapsed?"fail":s.kind==="online"||s.v==="server"?"server":s.v==="quiet"||s.v==="fail"?s.v:"phone";
 const code=s.roomCode?String(s.roomCode).toUpperCase():s.join?String(s.join).toUpperCase():"K7QM";
 
-const peer=s.kind==="phones"||(!!s.ranked&&leanRanked()&&!!s.net&&s.net.seat!=null);
+const peer=s.kind==="phones"||(!!s.ranked&&!!s.net&&s.net.seat!=null);
 body=html`<${K.Waiting} v=${v} hero=${s.hero} code=${code} linkKey=${s.key} typical=${s.typical} ranked=${!!s.ranked} more=${lapsed||(s.kind==="online"&&s.tries>0)} peer=${peer} guest=${!!s.guest&&s.kind==="phones"} here=${here} blind=${blind} rules=${s.kind==="phones"?tr:null} left=${s.guest?trying||(redialled.current>0&&!here):!!(s.net&&s.net.empty&&s.net.empty())} end=${FR.ended({why,part:!s.key,guest:!!s.guest&&s.kind==="phones",online:s.kind==="online",ranked:!!s.ranked&&s.kind==="online",peer,change: /before the deal/.test(why)?((s.net.channel().rank().result||{}).change||[])[s.net.seat]:null})}
         onBack=${()=>{if(s.guest)return away();dropNet();go(s.kind==="phones"?"house":"doors",{net:null,netErr:null});}}
-        onAgain=${()=>{if(s.kind==="online"){dropNet();openServer(s.hero,s.ranked);}else if(s.kind==="phones"){dropNet();redialled.current=0;s.guest?openRoom(s.hero,"room-guest",s.roomCode):openRoom(s.hero,"room-host");}else nav({v:"server",netErr:null});}}
+        onAgain=${()=>{if(s.kind==="online"){dropNet();openServer(s.hero);}else if(s.kind==="phones"){dropNet();redialled.current=0;s.guest?openRoom(s.hero,"room-guest",s.roomCode):openRoom(s.hero,"room-host");}else nav({v:"server",netErr:null});}}
         onLeave=${()=>{dropNet();go("f1",{net:null});}}
         onPlayAI=${()=>{if(!s.guest&&stage!=="fail"&&(s.net||s.kind==="online"))return meanwhile();dropNet();if(s.guest)K.spendLink(root);sit({foe:cat.draw(s.hero),kind:"ai",net:null,guest:false,join:null});}}/>`;
 break;
 }
-default:{const mate0=s.net?null:FR.read(root),mate=FR.ahead(mate0,S.readSave(root))?null:mate0,back=mate||(modes.server&&!s.net?savedSeat(root):null);
+default:{const mate0=s.net?null:FR.read(root),mate=FR.ahead(mate0,S.readSave(root))?null:mate0,back=mate;
 
 const saved=back?null:S.readSave(root);
 const resume=saved?{hero:saved.rec.hero,foe:saved.rec.foe,go:()=>pickUp(saved)}:null;
-body=html`<${K.Title} back=${back} resume=${resume} onBack=${()=>back&&later(()=>mate?backTo(mate):rejoin(back))} onTrain=${tutorial} who=${s.who} onWho=${()=>go("who")} onPlay=${()=>single("hero")} onMulti=${()=>gate("doors")} mine=${s.park&&!s.park.missed?s.park.kind==="online"?"Your search":"Your open table":null} onMine=${()=>unpark()} onHero=${()=>single("hero")} onRules=${()=>nav({rules:true})} onStory=${()=>nav({story:true})} onSun=${()=>{root.DawnUIPaint.turn("sky");}}
+body=html`<${K.Title} back=${back} resume=${resume} onBack=${()=>back&&later(()=>backTo(back))} onTrain=${tutorial} who=${s.who} onWho=${()=>go("who")} onPlay=${()=>single("hero")} onMulti=${()=>gate("doors")} mine=${s.park&&!s.park.missed?s.park.kind==="online"?"Your search":"Your open table":null} onMine=${()=>unpark()} onHero=${()=>single("hero")} onRules=${()=>nav({rules:true})} onStory=${()=>nav({story:true})} onSun=${()=>{root.DawnUIPaint.turn("sky");}}
         onGear=${()=>nav({menu:true})} onFull=${()=>nav({menu:"full"})}/>`;}
 }
 if(/^(table|replay)$/.test(s.screen)&&!waits)return[body,bell?html`<div class="stage fl ov" data-b="bell-over"><${K.Sprite}/>${bell}</div>`:null];
@@ -535,5 +515,5 @@ return TS()&&TS().session();
 
 const TS=()=>root.DawnUITableScreen||null;
 
-return{mount,savedSeat,rejoinWords,session:()=>TS()&&TS().session(),pager:()=>TS()&&TS().pager(),director:dir,told,newSeed,Failed,fromQuery};
+return{mount,session:()=>TS()&&TS().session(),pager:()=>TS()&&TS().pager(),director:dir,told,newSeed,Failed,fromQuery};
 });

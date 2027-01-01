@@ -281,7 +281,7 @@ test("a real match runs over a real table", async () => {
   sessions.host = N.createSession({seat: 0, host: true, reduce: A.reduce, legal: A.legal,
     state: A.newMatch({seed: code, first: 0}), send: m => hostT.send(m)});
   sessions.guest = N.createSession({seat: 1, host: false, reduce: A.reduce, legal: A.legal,
-    send: m => guestT.send(m)});
+    state: A.newMatch({seed: code, first: 0}), send: m => guestT.send(m)});
 
   sessions.guest.join();
   await tick();

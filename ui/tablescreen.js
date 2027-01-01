@@ -59,9 +59,6 @@ function TableScreen(p){
   const ov = useState({menu: false, pad: false}), over = ov[0], setOver = ov[1];
   const st = useState({over: p.ended ? p.ended.over : null, think: false}), live = st[0], setLive = st[1];
   const dr = useState(false), dropped = dr[0], setDropped = dr[1];
-  /* this phone's OWN link to a networked table (server: connecting | waiting | seated | reconnecting | unavailable | closed) */
-  const lk = useState(null), link = lk[0], setLink = lk[1];
-  const ask = useState(null), asking = ask[0], setAsking = ask[1];
   const rk = useState(p.ended ? p.ended.saved : null), rec = rk[0], setRec = rk[1], recorded = useRef(!!p.ended), cancelRec = useRef(null);
   const ctx = p.ctx || null, CP = root.DawnUICircuitPlay;
   /* another round (B6c): the hero grid over the result, and the hero chosen there until both have said yes */
@@ -160,8 +157,7 @@ function TableScreen(p){
     /* a further round the other phone never got (its page was loaded again): back between the two games */
     const undone = () => { if(s.phase() === "between"){ exit({screen: "again", net: s.pause(), kind: "phones", hero: s.pick.hero}); return true; } };
     const off3 = s.onPhase ? s.onPhase(() => undone() || setDropped(gone())) : null;
-    const look = () => { setDropped(gone()); setLink(s.link ? s.link() : null); };
-    const poll = s.networked ? setInterval(look, 500) : null;
+    const poll = s.networked ? setInterval(() => setDropped(gone()), 500) : null;
     if(tut) TP.loadCR(bump);
     if(s.waitWhile) s.waitWhile(() => covered.current || telling.current || !!(tut && tq.current && tq.current.head()));
     if(!s.networked && !primer && !p.ended) s.start();
@@ -191,23 +187,13 @@ function TableScreen(p){
   if(railOn && tut && coachOn && root.DawnSparring && s.holder() === me){ try { call = root.DawnSparring.explain(s.state(), me, {search: true}); } catch(e){ call = null; } }
   const clockLine = (p.ended && p.ended.clk) || (live.over && s.timer ? s.timer.line() : null);
   const exit = to => { p.onExit(to); }, homeOf = res => ({ctx, rec: (p.ended && p.ended.rec) || s.replay(), res, over: live.over, conceded: conceded.current, clk: clockLine, saved: rec, steady: !s.pick.search, pad: pad.current, tries: (p.ended && p.ended.tries) || {}});
-  /* HONEST LINK STATES. Over a server table: its own link failing (the table keeps the seat and sends what waits the moment it answers), or the
-     seat/table gone for good. Between two phones the line calls back by itself (ui/line.js). Nothing here says "back" until the channel did. */
-  const srvLive = !!(s.networked && s.server && !live.over);
-  const linkGone = srvLive && link === "closed";
-  const linkBad = srvLive && !linkGone && (link === "reconnecting" || link === "unavailable");
-  /* REMATCH (F7): local — the session deals a fresh game and F4 seats it; server — both ask, the referee opens a table; a room has none */
+  /* HONEST LINK STATES. Between two phones the line calls back by itself (ui/line.js). Nothing here says "back" until the channel did. */
+  /* REMATCH (F7): local — the session deals a fresh game and F4 seats it; two phones ask for another round by their pair; a ranked table has none */
   const kind = K.rematchKind(s);
   const rematch = () => {
     if(kind === "local"){ try { const next = s.rematch(); exit({screen: "f4", pre: next, kind: "ai", hero: s.pick.hero, foe: s.pick.foe, ctx: ctx && (ctx.kind === "camp" || ctx.kind === "tutorial") ? ctx : null, fixedFoe: null}); } catch(e){ exit({screen: "f1"}); } return; }
     if(kind === "none" || (kind === "pair" && s.pair().gone())) return exit({screen: "doors"});
     if(kind === "pair") return s.pair().ask(true);
-    setAsking(true);
-    const go = () => s.again().then(next => exit({screen: "f4", net: next, kind: "online", hero: s.pick.hero}), () => setAsking(false));
-    const r = s.rematch && s.rematch();
-    if(r && r.table) return go();
-    s.onRematch(x => { if(x && x.table) go(); });
-    s.askRematch().then(x => { if(x && x.state === "ready") go(); }, () => setAsking(false));
   };
   /* ANOTHER ROUND (B6c, ui/round.js): both said yes, so the line goes to the next game's own surface */
   const RD = kind === "pair" && live.over ? root.DawnUIRound : null, ri = RD ? s.pair().info() : null, ra = RD ? RD.acts(ri, names[1]) : null;
@@ -215,7 +201,7 @@ function TableScreen(p){
   const bracket = () => exit({screen: "cup", room: !!cup.room}), drafted = !!ctx && ctx.kind === "draft", redraft = ctx => exit({screen: "draft", seed: root.DawnUIApp.newSeed(), kind: "ai", ctx, pre: null});
   const again = hero => { s.pair().ask(true); if(hero) want.current = hero; };
   return html`<div class=${"tablewrap" + (over.menu ? " mopen" : "")} style="display:contents">
-    <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${root.DawnUIApp.director()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} coach=${railOn && open ? {call: AG.asCall(ag.d, ag.home.me)} : call && !tipK ? {call, log: tut ? () => setOver({menu: "log", pad: false}) : null} : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(p.held || over.menu || over.pad || live.over || dropped || linkBad || linkGone || (tut && primer) || both)}/>
+    <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${root.DawnUIApp.director()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} coach=${railOn && open ? {call: AG.asCall(ag.d, ag.home.me)} : call && !tipK ? {call, log: tut ? () => setOver({menu: "log", pad: false}) : null} : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(p.held || over.menu || over.pad || live.over || dropped || (tut && primer) || both)}/>
     <div class="stage fl ov" data-b="overlay"><${K.Sprite}/>
       ${tut && primer ? html`<${TP.Primer} goal=${TP.firstEver()} name=${(K.catalog.byKey(tutHero) || {}).n || names[0]} cls=${(K.catalog.byKey(tutHero) || {}).cls || ""} plan=${(TP.plan(tutHero) || {}).plan} mn=${(TP.plan(tutHero) || {}).mn} onStart=${() => { setPrimer(false); s.start(); }}/>` : null}
       ${tut && !primer && tipK && !live.over && !over.menu && !over.pad ? html`<${TP.TipCard} key=${tipK} k=${tipK} hero=${s.heroCard ? s.heroCard(me) : null} hand=${s.state().sides[me].hand} onDone=${() => { tq.current.done(); showTip(true); }} onOff=${() => { tq.current.off(); setTipK(null); }}/>` : null}
@@ -224,14 +210,12 @@ function TableScreen(p){
       ${over.pad && !live.over ? html`<${Pad.PadSheet} pad=${pad.current} names=${names} first=${first} turn=${turn} onClose=${shut}/>` : null}
       ${both && !live.over ? html`<${AG.Both} me=${ag.home.me} d=${ag.d} t=${tr.current} foe=${names[1]} first=${firstOf()} onOn=${() => { telling.current = false; setBoth(false); }} onAgain=${() => tryAgain(ag.home, ag.d)} onBack=${goBack}/>` : null}
       ${live.think && !tipK && !both && !live.over && !over.menu && !over.pad ? html`<${K.Thinking} name=${names[1]}/>` : null}
-      ${linkGone ? html`<${K.Waiting} v="quiet" busy=${false} title="The table closed" text="The table or this phone's seat at it is gone. Nothing more can be played here." leaveLabel="Back to the title" onLeave=${() => exit({screen: "f1"})}/>`
-        : linkBad ? html`<${K.Waiting} v="quiet" title="Your connection dropped" busyLabel="Reconnecting" text="The table is holding your seat. What you do now waits on this phone and goes through the moment the table answers. If it does not come back, leave for now: your table is offered again from the title." leaveLabel="Leave for now" onLeave=${() => exit({screen: "f1"})}/>`
-        : dropped && !live.over ? (s.kept && s.kept() ? html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${cup ? bracket : () => exit({screen: "f1"})}/>`
+      ${dropped && !live.over ? (s.kept && s.kept() ? html`<${root.DawnUIFriend.Gone} name=${names[1]} why=${s.stuck()} onLeave=${cup ? bracket : () => exit({screen: "f1"})}/>`
           : html`<${K.Waiting} v="quiet" name=${names[1]} onLeave=${() => exit({screen: "f1"})}/>`) : null}
       ${s.takeback && s.takeback() && !live.over ? html`<${root.DawnUITakeBack.Ask} t=${s.takeback()} name=${names[1]} clock=${!!s.timer}/>` : null}
       ${live.over ? html`<${K.Result} key="result" director=${root.DawnUIApp.director()} pad=${pad.current} names=${names} first=${first} turn=${turn} winner=${rel(live.over.winner)} heroes=${s.heroKeys ? [s.heroKeys[me], s.heroKeys[1 - me]] : null} how=${live.over.how} light=${!!live.over.light} conceded=${conceded.current} clock=${clockLine} saved=${rec} back=${!!p.ended} beside=${ag ? ag.home.pad : null} fork=${ag ? ag.d.turn : null}
         cap=${cup && cup.say ? cup.say[live.over.winner == null ? "d" : rel(live.over.winner) === 0 ? "w" : "l"] : ra ? [RD.score(ri, names[1]), RD.stand(ri, names[1])].filter(Boolean).join(" ") : null} alt=${cup ? {none: true} : ra ? {none: !ra.alt, ...(ra.alt || {}), onClick: () => ra.alt.id === "hero" ? setPicking(true) : s.pair().ask(false)} : drafted ? {none: !ctx.was, label: "Same three", onClick: () => redraft(ctx)} : null}
-        rematchLabel=${cup ? "Tournament" : drafted ? "New draft" : ra ? ra.main : kind === "none" ? "New table" : asking ? "Asking " + names[1] + "…" : "Rematch"} rematchBusy=${ra ? ra.busy : !!asking}
+        rematchLabel=${cup ? "Tournament" : drafted ? "New draft" : ra ? ra.main : kind === "none" ? "New table" : "Rematch"} rematchBusy=${ra ? ra.busy : false}
         extra=${ag ? AG.kit({me: ag.home.me, first: firstEnd(ag.home), now: endOf(live.over, pad.current), foe: names[1], onAgain: () => tryAgain(ag.home, ag.d), onBack: goBack, onLeave: () => exit({screen: "f1"})}) : rec && CP ? CP.resultKit({...rec, hooks: {
           onLadder: () => exit({screen: "c4", from: "f1", ctx: null}), onSolo: () => exit({screen: "sel", ctx: null}),
           onPractice: () => exit({screen: "f4", mode: "hero", seed: ctx.seed, urlFirst: ctx.first, hero: s.heroKeys[0], foe: s.heroKeys[1], kind: "ai", ctx, pre: null}),

@@ -143,7 +143,7 @@ All applied in v7.25.
 | drive | what it holds |
 |---|---|
 | `ui-drive.js --only <section>` | the table, section by section (`UI_VP=393x852` = one size; all of it takes over half an hour: split it) |
-| `ui-flow-drive.js` | every screen before and after a game (`--only boxes\|modes\|…`; `--only modes --mode "server clock"` = the ranked clock, `--mode rejoin` = Back to your table) |
+| `ui-flow-drive.js` | every screen before and after a game (`--only boxes\|modes\|…`; `--only modes --mode "server clock"` = the ranked clock, `--mode rejoin` = the title with Back to your table) |
 | `ui-circuit-drive` `ui-result-drive` | The Circuit · the KO and the result sheet |
 | `ui-mat-drive` `ui-safe-drive` `ui-desktop-drive` | 29 phone sizes · the icon's insets · a wide window |
 | `ui-sideways-drive` | a phone held sideways is asked to turn, and nothing else is; the game is as it was after |

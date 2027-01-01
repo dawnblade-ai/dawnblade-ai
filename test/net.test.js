@@ -10,7 +10,11 @@
    everything looks fine.
 
    Everything crossing the loopback is round-tripped through JSON, so a
-   message that would not survive a real DataChannel fails here too. */
+   message that would not survive a real DataChannel fails here too.
+
+   The rules here are the small reference reducer's (engine/actions.js), and
+   nothing is hidden: the order of things is the question. Real games, with
+   hidden hands, over the same session: test/leannet.test.js. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -28,8 +32,7 @@ function pair(o){
   const mk = (end, seat, host) => {
     const s = N.createSession({
       seat, host, reduce: A.reduce, legal: A.legal,
-      catalog: o.catalog || null, build: o.build || null,
-      state: host ? (o.state || A.newMatch({seed: o.seed || "room-42", first: o.first || 0})) : null,
+      state: A.newMatch({seed: o.seed || "room-42", first: o.first || 0}),      /* each phone deals its own copy */
       send: m => end.send(m),
       onEvent: e => events[end.name].push(e)
     });
@@ -120,14 +123,14 @@ test("a build mismatch is refused at the handshake, not discovered in play", () 
   const link = loopback();
   const mk = (end, seat, host, build) => {
     const s = N.createSession({seat, host, reduce: A.reduce, legal: A.legal, build,
-      state: host ? A.newMatch({seed: "v"}) : null, send: m => end.send(m)});
+      state: A.newMatch({seed: "v"}), send: m => end.send(m)});
     end.session = s; return s;
   };
-  const host = mk(link.a, 0, true, "sage-v9");
+  mk(link.a, 0, true, "sage-v9");
   const guest = mk(link.b, 1, false, "sage-v8");
   guest.join();
   assert.equal(guest.status(), "refused");
-  assert.equal(guest.state(), null, "a refused guest must not be holding a game");
+  assert.notEqual(guest.submit({t: "pass"}), null, "a refused guest plays nothing");
 });
 
 test("different card data is refused at the handshake too", () => {
@@ -137,7 +140,7 @@ test("different card data is refused at the handshake too", () => {
   const link = loopback();
   const mk = (end, seat, host, catalog) => {
     const s = N.createSession({seat, host, reduce: A.reduce, legal: A.legal, catalog,
-      state: host ? g0 : null, send: m => end.send(m)});
+      state: g0, send: m => end.send(m)});
     end.session = s; return s;
   };
   mk(link.a, 0, true, mine);
@@ -266,47 +269,33 @@ test("a game is its seed plus its action log — replay reproduces it exactly", 
     assert.equal(r.error, null, "replay refused " + c.action.t + " at seq " + c.seq);
     g = r.state;
   }
-  assert.equal(W.hash(g), p.host.hash(), "replay diverged from the live game");
+  assert.equal(W.hash(g), W.hash(p.host.state()), "replay diverged from the live game");
 });
 
 test("two independent matches from one seed and one script agree", () => {
-  /* The lockstep requirement stated directly: two clients must derive the
-     same shuffle from the same seed, or the boards differ on turn one. */
-  const run = () => { const p = pair({seed: "lockstep"}); playLink(p); return p.host.hash(); };
+  const run = () => { const p = pair({seed: "twice"}); playLink(p); return p.host.hash(); };
   assert.equal(run(), run());
 });
 
 /* ---- when the network misbehaves -------------------------------------- */
 
-test("a dropped commit is detected as a gap and repaired from the journal", () => {
+test("a dropped commit is detected as a gap and repaired from the log", () => {
   const p = pair({seed: "loss"});
   playLink(p);
   agree(p, "before the loss");
 
-  p.link.a.drop = true;                       /* the guest misses three commits */
+  const real = p.link.a.send; p.link.a.send = m => m.t === "commit" ? undefined : real(m);      /* the guest misses three commits */
   p.host.submit({t: "roll", sides: 6});
   p.host.submit({t: "roll", sides: 6});
   p.host.submit({t: "roll", sides: 6});
-  p.link.a.drop = false;
+  p.link.a.send = real;
   assert.notEqual(p.host.seq(), p.guest.seq(), "the guest should be behind");
 
   p.host.submit({t: "roll", sides: 6});       /* the next commit exposes the gap */
   agree(p, "after the repair");
   const ev = p.events.b.map(e => e.t);
   assert.ok(ev.includes("resync-requested"), "expected a resync: " + ev.join(","));
-  assert.ok(ev.includes("catchup-applied"), "a small gap should replay commits, not ship the board");
-  assert.equal(p.guest.stats().snapshots, 0, "no snapshot should have been needed");
-});
-
-test("a gap too large for the journal falls back to a snapshot", () => {
-  const p = pair({seed: "biggap"});
-  p.link.a.drop = true;
-  for(let i = 0; i < N.JOURNAL + 5; i++) p.host.submit({t: "roll", sides: 6});
-  p.link.a.drop = false;
-  p.host.submit({t: "roll", sides: 6});
-  agree(p, "after the snapshot");
-  assert.ok(p.events.b.some(e => e.t === "snapshot-applied"),
-    "expected a snapshot once the journal could not cover the gap");
+  assert.ok(p.link.a.log.some(m => m.t === "catchup" && m.from > 0), "a gap is filled from where the guest is, not from the start");
 });
 
 test("a duplicated commit is applied exactly once", () => {
@@ -320,91 +309,39 @@ test("a duplicated commit is applied exactly once", () => {
   agree(p, "after a duplicate");
 });
 
-/* ---- THE DESYNC CANARY ------------------------------------------------ */
+/* ---- when the two phones do not agree ---------------------------------- */
 
-test("a diverged peer is caught on the very next commit and repaired", () => {
-  /* The roadmap: silent desync is the characteristic failure of lockstep
-     netcode and it is miserable to debug after the fact. So it is not
-     allowed to be silent, and it is not allowed to persist. */
-  const p = pair({seed: "desync"});
-  playLink(p);
-  agree(p, "before the corruption");
-
-  p.guest.state().sides[0].hp -= 5;           /* the guest's board is now wrong */
-  assert.notEqual(p.host.hash(), p.guest.hash());
-
-  p.host.submit({t: "roll", sides: 6});       /* the next commit carries the truth */
-  assert.equal(p.guest.stats().desyncs, 1, "the mismatch must be noticed");
-  agree(p, "after the repair");
-});
-
-test("a desync reports the FIELD that diverged, not two hex strings", () => {
-  /* The payoff function. `sides/0/hp` is a five-minute fix; "the hashes
-     differ" is an evening. */
-  const p = pair({seed: "diag"});
-  playLink(p);
-  p.guest.state().sides[0].hp -= 5;
-  p.host.submit({t: "roll", sides: 6});
-  const resolved = p.events.b.find(e => e.t === "desync-resolved");
-  assert.ok(resolved, "expected a desync-resolved event");
-  assert.ok(resolved.paths.includes("/sides/0/hp"),
-    "expected the hp path, got: " + resolved.paths.join(", "));
-});
-
-test("a diverged peer takes a snapshot, not a log replay", () => {
-  /* Replaying the same actions over the same wrong state reproduces the
-     same wrong answer. And a diverged peer is level on `seq`, so the
-     cheap path would conclude it needs nothing at all. */
-  const p = pair({seed: "force"});
-  playLink(p);
-  p.guest.state().sides[1].hp -= 3;
-  p.host.submit({t: "roll", sides: 6});
-  agree(p, "after the forced snapshot");
-  assert.ok(p.events.b.some(e => e.t === "snapshot-applied"));
-  assert.ok(p.events.b.some(e => e.t === "resync-requested" && e.force === true));
-});
-
-test("a peer whose reducer disagrees stops trusting itself", () => {
-  const link = loopback();
-  const state = A.newMatch({seed: "disagree", first: 0});
-  const host = N.createSession({seat: 0, host: true, reduce: A.reduce, legal: A.legal,
-    state, send: m => link.a.send(m)});
-  const events = [];
-  /* A guest running a reducer that refuses what the sequencer accepted —
-     the shape of two clients on different builds. */
-  const guest = N.createSession({seat: 1, host: false, legal: A.legal,
+test("a phone whose rules disagree is parted, never talked round: no board crosses the wire to hide it", () => {
+  const link = loopback(), events = [], state = () => A.newMatch({seed: "disagree", first: 0});
+  const host = N.createSession({seat: 0, host: true, reduce: A.reduce, legal: A.legal, state: state(), send: m => link.a.send(m)});
+  /* the shape of two phones on different builds */
+  const guest = N.createSession({seat: 1, host: false, legal: A.legal, state: state(),
     reduce: (s, a, seat) => a.t === "roll" ? {state: s, error: "this build has no roll"} : A.reduce(s, a, seat),
     send: m => link.b.send(m), onEvent: e => events.push(e)});
   link.a.session = host; link.b.session = guest;
   guest.join();
-  host.submit({t: "roll", sides: 6});
-  assert.ok(events.some(e => e.t === "resync-requested" && /reducer disagreed/.test(e.reason)));
-  assert.ok(events.some(e => e.t === "snapshot-applied"));
-  assert.equal(host.hash(), guest.hash(), "the snapshot should have restored agreement");
+  host.submit({t: "roll", sides: 6}); host.submit({t: "roll", sides: 6});
+  assert.ok(events.some(e => e.t === "resync-requested" && /reducer disagreed/.test(e.reason)), "it asks once for the whole game");
+  assert.equal(guest.status(), "diverged"); assert.notEqual(guest.submit({t: "pass"}), null);
+  assert.throws(() => host.snapshot(), undefined, "there is no board to send");
 });
 
 /* ---- reconnect -------------------------------------------------------- */
 
-test("a phone that dropped out rejoins mid-match on one snapshot", () => {
+test("a phone that dropped out comes back mid-match on its own deal and the log", () => {
   /* Phones background aggressively and kill channels. On mobile this is
      normal operation, not an error case. */
   const p = pair({seed: "reconnect"});
   playLink(p);
   p.host.submit({t: "roll", sides: 6});
   const at = p.host.seq(), truth = p.host.hash();
-
-  /* the guest's phone dies and comes back as a brand-new session */
-  const events = [];
-  const fresh = N.createSession({seat: 1, host: false, reduce: A.reduce, legal: A.legal,
-    send: m => p.link.b.send(m), onEvent: e => events.push(e)});
+  const fresh = N.createSession({seat: 1, host: false, reduce: A.reduce, legal: A.legal, state: A.newMatch({seed: "reconnect", first: 0}), send: m => p.link.b.send(m)});
   p.link.b.session = fresh;
   fresh.join();
 
   assert.equal(fresh.status(), "ready");
   assert.equal(fresh.seq(), at, "the rejoining peer must land on the current sequence");
   assert.equal(fresh.hash(), truth);
-  assert.ok(events.some(e => e.t === "snapshot-applied"));
-
   /* and it can play on from there */
   assert.equal(p.host.submit({t: "endTurn"}), null);
   assert.equal(fresh.hash(), p.host.hash());
@@ -437,22 +374,6 @@ test("the heartbeat measures a round trip and nothing else", () => {
   assert.equal(p.host.seq(), p.guest.seq());
   assert.ok(p.link.a.log.some(m => m.t === "ping"));
   assert.ok(p.link.b.log.some(m => m.t === "pong"));
-});
-
-/* ---- the snapshot itself ---------------------------------------------- */
-
-test("a snapshot is one JSON object and the ref mode shrinks it", () => {
-  const g = A.newMatch({seed: "size"});
-  const all = [...g.sides[0].deck, ...g.sides[0].hand, ...g.sides[1].deck, ...g.sides[1].hand];
-  const p = pair({seed: "size", state: g});
-  const full = p.host.snapshot();
-  assert.equal(typeof full, "object");
-  assert.deepEqual(JSON.parse(JSON.stringify(full)), full, "a snapshot must be plain JSON");
-
-  const withCat = pair({seed: "size", state: g, catalog: W.makeCatalog(all)});
-  agree(withCat, "ref-mode handshake");
-  assert.ok(W.sizeOf(withCat.host.snapshot()) < W.sizeOf(full),
-    "a shared catalog should keep definitions off the wire");
 });
 
 test("the session reports what it has done, for the JUDGE!! report", () => {

@@ -16,9 +16,9 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
-const T = require("./helpers/judgetable.js");
+const T = require("./helpers/dealer.js");
 const F = require("./helpers/serverfakes.js");
-const {makeServerHub} = require("./helpers/serverhub.js");
+const H = require("./helpers/leantable.js");
 const {json} = T;
 
 const ROOT = path.join(__dirname, "..");
@@ -237,34 +237,25 @@ test("SABOTAGE (6): eleven results, a draw with a winner, the heroes swapped, ol
       ["the winner dropped", () => recentFailures(loadServer([["winner: x.winner, how: x.how, at: x.at};", "winner: 0, how: x.how, at: x.at};"]]))]])
     assert.ok(probe(f).length >= 1, "the sabotage must be seen: " + what);
 });
-/* a REAL conceded ranked game, played by two phones through the referee, reaches the ladder's recent list with its true winner, heroes and ending */
-function realGameFailures(server, act, end){
-  act = act || "concede"; end = end || "concession";
-  const bad = [], idp = F.memIdentity(), rat = F.withRatings(), lad = F.withLadder(rat, idp);
-  const ids = ["P-seat-zero-id", "P-seat-one-id"], names = ["Dawn Smith", "Rival One"], toks = ids.map((id, i) => idp.issue(id, names[i]));
-  const mk = makeServerHub({server, seedKey: "ladder", identify: t => idp.identify(t), identities: toks, creator: toks[0], ranked: true, rankDeps: {...rat.deps(), ...lad.deps()}, secrets: ids.concat(toks)});
-  let hub; const t = T.makeTable({heroes: ["blaze", "dorinthea"], salt: "ladder", throws: [["rock", "rock"], ["paper", "rock"]], makeHub: opts => (hub = mk(opts))}).open();
-  const ps = t.seatPhones();
-  ps[1].sess.submit({t: act}); t.flush();
-  const over = t.hub.session().full().over;
-  if(!over || over.how !== end || over.winner !== 0) return ["the game did not end by seat 1's " + end];
-  const r = json(server.handleNow({op: "ladder"}, hub.audit.deps).constructor === Object ? server.handleNow({op: "ladder"}, {...hub.audit.deps, ladder: x => lad.ladder(x)}) : null);
-  if(!r.ok || r.recent.length !== 1) return ["the conceded game is not in recent results: " + JSON.stringify(r)];
-  const x = r.recent[0];
-  if(JSON.stringify([x.names, x.heroes, x.winner, x.how]) !== JSON.stringify([["Dawn Smith", "Rival One"], ["blaze", "dorinthea"], 0, end])) bad.push("the recent result is not the game's: " + JSON.stringify(x));
-  if(!(x.at > 0)) bad.push("the result has no time");
-  if(r.ladder.length !== 0) bad.push("one game put somebody on the ladder");
-  return bad;
+/* a REAL game, recorded by its two phones at a real table, reaches the recent list with its true winner, heroes and ending */
+function realGameFailures(server){
+  const w = H.world(server), lad = F.withLadder(w.rat, w.idp), A = w.player("P-seat-zero-id", "Dawn Smith"), B = w.player("P-seat-one-id", "Rival One"), t = H.seated(w, A, B), g = H.game(); w.deps.ladder = x => lad.ladder(x);
+  const c = [t.commit(0), t.commit(1)]; if(!c[0].ok || !c[1].ok) return ["a commitment was refused: " + JSON.stringify(c).slice(0, 300)]; t.record(0); const last = t.record(1); if(!last.ok || !last.result) return ["the game was not recorded: " + JSON.stringify(last).slice(0, 200)];
+  const r = w.go({op: "ladder"}), x = (r.recent || [])[0], over = g.truth.over, bad = []; if(!r.ok || r.recent.length !== 1) return ["the game is not in recent results: " + JSON.stringify(r)];
+  if(JSON.stringify([x.names, x.heroes, x.winner, x.how]) !== JSON.stringify([["Dawn Smith", "Rival One"], g.s.heroes, over.winner, over.how || "life"])) bad.push("the recent result is not the game's: " + JSON.stringify(x));
+  if(!(x.at > 0)) bad.push("the result has no time"); if(r.ladder.length !== 0) bad.push("one game put somebody on the ladder"); return bad;
 }
-test("(6) A REAL CONCEDED GAME reaches the recent results with its true winner, heroes and ending, and one game lists nobody", () => {
-  assert.deepEqual(realGameFailures(SERVER), []);
+/* and every way a game can end is a line of it ("forfeit" and "clock" are the judge's: test/leanjudge.test.js) */
+function endingFailures(server){
+  const bad = []; for(const how of ["life", "concession", "stalemate", "forfeit", "clock"]){ const w = world(server, {salt: "end"}), a = {...w.lad.ladder({player: null, floor: 3, limit: 50, recent: 10}), recent: [{names: ["Alpha", null], heroes: ["k", "d"], winner: how === "stalemate" ? null : 1, how, at: 1}]};
+    const r = json(server.handleNow({op: "ladder"}, {...w.deps, ladder: () => a, log: () => {}})); if(!r.ok || r.recent[0].how !== how) bad.push("a game that ended by " + how + " is not shown: " + JSON.stringify(r)); } return bad;
+}
+test("(6) A REAL GAME reaches the recent results with its true winner, heroes and ending, one game lists nobody, and every ending there is can be shown", () => {
+  assert.deepEqual(realGameFailures(SERVER), []); assert.deepEqual(endingFailures(SERVER), []);
 });
-test("(6) A REAL GAME LOST ON THE CLOCK (v9.24) reaches the recent results as `clock`; the referee that does not know the ending is seen", () => {
-  assert.deepEqual(realGameFailures(SERVER, "timeout", "clock"), []);
-  assert.ok(probe(() => realGameFailures(loadServer([['"forfeit", "clock"];', '"forfeit"];']]), "timeout", "clock")).length >= 1);
-});
-test("SABOTAGE (6b): a referee that records the other winner puts the wrong winner in recent results", () => {
-  assert.ok(probe(() => realGameFailures(loadServer([["const winner = over.winner === 0 || over.winner === 1 ? over.winner : null;", "const winner = over.winner === 0 || over.winner === 1 ? 1 - over.winner : null;"]]))).length >= 1);
+test("SABOTAGE (6b): a server that records the other winner, or does not know an ending, is seen", () => {
+  assert.ok(probe(() => realGameFailures(loadServer([["heroes: heroesOf(row).slice(), winner: end.winner, how: end.how,", "heroes: heroesOf(row).slice(), winner: 1 - end.winner, how: end.how,"]]))).length >= 1);
+  assert.ok(probe(() => endingFailures(loadServer([['"forfeit", "clock"];', '"forfeit"];']]))).some(x => /clock/.test(x)));
 });
 
 /* ---------------------------------------------------------------------------------------------- (7) */

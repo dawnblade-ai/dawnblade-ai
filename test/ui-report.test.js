@@ -6,7 +6,7 @@
    MOMENT (read out of the phone's kept game and the server's own row, never guessed):
 
      a friends' table   `deckSeed` (the foe could read this deck from it), this game's signing key, the link's `#k=`
-     a server table     each seat's key (whoever has it can play that seat)
+     a ranked table     each seat's key and sign-in, the deck seed, the signing key
      a game alone       nothing to hide: its recipe goes along on purpose, so the judge can play it again
 
    Until v9.65 the classic page's report was scanned as text for the word "key". SABOTAGE (ui/menu.js), each red: the page's address handed to `ctx`; an event
@@ -15,7 +15,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const TP = require("./helpers/twophones.js");                 /* the page's globals, two phones and a line between them */
-const {makeWorld} = require("./helpers/servertransport.js"), {memKeep, FAST} = require("./helpers/serverphone.js"), {dealLikeThePage} = require("./helpers/pagedeal.js"), T = require("./helpers/judgetable.js");
+const {makeWorld, FAST} = require("./helpers/servertransport.js"), F = require("./helpers/serverfakes.js"), {dealLikeThePage} = require("./helpers/pagedeal.js"), T = require("./helpers/dealer.js");
 globalThis.DawnReport = require("../engine/report.js"); globalThis.DawnWire = TP.E.DawnWire; globalThis.APP_VER = TP.env.APP_VER; globalThis.DATA_VER = TP.env.DATA_VER;
 TP.env.DawnHeads = require("../engine/heads.js");       /* a friends' game signs its moves too, so its key is there to be found */
 const M = require("../ui/menu.js");
@@ -49,16 +49,18 @@ test("a friends' table: no deck seed, no signing key and no link word in the rep
   } finally { A.s.dispose(); B.s.dispose(); }
 });
 
-test("a server table: neither seat's key is in the report", async () => {
-  const H = ["iyslander", "viserai"], world = makeWorld({seedKey: "ui-report", build: "b", deal: spec => dealLikeThePage(spec)});
-  const mk = (name, hero, how, code, pick) => TP.S.openNetworked({how, code, hero, build: "b", transport: world.transport(name), keep: memKeep(), sleep: FAST.sleep, tune: FAST.tune, rand: T.seeded("rep|" + name), throwPick: () => pick}, TP.env);
-  const A = mk("A", H[0], "server-create", undefined, "rock"); await A.start();
-  const B = mk("B", H[1], "server-join", A.code(), "scissors"); await B.start();
-  for(let i = 0; i < 40 && !(A.phase() === "playing" && B.phase() === "playing"); i++) await world.settle([A, B].map(x => x.channel()).filter(Boolean));
-  assert.deepEqual([A.phase(), B.phase()], ["playing", "playing"]);
-  const keys = world.row(A.code()).hub.keys; assert.equal(keys.length, 2); keys.forEach(k => assert.ok(k && k.length >= 16, "a real key"));
-  for(const s of [A, B]){ const {b, text} = built(s); whole(b, s); for(const k of keys) assert.ok(!text.includes(k), "a seat key reached the report"); }
-  A.dispose(); B.dispose();
+test("a ranked table: neither seat's key, sign-in, deck seed or signing key is in the report", async () => {
+  const world = makeWorld({seedKey: "ui-report", build: "b", deal: spec => dealLikeThePage(spec, 0, {askPitch: [true, true]})}), idp = F.memIdentity(); Object.assign(world.deps, F.withRatings().deps(), {identify: t => idp.identify(t), rename: (p, n, f) => idp.rename(p, n, f), recordSpot: 0});
+  const pl = (id, name) => { const tok = idp.issue(id); idp.rename(id, name, world.server.nameFold(name)); const m = new Map(); return {tok, m, env: {...TP.env, DawnParley: require("../engine/parley.js"), DawnUIParley: require("../ui/parley.js"), DawnUISettle: require("../ui/settle.js"), DawnHouse: require("../engine/house.js"), DawnUIFriend: TP.FR, localStorage: {getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }}}}; };
+  const a = pl("P-alpha", "Alpha One"), b = pl("P-bravo", "Bravo Two"), code = (await world.transport("maker").post({op: "create", identity: {token: a.tok}, ranked: true, lean: true})).table, Peer = TP.fakePeerLib();
+  const mk = (p, name, hero, pick) => TP.S.openNetworked({how: "lean-join", code, hero, build: "b", transport: world.transport(name), identity: {token: async () => p.tok}, sleep: FAST.sleep, tune: FAST.tune, Peer, rand: T.seeded("rep|" + name), throwPick: () => pick, dialMs: 5}, p.env);
+  const A = mk(a, "alpha", "iyslander", "rock"); await A.start(); const B = mk(b, "bravo", "viserai", "scissors"); await B.start();
+  try {
+    await TP.until(() => A.phase() === "playing" && B.phase() === "playing" && A.state() && B.state(), "both play");
+    const kept = [a, b].flatMap(p => [...p.m.values()].map(v => { try { return JSON.parse(v); } catch(e){ return null; } })), secrets = kept.flatMap(k => secretsOf(k)).concat([["sign-in", a.tok], ["sign-in", b.tok]]), names = secrets.map(x => x[0]);
+    assert.ok(names.includes("key") && names.includes("deckSeed") && names.includes("d"), "fixture: the phones keep a seat's key, a deck seed and a signing key: " + names);
+    for(const s of [A, B]){ const {b: made, text} = built(s); whole(made, s); for(const [name, v] of secrets) assert.ok(!text.includes(v), "seat " + s.seat + "'s report carries a " + name); }
+  } finally { A.dispose(); B.dispose(); }
 });
 
 test("a game alone carries its recipe, an engine's event only its kind and reason, and the title's report carries the screen and no board", () => {

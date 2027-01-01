@@ -28,8 +28,6 @@
 
 
 
-
-
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,()=>require("./nettable.js"));
 else root.DawnUISession=factory(root);

@@ -39,7 +39,7 @@ const lineKeys=(key,seat)=>{const k=i=>SHA.sha256("dawnblade-line|table|"+i+"|"+
 
 
 function joined(lists,o){
-let lob=L.newLobby({code:o&&o.code,judge:false,lean:true,pool:o&&o.pool});
+let lob=L.newLobby({code:o&&o.code,lean:true,pool:o&&o.pool});
 const at=[0,0];
 for(let went=true;went;){
 went=false;

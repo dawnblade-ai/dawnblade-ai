@@ -188,13 +188,13 @@ async function main(){
       if(await who.getAttribute("data-b") === "who-go"){ await who.tap(); await p.waitForSelector('[data-b="doors"]', {timeout: 15000}); }
       const phones = mode === "phones", next = phones ? '[data-b="house-create"]' : '[data-b="waiting"], [data-b="name-sheet"]', way = phones ? '[data-b="door-link"]' : '[data-b="door-ranked"]';   /* Ranked asks for no hero (v9.83): one tap, then the search (the words' own wrapper has no height: wait for the page of the wait) */
       const hero = async () => { await p.tap('[data-b="tile-kayo"]', {timeout: 15000}); await p.waitForSelector('[data-b="sit"]', {timeout: 15000}); };
-      const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby && window.DawnReferee));
+      const loaded = () => p.evaluate(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby));
       row("net group loaded before the first tap", String(await loaded()), (await loaded()) === false);
-      /* a tap's cost is two numbers: how soon the screen answers, and how soon the four modules are in (the part a slow line stretches) */
+      /* a tap's cost is two numbers: how soon the screen answers, and how soon the three modules are in (the part a slow line stretches) */
       const tap = async () => { const t = Date.now(); await p.tap(way); await p.waitForSelector(next, {timeout: 30000}); const shown = Date.now() - t;
-        const ready = await p.waitForFunction(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby && window.DawnReferee), null, {timeout: mode === "phones" ? 30000 : 3000, polling: 20}).then(() => Date.now() - t, () => null);
+        const ready = await p.waitForFunction(() => !!(window.DawnRoom && window.DawnNet && window.DawnLobby), null, {timeout: mode === "phones" ? 30000 : 3000, polling: 20}).then(() => Date.now() - t, () => null);
         return {shown, ready}; };
-      const say = r => r.shown + " ms to the next screen; " + (r.ready == null ? "modules not requested" : r.ready + " ms until the four modules are in");
+      const say = r => r.shown + " ms to the next screen; " + (r.ready == null ? "modules not requested" : r.ready + " ms until the three modules are in");
       const first = await tap(); await sleep(800);
       row("first tap", say(first) + (mode === "online" ? " (the server answers first on this path: nothing to load while it is blocked)" : ""), mode === "phones" ? first.ready != null : true);
       if(phones){   /* the whole way to the wait; Back from there lands on the table's rules (v9.45) */

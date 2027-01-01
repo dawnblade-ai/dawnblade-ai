@@ -91,18 +91,12 @@ else root.DawnLobby=factory(root.DawnRPS,root.DawnSHA,root.DawnHouse,root.DawnDr
 
 
 
-
-
-
 const LOBBY_V=10;
 
 
 const RANKED_RULES=HS.DRAFTED,ranksTo=r=>HS.sameRules(r,RANKED_RULES);
 const NO_RULES="the host's page sent table rules this page does not know. Reload the page on both phones.";
 const PK_RE= /^[A-Za-z0-9_-]{87}$/;
-
-
-const JUDGE=2;
 
 const MSG={
 HELLO:"hello",
@@ -127,14 +121,10 @@ const STEPS=["fault","hero","throw","draft","seat","board","seed","ready"];
 
 function newLobby(o){
 o=o||{};
-const judge=!!o.judge;
 return{
 v:LOBBY_V,
 code:o.code||null,
-
-
-judge,
-builds:judge?[null,null,null]:[null,null],
+builds:[null,null],
 heroes:[null,null],
 round:0,
 seals:[null,null],
@@ -148,7 +138,6 @@ boardCs:[null,null],
 boards:[null,null],
 seedC:null,
 seedG:null,
-seedGs:judge?[null,null]:undefined,
 fault:null,
 
 
@@ -203,9 +192,7 @@ const no=(why,dup)=>({state:s,error:dup?{why,dup:true}:{why}});
 if(!s)return{state:s,error:{why:"no lobby state"}};
 if(!m||typeof m!=="object")return no("not a message");
 if(m.v!=null&&m.v!==s.v)return no("lobby version mismatch: "+m.v+" vs "+s.v);
-
-const judgeMsg=s.judge&&m.seat===JUDGE&&(m.t===MSG.HELLO||m.t===MSG.SEEDC||m.t===MSG.SEEDR);
-if(!isSeat(m.seat)&&!judgeMsg)return no("no such seat: "+m.seat);
+if(!isSeat(m.seat))return no("no such seat: "+m.seat);
 if(s.fault&&m.t!==MSG.HELLO)return no("the lobby has faulted: "+s.fault);
 
 switch(m.t){
@@ -241,10 +228,6 @@ n={...n,fault:"the two phones run different builds — seat 0 runs "+builds[0]+
 else if(s.lean&&m.seat===0&&!rules)n={...n,fault:NO_RULES};
 
 else if(rules&&drafts(n)){const d=n.pool?drafted(n,isSeat(n.winner)?n.winner:0):null;n=!d?{...n,fault:NO_DRAFT}:isSeat(n.winner)?{...n,draft:d}:n;}
-
-else if(s.judge&&builds[JUDGE]!=null&&[0,1].some(i=>builds[i]!=null&&builds[i]!==builds[JUDGE]))
-n={...n,fault:"a phone runs a different build from the judge's device — the judge runs "+builds[JUDGE]+
-", seat 0 runs "+builds[0]+", seat 1 runs "+builds[1]+". Reload the page on every device."};
 return{state:n,error:null};
 }
 
@@ -374,7 +357,7 @@ return{state:{...s,boards},error:null};
 
 
 case MSG.SEEDC:{
-if(s.judge?m.seat!==JUDGE:m.seat!==0)return no(s.judge?"only the judge commits to the seed":"only the host commits to the seed");
+if(m.seat!==0)return no("only the host commits to the seed");
 if(s.seedC!=null)return no("the host has already committed to the seed",true);
 if(typeof m.c!=="string"||!/^[0-9a-f]{64}$/.test(m.c))return no("a seed commitment is a sha256");
 return{state:{...s,seedC:m.c},error:null};
@@ -386,17 +369,6 @@ case MSG.SEEDG:{
 
 if(s.lean&&(s.deckCs[0]==null||s.deckCs[1]==null))
 return no("too early: the seed is answered only once both seats have committed to their decks");
-
-
-
-if(s.judge){
-if(s.seedC==null)return no("too early: a player answers the judge's seed commitment, never before it");
-if(s.seedGs[m.seat]!=null)return no("seat "+m.seat+" has already answered the seed",true);
-if(typeof m.g!=="string"||!/^[0-9a-f]{16,64}$/.test(m.g))return no("a player's half of the seed is hex");
-const seedGs=s.seedGs.slice();
-seedGs[m.seat]=m.g;
-return{state:{...s,seedGs,seedG:seedGs[0]!=null&&seedGs[1]!=null?seedGs[0]+seedGs[1]:null},error:null};
-}
 if(m.seat!==1)return no("only the guest answers the seed");
 if(s.seedC==null)return no("too early: the guest answers the host's seed commitment, never before it");
 if(s.seedG!=null)return no("the guest has already answered the seed",true);
@@ -419,7 +391,7 @@ return{state:{...s,deckCs,pks},error:null};
 
 case MSG.SEEDR:{
 if(!s.lean)return no("a seed reveal belongs to a lean lobby (the plain host keeps its half to the end)");
-if(s.judge?m.seat!==JUDGE:m.seat!==0)return no("only the seed's committer reveals it");
+if(m.seat!==0)return no("only the seed's committer reveals it");
 if(s.seedG==null)return no("too early: the seed is revealed after it is answered");
 if(s.seedH!=null)return no("the seed is already revealed",true);
 if(typeof m.h!=="string"||SHA.seedCommit(m.h)!==s.seedC)return no("that reveal does not open the seed commitment");
@@ -597,9 +569,7 @@ const hello=(seat,build,lean,rules)=>({t:MSG.HELLO,v:LOBBY_V,seat,build,...(lean
 const buildId=(appVer,dataVer)=>"v"+appVer+" · "+dataVer;
 const hero=(seat,key)=>({t:MSG.HERO,v:LOBBY_V,seat,key});
 
-
 function seedCommitMsg(rand,seat){const seedH=SHA.nonce(rand);return{seedH,msg:{t:MSG.SEEDC,v:LOBBY_V,seat:seat==null?0:seat,c:SHA.seedCommit(seedH)}};}
-
 const seedAnswer=(rand,seat)=>({t:MSG.SEEDG,v:LOBBY_V,seat:seat==null?1:seat,g:SHA.nonce(rand)});
 
 const seedReveal=(seedH,seat)=>({t:MSG.SEEDR,v:LOBBY_V,seat:seat==null?0:seat,h:seedH});
@@ -655,15 +625,14 @@ return unsealed.length?unsealed:[0,1].filter(i=>s.boards[i]==null);
 case "seed":{
 const who=s.lean?[0,1].filter(i=>s.deckCs[i]==null):[];
 if(who.length)return who;
-if(s.lean&&s.seedC!=null&&s.seedG!=null)return[s.judge?JUDGE:0];
-return s.judge?(s.seedC==null?[JUDGE]:[0,1].filter(i=>s.seedGs[i]==null))
-:[s.seedC==null?0:1];
+if(s.lean&&s.seedC!=null&&s.seedG!=null)return[0];
+return[s.seedC==null?0:1];
 }
 default:return[];
 }
 }
 
-return{LOBBY_V,JUDGE,MSG,STEPS,newLobby,stepOf,reduce,matchSpec,
+return{LOBBY_V,MSG,STEPS,newLobby,stepOf,reduce,matchSpec,
 waitingOn,hello,buildId,hero,throwSeal,throwValue,canOpen,seating,sideboard,canOpenBoard,
 seedCommitMsg,seedAnswer,seedReveal,deckCommitMsg,deckCommit,deckReveal,lineKeys,draftKeys,draftWord,newToken,deckSeedOf,deckOpens,boardKey,
 RECORD_V,leanRecord,recordSpec,chainStep,RANKED_RULES,ranksTo,clockOf:HS.clockOf,PK_RE};

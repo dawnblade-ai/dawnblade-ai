@@ -45,9 +45,9 @@ const FN = "table";
    the phone's own channel to this function, the bug-report builder, the calendar, the list of open tables, a move taken back */
 const NOT_NEEDED = new Set(["engine/sparring.js", "engine/local.js", "engine/announce.js", "engine/room.js", "engine/pipe.js", "engine/servertable.js", "engine/report.js", "engine/nz.js", "engine/pub.js", "engine/back.js"]);
 
-/* …and what loads last, in this order: the judge's table and his clock (B4), which the page does not load at all, and the lobby's signed words, which
+/* …and what loads last, in this order: the judge's clock (B4), which the page does not load at all, and the lobby's signed words, which
    take the clock as a factory argument (the page loads them too, without it: only the server times a word) */
-const SERVER_ONLY = ["engine/hub.js", "engine/court.js", "engine/parley.js", "engine/cup.js"];
+const SERVER_ONLY = ["engine/court.js", "engine/parley.js", "engine/cup.js"];
 /* the server's own files and the table its computers draft from, after all of them */
 const OWN = ["data/matchups.js", "server/cuproom.js", "server/referee.js"];
 
@@ -55,7 +55,7 @@ const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 
 /* the page's own script order (play.html), engine/ and data/ only: what every visit loads, then what a networked table adds (rel="dawn-later",
-   ui/lazy.js). The page names the light copies (min/, tools/strip.js); the server and the isolate drills run the sources. */
+   ui/lazy.js). The page names the light copies (min/, tools/strip.js); the server and the drills run the sources. */
 function pageScripts(){
   const h = read("play.html"), names = re => [...h.matchAll(re)].map(m => m[1]);
   return names(/<script src="(?:min\/)?((?:engine|data)\/[a-z0-9]+\.js)"/g).concat(names(/<link rel="dawn-later" data-group="net" href="(?:min\/)?(engine\/[a-z0-9]+\.js)"/g)).filter(f => f !== SITE);

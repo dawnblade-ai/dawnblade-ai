@@ -476,8 +476,6 @@ html .stage.fl .f4.asks .slab{top:calc(50% - 8px)}
 
 
 .stage.fl .seg.two{grid-template-columns:repeat(2,1fr)}
-.stage.fl .f3 .fr{position:absolute;left:0;right:0;top:60px;padding:0 var(--gut);display:flex;flex-direction:column;gap:6px;z-index:2}
-.stage.fl .f3 .fr .lab{display:block;padding:0 4px;text-transform:none;letter-spacing:.01em;font:var(--t-small);color:var(--ink-1)}
 
 
 

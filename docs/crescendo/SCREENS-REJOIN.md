@@ -1,5 +1,8 @@
 # SCREENS-REJOIN — back to your table (CRESCENDO, README Q18)
 
+> **Since v9.91 there is one kind of table, and its way back is the one of v9.25 and v9.36 below** (`ui/friend.js` keeps the game, `ui/line.js` calls). The `server-reclaim` of the refereed table
+> and its `waiting-rejoin` errors went with it (`docs/REFEREED.md`). Drives: `tools/ui-friends-drive.js`, `ui-link-drive.js`, `ui-ranked-drive.js`; the title's fit: `ui-flow-drive.js --only modes --mode rejoin`.
+
 The classic page lets a player reclaim a seat after a reload and rejoin after a dropped link. play.html did neither: a reload mid-game
 ended the game for that phone. This is the same feature in play.html's own words. No engine rule changes: the seat key is the one
 `engine/servertable.js` already keeps in the page's store (`dawnblade.srv.<CODE>`), claimed with the session's `server-reclaim`.

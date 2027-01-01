@@ -306,7 +306,7 @@ async function phonesJourney(pw, browser, engine, vp, o, ending){
 }
 
 
-/* ---------- FIND AN OPPONENT, FRIENDLY AND RANKED: play.html over the FAKE referee (server/referee.js over the in-memory store, test/helpers/servertransport.js) ----------
+/* ---------- FIND AN OPPONENT: play.html over the FAKE server (server/referee.js over the in-memory store, test/helpers/servertransport.js) ----------
    The page's transport is window.__dawnServerTransport, forwarded to a world in THIS process; the real server and the live ladder are never touched. The other player is a
    scripted phone that seeks through the same queue. Nothing here is the page's own code: the page calls engine/servertable.js's seek / sitAt / whoAmI / setName. */
 const SRV_SHIM = () => {
@@ -320,14 +320,13 @@ const SRV_SHIM = () => {
   window.__srvState = (id, st) => { const x = (window.__srvSubs || {})[id]; if(x && x.onState) x.onState(st); };
   window.__dawnServerIdentity = { token: () => Promise.resolve(window.__srvTok || null) };
 };
-async function serverWorld(page, engine, opt){
-  const { makeWorld } = require("../test/helpers/servertransport.js"), F = require("../test/helpers/serverfakes.js"), PHx = require("../test/helpers/serverphone.js"), T = require("../test/helpers/judgetable.js");
-  const { dealLikeThePage, matchCatalog } = require("../test/helpers/pagedeal.js"), ST = require("../engine/servertable.js");
+async function serverWorld(page, engine){
+  const { makeWorld } = require("../test/helpers/servertransport.js"), F = require("../test/helpers/serverfakes.js");
+  const { dealLikeThePage } = require("../test/helpers/pagedeal.js"), ST = require("../engine/servertable.js");
   const build = await page.evaluate(() => (window.DawnLobby ? Promise.resolve() : DawnUILazy.load("net")).then(() => DawnLobby.buildId(window.APP_VER, window.DATA_VER)));
-  /* a lean world deals as the live function does (askPitch on both seats: the record replay must land on the page's own board) and replays every record */
-  const lean = !!(opt && opt.lean);
-  const wd = makeWorld({ seedKey: "ui-ranked-" + engine, build, deal: lean ? (spec => dealLikeThePage(spec, 0, { askPitch: [true, true] })) : dealLikeThePage });
-  if(lean) wd.deps.recordSpot = 1;
+  /* it deals as the live function does (askPitch on both seats: the record replay must land on the page's own board) and replays every record */
+  const wd = makeWorld({ seedKey: "ui-ranked-" + engine, build, deal: spec => dealLikeThePage(spec, 0, { askPitch: [true, true] }) });
+  wd.deps.recordSpot = 1;
   const unsubs = new Map();
   await page.exposeFunction("__srvPost", async (name, text) => JSON.stringify(await wd.transport(name).post(JSON.parse(text))));
   await page.exposeFunction("__srvSub", (name, topic, id) => {
@@ -336,102 +335,9 @@ async function serverWorld(page, engine, opt){
   await page.exposeFunction("__srvUnsub", id => { const u = unsubs.get(id); if(u) u(); unsubs.delete(id); });
   const idp = F.memIdentity(), rat = F.withRatings(), sk = F.withSeek(), lad = F.withLadder(rat, idp);
   wd.deps.identify = t => idp.identify(t); wd.deps.rename = (pl, n, f) => idp.rename(pl, n, f); Object.assign(wd.deps, rat.deps(), sk.deps(), lad.deps());
-  const tokMe = idp.issue("P-ui-me"), tokFoe = idp.issue("P-ui-foe");
-  idp.rename("P-ui-foe", "Rival One", wd.server.nameFold("Rival One"));
+  const tokMe = idp.issue("P-ui-me");
   await page.evaluate(t => { window.__srvTok = t; }, tokMe);
-  const foe = { token: async () => tokFoe };
-  const Bp = PHx.makePhone(wd, "B", { hero: "dorinthea", rand: T.seeded("ui-ranked-b-" + engine), build, matchCatalog, throws: [["rock", "rock"], ["paper", "rock"]], identity: foe });
-  return { wd, idp, rat, sk, Bp, ST, foe, tokMe };
-}
-
-async function serverJourney(pw, browser, engine, vp, o, kind){
-  const errors = [], bad = [], steps = [], notes = [], ranked = kind === "ranked";
-  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=doors&pub=0&pace=0", errors, false, SRV_SHIM), page = a.page;
-  const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
-    const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / "); }).catch(() => "?");
-    bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
-  const want = (ok, what) => { if(ok) steps.push(what); else bad.push(what); };
-  const txt = q => page.evaluate(q => { const e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, q);
-  const box = q => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, q);
-  let W_ = null;
-  try {
-    await settle(page, 300);
-    W_ = await serverWorld(page, engine);
-    const { wd, rat, sk, Bp, ST, foe } = W_;
-    await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
-    /* RANKED IS THE DRAFT (v9.83): its door asks for no hero, only for a player name. ?lean=0 (a developer's switch) looks for a REFEREED ranked game, which has no draft; the drafted one is `leanJourney` */
-    if(ranked){ await page.goto(PLAY + "?screen=doors&pace=0&lean=0"); await settle(page, 300); await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe); await tapB(page, "door-ranked"); }
-    else {
-      await tapB(page, "door-find"); await need('[data-b="fr"]', "Find a player opens F3");
-      want(/Just for fun/.test(await txt('[data-b="fr-note"]')), "the hero step says what the door was: " + await txt('[data-b="fr-note"]'));
-      const gridTop = await page.evaluate(() => { const g = document.querySelector('[data-b="grid"]').getBoundingClientRect(), f = document.querySelector('[data-b="fr"]').getBoundingClientRect(); return [g.top, f.bottom]; });
-      want(gridTop[0] >= gridTop[1], "the grid sits below it (" + gridTop.map(Math.round) + ")");
-      await tapB(page, "tile-iyslander"); await tapB(page, "sit");
-    }
-    if(ranked){
-      /* no player name yet: the sheet asks, the referee validates */
-      await need('[data-b="name-sheet"]', "Ranked with no name: the sheet asks for a player name");
-      want(await page.evaluate(() => document.querySelector(".stage").dataset.screen === "doors" && !document.querySelector('[data-b="fr"]')), "over the doors, and no hero is asked for");
-      await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "ab"); i.dispatchEvent(new Event("input", { bubbles: true })); });
-      await tapB(page, "name-save"); await page.waitForFunction(() => /at least 3/.test((document.querySelector('[data-b="name-msg"]') || {}).textContent || ""), null, { timeout: 6000 }).then(() => steps.push("the referee's words for a short name"), () => bad.push("no message for a short name"));
-      want(!(await page.evaluate(() => (window.__sent || []).some(e => e.op === "seek"))), "nothing was sought before there was a name");
-      await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "Dawn Smith"); i.dispatchEvent(new Event("input", { bubbles: true })); });
-      await tapB(page, "name-save");
-    }
-    await need('[data-b="waiting-server"]', "F9 server waits for an opponent");
-    if(ranked) want((await txt(".f9 .h h1")) === "Finding you a ranked table", "the wait says it is a ranked table");
-    await page.waitForFunction(() => (window.__sent || []).some(e => e.op === "seek"), null, { timeout: 8000 }).catch(() => {});
-    const sent = await page.evaluate(() => window.__sent.filter(e => e.op === "seek").map(e => !!e.ranked && !e.lean));
-    want(sent.length > 0 && sent.every(x => x === ranked), `every seek the page sent is ${ranked ? "ranked:true (not lean: ?lean=0)" : "friendly (no ranked flag)"} (${sent.length} sent)`);
-    const q0 = () => [...sk.q.values()][0];
-    for(let i = 0; i < 40 && !q0(); i++) await page.waitForTimeout(100);
-    const aTable = q0() && q0().table;
-    want(!!q0() && q0().ranked === ranked && sk.q.size === 1, `the queue holds one ${ranked ? "ranked" : "friendly"} seek`);
-    /* the other player seeks the same kind and is matched to the page's table */
-    const m = await ST.seek({ transport: wd.transport("B"), identity: foe }, { ranked });
-    want(m.state === "matched" && m.table === aTable, "the other player is matched with the page's table") ;
-    await Bp.connect("join", m.table);
-    await need(".f4", "both heroes known: the coin (F4)", 14000);
-    await need('[data-b="pick-rock"]', "the throw is asked for"); await tapB(page, "pick-rock");
-    const t0 = Date.now(); let thrown = false;
-    for(let i = 0; i < 100; i++){
-      if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); steps.push("the throw was won and the seating called"); break; }
-      if(!thrown && Date.now() - t0 > 1500 && await page.evaluate(() => !!document.querySelector('[data-b="pick-paper"]'))){ await tapB(page, "pick-paper"); thrown = true; }
-      await page.waitForTimeout(150);
-    }
-    await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 15000 }).then(() => steps.push("SHUFFLE UP lights"), () => bad.push("SHUFFLE UP never lit"));
-    await tapB(page, "shuffle"); await need('[data-b="bout"]', "the server table mounts");
-    /* THE MANNERS (F8) */
-    await tapB(page, "hub-left"); await need('[data-b="menu-sheet"]', "the menu opens");
-    const mn = await page.evaluate(() => ({ chip: (document.querySelector('[data-b="manners"]') || {}).textContent, log: !!document.querySelector('[data-b="row-log"]'), coach: !!document.querySelector('[data-b="row-coach"]'), sound: !!document.querySelector('[data-b="row-sound"]'), report: !!document.querySelector('[data-b="row-report"]') }));
-    want(mn.chip === (ranked ? "Ranked table" : "Friendly table"), `the manners chip reads "${mn.chip}"`);
-    if(ranked) want(!mn.log && !mn.coach && mn.sound && mn.report, "a ranked menu has no Game log and no Coach's call (sound and the judge are there): " + JSON.stringify(mn));
-    else want(mn.log && mn.sound && !mn.coach, "a friendly menu keeps its rows and offers no Coach's call: " + JSON.stringify(mn));
-    await page.waitForFunction(() => !document.getAnimations().some(x => x.animationName === "feel-rise"), null, { timeout: 3000 });   /* the sheet springs up (ui/feel.css): its box is judged where it lands */
-    const sheet = await box('[data-b="menu-sheet"]');
-    want(sheet && sheet[0] >= 0 && sheet[0] + sheet[2] <= vp[0] + 0.5 && sheet[1] >= 0 && sheet[1] + sheet[3] <= vp[1] + 0.5, "the menu sheet is inside the screen " + JSON.stringify(sheet && sheet.map(Math.round)));
-    want(await page.evaluate(() => { const s = window.DawnUIApp.session(); return s.networked && s.server && s.suggest() === null; }), "a friendly or ranked seat has no coach behind the scenes (F8: suggest() answers nothing there)");
-    await page.evaluate(() => document.querySelector('[data-b="menu-close"]').click()); await page.waitForTimeout(200);
-    if(!ranked){ errors.forEach(e => bad.push(e)); await a.context.close(); return { bad, steps, notes }; }
-    /* the result: the other player concedes; the page's seat wins and the server's numbers arrive */
-    Bp.sess.submit({ t: "concede" }); await wd.settle([Bp.ch]);
-    await need('[data-b="word"]', "the other player concedes: the result frame", 15000); await settle(page, 900);
-    await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
-    await page.waitForFunction(() => document.querySelector('[data-b="plate"]'), null, { timeout: 15000 }).then(() => steps.push("the ranked plate arrives"), () => bad.push("the ranked plate never arrived"));
-    const plate = await page.evaluate(() => { const p = document.querySelector('[data-b="plate"]'); if(!p) return null; const r = p.getBoundingClientRect(); return { t: p.textContent.replace(/\s+/g, " ").trim(), old: (p.querySelector(".old") || {}).textContent, now: (p.querySelector(".new") || {}).textContent, box: [r.left, r.top, r.width, r.height] }; });
-    const mine = rat.rating("P-ui-me"), foeR = rat.rating("P-ui-foe");
-    want(!!plate && /Rated game|first rated games/i.test(plate.t) && plate.old === "1200" && plate.now === String(mine.rating) && mine.rating > 1200 && foeR.rating < 1200, `the plate shows the server's move 1200 -> ${plate && plate.now} (the server has ${mine.rating}; the foe ${foeR.rating})`);
-    want(!!plate && plate.box[0] >= 0 && plate.box[0] + plate.box[2] <= vp[0] + 0.5 && plate.box[1] + plate.box[3] <= vp[1] + 0.5, "the plate is inside the screen " + JSON.stringify(plate && plate.box.map(Math.round)));
-    want(rat.records === 1, "exactly one result was recorded by the server (" + rat.records + ")");
-    const rec = await page.evaluate(() => { try { const st = JSON.parse(localStorage.getItem("dawnblade.circuit")); return (st.games || []).filter(g => g.kind === "ranked").map(g => ({ me: g.me, foe: g.foe, result: g.result, rating: g.rating })); } catch(e){ return String(e); } });
-    want(Array.isArray(rec) && rec.length === 1 && rec[0].result === "w" && rec[0].rating && rec[0].rating.from === 1200 && rec[0].rating.to === mine.rating, "the Circuit store holds ONE ranked receipt with the server's pair: " + JSON.stringify(rec));
-    const acts = await page.evaluate(() => [...document.querySelectorAll(".acts2 button")].map(b => b.textContent.trim()));
-    want(acts.join("|") === "New opponent|Leave|Rematch", "ranked buttons: " + acts.join("|"));
-  } catch(e){ if(e.message !== "stop") bad.push("server: " + e.message.split("\n")[0]); }
-  if(W_ && W_.wd.errors.length) bad.push("the fake server logged: " + W_.wd.errors.join(" | ").slice(0, 200));
-  errors.filter(e => !/404|Failed to load resource/.test(e)).forEach(e => bad.push(e));
-  await a.context.close();
-  return { bad, steps, notes };
+  return { wd, idp, rat, sk, ST, tokMe };
 }
 
 /* B4b: A RANKED TABLE PLAYS TO THE CLOCK, in the real page. Both phones read one wall clock the drive moves (`__skip`). Nothing burns early; the other player's cord
@@ -477,7 +383,7 @@ async function rankedClock(page, W_, vp, engine, x){
   await shot("pad");
 }
 
-/* THE DEFAULT LEAN RANKED GAME, IN THE REAL PAGE (A(2)'s offline half, handoff 63). The page's own finder seeks LEAN ranked (no ?lean=0), its seek opens a
+/* THE DEFAULT LEAN RANKED GAME, IN THE REAL PAGE (A(2)'s offline half, handoff 63). The page's own finder seeks, its seek opens a
    table, a foe in the same page (a second lean-join surface on its own fake-server transport, its own sign-in) is matched to it, and the two phones play over the
    fake PeerJS at the table's rendezvous; the server sees only joins, commitments and records (every record replayed: recordSpot 1). The foe concedes on the
    board; the plate must carry the server's rating move. */
@@ -495,7 +401,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
   let W_ = null;
   try {
     await settle(page, 300);
-    W_ = await serverWorld(page, engine, { lean: true });
+    W_ = await serverWorld(page, engine);
     const { wd, rat, sk, ST, idp } = W_;
     const tokFoe = idp.issue("P-ui-lean-foe"); idp.rename("P-ui-lean-foe", "Rival Lean", wd.server.nameFold("Rival Lean"));
     await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
@@ -504,24 +410,23 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     /* every seat of this page reads one wall clock, which the drive moves */
     if(broken === "clock") await page.evaluate(() => { const S = window.DawnUISession, open = S.openNetworked; S.openNetworked = (x, env) => open({ ...x, wall: () => performance.now() + (window.__skip || 0) }, env); });
     await tapB(page, "door-ranked");
-    if(await page.waitForSelector('[data-b="name-sheet"]', { timeout: 4000 }).then(() => true, () => false)){
-      await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "Dawn Lean"); i.dispatchEvent(new Event("input", { bubbles: true })); });
-      await tapB(page, "name-save"); steps.push("the page took a player name");
-    }
+    /* no player name yet: the sheet asks, over the doors, and the server's own rules answer */
+    await need('[data-b="name-sheet"]', "Ranked with no name: the sheet asks for a player name");
+    want(await page.evaluate(() => document.querySelector(".stage").dataset.screen === "doors"), "over the doors, and no hero is asked for");
+    const name = t => page.evaluate(t => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, t); i.dispatchEvent(new Event("input", { bubbles: true })); }, t);
+    await name("ab"); await tapB(page, "name-save"); await page.waitForFunction(() => /at least 3/.test((document.querySelector('[data-b="name-msg"]') || {}).textContent || ""), null, { timeout: 6000 }).then(() => steps.push("the words for a short name"), () => bad.push("no message for a short name"));
+    want(!(await page.evaluate(() => (window.__sent || []).some(e => e.op === "seek"))), "nothing was sought before there was a name");
+    await name("Dawn Lean"); await tapB(page, "name-save"); steps.push("the page took a player name");
     await need(broken === true ? '[data-b="waiting-server"],[data-b="waiting-fail"]' : '[data-b="waiting-server"]', "F9 server waits for an opponent");   /* with no relay the line may have failed before we look */
     await page.waitForFunction(() => (window.__sent || []).some(e => e.op === "seek"), null, { timeout: 8000 }).catch(() => {});
     const sent = await page.evaluate(() => window.__sent.filter(e => e.op === "seek").map(e => !!e.ranked && !!e.lean));
-    want(sent.length > 0 && sent.every(Boolean), `every seek the page sent is ranked AND lean (the default; ${sent.length} sent)`);
+    want(sent.length > 0 && sent.every(Boolean), `every search asks for the one kind of table there is (${sent.length} sent)`);
     const q0 = () => [...sk.q.values()][0];
     for(let i = 0; i < 40 && !q0(); i++) await page.waitForTimeout(100);
-    want(!!q0() && q0().ranked && q0().lean && sk.q.size === 1, "the queue holds one LEAN ranked seek");
+    want(!!q0() && q0().ranked && q0().lean && sk.q.size === 1, "the queue holds one search");
     const aTable = q0() && q0().table;
-    /* a refereed ranked seeker is NOT paired with it (014: the queue keys by kind) */
-    const tokRef = idp.issue("P-ui-ref"); idp.rename("P-ui-ref", "Rival Refd", wd.server.nameFold("Rival Refd"));
-    const other = await ST.seek({ transport: wd.transport("C"), identity: { token: async () => tokRef } }, { ranked: true });
-    want(other.state !== "matched" || other.table !== aTable, "a refereed ranked seek is not paired with the page's lean table (" + other.state + ")");
-    const m = await ST.seek({ transport: wd.transport("B"), identity: { token: async () => tokFoe } }, { ranked: true, lean: true });
-    want(m.state === "matched" && m.table === aTable, "a lean ranked seeker is matched with the page's table");
+    const m = await ST.seek({ transport: wd.transport("B"), identity: { token: async () => tokFoe } }, {});
+    want(m.state === "matched" && m.table === aTable, "the next player who looks is matched with the page's table");
     if(broken === true){
       /* the relay is unreachable (as 0.peerjs.com is from a locked-down network): the server seated the page, the phone link failed — the screen must not blame the server */
       await need('[data-b="waiting-fail"]', "the page's seat cannot reach the relay: the failure screen", 15000);
@@ -550,6 +455,15 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     const ops0 = wd.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean);
     want(!ops0.includes("frame"), "no action reached the server");
     if(broken === "clock"){ await rankedClock(page, W_, vp, engine, { want, need, bad, o }); throw new Error("stop"); }
+    /* THE MANNERS (F8): a ranked menu has no Game log and no Coach's call, and nobody whispers behind the scenes */
+    await tapB(page, "hub-left"); await need('[data-b="menu-sheet"]', "the menu opens");
+    const mn = await page.evaluate(() => { const on = b => !!document.querySelector(`[data-b="${b}"]`); return { chip: (document.querySelector('[data-b="manners"]') || {}).textContent, log: on("row-log"), coach: on("row-coach"), sound: on("row-sound"), report: on("row-report") }; });
+    want(mn.chip === "Ranked table" && !mn.log && !mn.coach && mn.sound && mn.report, "a ranked menu: sound and the judge, no Game log, no Coach's call: " + JSON.stringify(mn));
+    await page.waitForFunction(() => !document.getAnimations().some(x => x.animationName === "feel-rise"), null, { timeout: 3000 });   /* the sheet springs up (ui/feel.css): its box is judged where it lands */
+    const sheet = await page.evaluate(() => { const r = document.querySelector('[data-b="menu-sheet"]').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+    want(sheet[0] >= 0 && sheet[0] + sheet[2] <= vp[0] + 0.5 && sheet[1] >= 0 && sheet[1] + sheet[3] <= vp[1] + 0.5, "the menu sheet is inside the screen " + JSON.stringify(sheet.map(Math.round)));
+    want(await page.evaluate(() => window.DawnUIApp.session().suggest() === null), "a ranked seat has no coach behind the scenes (suggest() answers nothing there)");
+    await page.evaluate(() => document.querySelector('[data-b="menu-close"]').click()); await page.waitForTimeout(200);
     await page.evaluate(() => window.__guest.submit({ t: "concede" }));
     await need('[data-b="word"]', "the foe concedes: the result frame", 15000); await settle(page, 900);
     await tapB(page, "continue"); await need('[data-b="result-pad"]', "the result pad");
@@ -559,6 +473,8 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     want(!!plate && plate.old === "1200" && plate.now === String(mine.rating) && mine.rating > 1200 && foeR.rating < 1200, `the plate shows the server's move 1200 -> ${plate && plate.now} (server: ${mine.rating}; foe ${foeR.rating})`);
     want(!!plate && plate.box[0] >= 0 && plate.box[0] + plate.box[2] <= vp[0] + 0.5 && plate.box[1] + plate.box[3] <= vp[1] + 0.5, "the plate is inside the screen " + JSON.stringify(plate && plate.box.map(Math.round)));
     want(rat.records === 1, "exactly one result was recorded by the server (" + rat.records + ")");
+    const rec = await page.evaluate(() => { try { const st = JSON.parse(localStorage.getItem("dawnblade.circuit")); return (st.games || []).filter(g => g.kind === "ranked").map(g => ({ result: g.result, rating: g.rating })); } catch(e){ return String(e); } });
+    want(Array.isArray(rec) && rec.length === 1 && rec[0].result === "w" && rec[0].rating && rec[0].rating.from === 1200 && rec[0].rating.to === mine.rating, "the Circuit store holds ONE ranked receipt with the server's pair: " + JSON.stringify(rec));
     const row = wd.row(aTable);
     want(!!row && row.audit && row.audit.checked && row.audit.failed.length === 0, "the server replayed the page's record clean: " + JSON.stringify(row && row.audit));
     const ops = wd.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean), n = op => ops.filter(x => x === op).length;
@@ -1032,145 +948,10 @@ async function journey(pw, browser, engine, vp, o){
   return { bad, steps };
 }
 
-/* ---------- BACK TO YOUR TABLE (docs/crescendo/SCREENS-REJOIN.md): a reload mid-game at a server table, a dropped link, a table that is gone ----------
-   The same fake referee as the server journey; the other player is a scripted phone. The page is reloaded for real (page.goto); the seat key survives only in
-   the page's own store. Every claim the screens make is checked against what the fake server holds. */
-const SPAR = require("../engine/sparring.js");
-async function rejoinJourney(pw, browser, engine, vp, o){
-  const errors = [], bad = [], steps = [], notes = [];
-  const a = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=doors&pub=0&pace=0", errors, false, SRV_SHIM), page = a.page;
-  const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); steps.push(what); } catch(e){
-    const here = await page.evaluate(() => { const st = document.querySelector(".stage"); return (st && st.getAttribute("data-screen")) + " | " + [...document.querySelectorAll("h1,h2")].map(h => h.textContent).join(" / "); }).catch(() => "?");
-    bad.push(`${what}: ${q} never appeared (page: ${here})`); throw new Error("stop"); } };
-  const gone = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "detached" }); steps.push(what); } catch(e){ bad.push(`${what}: ${q} never went away`); throw new Error("stop"); } };
-  const want = (ok, what) => { if(ok) steps.push(what); else bad.push(what); };
-  const txt = q => page.evaluate(q => { const e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : null; }, q);
-  const box = q => page.evaluate(q => { const e = document.querySelector(q); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }, q);
-  const inside = b => b && b[0] >= -0.5 && b[1] >= -0.5 && b[0] + b[2] <= vp[0] + 0.5 && b[1] + b[3] <= vp[1] + 0.5;
-  const snap = () => page.evaluate(() => { const s = window.DawnUIApp.session(); const st = s && s.state(); return s && st ? { seat: s.seat, code: s.code(), hp: st.sides.map(x => x.hp), seq: s.session().seq(), over: !!st.over } : null; });
-  /* a real reload: the old page's subscriptions end (the server sees the phone go), the store stays; Chromium's file:// storage can lose a write, so it is reseeded and noted */
-  const reload = async () => {
-    const keep = await page.evaluate(() => { const m = {}; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/^dawnblade\./.test(k)) m[k] = localStorage.getItem(k); } return m; });
-    await page.evaluate(() => Object.keys(window.__srvSubs || {}).forEach(id => window.__srvUnsub(+id)));
-    await page.goto(PLAY + "?pace=0"); await settle(page, 400);
-    for(let i = 0; ; i++){   /* a second loss in a row was seen on a busy machine: up to four goes */
-      const lost = await page.evaluate(k => Object.keys(k).filter(n => /^dawnblade\.srv\./.test(n) && localStorage.getItem(n) == null), keep);
-      if(!lost.length) break;
-      if(engine === "webkit" || i > 3){ bad.push("the stored seat did not survive a reload on " + engine + ": " + lost); throw new Error("stop"); }
-      if(!i) notes.push("chromium file:// lost the stored seat across the reload (WebKit holds it; known flake): reseeded");
-      await page.evaluate(k => { for(const n in k) localStorage.setItem(n, k[n]); }, keep); await page.goto(PLAY + "?pace=0"); await settle(page, 400);
-    }
-  };
-  let W_ = null;
-  try {
-    await settle(page, 300);
-    W_ = await serverWorld(page, engine);
-    const { wd, Bp, ST, foe, sk } = W_;
-    await tapB(page, "door-find"); await need('[data-b="fr"]', "Find a player opens F3");
-    await page.evaluate(t => { window.__srvTok = t; }, W_.tokMe);
-    await tapB(page, "tile-iyslander"); await tapB(page, "sit"); await need('[data-b="waiting-server"]', "F9 server waits for an opponent");
-    const q0 = () => [...sk.q.values()][0];
-    for(let i = 0; i < 40 && !q0(); i++) await page.waitForTimeout(100);
-    const m = await ST.seek({ transport: wd.transport("B"), identity: foe }, { ranked: false });
-    await Bp.connect("join", m.table);
-    await need(".f4", "both heroes known: the coin (F4)", 14000);
-    await need('[data-b="pick-rock"]', "the throw is asked for"); await tapB(page, "pick-rock");
-    const t0 = Date.now(); let thrown = false;
-    for(let i = 0; i < 100; i++){
-      if(await page.evaluate(() => !!document.querySelector('[data-b="pick-first"]'))){ await tapB(page, "pick-first"); break; }
-      if(!thrown && Date.now() - t0 > 1500 && await page.evaluate(() => !!document.querySelector('[data-b="pick-paper"]'))){ await tapB(page, "pick-paper"); thrown = true; }
-      await page.waitForTimeout(150);
-    }
-    await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 15000 }).catch(() => bad.push("SHUFFLE UP never lit"));
-    await tapB(page, "shuffle"); await need('[data-b="bout"]', "the server table mounts");
-    const s0 = await snap();
-    if(!s0 || s0.seat !== 0){ bad.push("the page should hold seat 0 here: " + JSON.stringify(s0)); throw new Error("stop"); }
-    const code = s0.code;
-    want(await page.evaluate(c => { const r = JSON.parse(localStorage.getItem("dawnblade.srv." + c) || "null"); return !!r && typeof r.key === "string" && (r.seat === 0 || r.seat === 1); }, code), "the seat key is on this phone under the table's code");
-    const move = () => page.evaluate(() => { const s = window.DawnUIApp.session(); const a = window.DawnSparring.act(s.state(), s.seat, { search: false }); return a ? s.submit(a) : "no move"; });
-    const settleB = async () => { for(let i = 0; i < 6; i++){ await wd.settle([Bp.ch]); await page.waitForTimeout(60); } };
-
-    /* ---- A DROPPED LINK: the server goes silent; the screen says so, and what the player did waits ---- */
-    const seqBefore = Bp.sess.seq();
-    wd.fault.dead(true);
-    want((await move()) === null, "the page accepts a move while the server is silent");
-    await need('[data-b="waiting-link"]', "a silent server shows the dropped-connection panel", 20000);
-    const pn = { title: await txt('[data-b="waiting-link"] h2'), body: await txt('[data-b="waiting-link"] p'), panel: await box('[data-b="waiting-link"] .panel'), leave: await box('[data-b="waiting-link"] [data-b="leave"]'),
-      recon: await page.evaluate(() => !!document.querySelector('[data-b="waiting-link"] [data-b="reconnect"]')), leaveLabel: await txt('[data-b="waiting-link"] [data-b="leave"]') };
-    want(pn.title === "Your connection dropped", "the panel's words: " + JSON.stringify(pn.title));
-    want(inside(pn.panel) && pn.leave && pn.leave[3] >= 43.5 && pn.leave[2] >= 43.5 && inside(pn.leave), "the panel and its button sit inside the screen, the tap is 44+ " + JSON.stringify([pn.panel, pn.leave].map(b => b && b.map(Math.round))));
-    want(!pn.recon, "a server table heals itself: no Reconnect button is offered that does nothing");
-    want(!/\b(restored|reconnected|you are back|is back)\b/i.test(pn.body) && /waits|holding/i.test(pn.body), "the panel claims no success: " + JSON.stringify(pn.body.slice(0, 90)));
-    want(pn.leaveLabel === "Leave for now", "the way out says the seat is kept: " + pn.leaveLabel);
-    want(Bp.sess.seq() === seqBefore, "while it was silent the server (and the other player) saw nothing");
-    wd.fault.dead(false);
-    await gone('[data-b="waiting-link"]', "the panel goes when the server answers", 25000);
-    for(let i = 0; i < 40 && Bp.sess.seq() <= seqBefore; i++){ await settleB(); }
-    want(Bp.sess.seq() > seqBefore, "the move that waited went through once the server answered (" + seqBefore + " -> " + Bp.sess.seq() + ")");
-    await settleB();
-
-    /* ---- A RELOAD MID-GAME: the title offers the table back ---- */
-    const s1 = await snap();
-    await reload(); await need(".f1", "after the reload the page opens on the title");
-    await need('[data-b="back-table"]', "the title offers Back to your table");
-    const tb = { btn: await box('[data-b="back-table"]'), play: await box('[data-b="play"]'), link: await box(".row3 .link"), label: await txt('[data-b="back-table"]'), aria: await page.evaluate(() => document.querySelector('[data-b="back-table"]').getAttribute("aria-label")),
-      small: await page.evaluate(() => !!document.querySelector(".f1 .cta small")), prim: await page.evaluate(() => [...document.querySelectorAll(".f1 .btn")].filter(b => !b.classList.contains("sec")).map(b => b.dataset.b)),
-      fs: await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-b="back-table"]')).fontSize)), scroll: await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1) };
-    want(tb.label === "Back to your table" && tb.aria.includes(code), "the button says " + JSON.stringify(tb.label) + " and names the table to a screen reader");
-    want(tb.btn[3] >= 43.5 && tb.btn[2] >= 200 && inside(tb.btn) && tb.play[1] >= tb.btn[1] + tb.btn[3] - 0.5 && tb.play[1] + tb.play[3] <= tb.link[1] + 0.5, "it stands first, over Single player and the links, a 44+ tap (J448) " + JSON.stringify(tb.btn.map(Math.round)));
-    want(!tb.small && tb.prim.join() === "back-table" && tb.fs >= 11 && !tb.scroll, "it is the one primary, the page does not scroll");
-    /* the server is silent when the player taps: an honest answer, a way to try again, the seat kept */
-    wd.fault.dead(true);
-    await tapB(page, "back-table"); await need('[data-b="waiting-rejoin"]', "tapping it opens the rejoin screen");
-    await need('[data-b="waiting-rejoin"] [data-b="again"]', "a silent server is told as it is, with Try again", 20000);
-    want((await txt('[data-b="waiting-rejoin"] h1')) === "The server did not answer" && /kept/.test(await txt('[data-b="waiting-rejoin"] p')), "the screen says the seat is kept");
-    const rj = { again: await box('[data-b="again"]'), leave: await box('[data-b="waiting-rejoin"] [data-b="leave"]') };
-    want(inside(rj.again) && inside(rj.leave) && rj.again[3] >= 43.5 && rj.leave[3] >= 43.5, "both buttons are inside the screen and 44+ " + JSON.stringify([rj.again, rj.leave].map(b => b && b.map(Math.round))));
-    wd.fault.dead(false);
-    await tapB(page, "again"); await need('[data-b="bout"]', "Try again, with the server back: the table is back", 20000);
-    const s2 = await snap();
-    want(!!s2 && s2.seat === s1.seat && s2.code === code && JSON.stringify(s2.hp) === JSON.stringify(s1.hp) && s2.seq >= s1.seq, "the same game: seat, life totals and sequence match what the table held " + JSON.stringify([s1, s2]));
-    want(await page.evaluate(() => !!document.querySelector('[data-b="hand"], [data-b="bout"]')) && !(await page.evaluate(() => !!document.querySelector('[data-b="waiting-rejoin"]'))), "the rejoin screen is gone");
-
-    /* ---- LEAVE FOR NOW keeps the seat ---- */
-    wd.fault.dead(true);
-    await move();
-    await need('[data-b="waiting-link"]', "the link drops again", 20000);
-    await tapB(page, "leave"); await need(".f1", "Leave for now returns to the title");
-    await need('[data-b="back-table"]', "the title still offers the table: leaving for now kept the seat");
-    wd.fault.dead(false);
-
-    /* ---- A TABLE THAT IS GONE: a newer seat the server never heard of ---- */
-    await page.evaluate(() => localStorage.setItem("dawnblade.srv.ZZZZ22", JSON.stringify({ seat: 1, key: "k".repeat(22), role: "joiner", at: Date.now() + 1000 })));
-    await reload(); await need('[data-b="back-table"]', "a newer stored seat is the one offered");
-    await tapB(page, "back-table");
-    await need('[data-b="waiting-rejoin"] [data-b="leave"]', "a table the server does not know is answered", 15000);
-    for(let i = 0; i < 40 && (await txt('[data-b="waiting-rejoin"] h1')) === "Back to your table"; i++) await page.waitForTimeout(100);
-    want((await txt('[data-b="waiting-rejoin"] h1')) === "That table is gone", "it says the table is gone: " + (await txt('[data-b="waiting-rejoin"] h1')));
-    want(!(await page.evaluate(() => !!document.querySelector('[data-b="again"]'))), "no Try again for a table that is gone");
-    want(await page.evaluate(() => JSON.parse(localStorage.getItem("dawnblade.srv.ZZZZ22") || "null")) == null, "the dead seat was deleted from this phone");
-    await tapB(page, "leave"); await need(".f1", "Back to the title");
-    await need('[data-b="back-table"]', "the real table is offered again (the dead one no longer hides it)");
-
-    /* ---- THE GAME ENDS: the seat is not offered again ---- */
-    await tapB(page, "back-table"); await need('[data-b="bout"]', "back at the real table", 20000);
-    for(let i = 0; i < 40 && !(await snap()); i++) await page.waitForTimeout(100);
-    Bp.sess.submit({ t: "concede" }); await settleB();
-    await need('[data-b="word"]', "the other player concedes: the result frame", 15000); await settle(page, 600);
-    want(await page.evaluate(c => JSON.parse(localStorage.getItem("dawnblade.srv." + c) || "null"), code) == null, "a finished game's seat is deleted from this phone");
-    await reload(); await need(".f1", "reload after the game");
-    want(!(await page.evaluate(() => !!document.querySelector('[data-b="back-table"]'))), "the title no longer offers a finished game");
-  } catch(e){ if(e.message !== "stop") bad.push("rejoin: " + e.message.split("\n")[0]); }
-  if(W_ && W_.wd.errors.length) bad.push("the fake server logged: " + W_.wd.errors.join(" | ").slice(0, 200));
-  errors.filter(e => !/404|Failed to load resource/.test(e)).forEach(e => bad.push(e));
-  await a.context.close();
-  return { bad, steps, notes };
-}
-
 /* the title with a saved seat, at the three phones: nothing overlaps, every tap is 44+, nothing under 11 px, the page does not scroll */
 async function rejoinTitleFit(pw, browser, engine, vp){
   const errors = [], bad = [];
-  const seed = () => { try { localStorage.setItem("dawnblade.srv.ABCDEF", JSON.stringify({ seat: 1, key: "k".repeat(22), role: "joiner", at: Date.now() })); } catch(e){} };
+  const seed = () => { try { localStorage.setItem("dawnblade.crescendo.friend", JSON.stringify({ v: 1, code: "ABCD", seat: 1, lob: {}, deckSeed: "s", net: { log: [] }, at: Date.now() })); } catch(e){} };
   const a = await D.openPage(pw, browser, engine, vp, PLAY + "?pace=0", errors, false, seed), page = a.page;
   await settle(page, 500);
   const r = await page.evaluate(() => {
@@ -1477,7 +1258,7 @@ async function main(){
         r.bad.slice(0, 12).forEach(b => console.log("        " + b));
       }
       if(!only || only === "modes"){
-        for(const [name, fn] of [["tutorial", tutorialJourney], ["single hero", singleHeroJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server friendly", (...a) => serverJourney(...a, "friendly")], ["server ranked", (...a) => serverJourney(...a, "ranked")], ["server lean", leanJourney], ["server lean (no relay)", (...a) => leanJourney(...a, true)], ["server clock", (...a) => leanJourney(...a, "clock")], ["rejoin", rejoinJourney]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
+        for(const [name, fn] of [["tutorial", tutorialJourney], ["single hero", singleHeroJourney], ["rematch", rematchJourney], ["two phones (drop)", (...a) => phonesJourney(...a, "drop")], ["two phones (end)", (...a) => phonesJourney(...a, "end")], ["server ranked", leanJourney], ["server ranked (no relay)", (...a) => leanJourney(...a, true)], ["server clock", (...a) => leanJourney(...a, "clock")]].filter(x => !arg("--mode") || x[0].includes(arg("--mode")))){
           const vp = name === "tutorial" || (name === "server clock" && process.env.FLOW_VP) ? (process.env.FLOW_VP ? process.env.FLOW_VP.split("x").map(Number) : [393, 852]) : [393, 660], r = await fn(pw, browser, engine, vp, o);
           if(r.bad.length) failed = true;
           console.log(`${r.bad.length ? "FAIL" : "PASS"}  ${engine.padEnd(8)} ${name.padEnd(14)} ${vp[0]}x${vp[1]}  ${r.steps.length} steps${verbose ? ": " + r.steps.join(" > ") : ""}`);

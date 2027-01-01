@@ -176,28 +176,28 @@ test("the two seats are symmetric and legally equipped", {skip}, () => {
 
 /* Both seats driven by the sparring policy, each through its OWN net.js
    session, so every action really crosses the loopback and is sequenced.
+   Both phones hold the whole board here (the order of things is the question;
+   hidden hands over the same session: test/leannet.test.js).
    `refusals` must be zero: sparring.js asks `legal` before it proposes,
    so a refusal is a disagreement between the two peers' reducers, which
    is the desync this whole layer exists to prevent. */
 function playOut(o){
   o = o || {};
-  const {peers} = negotiate(o);
-  const {g} = gameFrom(L.matchSpec(peers[0], peers.seedH));
+  const {peers} = negotiate(o), spec = L.matchSpec(peers[0], peers.seedH);
   const lb = loopback();
   const ev = [];
-  /* REFEREE MODE (HIDDEN HANDS H2): the host holds the game, the guest a view */
-  const mk = (seat, host, state, end) => N.createSession({
-    seat, host, referee: true, reduce: J.reduce, legal: J.legal, check: IV.errors, build: DATA_VER, state,
+  const mk = (seat, host, end) => N.createSession({
+    seat, host, reduce: J.reduce, legal: J.legal, build: DATA_VER, state: gameFrom(spec).g,      /* each phone deals its own copy */
     send: m => end.send(m), onState: () => {},
-    onEvent: e => { if(e.t === "desync" || e.t === "refused-by-host" || e.t === "snapshot-failed") ev.push(e); }
+    onEvent: e => { if(/^(desync|diverged|start-mismatch|refused-by-host|resync-requested)$/.test(e.t)) ev.push(e); }
   });
-  const host = mk(0, true, g, lb.a), guest = mk(1, false, null, lb.b);
+  const host = mk(0, true, lb.a), guest = mk(1, false, lb.b), g = host.state();
   lb.a.session = host; lb.b.session = guest;
   guest.join();
 
   let steps = 0, refusals = 0, stuck = null;
-  while(!host.full().over && steps < 6000){
-    const st = host.full();
+  while(!host.state().over && steps < 6000){
+    const st = host.state();
     const seat = [0, 1].find(i => SP.act(st, i) != null);
     if(seat == null){ stuck = st.phase + "/" + st.step + " pri " + st.priority; break; }
     const why = (seat === 0 ? host : guest).submit(SP.act(st, seat));
@@ -215,11 +215,8 @@ test("A WHOLE GAME crosses the wire, and the two peers agree at the end", {skip}
   assert.deepEqual(r.ev, [], "the session reported " + JSON.stringify(r.ev));
   assert.ok(r.host.state().over, "the game did not finish in 6000 actions");
   assert.ok(r.steps > 100, "the game finished in " + r.steps + " actions — it barely played");
-  /* the guest holds a VIEW: it equals the referee's view of the host's game for seat 1 */
-  const Rf = require("../engine/referee.js");
-  assert.equal(r.guest.hash(), WI.hash(Rf.seatView(r.host.full(), 1)),
-    "the guest ended the game holding a view that is not the host's game");
-  assert.deepEqual(r.host.violations(), [], "the referee's invariant judge objected");
+  assert.equal(r.guest.hash(), r.host.hash(), "the two phones ended on different boards");
+  assert.deepEqual(IV.errors(r.host.state()), [], "the finished game breaks a rule");
 });
 
 test("the finish is a LIFE total, never an invented loss", {skip}, () => {
@@ -274,8 +271,8 @@ test("the chair is not deciding — neither seat sweeps", {skip}, () => {
 
 test("the state stays clean under the invariant judge for a whole game", {skip}, () => {
   const r = playOut();
-  assert.deepEqual(IV.errors(r.host.full()), [],
-    "the finished state breaks a rule: " + JSON.stringify(IV.errors(r.host.full())));
+  assert.deepEqual(IV.errors(r.host.state()), [],
+    "the finished state breaks a rule: " + JSON.stringify(IV.errors(r.host.state())));
 });
 
 /* ---- what must be refused ---------------------------------------------- */
