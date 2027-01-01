@@ -78,7 +78,7 @@ return won?{title:"They left, so you win",text:"The other player got up or went 
 if(/left before the deal/.test(why))return{title:"The other player is gone",text:"They left, or the connection dropped, before the first card."+calm,go:again};
 if(/cannot sign/.test(why))return{title:"This browser cannot play ranked",text:"Each phone signs a ranked game, and this browser has no way to. Open Dawnblade in Safari or Chrome.",go:null};
 if(/server never saw|by other rules/.test(why))return{title:"This game cannot be played",text:"The other phone did not offer the game the judge knows."+calm,go:again};
-if(o.guest&&o.part)return{title:"Could not reach the other phone",text:"It may be asleep, or the end of the link got lost on the way: ask for a new link.",go:again};
+if(o.guest&&o.part)return{title:"Could not reach the other phone",text:"It may be asleep, or the link lost its end on the way. Ask your friend to open Dawnblade, or ask for a new link.",go:again};
 if(o.guest)return{title:"Could not reach the other phone",text:"It may be asleep: ask your friend to open Dawnblade, then try again. If they closed the page, ask for a new link.",go:again};
 return{title:o.peer?"Could not reach the other phone":"The server did not answer",text:"Check your connection, then try again. Nothing is lost, and the computer is always at the table.",go:again};
 }

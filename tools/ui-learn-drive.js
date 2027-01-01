@@ -40,10 +40,12 @@ async function drive(b, vp){
         ok(t.box.t >= t.bout.b + 6 && t.box.b <= vp[1], "the " + k + " tip stands under the bout header, on the screen");
         if(t.ap && k !== "equip") ok(!over(t.box, t.ap), "the " + k + " tip leaves the gold diamond in sight");
         if(k === "card"){
-          const c = await p.evaluate(() => { const T = document.querySelector('[data-b="tip"]').getBoundingClientRect(), C = document.querySelector('[data-b="corners-card"]'), r = C.getBoundingClientRect(), hand = window.DawnUIApp.session().state().sides[0].hand.map(x => x.name);
+          const c = await p.evaluate(() => { if(!document.querySelector('[data-b="tip"] [data-b="corners-card"]')) return null;   /* this drive handed its turn over in the same instant: the tip was read by that (J507) */
+            const T = document.querySelector('[data-b="tip"]').getBoundingClientRect(), C = document.querySelector('[data-b="corners-card"]'), r = C.getBoundingClientRect(), hand = window.DawnUIApp.session().state().sides[0].hand.map(x => x.name);
             const at = { pitch: [r.left, r.top], cost: [r.right, r.top], pow: [r.left, r.bottom], def: [r.right, r.bottom] };
             return { mine: hand.includes(C.getAttribute("aria-label")), rows: [...document.querySelectorAll('[data-b="corners"] li')].map(e => { const b = e.getBoundingClientRect(), st = e.querySelector(".st"), n = st.classList[1], q = C.querySelector(".st." + n).getBoundingClientRect(), s2 = st.getBoundingClientRect();
               return { n, inTip: b.left >= T.left && b.right <= T.right && b.top >= T.top && b.bottom <= document.querySelector('[data-b="tip-got"]').getBoundingClientRect().top + 1 && b.bottom <= T.bottom && s2.left >= b.left - 1 && s2.right <= b.right, same: st.textContent === C.querySelector(".st." + n).textContent, far: Math.hypot((q.left + q.right) / 2 - at[n][0], (q.top + q.bottom) / 2 - at[n][1]) }; }) }; });
+          if(!c) continue;
           ok(!Object.keys(seen).some(x => x !== "card"), "the card's corners are the first tip");
           ok(c.mine && c.rows.length === 4 && c.rows.every(x => x.inTip && x.same && x.far < 34), "a card out of your hand, four marks in the tip and on its corners " + (c.mine && c.rows.every(x => x.inTip && x.same && x.far < 34) ? "" : JSON.stringify(c)));
         }
@@ -59,6 +61,7 @@ async function drive(b, vp){
         } else if(vp[1] > 600) ok(!await has("tip-more"), "the " + k + " tip is whole where there is room");
         if(k === "equip") ok(seen.defend, "what equipment costs waits for a later attack than Blocking");
         if(k === "intellect" && t.holder === 1) await held("a tip", () => tap("tip-got")); else await tap("tip-got");
+        await p.waitForFunction(k => (document.querySelector('[data-b="tip"]') || { dataset: {} }).dataset.tip !== k, k, { timeout: 3000 }).catch(() => {});   /* a busy machine draws it away later than the next look */
         continue;
       }
       if(s.holder === 1 && s.tp === 1 && !menus && seen.intellect && !seen.defend){

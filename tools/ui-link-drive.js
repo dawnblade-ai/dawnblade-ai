@@ -103,7 +103,7 @@ async function calls(A, B, ok, R, base, link, WAY){
   now = await moves(A, B, 4); ok(!!now, "and it plays on once more");
   ok((await peek(A)).via === WAY && (await peek(B)).via === WAY, "still over the same way: " + WAY);
   /* B3: the seconds a player takes travel with the move, and each phone holds the other's signature on the newest one, whoever died in between */
-  { const X = now.hold === 0 ? A : B; await X.page.waitForTimeout(5200); const at = (await level(A, B)).seq; now = await moves(A, B, 1);
+  { const X = now.hold === 0 ? A : B; await X.page.waitForTimeout(6400); const at = (await level(A, B)).seq; now = await moves(A, B, 1);
     const told = await Promise.all([A, B].map(Y => Y.page.evaluate(async n => { const s = window.DawnUIApp.session().session(), end = Date.now() + 5000; while(Date.now() < end && !(s.proof().head && s.proof().head.n === s.seq())) await new Promise(r => setTimeout(r, 50));
       const h = s.proof().head, e = s.log()[n]; return { signed: !!h && h.n === s.seq(), s: e.s, used: JSON.stringify(s.clock().seats), drift: s.proof().drift.length }; }, at)));
     ok(told.every(x => x.signed), "each phone holds the other's signature on the newest move", JSON.stringify(told)); ok(told[0].s >= 3 && told[0].s === told[1].s && told[0].used === told[1].used, "the seconds of a slow move reach both phones", JSON.stringify(told)); }
@@ -230,13 +230,13 @@ async function run(browser, vp, web, R){
       const names = await Promise.all([H, C2].map(X => X.page.evaluate(() => window.DawnUIApp.session().state().sides.map(s => s.heroKey).join()))); ok(names[0] === names[1], "two drawn heroes, the same to both", names.join(" / "));
       await H.page.evaluate(() => 0); for(const X of [H, C2]) ok(await X.page.evaluate(() => JSON.parse(localStorage.getItem("dawnui.table.rules") || "null") == null || JSON.parse(localStorage.getItem("dawnui.table.rules")).heroes === "random"), "the last table is the host's to remember"); }
     const E = await go(base + "?join=zzzz"); await E.see("waiting-fail", 30000);
-    ok(/ask your friend to open Dawnblade/.test(await E.text(".f9 .h p")), "nobody home is said plainly", await E.text(".f9 .h p")); await E.fits("nobody home fits"); await E.shot("nobody");
+    ok(/ask your friend to open Dawnblade/i.test(await E.text(".f9 .h p")), "nobody home is said plainly", await E.text(".f9 .h p")); await E.fits("nobody home fits"); await E.shot("nobody");
     await E.tap("again"); await E.see("waiting-fail", 30000); ok(!(await E.page.locator(b_("waiting-phone")).count()), "Try again asks as the friend"); 
     await E.page.locator('.f9 [aria-label="Back"]').first().click(); await E.see("title"); await E.page.waitForTimeout(300); ok(!/join=/.test(E.page.url()), "Back lets it go");
     /* a phone that can neither share nor copy: the address stands on a line of its own, whole, and nothing runs into it (J248) */
     const N = await go(base + "?screen=doors&pace=0", "none"); await N.tap("door-link"); await N.tap("house-open"); await N.tap("tile-fai"); await N.tap("sit"); await N.see("waiting-phone"); await N.page.waitForFunction(() => window.DawnRoom); await N.page.waitForTimeout(400); await N.tap("share");
     ok(/^http\S+\?join=[A-Z0-9]{4}#k=[0-9a-f]{32}$/.test((await N.text(b_("share-url"))).trim()) && /Keep Dawnblade open/.test(await N.text(b_("share-said"))), "the bare address stands alone", await N.text(b_("share-said"))); await N.fits("and fits"); await N.shot("bare");
-    const X = await go(base + "?join=nothing-here"); await X.see("title"); ok(true, "a broken link opens the title");
+    const X = await go(base + "?join=nothing-here"); await X.see("waiting-fail"); ok(/^That link is not whole$/i.test(await X.text(".f9 .h h1")), "a broken link says so (J580)", await X.text(".f9 .h h1")); await X.fits("and fits"); await X.page.locator('.f9 [aria-label="Back"]').first().click(); await X.see("title"); await X.page.waitForTimeout(300); ok(!/join=/.test(X.page.url()), "and Back lets it go");
   } catch(e){ bad.push(n + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) if(!a.page.isClosed()) bad.push("   phone " + i + ": " + await a.page.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1")].map(h => h.textContent).join(" / ")).catch(() => "?")); }
   /* the browser itself logs a line for a socket the drive cut and for a table that is not there; the page's own errors still count */
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
