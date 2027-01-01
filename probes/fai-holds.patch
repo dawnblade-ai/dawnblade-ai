@@ -1,0 +1,71 @@
+diff --git a/engine/judge.js b/engine/judge.js
+index d00cb7e1..28b9ba39 100644
+--- a/engine/judge.js
++++ b/engine/judge.js
+@@ -2617,6 +2617,12 @@ const abSpendsPiece = (g, seat, uid) => {
+   const pc = piece && piece.powCard;
+   return !!(pc && (pc.sd || pc._selfBanish));
+ };
++/* DOES THIS PIECE SPEND ITSELF FOR A CARD TO BE PLAYED THIS TURN, OR TO PRIME ONE? (J413, J550) Its cost destroys it, and every op it pays out makes or
++   raises an attack that is gone when the turn ends (Pouncing Paws, Tearing Shuko). For `sparring.js`, which reads no card text. */
++const abTurnPiece = (g, seat, uid) => {
++  if(!abSpendsPiece(g, seat, uid)) return false; const piece = (at(g, seat).gear || []).find(x => x && x.uid === uid), fx = PR.fxParse(piece.powCard), ops = (fx.ops || []).filter(o => o && o[0] !== "noop");
++  return ops.length > 0 && ops.every(o => o[0] === "mkBanish" || o[0] === "namedBuff");
++};
+ /* IS THIS GEAR PIECE A WEAPON ON ITS CARD? (J127) The structured type array answers; for `sparring.js`, which reads no card text,
+    so the Coach can say "weapon" for Death Dealer's bow (printed power-less, `isWeapon` false) and "equipment" for armour. */
+ const abIsWeapon = (g, seat, uid) => {
+@@ -6859,7 +6865,7 @@ function moves(g, seat){
+ }
+ 
+ return {seal, reveals, ownReveals, unreveal, canRespond, STALEMATE_TURNS, LOOP_RING, STILL_ZONES, stillSig, loopSig, recapStep, stalemateCheck, clearKnown, ACTIONS, newMatch, legal, moves, reduce, settle, strike, closeChain,
+-        playableWhy, drawTo, winCheck, linkNow, linkKwsNow, agentsNow, facesNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, spectraOf, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
++        playableWhy, drawTo, winCheck, abTurnPiece, linkNow, linkKwsNow, agentsNow, facesNow, hitNow, hitDmgNow, defValueNow, abTargetAnswer, targets, spectraOf, targetOf, targetSpec, boardAttackOf, boardAbilityOf, abWindowOf, defActGainNow, keepsActionPoint, traverseOffer, freePick, cyclePick, riderPick, riderLead, arsenalAttack, arsenalUsable, arsenalPayable, arsenalPower, playGate, gateColourWanted, gateReserve, gateRaises, chargePitchWanted, soulCostAnswer, boardCostAnswer, usurpAnswer, usurpWorth, banCostAnswer, banCostWorth, abAmpTakers, abIsWeapon, abAttacks, ctrPickTakers, condGaNow, arsTurnPays, cloakFor, markFirst, arenaUseful, allyPumpFirst, defendsNow, drCoverNow, foePumpOdds, DEFENDS_OPS, pumpsNow, pumpShortNow, grantedInstant, oppTurnTrigger, oppTurnTriggerPlay, tokenPiece, grantReserve, abPieceForRes, abSpendsPiece, abPieceResGain, boostShare, grantTakers, grantedSwings, landsNothing, instantNextTakers, weaponPumpOf, gaNextPiece, nonAtkHeld, discardDrawPiece, lifeGainOf, linkGoesAgain, gaAbilityRedundant, payBuysGoAgain, lookChoice, arcaneOf, chargeView, effPowerNow, handNow, chargeMore,
+         actorOf, act, foe, at, put, bAct, bOf, say, toGrave, mint, paySum, chiNeed, pendingOf, waitingOn, defaultFor, lastLight,
+         handFree: PR.handFree,
+         /* the card semantics seam (v2.77) */
+diff --git a/engine/sparring.js b/engine/sparring.js
+index 2cce761d..455c7ce8 100644
+--- a/engine/sparring.js
++++ b/engine/sparring.js
+@@ -262,12 +262,14 @@ const KEEPSWING_SEATS = [];
+    own load; the held line deals 1-2 less, keeps a card and loads the arsenal at the end phase: `b.d` {dealt -1..-2,
+    cards +1, board +1..+2}). A/B in CHANGELOG v8.87. */
+ const KEEPPLAY_SEATS = [];
++const KEEPTURN_SEATS = [];
+ const TAKE2_SEATS = ["iyslander", "bravo", "enigma", "kayo", "dorinthea", "blaze", "viserai"];
+ const soakOn = subGate("SPXSOAK"), lookOn = subGate("SPXLOOK"), payOn = subGate("SPXPAY"), idleOn = subGate("SPXIDLE"),
+       fitOn = subGate("SPXRXFIT"), swingOn = subGate("SPXGRANTSWING"), grantPayOn = subGate("SPXGRANTPAY"),
+       wpnFirstOn = subGate("SPXWPNFIRST"), tgtOn = subGate("SPXLATGT"), boardOn = subGate("SPXLABOARD"), effPowOn = subGate("SPXEFFPOW"),
+       graveOn = subGate("SPXGRAVE"), booOn = subGate("SPXBOO"), energyOn = subGate("SPXENERGY"), putOn = subGate("SPXPUT"),
+-      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), saveOn = subGate("SPXSAVE"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS), keepApOn = seatGate("SPXKEEPAP", KEEPAP_SEATS), keepResOn = seatGate("SPXKEEPRES", KEEPRES_SEATS), keepSwingOn = seatGate("SPXKEEPSWING", KEEPSWING_SEATS), keepPlayOn = seatGate("SPXKEEPPLAY", KEEPPLAY_SEATS);
++      cycleOn = subGate("SPXCYCLE"), pieceOn = subGate("SPXPIECE"), glistenOn = subGate("SPXGLISTEN"), bootsOn = subGate("SPXBOOTS"), crownOn = subGate("SPXCROWN"), polarityOn = subGate("SPXPOLARITY"), rxPumpOn = subGate("SPXRXPUMP"), tokenPieceOn = subGate("SPXTOKENPIECE"), riderOn = subGate("SPXRIDER"), banFirstOn = subGate("SPXBANFIRST"), arsPowOn = subGate("SPXARSPOW"), oppArsOn = subGate("SPXOPPARS"), oppAmpOn = subGate("SPXOPPAMP"), oppIceOn = subGate("SPXOPPICE"), stirIdleOn = subGate("SPXSTIRIDLE"), cloakOn = subGate("SPXCLOAK"), flipOn = subGate("SPXFLIPCRUSH"), arsPayOn = subGate("SPXARSPAY"), condGaOn = subGate("SPXCONDGA"), booSelfOn = subGate("SPXBOOSELF"), blockCapOn = subGate("SPXBLOCKCAP"), lethalOn = subGate("SPXLETHAL"), saveOn = subGate("SPXSAVE"), rxPlanOn = subGate("SPXRXPLAN"), rxLiveOn = subGate("SPXRXLIVE"), reachOn = subGate("SPXREACH"), hitDmgOn = subGate("SPXHITDMG"), pumpReadOn = subGate("SPXPUMPREAD"), pumpShortOn = subGate("SPXPUMPSHORT"), daggerOn = subGate("SPXDAGGER"), allyPumpOn = subGate("SPXALLYPUMP"), starveOn = subGate("SPXSTARVE"), drLiveOn = subGate("SPXDRLIVE"), drCutOn = subGate("SPXDRCUT"), drRestOn = subGate("SPXDRREST"), pitch3On = seatGate("SPXPITCH3", PITCH3_SEATS), take2On = seatGate("SPXTAKE2", TAKE2_SEATS), wallLiveOn = seatGate("SPXWALLLIVE", WALLLIVE_SEATS), liveKeepOn = seatGate("SPXLIVEKEEP", LIVEKEEP_SEATS), keepPieceOn = seatGate("SPXKEEPPIECE", KEEPPIECE_SEATS), laGearOn = seatGate("SPXLAGEAR", LAGEAR_SEATS), keepApOn = seatGate("SPXKEEPAP", KEEPAP_SEATS), keepResOn = seatGate("SPXKEEPRES", KEEPRES_SEATS), keepSwingOn = seatGate("SPXKEEPSWING", KEEPSWING_SEATS), keepPlayOn = seatGate("SPXKEEPPLAY", KEEPPLAY_SEATS), keepTurnOn = seatGate("SPXKEEPTURN", KEEPTURN_SEATS);
++const holdsTurn = (g, seat, uid) => { if(!keepTurnOn(g, seat) || !J.abTurnPiece(g, seat, uid)) return false; const foe = g.sides[1 - seat]; return (foe.hand || []).length >= HT_H && foe.hp > HT_L; };
+ /* THE BLOCK A TOKEN PIECE MAY GIVE UP (SPXTOKENPIECE): one point. Flat Trackers (1 defence, blade
+    break: "Destroy this: Create an Agility token. Go again") measured on Boltyn's own seat, 24 seeds
+    each chair: 224 -> 253 of 768 spent this way against kept to block once. */
+@@ -1499,7 +1501,7 @@ function offenceBase(g, seat, o){
+   const w = (sd.gear || []).slice().sort(byUid)
+     /* A PIECE THAT STAYS GOES BEFORE ONE THAT SPENDS ITSELF (SPXKEEPPIECE, see KEEPPIECE_SEATS). */
+     .sort((x, y) => keepPieceOn(g, seat) ? (J.abSpendsPiece(g, seat, x.uid) ? 1 : 0) - (J.abSpendsPiece(g, seat, y.uid) ? 1 : 0) : 0)
+-    .filter(x => !J.abPieceForRes(g, seat, x.uid))
++    .filter(x => !J.abPieceForRes(g, seat, x.uid) && !holdsTurn(g, seat, x.uid))
+     /* AN ABILITY THAT WOULD LAND NOTHING IS NOT A SPARE ACTION (QA-B H-3, H-4).
+        Uphold Tradition was turned up and paid for with no ward aura to take its
+        counter, and Mage Master Boots destroyed for a non-attack grant with no
+@@ -1963,6 +1965,7 @@ function actRule(g, seat, o){
+    then; after v6.77's speedup the own-turn search takes 600 — `budgetOwn`). The
+    budget is counted in engine steps, never time, so two phones agree. */
+ const envOf = k => (typeof process !== "undefined" && process.env && process.env[k]) || "";
++const HT_H = +(envOf("SPXHT_H") || 3), HT_L = +(envOf("SPXHT_L") || 0), HT_S = envOf("SPXHT_S") !== "none";
+ const LA = {
+   seats: envOf("SPXLA") ? envOf("SPXLA").split(",") : [],   /* "all" = every seat (drivers) */
+   horizon: envOf("SPXLA_H") || "own",        /* "own": to the end of this turn; "opp": through the opponent's next turn */
+@@ -2523,6 +2526,7 @@ function actSharp(g, seat, o){
+   /* SPXKEEPRES: a resource-only piece is not burned on the search's word alone (see KEEPRES_SEATS). */
+   if(keepResOn(g, seat) && b.a.t === "activate" && b.a.from == null && J.abPieceForRes(g, seat, b.a.uid)
+      && !(a0.t === "activate" && a0.from == null && J.abPieceForRes(g, seat, a0.uid))) return a0;
++  if(HT_S && b.a.t === "activate" && b.a.from == null && holdsTurn(g, seat, b.a.uid)) return a0;
+   /* SPXKEEPSWING: the rules' swing is not held back on the search's word alone (see KEEPSWING_SEATS). */
+   if(keepSwingOn(g, seat) && b.a.t === "endTurn" && laSwings(g, seat, a0)) return a0;
+   /* SPXKEEPPLAY: no rule-policy move at all is held back on the search's word alone (see KEEPPLAY_SEATS). */
