@@ -5,7 +5,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const T = require("../ui/table.js");
 const App = require("../ui/app.js"), TS = require("../ui/tablescreen.js"), Full = require("../ui/fullscreen.js");
-const Layout = require("../ui/layout.js");
+const Layout = require("../ui/layout.js"), fs = require("fs"), path = require("path");
 const Dir = require("../ui/director.js");
 
 const W = 393;
@@ -210,10 +210,10 @@ test("makePager: abort (the table coming back by itself) drops the finger's pan;
 });
 
 /* ---- history: back never drops a live game ---- */
-function fakeRoot(){
+function fakeRoot(late){
   const stack = [{dawn: "arrival"}], at = {i: 0}, L = {};
   const H = {pushState: s => { stack.length = at.i + 1; stack.push(s); at.i++; }, get state(){ return stack[at.i]; }, back(){ H.go(-1); },
-    go(n){ const to = at.i + n; if(to < 0 || to >= stack.length) return; at.i = to; setTimeout(() => (L.popstate || []).slice().forEach(f => f()), 0); }};
+    go(n){ if(late) return void setTimeout(() => H.land(n), late); H.land(n); }, land(n){ const to = at.i + n; if(to < 0 || to >= stack.length) return; at.i = to; setTimeout(() => (L.popstate || []).slice().forEach(f => f()), 0); }};
   /* listeners as a browser keeps them: several per event (the table's and the flow's both hear a popstate) */
   return {stack, at, H, root: {history: H, addEventListener: (n, f) => { (L[n] = L[n] || []).push(f); }, removeEventListener: (n, f) => { L[n] = (L[n] || []).filter(g => g !== f); }}};
 }
@@ -248,6 +248,20 @@ test("history: leaving the table unwinds what it pushed; with no history API not
   assert.strictEqual(f.H.state.dawn, "arrival", "sentinel and mat entry both popped");
   assert.doesNotThrow(() => TS.holdHistory({}, {sentinel: false, mat: false, skip: 0}, {go(){}})());
   TS.pageHistory({}, {sentinel: false}, "you", "swipe");
+});
+
+/* v9.90: on a slow phone the table's own step back lands after the next screen stands. It was taken for the player's Back: a replay opened from the result shut by itself */
+async function slow(FL, TSC){
+  const f = fakeRoot(60), pressed = [], F = {held: false, skip: 0, screen: () => scr}; let scr = "f1"; Object.assign(f.root, {setTimeout: (g, ms) => setTimeout(g, ms), document: {querySelector: q => q === '.scr [aria-label="Back"]' ? {click(){ pressed.push(scr); scr = "f1"; }} : null}});
+  const h = FL.holdFlow(f.root, F), wait = ms => new Promise(r => setTimeout(r, ms)); h.sync(); scr = "table"; const off = TSC.holdHistory(f.root, {sentinel: false, mat: false, skip: 0, over: true}, {go(){}}); h.sync();
+  scr = "replay"; off(); h.sync(); await wait(200); const alone = pressed.join(), held = F.held, n = f.stack.length; f.H.go(-1); await wait(120); h.off(); return {alone, held, n, pressed: pressed.join(), state: f.H.state.dawn};
+}
+test("history: the table's own step back that lands late is no Back of the player's, and the next one is", async () => {
+  assert.deepStrictEqual(await slow(Full, TS), {alone: "", held: true, n: 2, pressed: "replay", state: "arrival"});
+});
+test("SABOTAGE: a screen that holds its entry before the table's step has landed is shut by it", async () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "ui", "fullscreen.js"), "utf8"), m = {exports: {}}; assert.ok(src.includes("if(going()){ r.dawnGoing = 0; return; }")); new Function("module", "exports", "require", src.replace("const going = () => r.dawnGoing && Date.now() - r.dawnGoing < 2000;", "const going = () => false;"))(m, m.exports, x => require(path.join(__dirname, "..", "ui", x)));
+  assert.strictEqual((await slow(m.exports, TS)).alone, "replay");
 });
 
 test("history: on a flow screen a back gesture presses the screen's Back button; the title lets go; a table on top unwinds past it (P16a)", async () => {

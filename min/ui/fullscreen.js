@@ -167,12 +167,17 @@ const H=r.history;
 if(!H||!H.pushState)return{sync:()=>{},off:()=>{}};
 const flow=sc=>sc!=="table"&&sc!=="f1";
 const tok=String(Math.random()).slice(2),ours=st=>!!(st&&st.dawn==="flow"&&st.id===tok);
+
+let asked=false;
+const going=()=>r.dawnGoing&&Date.now()-r.dawnGoing<2000;
 const sync=()=>{
+if(going()){if(!asked){asked=true;r.setTimeout(()=>{asked=false;sync();},40);}return;}
 const sc=f.screen();
 if(flow(sc)&&!f.held){try{H.pushState({dawn:"flow",id:tok},"");f.held=true;}catch(e){}}
 else if(sc==="f1"&&f.held){f.held=false;f.skip++;try{H.back();}catch(e){f.skip--;}}
 };
 const pop=e=>{
+if(going()){r.dawnGoing=0;return;}
 if(f.skip>0){f.skip--;return;}
 const sc=f.screen();
 if(sc==="table"||ours(H.state))return;

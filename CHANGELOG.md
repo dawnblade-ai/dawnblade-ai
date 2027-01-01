@@ -9,6 +9,7 @@
 - **A card's words stand whole in the question it asks** (J577: Cold Snap's last line was cut). On the smallest phone that was so for 299 of 451 cards.
 - **Leaving another table of your tournament early gives nothing away** (J579): its winner used to stand on the bracket as soon as you had opened it. Seen to its last move, it is told; left before, it is not.
 - **A friend's link that lost a letter on its way says so** (J580): "That link is not whole. Ask your friend to send it again." It opened the title without a word. A full stop, a bracket or a quote mark behind a link does no harm any more, for a table, a tournament and a sent game.
+- **A screen opened from the table no longer shuts by itself on a slow phone.** A replay opened from the result could be back at the result a moment later, without a word: the page took its own step in the browser's history for the player's Back.
 - **No symbol stands raw on an ability's tile** (J578: Knucklehead said "your base {i}"): power, life, intellect, chi and tap are words there now, as on every other page, and a hero's text in a tutorial tip too.
 - **Inner Chi's picture is there when a card turns into it**, like every other picture of the match.
 - **From Gem's round:** the number on a fan of tokens never lies on the fan below it or on the action points (J572, J573), "1 game" and "1 day" are said as such (J571), and the small row of wins and losses is gone from Single player (J574): the numbers are in *Your record*.

@@ -41,7 +41,8 @@ async function drive(b, vp){
   try {
     /* 1 */
     const save = JSON.stringify({v: S.SAVE_V || 1, at: Date.now(), ver: null, ctx: null, rec: {...AG.cut(REC, CUT), actions: REC.actions.slice(0, CUT).map(x => ({...x, n: 1234}))}});
-    const a = await phone(URL0, SHARE + `localStorage.getItem("a6") || (localStorage.setItem("a6", "1"), localStorage.setItem(${JSON.stringify(S.SAVE_KEY)}, ${JSON.stringify(save)}), localStorage.setItem("dawnui.speed", "instant"))`), sent = () => a.p.evaluate(() => window.__sent[window.__sent.length - 1]);
+    /* a slow phone: what the page takes off the history lands a third of a second later (v9.90: the replay shut by itself) */
+    const a = await phone(URL0, SHARE + `(() => { const go = history.go.bind(history); history.go = n => setTimeout(() => go(n), 300); })(); localStorage.getItem("a6") || (localStorage.setItem("a6", "1"), localStorage.setItem(${JSON.stringify(S.SAVE_KEY)}, ${JSON.stringify(save)}), localStorage.setItem("dawnui.speed", "instant"))`), sent = () => a.p.evaluate(() => window.__sent[window.__sent.length - 1]);
     await a.need("resume", 20000); await a.tap("resume"); await a.need("hub-left", 20000); await a.p.waitForFunction(() => window.DawnUIApp.session(), null, {timeout: 9000});
     const w = await a.p.evaluate(rest => { const s = window.DawnUIApp.session(); for(const x of rest) if(x.s === 0){ const w = s.submit(x.a); if(w) return w; } return s.state().over ? null : "the game goes on"; }, REC.actions.slice(CUT)); ok(!w, "a game is finished" + (w ? ": " + w : ""));
     await a.tap("continue"); await a.tap("look-open"); await a.need("look-stats"); await a.tap("look-send"); await a.need("send-said"); const whole = await sent(), code = hashOf(whole.url); await a.shot("1-sent"); await fit(a, '[data-b="look"]', "Look back, just sent");
@@ -49,7 +50,7 @@ async function drive(b, vp){
     const opened = X.read(code.slice(3), env); ok(!opened.why && opened.rec.actions.every(x => Object.keys(x).join() === "s,a") && JSON.stringify(opened.rec.actions) === JSON.stringify(REC.actions), "the moves and nothing else are in it" + (opened.why || ""));
     await a.tap("send-ok"); ok(!await a.has("send-said"), "the note is put away"); await a.tap("look-tab-moments"); await a.need("look-moments"); await fit(a, '[data-b="look"]', "Highlights"); await a.shot("1-moments");
     const nth = MS.length - 1; await a.tap("look-moment-send", nth); await a.wait(200); const mom = await sent(); ok(mom.text.startsWith(MS[nth].title + ", on turn " + MS[nth].turn + ". ") && mom.url.endsWith(`.${MS[nth].turn}.${MS[nth].at.from}.${MS[nth].at.to}`), "a highlight's link: " + mom.text);
-    await a.tap("look-tab-replay"); await a.need("replay"); await a.tap("replay-play"); let place = null;
+    await a.tap("look-tab-replay"); await a.need("replay"); await a.wait(900); ok(await a.has("replay"), "a replay opened on a slow phone stays open"); await a.tap("replay-play"); let place = null;
     if(vp[0] > 340){ await a.p.evaluate(x => { const e = document.querySelector(".rp-plot").getBoundingClientRect(), l = document.querySelector('[data-b="replay-line"]'), o = {bubbles: true, pointerId: 1, clientX: e.left + x * e.width, clientY: e.top + 9}; l.dispatchEvent(new PointerEvent("pointerdown", o)); l.dispatchEvent(new PointerEvent("pointerup", o)); }, T.xs[9]); await a.wait(400);
       await fit(a, '[data-b="replay-bar"]', "the replay's bar"); await a.tap("replay-send"); await a.need("send-said"); await a.shot("1-replay"); place = await sent(); const st = await a.stand(); ok(place.url.endsWith(`.${T.turns[RP.turnAt(T, T.stops[st.at])].turn}.${T.stops[st.at]}`), "the replay sends the place it stands at: stop " + st.at); }
     a.errors.forEach(e => bad.push("sender: " + e));

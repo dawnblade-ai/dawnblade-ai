@@ -37,7 +37,7 @@ function holdHistory(r, h, pager){
     r.removeEventListener("popstate", pop);
     const n = (h.sentinel ? 1 : 0) + (h.mat ? 1 : 0);
     h.sentinel = h.mat = false;
-    if(n && H.state && H.state.dawn){ try { H.go(-n); } catch(e){} }
+    if(n && H.state && H.state.dawn){ r.dawnGoing = Date.now(); try { H.go(-n); } catch(e){ r.dawnGoing = 0; } }   /* it lands a moment later: ui/fullscreen.js `holdFlow` waits for it */
   };
 }
 /* the pager chose a page (not a back gesture): going onto a mat page pushes its entry, coming home pops it */
