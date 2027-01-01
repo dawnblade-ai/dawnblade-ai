@@ -10289,7 +10289,7 @@ const kwGated = (c, k) => {
      then read as the gate. */
   if(raw.split(/\n+/).some(l => new RegExp("^\\**" + kw + "\\**\\.?$", "i").test(l.trim()))) return false;
   /* otherwise: is EVERY sentence mentioning it gated? */
-  const sentences = tx.replace(/\.\s+/g, ".\n").split(/\n+/).filter(s => rx.test(s));   /* no lookbehind: Safari before 16.4 refuses the whole FILE for one (v9.90; test/oldphone.test.js) */
+  const sentences = tx.replace(/\.\s+/g, ".\n").split(/\n+/).filter(s => rx.test(s));   /* no lookbehind: Safari before 16.4 refuses the whole FILE for one (v9.90; test/samegame.test.js) */
   if(!sentences.length) return false;
   return sentences.every(s => {
     const before = s.slice(0, s.search(rx)).toLowerCase();

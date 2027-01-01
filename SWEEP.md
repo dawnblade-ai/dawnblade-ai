@@ -1,6 +1,6 @@
 # The Sweep
 
-Generated 2026-12-29 from `tools/audit.json`.
+Generated 2027-01-01 from `tools/audit.json`.
 The card stack is empty — every pool card has a ruling. These are the
 axes it never covered.
 

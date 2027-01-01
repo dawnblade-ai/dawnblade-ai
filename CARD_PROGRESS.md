@@ -1,7 +1,7 @@
 # CARD_PROGRESS — Phase 3 pool checklist
 
-**Generated from `tools/audit.json`** (audit run: 2026-12-31T01:54:21.816Z, DATA_VER `sage-v20`,
-APP_VER 9.77). This file is a **build artifact, not a source file** — hand edits
+**Generated from `tools/audit.json`** (audit run: 2027-01-01T02:31:33.795Z, DATA_VER `sage-v21`,
+APP_VER 9.90). This file is a **build artifact, not a source file** — hand edits
 here do not change what the engine reads. Regenerate after any parser change:
 
 ```
