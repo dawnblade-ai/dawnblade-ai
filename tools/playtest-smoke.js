@@ -15,7 +15,7 @@
      cold     Slow 3G (CDP 400 kbps, 2000 ms latency, empty cache): ms to "Shuffling up the decks…", ms to the Title, non-image failed requests
      lazy     the `dawn-later` net group: the FIRST vs the SECOND tap that needs it: "Two phones" (its table's rules, then a hero, then the wait) and "Sit down" for Find an opponent
               (server / PeerJS hosts are BLOCKED here: this never joins a real table, queue or ladder)
-     sw       Cache Storage holds ui/worker/ai.js, the four net modules and fonts.gstatic.com files; offline reload shows the Title with zero
+     sw       Cache Storage holds ui/worker/ai.js, the two-phone modules and fonts.gstatic.com files; offline reload shows the Title with zero
               non-image net::ERR_FAILED; Big Shoulders Display and Spline Sans are LOADED fonts (no system fallback)
      hold     a quick tap on a data-hold button says "Hold" and acts on nothing; a real pointer hold (down, hold_ms + 300, up) acts; a real
               Tab to the button + Enter, and again + Space, each act
@@ -35,9 +35,10 @@ if(require.main === module && process.env.HTTPS_PROXY && !process.env.NODE_USE_E
 }
 
 /* ---------------- pure helpers (test/playtest-smoke.test.js) ---------------- */
-const NET = ["referee", "net", "lobby", "room"];
+/* read off the page's own on-demand list, so that a module that goes takes its line here along (v9.91: the old table's file was missed by this list) */
+const NET = [...fs.readFileSync(path.join(__dirname, "..", "play.html"), "utf8").matchAll(/<link rel="dawn-later" data-group="net" href="min\/engine\/([a-z0-9]+)\.js"/g)].map(m => m[1]);
 const verOfSw = text => { const m = /const VER = "([^"]+)"/.exec(text || ""); return m ? m[1] : null; };
-/* what a cache must hold: the AI worker, the four net modules, at least one webfont; -> the names that are missing */
+/* what a cache must hold: the AI worker, every two-phone module, at least one webfont; -> the names that are missing */
 function missingFrom(urls){
   urls = urls || [];
   const need = ["ui/worker/ai.js"].concat(NET.map(n => "engine/" + n + ".js")), out = need.filter(f => !urls.some(u => u.indexOf("/" + f) >= 0));
@@ -217,7 +218,7 @@ async function main(){
     ver = ver || await p.evaluate(() => window.APP_VER);
     const urls = await p.evaluate(async v => { await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error("the service worker never became ready (60 s)")), 60000))]); return (await (await caches.open("dawnblade-" + v)).keys()).map(r => r.url); }, ver);
     const miss = missingFrom(urls), fonts = urls.filter(u => u.indexOf("https://fonts.gstatic.com/") === 0).length;
-    row("dawnblade-" + ver + " holds the AI worker, the four net modules, the webfonts", miss.length ? "missing: " + miss.join(", ") : urls.length + " files (" + fonts + " webfonts)", miss.length === 0);
+    row("dawnblade-" + ver + " holds the AI worker, the two-phone modules, the webfonts", miss.length ? "missing: " + miss.join(", ") : urls.length + " files (" + fonts + " webfonts)", miss.length === 0);
     if(!await p.evaluate(() => !!navigator.serviceWorker.controller)){ await p.reload({waitUntil: "load"}); await title(p); }
     row("this page is controlled by the worker", String(await p.evaluate(() => !!navigator.serviceWorker.controller)), await p.evaluate(() => !!navigator.serviceWorker.controller));
     await c.setOffline(true);
@@ -336,4 +337,4 @@ async function main(){
 }
 
 if(require.main === module) main().catch(e => { console.error("playtest-smoke crashed: " + (e && e.stack || e)); process.exit(1); });
-module.exports = { verOfSw, missingFrom, render, args, noteOf };
+module.exports = {NET,  verOfSw, missingFrom, render, args, noteOf };
