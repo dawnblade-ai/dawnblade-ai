@@ -153,7 +153,10 @@ All applied in v7.25.
 | `ui-practice-drive` | a draft against the computer, from Single player to the dealt game, the board measured at every word |
 | `ui-cup-drive` | a tournament from Single player's door to its last result: every word of the draft measured, left and gone on with, a table watched, lost to the end, won (393x852), its pace, less motion |
 | `ui-friends-drive` | a tournament with friends: two real phones and two computers around the real room, from the door to the champion, `--part gone` when somebody vanishes, `--pipe` with no direct line |
-| `ui-link-drive` `ui-draft-drive` `ui-round-drive` `ui-ranked-drive` `ui-pub-drive` `ui-ends-drive` | two real phones (`--pipe` = no direct line; ranked `--part 1\|2\|3`) |
+| `ui-link-drive` `ui-draft-drive` `ui-round-drive` `ui-ranked-drive` `ui-pub-drive` `ui-ends-drive` | two real phones (`--pipe` = no direct line; ranked `--part 1\|2\|3`; `--engine mixed` = an Android and an iPhone, `mixed2` = the iPhone hosts) |
+| `ui-walk-drive` | the walk: the table's rules no other drive plays, each game played out (`--only asleep` = a phone nobody touches, until the clock has lost its game) |
+| `ui-same-drive` | the same game in every browser, seed by seed; `OLD_WEBKIT` = Safari 16.0's engine too |
+| any one-phone drive with `--engine ios15` | the page as an iPhone on iOS 15 reads it: no `color-mix`, no container units (`ui-mat-drive`, `ui-result-drive`, `ui-small-drive` are the three to run) |
 | `ui-rope-drive` `ui-learn-drive` `ui-front-drive` `ui-hero-drive` | the practice clock · the tutorial · the opening and the title · the hero sheet |
 | `ui-look-drive` `ui-replay-drive` `ui-shelf-drive` `ui-sums-drive` `ui-send-drive` `ui-again-drive` | Look back |
 | `ui-ward-drive` `ui-lastact-drive` `ui-middle-drive` | a choice of ward · the last act at rest · an attack in an iPhone's short middle |

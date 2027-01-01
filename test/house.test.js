@@ -156,3 +156,10 @@ test("every rule is said to both players, what is not Standard first, and each s
   assert.match(say({back: true}, 1, "back"), /take a move back, until a card is drawn or shown/); assert.equal(HS.readRules({...mk(), back: 1}), null);
   assert.deepEqual(HU.brief(mk({life: 10, rope: "fast"}), 1), ["10 life", "Fast turns"]); assert.equal(HU.SETS.length, 5); assert.equal(new Set(HU.SETS.map(s => JSON.stringify(s.rules))).size, 5);
 });
+
+/* THE WALK (B12, v9.90): twelve of these values had never been played by two phones in any test. A new one needs an evening too: tools/ui-walk-drive.js `EVENINGS`, or a tap in another two-phone drive */
+test("every value of every rule is played by two phones in some drive", () => {
+  const fs = require("fs"), path = require("path"), at = path.join(__dirname, "..", "tools"), all = ["link", "round", "draft", "walk"].map(n => fs.readFileSync(path.join(at, `ui-${n}-drive.js`), "utf8")).join("\n"), rows = (all.match(/rules: \{[^}]*\}/g) || []).join("\n"), miss = [];
+  for(const [k, vs] of Object.entries(HS.VALUES)) for(const v of vs.slice(1)){ const word = v === true ? "on" : v === false ? "off" : v; if(!all.includes(`"rule-${k}-${word}"`) && !new RegExp("\\b" + k + ": " + JSON.stringify(v) + "(?=[, }])").test(rows)) miss.push(k + " " + v); }
+  assert.deepEqual(miss, []); assert.ok(/"rule-ban"/.test(all) && /"rule-head-5"/.test(all));
+});

@@ -463,7 +463,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons BUILT v9.84, AWAKE since 2026-12-31 (4.4 "As built") | the Ranked door is what 4.0 says | opus · high |
 | B10 ✅ v9.88 | **Cups:** the bracket reducer (v9.87) and the server's room (v9.88), 4.5 "As built" | | opus · high |
 | B11 | **Tournaments on the page**: against the computer v9.87 (Single player); with friends v9.88 (the Pub's door), the computer in empty chairs; behind Ranked's door is next | the shape is whole | opus · medium |
-| B12 | **Every mode on two phones**, both engines, then the launch list | ready for the user's word | opus · medium |
+| B12 ✅ v9.90 | **Every mode on two phones**, both engines and one of each, then the launch list ("The walk", below) | ready for the user's word | opus · medium |
 
 B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1. Section 5 goes after B6 on a yes.
 
@@ -569,6 +569,40 @@ two real pages each, `--tell` prints what stood there; `test/ends.test.js`). No 
 - **The host learns that the friend left**, and that the same link opens the table again. **A page that calls again** says so, instead of showing the failure between two calls.
 - **A player who is there but does not throw** has no clock before the deal. After 45 s the other one reads "Not answering. You may leave". (B7c, v9.58, gave a ranked game its limit there: 30 s a throw, and silence before the first card loses.)
 - **One word for one thing:** *the connection dropped* (never "the link", which is what a friend taps), *left* (they said so), *away* (their phone is silent, the game is kept), *gone* (ranked, before the deal).
+
+### The walk (B12, v9.90)
+
+Every way in, and the drive that plays it with two real pages over a real line, to the end. **C** two Chromium pages (an Android or a desk), **W** two WebKit pages (iPhones), **M** one of each
+(`--engine mixed`, and `mixed2` with the iPhone as the host): the commonest pair of friends there is, and until v9.90 no drive had ever seated it. **Direct** is phone to phone, **pipe** the second way over the
+server's channel. WebKit cannot form a direct line in our container, so W and M run over the pipe; Chromium runs both (`--pipe`).
+
+| what two people do | the way in | the drive | who |
+|---|---|---|---|
+| one game, the printed rules or the host's own | a friend's link | `ui-link-drive` | C W M |
+| the rules nobody had played: 30 life and a head start for the host, no clock, fast turns, 10 or 25 minutes, no sideboards, one hero for both, dealt by chance, who starts by rule or chance, the loser changes, nobody changes; and a phone that falls asleep until the clock has lost its game | a friend's link | `ui-walk-drive` | M |
+| a hero draft | a friend's link | `ui-draft-drive` | C W M |
+| best of three, another round, open hands, a move taken back, a page loaded again between games | a friend's link | `ui-round-drive` | C W M |
+| a stranger's table: the knock, the bell, a password, somebody quicker | the Pub's list | `ui-pub-drive` | C W M |
+| a ranked draft and its game, signed in, judged and rated; rejoin; a minute away | Ranked, Draft | `ui-ranked-drive` | C M |
+| a tournament: two people, two computers, the real room | its own link | `ui-friends-drive` | C W M |
+| every way a table can end, 57 of them | all of these | `ui-ends-drive` | C W M |
+| a game that was sent | `#g=` | `ui-send-drive` | C W |
+
+**A new value of a rule needs an evening here**: `test/house.test.js` reads the drives and names a value nobody plays.
+
+**The same game on both phones.** Each phone runs the rules itself, so the engine must come out the same in every browser and in every language. `test/samegame.test.js` plays games with every sort done another way
+(a comparator that says NaN or contradicts itself is named with its line) and reads the loaded scripts for what an older iPhone cannot parse; `tools/ui-same-drive.js` plays the same seeds in the real browsers, Safari 16.0's own engine among
+them where it is installed. What an iPhone may be: **iOS 16.0 and later, played on that engine; iOS 15, by a copy of the page without what it lacks** (`--engine ios15`).
+
+**What no drive can tell:** two real phones on two real networks (job aid 120); a direct line between iPhones; more than two people in one tournament (`test/cuproom.test.js` plays eight seats, no page does); a Pub with a crowd in it.
+
+### The launch list (for the user to read; nothing on it is done without a typed yes)
+
+1. **The Ranked door**: open and told to people, or shut until later? It works for whoever taps it today. Everything behind it is drilled and the Alpha season runs until the end of March.
+2. **Whom to tell, and where.** A first evening with people works best at one hour: Saturday, 7 pm in New Zealand, is on the Pub's list already.
+3. **Twice with a real friend before that**, one of you on mobile data: a friend's game and a tournament (job aid 68, 120). It is the one thing we cannot do for you.
+4. **Room for a crowd:** the free plan holds 200 open pages in the Pub and on second lines at once. Past it, the list says it is full and a friend's link still works on a direct line.
+5. **On the day after:** the inbox (`node tools/reports.js --status new`), and the players' words in the order they came.
 
 ### How a table ends
 
