@@ -257,7 +257,6 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .ordb .chv{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}   /* a drawn chevron: centred in its circle at any font (R8b) */
 .ordb:disabled{opacity:.35}
 
-@media (min-width:414px){.centre .hit .n{font-size:34px;line-height:40px}}
 a.opt{text-decoration:none;justify-content:center}
 
 /* step 4/6: the announcer and the sheets live on the stage; the director animates, nothing here transitions */

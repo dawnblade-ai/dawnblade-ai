@@ -217,14 +217,14 @@ root.addEventListener("keydown",k,true);return function(){root.removeEventListen
 var go=function(x){setTab(x);if(body.current)body.current.scrollTop=0;};
 var at=c?turn!=null?turn:back!=null?(c.turns.filter(function(t){return t.at&&t.at.i===back;})[0]||c.turns[c.turns.length-1]).turn:c.turns[c.turns.length-1].turn:null;
 var left=P.useMemo(function(){return c?c.left||[0,1].map(function(i){return TL().left(c.end,i,env);}):null;},[c]);
-var tabs=[["stats","Stats"],["cards","Cards"],["moments","Highlights"]].concat(p.onWatch&&c?[["replay","Replay"]]:[]);
+var tabs=[["stats","Stats"],["cards","Cards"],["moments","Highlights"]].concat(p.onWatch&&!s.err?[["replay","Replay"]]:[]);
 return html`<div class="lk" data-b="look" role="dialog" aria-modal="true" aria-label="Look back">
     <div class="lk-top"><div><h2>Look back</h2><p data-b="look-line">${c?(p.me?p.me+" against "+foe+". ":"")+AG().ending({over:c.over,turn:c.turn,life:c.life},foe,p.me).line+".":(p.me?p.me+" against "+foe:"Against "+foe)+"."}</p></div>${sent.go?html`<${root.DawnUISend.Button} label="Send this game to a friend" onClick=${function(){sent.go(null);}}/>`:null}</div>${sent.said}
     <div class="lk-bd" data-b="look-body" ref=${body}>${p.old&&c?html`<p class="lk-p" data-b="look-old">Played on an older version of Dawnblade: the numbers are kept, the replay is not.</p>`:null}${s.err?html`<p class="lk-p" data-b="look-err">This game could not be counted: ${s.err}.</p>`:!c?null
 :tab==="cards"?html`<${Cards} c=${c} foe=${foe} me=${p.me} who=${who} onWho=${setWho} onRead=${setRead}/>`
 :tab==="moments"?html`<${root.DawnUIMoments.List} c=${c} foe=${foe} me=${p.me} onWatch=${p.onWatch} onSend=${sent.go&&function(m,i){sent.go({turn:m.turn,from:m.at.from,to:m.at.to},i);}} onRead=${setRead}/>`
 :html`<${Stats} c=${c} foe=${foe} me=${p.me} left=${left} turn=${at} tries=${p.tries} onTurn=${setTurn} onTry=${p.onTry} onWatch=${p.onWatch} onRead=${setRead}/>`}</div>
-    <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label=${p.closeLabel||"Back to the result"} onClick=${p.onClose}>‹</button>${tabs.map(function(t){return html`<button class=${tab===t[0]?"on":""} data-tap data-b=${"look-tab-"+t[0]} aria-pressed=${tab===t[0]} onClick=${function(){if(t[0]==="replay")p.onWatch(null,c);else go(t[0]);}}>${t[1]}</button>`;})}</div>
+    <div class="lk-tabs"><button class="bk" data-tap data-b="look-close" aria-label=${p.closeLabel||"Back to the result"} onClick=${p.onClose}>‹</button>${tabs.map(function(t){return html`<button class=${tab===t[0]?"on":""} data-tap data-b=${"look-tab-"+t[0]} disabled=${t[0]==="replay"&&!c} aria-pressed=${tab===t[0]} onClick=${function(){if(t[0]==="replay")p.onWatch(null,c);else go(t[0]);}}>${t[1]}</button>`;})}</div>
   </div><${AG().Read} c=${read} onClose=${function(){setRead(null);}}/>`;
 }
 

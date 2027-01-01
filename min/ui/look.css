@@ -88,9 +88,9 @@
 .stage.fl .lk-m p{margin:0;font:400 13px/17px var(--f-text);color:var(--ink-1)}
 .stage.fl .lk-play{width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--brass);color:var(--ink-inv);display:grid;place-items:center;cursor:pointer}
 .stage.fl .lk-play svg{width:24px;height:24px}
-@media (max-width:379px){.stage.fl .lk-tabs{grid-template-columns:46px;gap:3px}.stage.fl .lk-tabs button{font-size:13px}}
 .stage.fl .lk-tabs{flex:none;position:relative;display:grid;grid-template-columns:56px;grid-auto-flow:column;grid-auto-columns:auto;gap:5px;padding:8px 10px 10px;background:var(--tray);box-shadow:0 var(--safe-b) 0 var(--tray),0 -1px 0 var(--rail)}
 .stage.fl .lk-tabs button{height:48px;border-radius:10px;font:600 14px/1 var(--f-text);color:var(--ink-1)}
+@media (max-width:379px){.stage.fl .lk-tabs{grid-template-columns:46px;gap:3px}.stage.fl .lk-tabs button{font-size:13px}}
 .stage.fl .lk-tabs .on{background:var(--mat-3);color:var(--ink-0);box-shadow:inset 0 2px 0 var(--brass)}
 .stage.fl .lk-tabs .bk{background:var(--mat-2);font-size:24px}
 @media (min-width:700px){.stage.fl .lk-top,.stage.fl .lk-bd,.stage.fl .lk-tabs{width:100%;max-width:560px;margin-left:auto;margin-right:auto}.stage.fl .lk-tabs{border-radius:14px 14px 0 0}}

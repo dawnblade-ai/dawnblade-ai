@@ -343,12 +343,13 @@ html[data-band=compact] .stage.fl .paper .pc{height:26px;padding:0 8px;font-size
 @keyframes fl-sweep{from{transform:translateX(-120px)}to{transform:translateX(120px)}}
 @keyframes fl-dots{0%,100%{opacity:.3}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){
-.stage.fl .f9 .halo, .stage.fl .f9 .horizon i, .stage.fl .dots i{animation:none}
+.stage.fl .f9 .halo, .stage.fl .f9 .horizon i{animation:none}
 }
 .stage.fl .dots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:4px}
 .stage.fl .dots i{width:6px;height:6px;border-radius:50%;background:var(--brass-hi);animation:fl-dots 1.3s linear infinite}
 .stage.fl .dots i:nth-child(2){animation-delay:.16s}
 .stage.fl .dots i:nth-child(3){animation-delay:.32s}
+@media (prefers-reduced-motion:reduce){.stage.fl .dots i{animation:none}}
 .stage.fl .wr .stack{position:absolute;left:0;right:0;top:56px;bottom:var(--btnh,82px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
 .stage.fl .wr .h{text-align:center;padding:0 20px}
 html[data-band=compact] .stage.fl .wr .seats{display:none}

@@ -257,7 +257,6 @@ html[data-band="compact"] .slab .say{font-size:26px;line-height:28px;margin-top:
 .ordb .chv{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ordb:disabled{opacity:.35}
 
-@media (min-width:414px){.centre .hit .n{font-size:34px;line-height:40px}}
 a.opt{text-decoration:none;justify-content:center}
 
 
