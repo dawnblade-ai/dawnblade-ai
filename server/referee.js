@@ -583,6 +583,7 @@ function seekMine(code, who, deps){
   if(code == null) return null;
   return then(deps.store.get(code), got => {
     const row = got && got.row;
+    if(row && row.lean === true && row.creator === who.player && leanBegun(row)) return {begun: true};
     if(!seekOpen(row) || row.creator !== who.player) return null;
     const o = ownersOf(row);
     return o.every(x => x == null || x === who.player) ? code : null;
@@ -606,6 +607,17 @@ function seekDrop(code, who, deps){
       return isP(v) ? v.then(() => null, soft) : null;
     });
   } catch(e){ return soft(e); }
+}
+/* FIVE SEARCHES WALKED AWAY FROM ARE NOT FIVE GAMES (v9.91): a page that closes leaves its table standing, and the cap then said no to its player for two days.
+   One who looks again is at none of them: every table of theirs where no game has begun is closed, whoever else sat down at it. -> how many */
+function seekSweep(codes, who, deps){
+  const at = (i, n) => i >= codes.length ? n : then(deps.store.get(codes[i]), got => {
+    const row = got && got.row;
+    if(!seekOpen(row) || row.creator !== who.player || leanBegun(row)) return at(i + 1, n);
+    row.over = true; row.closed = true;
+    return then(save(codes[i], row, got.version, deps, [[], []], []), a => at(i + 1, n + (a.ok ? 1 : 0)));
+  });
+  return at(0, 0);
 }
 function seekGood(code, who, deps){
   return then(deps.store.get(code), got => {
@@ -665,7 +677,8 @@ function opSeek(req, deps){
         if(made) throw new Error("seek forgot the table it was just given");
         /* nobody waiting: open this player's table (counted against the cap like any table they open) and queue it */
         return then(seekDrop(dropped, who, deps), () => then(createAs({identity: req.identity}, newId(deps), false, deps), c => {
-          if(!c.ok) return c.refused === "exists" && tries < SEEK_TRIES ? step(null, tries + 1, false) : c;
+          if(!c.ok) return c.refused === "exists" && tries < SEEK_TRIES ? step(null, tries + 1, false)
+            : c.refused === "table-cap" && tries < SEEK_TRIES ? then(seekSweep(c.open, who, deps), n => n ? step(null, tries + 1, false) : c) : c;
           return step(c.table, tries, true);
         }));
       }
@@ -679,7 +692,8 @@ function opSeek(req, deps){
         return then(seekDrop(dropped, who, deps), () => step(null, tries + 1, false));
       });
     });
-    return then(seekMine(req.table === undefined ? null : req.table, who, deps), mine => step(mine, 1, false));
+    /* A GAME HAS BEGUN AT THAT TABLE: nobody is found another one (v9.91). The queue forgets a match after a minute, and a page of before v9.91 that asks on was given a new table then and let go of its game */
+    return then(seekMine(req.table === undefined ? null : req.table, who, deps), mine => mine && mine.begun ? {ok: true, state: "taken", table: req.table, beat: SEEK_BEAT} : step(mine, 1, false));
   });
 }
 

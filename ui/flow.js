@@ -197,16 +197,20 @@ function rematchKind(s){ return !s ? "none" : !s.networked ? "local" : s.pair &&
 /* FIND AN OPPONENT (F9 server): ask the queue, sit at the table it names, and while it waits ask again every beat; the server decides every
    match. deps: {seek(q), open(table) -> Promise<surface>, setTimer, clearTimer}; hooks: {onSurface(surface, info), onFail(err)}. */
 function findOpponent(deps, hooks){
-  var stopped = false, timer = null, table = null, surface = null;
+  var stopped = false, timer = null, table = null, surface = null, missed = 0;
+  /* THE SEARCH IS OVER WHEN THE OTHER PLAYER IS THERE (v9.91). The queue forgets a match after a minute: a phone that went on asking was put at a new table then, and let go of the game it was in */
+  var met = function(){ return !!(surface && surface.here && surface.here()); };
   function loop(beat){
     timer = deps.setTimer(function(){
       timer = null;
-      if(stopped) return;
+      if(stopped || met()) return;
       deps.seek({table: table}).then(function(r){
+        missed = 0;
         if(stopped) return null;
+        if(met()){ if(r.table !== table) deps.seek({cancel: true}).then(null, function(){}); return null; }   /* they came while the queue was being asked */
         var theirs = r.state === "matched";
         /* another table than the one we sit at: somebody else's opened to us, or our own had ended and the queue put us at a new one. Let the old one go and sit where the queue says */
-        if(r.table !== table){
+        if(r.table !== table || !surface){
           var old = surface; surface = null; table = r.table;
           if(old){ try { old.dispose(); } catch(e){} }
           return deps.open(r.table, theirs).then(function(sf){
@@ -217,7 +221,12 @@ function findOpponent(deps, hooks){
           });
         }
         if(!theirs) return loop(r.beat);
-      }).then(null, function(e){ if(!stopped) hooks.onFail(e); });
+      }).then(null, function(e){
+        if(stopped) return;
+        /* a tunnel, a lift, a phone just woken: the wait goes on for a minute of trying */
+        if(e && e.why === "unavailable" && ++missed <= 12) return loop(5000);
+        hooks.onFail(e);
+      });
     }, beat);
   }
   deps.seek({}).then(function(r){
@@ -238,6 +247,8 @@ function findOpponent(deps, hooks){
       if(surface){ try { surface.dispose(); } catch(e){} }
       return said;   /* settled once the queue has heard it */
     },
+    /* the page is going: nobody is sent to a table with no phone at it. Should the page come back, the next beat finds the queue again */
+    leave: function(){ if(!stopped && timer != null && !met()) try { deps.seek({cancel: true, leaving: true}).then(null, function(){}); } catch(e){} },
     table: function(){ return table; }
   };
 }

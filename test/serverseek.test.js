@@ -206,11 +206,14 @@ function edgeFailures(server){
   const r3 = nq.seek(P);
   if(r3.ok || r3.refused !== "unavailable") bad.push("a function with no queue did not answer unavailable: " + JSON.stringify(r3));
   if(nq.store.rows.size) bad.push("a function with no queue opened a table anyway");
-  /* the cap of open tables: a player holding five open tables cannot open a sixth to wait at */
-  const cw = world(server, {salt: "cap"}), K = cw.player("pk");
-  for(let i = 0; i < server.OPEN_CAP; i++) cw.create(K);
+  /* the cap of open tables: a player with five GAMES that never ended cannot open a sixth table to wait at; five tables where nobody ever played are closed for them (v9.91; test/crowd.test.js 3) */
+  const cw = world(server, {salt: "cap"}), K = cw.player("pk"), begin = code => { const row = cw.store.row(code); row.sat = [true, true]; cw.store.put(code, row, cw.store.version(code)); };
+  const five = Array.from({length: server.OPEN_CAP}, () => cw.create(K).table); five.forEach(begin);
   const r4 = cw.seek(K);
-  if(r4.ok || r4.refused !== "table-cap") bad.push("a seeker at the cap of open tables was not refused table-cap: " + JSON.stringify(r4));
+  if(r4.ok || r4.refused !== "table-cap") bad.push("a seeker with five unfinished games was not refused table-cap: " + JSON.stringify(r4));
+  if(five.some(c => cw.store.row(c).closed === true)) bad.push("a game that had begun was closed by a search");
+  const ew = world(server, {salt: "capE"}), E5 = ew.player("pe"), mine = Array.from({length: server.OPEN_CAP}, () => ew.create(E5).table), r5 = ew.seek(E5);
+  if(!r5.ok || r5.state !== "waiting" || mine.some(c => ew.store.row(c).closed !== true)) bad.push("five empty tables shut the door on their player: " + JSON.stringify(r5));
   /* no id or token in any answer */
   const all = JSON.stringify([w.seek(A), w.seek(A, {cancel: true})]);
   if(/"pa"|jwt\./.test(all)) bad.push("an answer carried a player id or a token");
@@ -220,6 +223,21 @@ test("(7) edges: identity, fields, no queue, the cap, nothing private in an answ
   assert.deepEqual(edgeFailures(SERVER), []);
   assert.ok(probe(() => edgeFailures(loadServer([["const w = wanted(req); if(w === \"bad-request\") return no(w);\n  if(req.cancel", "const w = null;\n  if(req.cancel"]]))).length > 0, "sabotage (ranked:false accepted) must fail");
   assert.ok(probe(() => edgeFailures(loadServer([["    if(typeof deps.seek !== \"function\") return no(\"unavailable\");\n    if(req.cancel === true){", "    if(req.cancel === true){"]]))).length > 0, "sabotage (no queue check) must fail");
+});
+
+/* A GAME HAS BEGUN: whoever still asks (a page of before v9.91 never stopped) is told to stay, also when the queue has long forgotten the match, and when the game is over */
+function begunFailures(server){
+  const bad = [], w = world(server, {salt: "begun"}), A = w.player("pa"), B = w.player("pb"), t = w.seek(A).table; w.sit(A, t); w.seek(B); w.sit(B, t);
+  const on = (k, v) => { const row = w.store.row(t); row[k] = v; w.store.put(t, row, w.store.version(t)); }; on("sat", [true, true]);
+  for(const over of [false, true]){ if(over) on("over", true); w.sk.clock += 90000; const n = w.store.rows.size, r = w.seek(A, {table: t});
+    if(r.state !== "taken" || r.table !== t || w.store.rows.size !== n || [...w.sk.q.values()].some(e => !e.taken)) bad.push((over ? "after" : "in") + " the game a heartbeat was sent elsewhere: " + JSON.stringify(r)); }
+  const C = w.player("pc"), c = w.seek(C, {table: t}); if(c.table === t) bad.push("a stranger was sent to that table");
+  return bad;
+}
+test("(12) a heartbeat from a game that has begun finds nobody another opponent", () => {
+  assert.deepEqual(begunFailures(SERVER), []);
+  assert.ok(probe(() => begunFailures(loadServer([["    if(row && row.lean === true && row.creator === who.player && leanBegun(row)) return {begun: true};\n", ""]]))).length > 0, "sabotage (a game that has begun is not looked for) must fail");
+  assert.ok(probe(() => begunFailures(loadServer([["row.lean === true && row.creator === who.player && leanBegun(row)) return {begun", "row.lean === true && leanBegun(row)) return {begun"]]))).length > 0, "sabotage (anybody's game) must fail");
 });
 
 /* ---------------------------------------------------------------------------------------------- (8) */

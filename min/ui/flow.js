@@ -197,16 +197,20 @@ function rematchKind(s){return!s?"none":!s.networked?"local":s.pair&&s.pair()?"p
 
 
 function findOpponent(deps,hooks){
-var stopped=false,timer=null,table=null,surface=null;
+var stopped=false,timer=null,table=null,surface=null,missed=0;
+
+var met=function(){return!!(surface&&surface.here&&surface.here());};
 function loop(beat){
 timer=deps.setTimer(function(){
 timer=null;
-if(stopped)return;
+if(stopped||met())return;
 deps.seek({table:table}).then(function(r){
+missed=0;
 if(stopped)return null;
+if(met()){if(r.table!==table)deps.seek({cancel:true}).then(null,function(){});return null;}
 var theirs=r.state==="matched";
 
-if(r.table!==table){
+if(r.table!==table||!surface){
 var old=surface;surface=null;table=r.table;
 if(old){try{old.dispose();}catch(e){}}
 return deps.open(r.table,theirs).then(function(sf){
@@ -217,7 +221,12 @@ if(!theirs)loop(r.beat);
 });
 }
 if(!theirs)return loop(r.beat);
-}).then(null,function(e){if(!stopped)hooks.onFail(e);});
+}).then(null,function(e){
+if(stopped)return;
+
+if(e&&e.why==="unavailable"&&++missed<=12)return loop(5000);
+hooks.onFail(e);
+});
 },beat);
 }
 deps.seek({}).then(function(r){
@@ -238,6 +247,8 @@ var said;try{said=deps.seek({cancel:true}).then(null,function(){});}catch(e){}
 if(surface){try{surface.dispose();}catch(e){}}
 return said;
 },
+
+leave:function(){if(!stopped&&timer!=null&&!met())try{deps.seek({cancel:true,leaving:true}).then(null,function(){});}catch(e){}},
 table:function(){return table;}
 };
 }

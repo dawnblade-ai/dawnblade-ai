@@ -80,6 +80,8 @@ const MANUAL={throw:true,seat:true,sit:true,draft:true,show:true};
 
 
 let finder=null,quit=null;
+
+if(root.addEventListener)root.addEventListener("pagehide",()=>{if(finder)finder.leave();});
 function stopFinder(){if(finder){let p;try{p=finder.cancel();}catch(e){}quit=Promise.race([p,new Promise(r=>setTimeout(r,4000))]);finder=null;}}
 
 const serverDoor=()=>{const ST=root.DawnServerTable;return{transport:ST.defaultTransport(root.SERVER_TABLE,root),identity:ST.defaultIdentity(root.SERVER_TABLE,root.DawnUISession.pageStore(root),root)};};
@@ -96,6 +98,7 @@ const PARKED=["net","netErr","kind","hero","house","welcome","pass","roomCode","
 const only=(o,ks)=>{const r={};ks.forEach(k=>{if(k in o)r[k]=o[k];});return r;};
 
 const CLEAR={session:null,query:null,menu:false,rules:false,ctx:null,fixedFoe:null,again:null,ended:null,replay:null,look:null,pre:null,netErr:null,nameAsk:null,hold:null,peek:null,row:null,ask:null,word:"",wrong:false,choosing:false,asked:false};
+const GONE= /left before the deal|^Nobody is sitting at|^Could not reach the other phone/;
 const BELL_MS=20000,COMES_MS=30000,MORE=3;
 
 const netReady=()=>root.DawnUINetTable||!root.DawnUILazy?Promise.resolve():root.DawnUILazy.load("net",root);
@@ -240,7 +243,7 @@ onFail:e=>{if(e&&e.why==="ranked-name"){stopFinder();nav({screen:"doors",netErr:
 catch(e){put({netErr:e});}
 };
 
-const hunt=s.screen==="f9"?s:s.park,lapsed=!!hunt&&hunt.kind==="online"&&hunt.ranked&&!!hunt.net&&(hunt.tries||0)<MORE&& /left before the deal/.test((hunt.net.fault&&hunt.net.fault())||"");
+const hunt=s.screen==="f9"?s:s.park,lapsed=!!hunt&&hunt.kind==="online"&&hunt.ranked&&!!hunt.net&&(hunt.tries||0)<MORE&&GONE.test((hunt.net.fault&&hunt.net.fault())||"");
 useEffect(()=>{if(!lapsed)return;stopFinder();letGo(hunt);openServer(hunt.hero,(hunt.tries||0)+1,hunt===s.park&&(rang.current.k==="search"||hunt.note?"rang":"quiet"));},[lapsed]);
 
 
@@ -450,7 +453,7 @@ body=html`<${K.Waiting} v="rejoin" title=${w.title} text=${w.text} dim=${!!w.dim
         onBack=${()=>{rejoinGen++;dropNet();go("f1",{net:null,netErr:null,rj:null,kind:"ai"});}} onLeave=${()=>{rejoinGen++;dropNet();go("f1",{net:null,netErr:null,rj:null,kind:"ai"});}}/>`;
 break;
 }else{
-const why=String(s.net&&s.net.fault&&s.net.fault()||s.netErr&&s.netErr.cut&&"the link is cut"||"");
+const why=String(s.net&&s.net.fault&&s.net.fault()||s.netErr&&(s.netErr.cut?"the link is cut":s.netErr.why==="table-cap"?"too many games":"")||"");
 
 const PB=root.DawnUIPub;
 if(s.kind==="open"&&PB){const shut=()=>{dropNet();go("doors",{pub:null,kind:"ai"});};

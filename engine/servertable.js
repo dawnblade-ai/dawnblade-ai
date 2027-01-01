@@ -342,7 +342,7 @@ function defaultIdentity(config, keep, root_){
 }
 
 /* ---- FIND A MATCH (S6.1): the queue of players looking for an opponent -------------------------------------------------------------------------
-   o: {transport, identity}. `seek(o, {table?, cancel?})` asks the server's queue once and resolves with
+   o: {transport, identity}. `seek(o, {table?, cancel?, leaving?})` (`leaving`: the page is closing, the word must outlive it) asks the server's queue once and resolves with
      {state: "matched", table}           somebody was waiting: sit down at `table` (sitAt) — the game starts at once
      {state: "waiting" | "taken", table, beat, typical?, looking?}   (`looking`: "none"|"one"|"few"|"many" other phones looking, approximate)   (`typical`: the usual wait in seconds, only when the server had enough seeks to say)   wait at `table` (this player's own: sitAt it, then call seek again every `beat` ms with {table});
                                          "taken": somebody is on their way there
@@ -358,7 +358,7 @@ async function seek(o, q){
   if(typeof token !== "string" || !token) throw fail("unavailable", "no sign-in");
   const table = q.table == null ? null : normalize(q.table);
   if(table != null && !isValid(table)) throw fail("code", "a table code is " + CODE_LEN + " characters");
-  const r = await call(T, {op: "seek", identity: {token}, ranked: true, lean: true, ...(q.cancel === true ? {cancel: true} : {}), ...(table ? {table} : {})});
+  const r = await call(T, {op: "seek", identity: {token}, ranked: true, lean: true, ...(q.cancel === true ? {cancel: true} : {}), ...(table ? {table} : {})}, {timeoutMs: 15000, ...(q.leaving ? {keepalive: true} : {})});
   if(r.ok){
     const st = r.state;
     if((st === "matched" || st === "waiting" || st === "taken") && isValid(normalize(r.table)))
@@ -487,7 +487,7 @@ function supabaseTransport(config){
       let resp;
       try {
         resp = await doFetch(base + "/functions/v1/" + fnName, {method: "POST", headers: {"content-type": "application/json", apikey: config.key},
-          body: JSON.stringify(env), signal: ac ? ac.signal : undefined});
+          body: JSON.stringify(env), signal: ac ? ac.signal : undefined, ...(opts && opts.keepalive ? {keepalive: true} : {})});
       } catch(err){
         throw transportErr(timedOut ? {timeout: true, detail: "no answer in " + Math.round(ms / 1000) + " s"}
           : {detail: String(err && err.message || err).slice(0, 80)});

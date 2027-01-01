@@ -3,7 +3,7 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const { D, FR, OH, mk, wait, until, fakePeerLib, phone } = require("./helpers/twophones.js"), F = require("../ui/flow.js"), ROOM = require("../engine/room.js");
-const WHY = {shut: "your friend is not ready", old: "you are on different builds", taken: "that table is taken", left: "the other player left before the deal", sign: "this browser cannot sign", judge: "the server never saw it", none: ""};
+const WHY = {shut: "your friend is not ready", old: "you are on different builds", taken: "that table is taken", left: "the other player left before the deal", sign: "this browser cannot sign", judge: "the server never saw it", cap: "too many games", none: ""};
 
 test("every ending has a title, a reason and at most one thing to press; no title ends in a full stop", () => {
   for(const why of Object.values(WHY)) for(const guest of [true, false]) for(const online of [true, false]) for(const ranked of [true, false]){
@@ -13,7 +13,7 @@ test("every ending has a title, a reason and at most one thing to press; no titl
 });
 test("a button is offered only where pressing it can help", () => {
   const go = (why, o) => { const g = FR.ended({why, ...o}).go; return g && g.label; };
-  assert.equal(go(WHY.shut), null); assert.equal(go(WHY.taken), null); assert.equal(go(WHY.sign), null); assert.equal(go(WHY.old), "Load the page again"); assert.equal(go("", {guest: true}), "Try again"); assert.equal(go(WHY.left, {online: true}), "Look again");
+  assert.equal(go(WHY.shut), null); assert.equal(go(WHY.taken), null); assert.equal(go(WHY.sign), null); assert.equal(go(WHY.cap), null, "looking again cannot help before one of the five is let go"); assert.equal(go(WHY.old), "Load the page again"); assert.equal(go("", {guest: true}), "Try again"); assert.equal(go(WHY.left, {online: true}), "Look again");
   assert.match(FR.ended({why: WHY.left, ranked: true}).text, /Nobody gains or loses/); assert.doesNotMatch(FR.ended({why: WHY.left}).text, /gains/);
   assert.notEqual(FR.ended({peer: true}).title, FR.ended({}).title, "a phone that was not reached is not a server that did not answer");
 });

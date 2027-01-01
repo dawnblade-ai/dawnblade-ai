@@ -70,6 +70,7 @@ function ended(o){
   if(/not ready/.test(why)) return {title: "Your friend is not ready right now", text: "They closed the table before you both sat down. Ask them for a new link when they are.", go: null};
   if(/different build/.test(why)) return {title: "Two different versions", text: "One of you has an older page. Both load Dawnblade again, then " + (o.online ? "look again." : "send a new link."), go: {id: "reload", label: "Load the page again"}};
   if(/link is cut/.test(why)) return {title: "That link is not whole", text: "A part of it got lost on the way. Ask your friend to send it again.", go: null};
+  if(/too many games/.test(why)) return {title: "Five games left unfinished", text: "Five of your ranked games began and never ended. Each one is let go two days after its last move, and then there is room again.", go: null};
   if(/is taken/.test(why)) return {title: "That table is taken", text: "Somebody is sitting there already. If that place is yours, ask your friend for a new link.", go: null};
   /* a ranked table both had sat down at (B7c): the judge has said who lost it */
   if(/^(won|lost) before the deal/.test(why)){ var c = o.change && /^\d+$/.test(o.change.from) ? " Your rating: " + o.change.from + " \u2192 " + o.change.to + "." : "", won = /^won/.test(why);

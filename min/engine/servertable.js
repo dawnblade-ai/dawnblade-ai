@@ -358,7 +358,7 @@ let token=null;try{token=await o.identity.token();}catch(_){token=null;}
 if(typeof token!=="string"||!token)throw fail("unavailable","no sign-in");
 const table=q.table==null?null:normalize(q.table);
 if(table!=null&&!isValid(table))throw fail("code","a table code is "+CODE_LEN+" characters");
-const r=await call(T,{op:"seek",identity:{token},ranked:true,lean:true,...(q.cancel===true?{cancel:true}:{}),...(table?{table}:{})});
+const r=await call(T,{op:"seek",identity:{token},ranked:true,lean:true,...(q.cancel===true?{cancel:true}:{}),...(table?{table}:{})},{timeoutMs:15000,...(q.leaving?{keepalive:true}:{})});
 if(r.ok){
 const st=r.state;
 if((st==="matched"||st==="waiting"||st==="taken")&&isValid(normalize(r.table)))
@@ -487,7 +487,7 @@ if(ac)timer=setTimeout(()=>{timedOut=true;ac.abort();},ms);
 let resp;
 try{
 resp=await doFetch(base+"/functions/v1/"+fnName,{method:"POST",headers:{"content-type":"application/json",apikey:config.key},
-body:JSON.stringify(env),signal:ac?ac.signal:undefined});
+body:JSON.stringify(env),signal:ac?ac.signal:undefined,...(opts&&opts.keepalive?{keepalive:true}:{})});
 }catch(err){
 throw transportErr(timedOut?{timeout:true,detail:"no answer in "+Math.round(ms / 1000)+" s"}
 :{detail:String(err&&err.message||err).slice(0,80)});

@@ -22,6 +22,8 @@ const SLOT = "dawnblade.crescendo.friend.ranked";
 async function world(build){
   const { makeWorld } = require("../test/helpers/servertransport.js"), F = require("../test/helpers/serverfakes.js"), { dealLikeThePage } = require("../test/helpers/pagedeal.js");
   const wd = makeWorld({ seedKey: "ui-ranked-drive-" + engine, build, deal: spec => dealLikeThePage(spec, 0, { askPitch: [true, true] }) }), idp = F.memIdentity(), rat = F.withRatings(), sk = F.withSeek(), lad = F.withLadder(rat, idp);
+  /* the queue forgets by the real clock, as the live one does: for as long as this drive has existed its clock stood still, and it never saw a phone walk out of its own game after a minute (v9.91) */
+  Object.defineProperty(sk, "clock", { get: () => Date.now() });
   wd.deps.recordSpot = 1; wd.deps.now = () => Date.now(); wd.deps.identify = t => idp.identify(t); wd.deps.rename = (p, n, f) => idp.rename(p, n, f); Object.assign(wd.deps, rat.deps(), sk.deps(), lad.deps());
   const tok = ["Dawn One", "Dawn Two"].map((n, i) => { const t = idp.issue("P-" + i); idp.rename("P-" + i, n, wd.server.nameFold(n)); return t; }), subs = new Map();
   const join = (ctx, i) => ctx.exposeBinding("__srv", async ({ page }, what, a, b) => {
@@ -79,6 +81,7 @@ async function run(browser, vp, web, R, build){
       const [H, G] = (await K.peek(A)).seat === 0 ? [A, B] : [B, A]; const was = await moves(H, G, 4); ok(!!was, "the drafted game plays"); const names = await H.page.evaluate(() => window.DawnUIApp.session().state().sides.map(d => d.heroKey || d.name || d.hero && d.hero.n)); ok(row().commits.heroes.every(h => h !== "none"), "the server has the draft's heroes", JSON.stringify([row().commits.heroes, names]));
       ok(W.wd.posts.filter(p => p.op === "sit").length <= 8, "sitting down is a handful of words, whatever was loaded again", W.wd.posts.filter(p => p.op === "sit").length); ok(!W.rat.records, "nothing is lost by it"); ok(!W.wd.errors.length, "the server is quiet", W.wd.errors.map(String).join(" | ").slice(0, 200)); await H.shot("draft-dealt");
       ok(!/deckSeed/.test(Bus.log.join("\n")), "no secret crossed the channel");
+      ok(W.wd.store.rows.size === 1, "the whole evening was one table: nobody was found another opponent in the middle of a game", W.wd.store.rows.size + " tables");
     } catch(e){ bad.push(n + ", " + step + ": " + String(e.message || e).split("\n")[0]); for(const a of open) for(const p of a.context.pages()) bad.push("   " + await p.evaluate(() => (document.querySelector(".stage") || { dataset: {} }).dataset.screen + " " + document.body.innerText.replace(/\s+/g, " ").slice(0, 200)).catch(() => "gone")); }
     errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e)); for(const a of open) await a.context.close(); await R.down().catch(() => {});
   }
@@ -121,6 +124,7 @@ async function run(browser, vp, web, R, build){
     ok(W.rat.records === 1, "one result at the server", W.rat.records); ok(!(await H.slot()) && !(await G.slot()), "nothing is left to come back to"); H.page = await H.anew(); await H.see("title"); ok(!(await H.has("back-table")), "the title offers nothing");
     ok(!W.wd.errors.length, "the server is quiet", W.wd.errors.map(String).join(" | ").slice(0, 200)); const fr = W.wd.posts.filter(p => p.op === "frame").length; ok(!fr, "no action went through the referee");
     const said = Bus.log.join("\n"); ok(!/deckSeed|iyslander|viserai/.test(said), "what crossed the channel can not be read");
+    ok(W.wd.store.rows.size === 1, "the whole evening was one table: nobody was found another opponent in the middle of a game", W.wd.store.rows.size + " tables");
   } catch(e){ bad.push(n + ", " + step + ": " + String(e.message || e).split("\n")[0]); for(const [i, a] of open.entries()) for(const p of a.context.pages()) bad.push("   phone " + i + ": " + await p.evaluate(() => (document.querySelector(".stage") || {}).dataset?.screen + " | " + [...document.querySelectorAll("h1,h2")].map(h => h.textContent).join(" / ") + " | " + JSON.stringify(window.DawnUIApp && window.DawnUIApp.session() && window.DawnUIApp.session().events().slice(-4))).catch(() => "?")); }
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
   for(const a of open) await a.context.close(); await R.down().catch(() => {});

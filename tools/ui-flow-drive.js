@@ -328,7 +328,8 @@ async function serverWorld(page, engine){
   const wd = makeWorld({ seedKey: "ui-ranked-" + engine, build, deal: spec => dealLikeThePage(spec, 0, { askPitch: [true, true] }) });
   wd.deps.recordSpot = 1;
   const unsubs = new Map();
-  await page.exposeFunction("__srvPost", async (name, text) => JSON.stringify(await wd.transport(name).post(JSON.parse(text))));
+  /* a searching phone asks again every 20 s: here every 2, so a drive sees what the asking does to a game that has begun */
+  await page.exposeFunction("__srvPost", async (name, text) => { const a = await wd.transport(name).post(JSON.parse(text)); return JSON.stringify(a && a.beat ? { ...a, beat: 2000 } : a); });
   await page.exposeFunction("__srvSub", (name, topic, id) => {
     unsubs.set(id, wd.transport(name).subscribe(topic, p => page.evaluate(([i, q]) => window.__srvDeliver(i, q), [id, p]).catch(() => {}), st => page.evaluate(([i, q]) => window.__srvState(i, q), [id, st]).catch(() => {})));
   });
@@ -439,6 +440,10 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     steps.push("the foe's lean surface sat at the table");
     /* the draft: the page says its own words, the friend's phone says what silence would */
     await need('[data-b="draft"]', "both sat down: the draft", 15000); want(!(await page.evaluate(() => !!document.querySelector('[data-b="pick-rock"]'))), "nobody throws");
+    /* THE SEARCH IS OVER WHEN THE GAME BEGINS (v9.91): the queue forgets a match after a minute. A phone that went on asking was given a new table then, and its page let go of the game it was in */
+    const seeks = () => page.evaluate(() => window.__sent.filter(e => e.op === "seek").length), net0 = await page.evaluate(() => window.__sent.length && !!window.__guest), rows0 = wd.store.rows.size;
+    const minute = async where => { const n = await seeks(); sk.clock += 61000; await page.waitForTimeout(4600);
+      want(net0 && (await seeks()) === n && wd.store.rows.size === rows0 && await page.evaluate(() => !document.querySelector('[data-b="waiting"]')), `a minute ${where}: nobody looks for another opponent and the table stands (${(await seeks()) - n} more searches, ${wd.store.rows.size - rows0} more tables)`); };
     let said = 0;
     for(let i = 0; i < 400; i++){
       const at = await page.evaluate(() => { const g = window.__guest, e = document.querySelector('[data-b="draft"]'); if(g.awaiting() === "draft") g.draftSay(window.DawnDraft.defaultFor(g.draft(), g.seat, ["viserai"])); return e ? { mine: e.dataset.mine === "1", step: e.dataset.step } : null; });
@@ -447,6 +452,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
       else await page.waitForTimeout(60);
     }
     want(said >= 5, "the page's player said their words of the draft (" + said + ")");
+    if(!broken) await minute("in the draft");      /* the clock's own run counts every second */
     await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 15000 }).then(() => steps.push("SHUFFLE UP lights"), () => bad.push("SHUFFLE UP never lit"));
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "the lean table mounts", 15000);
     await page.waitForFunction(() => window.DawnUIApp.session(), null, { timeout: 8000 });   /* the table is on the glass a frame before the page's own handle to it (an effect): 2 of 18 runs on WebKit asked in between */
@@ -455,6 +461,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     const ops0 = wd.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean);
     want(!ops0.includes("frame"), "no action reached the server");
     if(broken === "clock"){ await rankedClock(page, W_, vp, engine, { want, need, bad, o }); throw new Error("stop"); }
+    if(!broken) await minute("in the game");
     /* THE MANNERS (F8): a ranked menu has no Game log and no Coach's call, and nobody whispers behind the scenes */
     await tapB(page, "hub-left"); await need('[data-b="menu-sheet"]', "the menu opens");
     const mn = await page.evaluate(() => { const on = b => !!document.querySelector(`[data-b="${b}"]`); return { chip: (document.querySelector('[data-b="manners"]') || {}).textContent, log: on("row-log"), coach: on("row-coach"), sound: on("row-sound"), report: on("row-report") }; });

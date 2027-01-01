@@ -80,6 +80,8 @@ const MANUAL = {throw: true, seat: true, sit: true, draft: true, show: true};   
 
 /* the hunt for an opponent (flow.js findOpponent). quit: the queue is being told to stop; the next ask waits for that (four seconds at most), or it is the new search that is stopped */
 let finder = null, quit = null;
+/* a page that closes takes its search along (v9.91): the next player to look was sent to a table with nobody at it, for up to a minute */
+if(root.addEventListener) root.addEventListener("pagehide", () => { if(finder) finder.leave(); });
 function stopFinder(){ if(finder){ let p; try { p = finder.cancel(); } catch(e){} quit = Promise.race([p, new Promise(r => setTimeout(r, 4000))]); finder = null; } }
 /* THE SERVER'S DOOR, once: the same transport and sign-in the classic page's srvWire / srvWho are (a drive's __dawnServerTransport wins) */
 const serverDoor = () => { const ST = root.DawnServerTable; return {transport: ST.defaultTransport(root.SERVER_TABLE, root), identity: ST.defaultIdentity(root.SERVER_TABLE, root.DawnUISession.pageStore(root), root)}; };
@@ -96,6 +98,7 @@ const PARKED = ["net", "netErr", "kind", "hero", "house", "welcome", "pass", "ro
 const only = (o, ks) => { const r = {}; ks.forEach(k => { if(k in o) r[k] = o[k]; }); return r; };
 /* a screen the bell takes its player away from leaves nothing behind */
 const CLEAR = {session: null, query: null, menu: false, rules: false, ctx: null, fixedFoe: null, again: null, ended: null, replay: null, look: null, pre: null, netErr: null, nameAsk: null, hold: null, peek: null, row: null, ask: null, word: "", wrong: false, choosing: false, asked: false};
+const GONE = /left before the deal|^Nobody is sitting at|^Could not reach the other phone/;
 const BELL_MS = 20000, COMES_MS = 30000, MORE = 3;   /* how long a found opponent waits for an answer; how long a guest who was told yes may take to arrive; how often a ranked search goes on by itself */
 /* the two-phone files first: a networked table's surface is one of them (ui/nettable.js) */
 const netReady = () => root.DawnUINetTable || !root.DawnUILazy ? Promise.resolve() : root.DawnUILazy.load("net", root);
@@ -239,8 +242,8 @@ function App(){
     }
     catch(e){ put({netErr: e}); }
   };
-  /* THE SEARCH GOES ON (J550): a found opponent who left before the first card is no end of it. It looks again by itself, MORE times; whoever let a bell ring out has left the queue, so nobody meets them again */
-  const hunt = s.screen === "f9" ? s : s.park, lapsed = !!hunt && hunt.kind === "online" && hunt.ranked && !!hunt.net && (hunt.tries || 0) < MORE && /left before the deal/.test((hunt.net.fault && hunt.net.fault()) || "");
+  /* THE SEARCH GOES ON (J550): a found opponent who left before the first card, or whose phone never answered (v9.91), is no end of it. It looks again by itself, MORE times; whoever let a bell ring out has left the queue, so nobody meets them again */
+  const hunt = s.screen === "f9" ? s : s.park, lapsed = !!hunt && hunt.kind === "online" && hunt.ranked && !!hunt.net && (hunt.tries || 0) < MORE && GONE.test((hunt.net.fault && hunt.net.fault()) || "");
   useEffect(() => { if(!lapsed) return; stopFinder(); letGo(hunt); openServer(hunt.hero, (hunt.tries || 0) + 1, hunt === s.park && (rang.current.k === "search" || hunt.note ? "rang" : "quiet")); }, [lapsed]);
 
   /* ---- THE PUB (B6b; ui/pub.js holds this page's place in the hall, engine/pub.js the rules of the door) ---- */
@@ -450,7 +453,7 @@ function App(){
         onBack=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }} onLeave=${() => { rejoinGen++; dropNet(); go("f1", {net: null, netErr: null, rj: null, kind: "ai"}); }}/>`;
       break;
     } else {
-      const why = String(s.net && s.net.fault && s.net.fault() || s.netErr && s.netErr.cut && "the link is cut" || "");
+      const why = String(s.net && s.net.fault && s.net.fault() || s.netErr && (s.netErr.cut ? "the link is cut" : s.netErr.why === "table-cap" ? "too many games" : "") || "");
       /* THE PUB'S SIDE OF IT (B6b): a table that stands; two strangers' phones finding each other */
       const PB = root.DawnUIPub;
       if(s.kind === "open" && PB){ const shut = () => { dropNet(); go("doors", {pub: null, kind: "ai"}); };
