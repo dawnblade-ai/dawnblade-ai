@@ -15,10 +15,7 @@ const pw = require("playwright"), path = require("path"), fs = require("fs"), D 
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; }, ENG = arg("--engine") || "chromium", VP = (arg("--vp") || "393x852").split("x").map(Number), LOUD = process.argv.includes("--verbose"), SHOTS = arg("--shots");
 /* hero, foe, seed: deals that between them ask every kind the decks can bring up (the census at the foot of a run says which) */
 const DEALS = [["kayo", "dash", "l1"], ["iyslander", "azalea", "l2"], ["prism", "fai", "l3"], ["viserai", "arakni", "l4"], ["dash", "briar", "l5"], ["azalea", "enigma", "l6"], ["enigma", "kayo", "l7"], ["gravy", "bravo", "l8"]].filter(d => !arg("--only") || d[0] === arg("--only"));
-/* from an origin of its own, as a player has it: a file:// page that gives way to another one loses what it stored, now and then, on a busy machine (v9.91) */
-const ROOT = path.join(__dirname, ".."), HOME = "http://dawnblade.test/", TYPES = { html: "text/html", js: "text/javascript", css: "text/css", json: "application/json", webmanifest: "application/json", png: "image/png", jpg: "image/jpeg", svg: "image/svg+xml", woff2: "font/woff2" };
-const url = q => HOME + "play.html?" + q, serve = context => context.route(HOME + "**", r => { const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
-  if(!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, contentType: "text/plain", body: "no such file" }); return r.fulfill({ status: 200, contentType: TYPES[f.split(".").pop()] || "application/octet-stream", body: fs.readFileSync(f) }); });
+const url = q => D.HOME + "play.html?" + q;
 /* in the page: the kind of question seat 0 is asked, and the screen as a player reads it */
 const LIB = () => {
   const J = () => window.DawnJudge, S = () => window.DawnUIApp.session();
@@ -38,7 +35,7 @@ const diff = (a, b) => { const A = a.slice(), B = b.slice(); for(const x of a){ 
 (async () => {
   const browser = await D.launch(pw, ENG), bad = [], kinds = new Map(), errors = [], halves = []; let n = 0;
   const one = async ([hero, foe, seed]) => {
-    const a = await D.openPage(pw, browser, ENG, VP, "about:blank", errors, false, `(${LIB.toString()})()`), page = a.page; await serve(a.context);
+    const a = await D.openPage(pw, browser, ENG, VP, "about:blank", errors, false, `(${LIB.toString()})()`), page = a.page; await D.serve(a.context);
     await page.goto(url(`hero=${hero}&foe=${foe}&seed=${seed}&first=0&pace=0&search=0&loadout=default`));
     const ready = () => page.waitForFunction(() => window.DawnUIApp && window.DawnUIApp.session && window.DawnUIApp.session() && window.DawnUIApp.session().state && window.DawnUIApp.session().state(), null, { timeout: 30000 });
     const ok = (why, kind, how) => { n++; if(why){ bad.push(`${hero} against ${foe}, ${kind}, ${how}: ${why}`); if(LOUD) console.log("  ! " + bad[bad.length - 1]); } };

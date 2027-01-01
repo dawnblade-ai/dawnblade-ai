@@ -2504,4 +2504,10 @@ async function main(){
 
 if(require.main === module) main().catch(e => { console.error(e); process.exit(1); });
 /* the drive's parts, for the other drives (tools/ui-flow-drive.js): the browsers (Chromium; WebKit by the /opt/pw-webkit lookup) and the offline page */
-module.exports = { judgePhone, judgeBoxes, norm, ADVANCE_SRC, advanceTo, needs, launch, openPage, webkitBinary, settle, answerSheet, MEASURE, PLAY, MOCKDIR, VIEWPORTS };
+/* THE PAGE FROM AN ORIGIN OF ITS OWN, as a player has it: in a private window a file:// page that gives way to another one loses what it stored, now and then, on a busy machine (v9.91).
+   `await serve(context)` on a page opened at about:blank, then `goto(HOME + "play.html?…")`: for a drive that leaves the page and comes back to what it kept */
+const HOME = "http://dawnblade.test/", TYPES = { html: "text/html", js: "text/javascript", css: "text/css", json: "application/json", webmanifest: "application/json", png: "image/png", jpg: "image/jpeg", svg: "image/svg+xml", woff2: "font/woff2" };
+const serve = context => context.route(HOME + "**", r => { const ROOT = path.dirname(PLAY), f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
+  if(!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, contentType: "text/plain", body: "no such file" }); return r.fulfill({ status: 200, contentType: TYPES[f.split(".").pop()] || "application/octet-stream", body: fs.readFileSync(f) }); });
+
+module.exports = {HOME, serve, judgePhone, judgeBoxes, norm, ADVANCE_SRC, advanceTo, needs, launch, openPage, webkitBinary, settle, answerSheet, MEASURE, PLAY, MOCKDIR, VIEWPORTS };

@@ -3,10 +3,10 @@
    the person's moves, reload to the title, tap Resume, and assert the same position (state hash, life, hand) comes back; then the
    game is played out and the title no longer offers it. Exit 1 on any failure. Usage: node tools/ui-autosave-drive.js [chromium|webkit]
    (needs PAGE_DEPS, as every ui drive; see QUEUE.md's toolbox). */
-const {launch, openPage, PLAY} = require("./ui-drive.js");
+const {launch, openPage, HOME, serve} = require("./ui-drive.js");
 const pw = require("playwright");
 const engines = process.argv[2] ? [process.argv[2]] : ["chromium", "webkit"];
-const url = q => "file://" + PLAY + "?" + q;
+const url = q => HOME + "play.html?" + q;
 const snap = page => page.evaluate(() => { const s = window.DawnUIApp.session(), g = s.state();
   return {hash: window.DawnWire.hash(g), hp: g.sides.map(x => x.hp), hand: g.sides[0].hand.map(c => c.uid), n: s.replay().actions.length, over: !!g.over}; });
 const waitSession = page => page.waitForFunction(() => window.DawnUIApp && window.DawnUIApp.session && window.DawnUIApp.session() && window.DawnUIApp.session().state, null, {timeout: 30000});
@@ -22,7 +22,8 @@ const moves = (page, n) => page.evaluate(async n => { const s = window.DawnUIApp
   for(const engine of engines){
     const errors = [], browser = await launch(pw, engine);
     try {
-      const {page} = await openPage(pw, browser, engine, [393, 852], url("hero=kayo&foe=dash&seed=j57&first=0&pace=0&search=0&loadout=default"), errors, false);
+      const {page, context} = await openPage(pw, browser, engine, [393, 852], "about:blank", errors, false); await serve(context);
+      await page.goto(url("hero=kayo&foe=dash&seed=j57&first=0&pace=0&search=0&loadout=default"));
       await waitSession(page);
       const k = await moves(page, 8);
       if(k < 8) no(engine + ": only " + k + " moves played");
