@@ -12,9 +12,12 @@ function fakePeerLib(){
     this.fire = (ev, d) => (h[ev] || []).forEach(fn => fn(d));
     this.destroy = () => { if(registry.get(self.id) === self) registry.delete(self.id); };
     this.connect = target => {
-      const host = Peer.off ? null : registry.get(target), mine = mkConn(), theirs = mkConn(); mine.other = theirs; theirs.other = mine; conns.push(mine);
-      if(!host){ setTimeout(() => self.fire("error", {type: "peer-unavailable"}), 0); return mine; }
-      setTimeout(() => { host.fire("connection", theirs); mine.open = theirs.open = true; mine.fire("open"); theirs.fire("open"); }, 0);
+      const mine = mkConn(), theirs = mkConn(); mine.other = theirs; theirs.other = mine; conns.push(mine);
+      /* the rendezvous takes a moment to say that nobody is there, as the real one does: two phones a drill opens in one breath are not a knock at an empty table (v9.91, once in a busy gate) */
+      const ring = left => { const host = Peer.off ? null : registry.get(target);
+        if(!host) return left ? void setTimeout(() => ring(left - 1), 8) : self.fire("error", {type: "peer-unavailable"});
+        host.fire("connection", theirs); mine.open = theirs.open = true; mine.fire("open"); theirs.fire("open"); };
+      setTimeout(() => ring(6), 0);
       return mine;
     };
     registry.set(this.id, this);
