@@ -33,7 +33,8 @@ const LOOK = () => { const e = document.querySelector('[data-b="draft"]'); if(!e
 async function run(browser, vp){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); }; let at = "start", salt = vp[0] * 31 + vp[1], phase = ""; const rnd = () => (salt = salt * 16807 % 2147483647) / 2147483647;
   const { page: P, context } = await D.openPage(pw, browser, engine, vp, PLAY + "?screen=sel&pace=0", errors, false, null);
-  const see = (x, ms) => P.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }), tap = x => P.locator(b_(x)).first().click({ timeout: 20000 }), text = x => P.locator(b_(x)).first().innerText(), shot = async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await P.screenshot({ path: path.join(shots, `practice-${k}-${engine}-${vp[0]}.png`) }); } };
+  const see = async (x, ms) => { await P.waitForSelector(b_(x), { state: "attached", timeout: ms || 15000 }); if(x === "bout") await P.waitForFunction(() => !!window.DawnUIApp.session(), null, { timeout: 15000 }); },   /* the table is drawn a moment before its game can be asked for (an effect: v9.91, once on WebKit) */
+    tap = x => P.locator(b_(x)).first().click({ timeout: 20000 }), text = x => P.locator(b_(x)).first().innerText(), shot = async k => { if(shots){ fs.mkdirSync(shots, { recursive: true }); await P.screenshot({ path: path.join(shots, `practice-${k}-${engine}-${vp[0]}.png`) }); } };
   const fits = async m => { const o = await misfits(P, FIT); ok(!o.length, m, o.slice(0, 4).join("; ")); };
   const mine = async was => { for(let i = 0; i < 300; i++){ const l = await P.evaluate(LOOK); if(!l) return null; if(l.mine && l.step !== was) return l; await P.waitForTimeout(25); } throw new Error("the computer says nothing"); };
   /* my words from here to `to` (a count of my own words), each measured */
