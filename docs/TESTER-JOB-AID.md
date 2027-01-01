@@ -132,6 +132,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 123 | (v9.89) In **Single player** find today's **Daily** without being told where it is. Play it, then look at its tile again. | You find it in a few seconds among the heroes, and afterwards the tile tells you how it went. | v9.89 |
 | 124 | (v9.90) Play a friend where **one of you has an iPhone and the other an Android**. Let one of you lose on time or give up. | The game is the same on both phones to the end, and the result says how it ended, not only who won. | v9.90 |
 | 125 | (v9.90, only if you know somebody with an **old iPhone**, iOS 15 or 16) Ask them to open the game and play one turn. | It opens, cards you can play are lit in green, and the life bars are not all red. | v9.90 |
+| 126 | (v9.90) In a **tournament** against the computer, tap another table, watch one turn and go back. Then watch it to its last move. | After one turn nobody has told you who won. After the last move the winner comes in by itself. | v9.90 |
+| 127 | (v9.90) Copy a friend's link, take **one of its four letters** away, and open it. | The phone says that the link is not whole and asks for a new one. | v9.90 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
