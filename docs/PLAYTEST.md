@@ -147,7 +147,8 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - With "Random" the heroes are not shown before both sit down; with "The same" the friend's button says "Your friend is choosing" until the host has one.
 
 **Ranked and small phones (v9.58)**
-- Ranked is closed to the public; do not test it. Since v9.83 it is the draft and nothing else; the same board stands under Single player, Draft.
+- **Ranked is open (v9.91), and real people wait there.** Look at the door as often as you like. Search only when it does NOT say that somebody is looking, and only with your own two pages a few seconds apart, both named so that a reader of the ladder sees it is a test
+  ("Gem test A", "Gem test B"). If a stranger sits down opposite you, play the game or give it up at once; never leave them waiting. One game a round is enough. Since v9.83 it is the draft and nothing else; the same board stands under Single player, Draft.
 - On a phone 320 px wide the Replay has no "Send this moment": there is no room beside the line. Look back's own button sends the game (J383).
 - A name above a card in the hand ("Overpower", "Springboard Somersault") is that card's own name, not a keyword bubble (J386).
 
