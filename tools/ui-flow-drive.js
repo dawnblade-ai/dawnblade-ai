@@ -508,7 +508,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
       await page.evaluate(() => { const i = document.querySelector('[data-b="name-input"]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "Dawn Lean"); i.dispatchEvent(new Event("input", { bubbles: true })); });
       await tapB(page, "name-save"); steps.push("the page took a player name");
     }
-    await need('[data-b="waiting-server"]', "F9 server waits for an opponent");
+    await need(broken === true ? '[data-b="waiting-server"],[data-b="waiting-fail"]' : '[data-b="waiting-server"]', "F9 server waits for an opponent");   /* with no relay the line may have failed before we look */
     await page.waitForFunction(() => (window.__sent || []).some(e => e.op === "seek"), null, { timeout: 8000 }).catch(() => {});
     const sent = await page.evaluate(() => window.__sent.filter(e => e.op === "seek").map(e => !!e.ranked && !!e.lean));
     want(sent.length > 0 && sent.every(Boolean), `every seek the page sent is ranked AND lean (the default; ${sent.length} sent)`);
@@ -544,6 +544,7 @@ async function leanJourney(pw, browser, engine, vp, o, broken){
     want(said >= 5, "the page's player said their words of the draft (" + said + ")");
     await page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 15000 }).then(() => steps.push("SHUFFLE UP lights"), () => bad.push("SHUFFLE UP never lit"));
     await tapB(page, "shuffle"); await need('[data-b="bout"]', "the lean table mounts", 15000);
+    await page.waitForFunction(() => window.DawnUIApp.session(), null, { timeout: 8000 });   /* the table is on the glass a frame before the page's own handle to it (an effect): 2 of 18 runs on WebKit asked in between */
     const ln = await page.evaluate(() => { const s = window.DawnUIApp.session(); const g = window.__guest; return { lean: !!(s.lobby && s.lobby() && s.lobby().lean), ranked: !!(s.ranked && s.ranked()), seats: [s.seat, g.seat], dealt: !!(s.state() && g.state()) }; });
     want(ln.lean && ln.ranked && ln.dealt && ln.seats.join() === "0,1", "the page's table is LEAN and ranked, seat 0, both phones dealt: " + JSON.stringify(ln));
     const ops0 = wd.posts.map(p => p.op || (p.env && p.env.op)).filter(Boolean);
