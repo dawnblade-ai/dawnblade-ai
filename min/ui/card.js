@@ -104,8 +104,7 @@ return{hero,kicker:hero?"Hero":"Equipment",title:String(c.name||"").replace(ABIL
 text:String(c.tx||"").replace(/\s*\n+\s*/g," ").trim(),art:(hero&&ART[c.name])||c.img||c.dbImg||null};
 }
 
-const glyphText=s=>String(s).split(/\{([rpd])\}/).map((t,i)=>i%2===0?t
-:html`<span class=${"gl-"+t} aria-label=${{r:"resource",p:"pitch",d:"defense"}[t]}></span>`);
+const glyphText=s=>html`<${root.DawnUIPanels.Glyphs} s=${s}/>`;
 
 const SUN='<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
 +'<path d="M12 44a20 20 0 0 1 40 0"/><path d="M6 44h52"/>'

@@ -351,7 +351,7 @@ function TipCard(p){
       <button class="got" data-tap data-b="tip-got" onClick=${function(e){ e.stopPropagation(); p.onDone(); }}>Got it</button></div>`;
   return html`<div class=${"tut-tip" + (open ? " ruled" : "") + (card ? " wide" : "")} data-b="tip" data-tip=${t.key} role="status" onClick=${p.onDone}>
     <div class="k">First time</div><h3>${t.title}</h3>${card ? html`<${L.Corners} card=${card}/>` : null}<p data-b="tip-line">${t.line}</p>
-    ${open ? html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">${r.card ? r.n : "CR " + r.n}: ${r.t}</div>`; })}</div>` : null}
+    ${open ? html`<div class="rules" data-b="tip-rules">${t.rules.map(function(r){ return html`<div class="rule" data-b="tip-rule">${r.card ? r.n : "CR " + r.n}: ${r.card ? html`<${root.DawnUIPanels.Glyphs} s=${r.t}/>` : r.t}</div>`; })}</div>` : null}
     <div class="row">
       <button class="ln" data-tap data-b="tip-rule-open" onClick=${function(e){ e.stopPropagation(); setOpen(!open); }}>${open ? "Hide rule" : "Rule"}</button>
       <button class="ln" data-tap data-b="tip-off" onClick=${function(e){ e.stopPropagation(); p.onOff(); }}>Tips off</button>

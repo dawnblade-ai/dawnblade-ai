@@ -103,9 +103,8 @@ function abilityOf(c){
   return {hero, kicker: hero ? "Hero" : "Equipment", title: String(c.name || "").replace(ABIL_NAME, ""),
     text: String(c.tx || "").replace(/\s*\n+\s*/g, " ").trim(), art: (hero && ART[c.name]) || c.img || c.dbImg || null};
 }
-/* the ability's text with the resource / pitch / defence symbols drawn as glyphs (the sheets' own classes) */
-const glyphText = s => String(s).split(/\{([rpd])\}/).map((t, i) => i % 2 === 0 ? t
-  : html`<span class=${"gl-" + t} aria-label=${{r: "resource", p: "pitch", d: "defense"}[t]}></span>`);
+/* the ability's text with its symbols, by the one reader of them (ui/panels.js `Glyphs`). The copy that stood here knew three of nine, and called {p} the pitch: Knucklehead's tile said "{i}" (J578) */
+const glyphText = s => html`<${root.DawnUIPanels.Glyphs} s=${s}/>`;
 /* the sunburst: dawn over a blade, drawn in brass where the source has no art */
 const SUN = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
   + '<path d="M12 44a20 20 0 0 1 40 0"/><path d="M6 44h52"/>'

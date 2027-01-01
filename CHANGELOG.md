@@ -7,6 +7,7 @@
 - **"Has left the table" arrives before the line closes.** On a busy phone the goodbye was faster than the word, and the friend read that the phone was away.
 - **Watching another table of your tournament no longer tells you how it ends** (J576): its life line is drawn as far as you have watched, and grows with the game.
 - **A card's words stand whole in the question it asks** (J577: Cold Snap's last line was cut). On the smallest phone that was so for 299 of 451 cards.
+- **No symbol stands raw on an ability's tile** (J578: Knucklehead said "your base {i}"): power, life, intellect, chi and tap are words there now, as on every other page, and a hero's text in a tutorial tip too.
 - **Inner Chi's picture is there when a card turns into it**, like every other picture of the match.
 - **From Gem's round:** the number on a fan of tokens never lies on the fan below it or on the action points (J572, J573), "1 game" and "1 day" are said as such (J571), and the small row of wins and losses is gone from Single player (J574): the numbers are in *Your record*.
 - **The four letters of a friends' table are gone** from every screen: a friend comes by the link, and nowhere could the letters be typed.

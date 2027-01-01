@@ -102,6 +102,8 @@ const HOOK = () => {
   return true;
 };
 const CANDS = () => {
+  /* a printed symbol on the glass as it stands in the database, "{i}" (J578): once a game is enough */
+  const glass = document.querySelector(".stage"), K = window.__chaos, raw = K && !K.raw && glass && /.{0,40}\{[a-z]\}.{0,24}/i.exec(glass.textContent); if(raw){ K.raw = true; K.viol.push("RAW SYMBOL: " + raw[0]); }
   const vis = e => { const r = e.getClientRects(); if(!r.length) return false; const cs = getComputedStyle(e);
     if(cs.visibility === "hidden" || cs.display === "none") return false;
     for(let p = e; p && p.nodeType === 1; p = p.parentElement) if(getComputedStyle(p).opacity === "0") return false;

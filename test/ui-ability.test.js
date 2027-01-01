@@ -99,3 +99,14 @@ test("every surface that draws a card by its img asks the card object first", ()
   assert.ok(/KC\.isAbility\(card\)\)\{ var ab = KC\.abilityDom/.test(read("ui/announce-view.js")), "the announcer's glimpse");
   assert.ok(/K\.setAbilityArt\(hp\.name/.test(read("ui/table.js")), "the table registers each seat's hero art");
 });
+
+/* J578: the tile had a reader of its own that knew three symbols of nine, and called {p} the pitch. There is one reader (ui/panels.js `Glyphs`), and it leaves no brace in any text of the pool */
+test("no printed symbol reaches the glass raw: every text of the pool, by the one reader, and the tile and the tips ask it", {skip}, () => {
+  const me = globalThis.self, at = require.resolve("../ui/panels.js"); delete require.cache[at];
+  globalThis.self = {htmPreact: {html: (s, ...v) => ({el: s.join("|"), v}), useState: () => [], useEffect(){}, useRef: () => ({})}, DawnAnnounce: require("../engine/announce.js")};
+  try { const PN = require(at), texts = new Set(require("./helpers/extract").readCards(CACHE).map(c => c && c.functional_text).filter(Boolean)); let n = 0;
+    for(const t of texts){ const out = PN.Glyphs({s: t}); out.forEach(x => { if(typeof x === "string") assert.ok(!/\{[a-z]\}/i.test(x) && !/^[A-Z]$/.test(x), t.slice(0, 80)); else n++; }); }
+    assert.ok(texts.size > 400 && n > 80, texts.size + " texts, " + n + " drawn symbols"); assert.ok(PN.Glyphs({s: "your base {i} is the number rolled"}).join("") === "your base intellect is the number rolled");
+  } finally { delete require.cache[at]; if(me === undefined) delete globalThis.self; else globalThis.self = me; }
+  const card = fs.readFileSync(path.join(ROOT, "ui/card.js"), "utf8"), tips = fs.readFileSync(path.join(ROOT, "ui/tips.js"), "utf8"); assert.match(card, /DawnUIPanels\.Glyphs/); assert.ok(!/\[rpd\]/.test(card)); assert.match(tips, /r\.card \? html`<\$\{root\.DawnUIPanels\.Glyphs\}/);
+});

@@ -16119,3 +16119,4 @@ the evening it was dealt.
   picture drawn from the same record.
 - **"TOO SMALL FOR A TICKET" IS WHERE TO MEASURE** (J577). One clipped line in one question was a box of fixed height that cut 299 of 451 cards on the smallest phone. Ask the whole pool, not the card that was seen.
 - **A CHECK IN A PLACE NOTHING REACHES IS ASLEEP.** The first home of that measurement was a section of `ui-drive` that never meets a question in today's deal, and no gate runs it. Break it first, in the place where it will live.
+- **A SECOND COPY OF A READER IS WRONG FROM THE DAY THE FIRST ONE IS MENDED** (J578). v8.70 taught the symbols their words (J111) in `ui/panels.js` and in the announcer's tile; the table's own tile kept a reader that knew three of nine. `tools/ui-chaos.js` now names any `{x}` it meets on the glass, in any game.
