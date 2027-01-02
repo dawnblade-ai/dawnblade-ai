@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* tools/ui-hour-drive.js — THE HOUR THAT GOES HOME WITH YOU, and THE CLOCK OF A SEARCH (v9.96; ui/pub.js `Hour` and `Night`, ui/flow.js `Waited`, table-night.ics). Pages that share nothing but the real server
+/* tools/ui-hour-drive.js — THE HOUR THAT GOES HOME WITH YOU, and THE CLOCK OF A SEARCH (v9.96; ui/pub.js `Hour` and `Night`, ui/wait.js `Waited`, table-night.ics). Pages that share nothing but the real server
    module in THIS process (tools/ui-ranked-drive.js `world`); the live server is never touched.
      door      nobody is looking: the Ranked door names table night as a link to the calendar file, a finger's width tall; somebody is looking: a fact and no link; the hour itself: a word and no link
      search    alone: the page says so, offers the hour and counts how long it has been; the tap brings a calendar file and the SAME search goes on, in the same page; a practice draft and back, and the clock has

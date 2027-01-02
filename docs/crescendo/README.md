@@ -96,6 +96,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 | `ui/result.js` · `result.css` | THE END OF A GAME (V8, v9.12): the KO frame with its sky (`skyFaces`: who stands behind the word), the result sheet (one column that shares the height out) and the way to Look back; split from flow.js, re-exported by it. The paper and its life line (`lifeLine`, pure) are `ui/pad.js` |
 | `ui/wide.css` | THE WIDE WINDOW (W5, v9.20): the title, pick, sit-down, sheets and Circuit on a computer and a tablet; the link's own `media` keeps it off phones. What a short wide window needs of the table is at its foot; the rest of the table's rules stay in `table.css`/`tokens.css`. Drive: `tools/ui-desktop-drive.js` |
 | `ui/card.js` (foot) | the desktop hover card: where it stands so it hides nothing (`zoomPlace`); `test/ui-zoom.test.js`, `tools/ui-desktop-drive.js` |
+| `ui/wait.js` · `wait.css` | F9 the wait: a friend, a stranger, a phone that is gone, a seat claimed back; split from flow.js at v9.96 (the title does not wait for it), re-exported by it |
 | `ui/menu.js` | F8 the menu (JUDGE!!, concede, the game log) + the ranked name sheet; split from flow.js at v7.40, re-exported by it |
 
 **Drives** (deps: `PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules`, see each header; WebKit at

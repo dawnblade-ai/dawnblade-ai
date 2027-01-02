@@ -16169,4 +16169,8 @@ the evening it was dealt.
   (`.you`, `.opp`), direction to the side (`.l`, `.r`). `test/ui-mat.test.js` refuses a direction written under a name.
 - **WHAT HIDES AN END MUST HIDE ITS LENGTH** (J591). Not the marks alone: the knob's pace, the scale, the slider's top value for a screen reader, and a finger at the end of the line each told it.
 - **A DRIVE'S LOOP HAS A ROOF, AND A GAME MAY BE LONGER.** Sixty turns were enough four times in five.
+- **THE TITLE'S BUDGET IS FOR THE TITLE** (`test/weight.test.js`, 130,500 bytes): five small things put it over by 697. The answer was not a higher number: the page of the wait is never drawn there, so it
+  left `ui/flow.js` (`ui/wait.js`, `ui/wait.css`), and the title waits for 2 KB less than the limit. Held to the page before it by comparing pictures, old against new; and old against OLD, because WebKit's
+  light differs by one step in 255 from run to run.
+- **ONE NAME, ONE OWNER:** `at` and then `sitAt` in `ui/mat.js` were both taken by the engine (`test/ui-sync.test.js`). Grep a name before giving it.
 - **THE LONG WAY ROUND FOUND IT:** the drive for the new hour walked out of a practice draft and landed on Single player, with the search running where nobody could see it. Every door gets a walk back.
