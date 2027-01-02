@@ -9,6 +9,7 @@
      List · Asking · Sitting   the guest's pages: the tables, the knock, the line being made
      lookers(fn) -> off        how many are looking for a ranked game, and how many wait for a ranked tournament (fn(n, m)): asked while the doors stand open and somebody can see them
      rankedFact(n) · night()   what the Ranked door says of itself · table night in one line ("" = none is set)
+     Hour                      that line as a link that puts the evening into the player's own calendar (v9.96): {cls, b}
      Standing                  the host's page: the table stands, and nothing has to be waited for
      Wait                      a page of its own for whatever is waited for (ui/cuphall.js too)
      Bell                      somebody is here: a sheet over whatever is on screen, a practice game included
@@ -98,9 +99,20 @@ function lookers(fn){
   var seen = function(){ if(owed && !gone && !doc.hidden){ clearTimeout(t); ask(); } }; if(doc && doc.addEventListener) doc.addEventListener("visibilitychange", seen);
   ask(); return function(){ gone = true; clearTimeout(t); if(doc && doc.removeEventListener) doc.removeEventListener("visibilitychange", seen); };
 }
+/* THE HOUR GOES HOME WITH WHOEVER READS IT (v9.96): the first table night with Ranked open had nobody at it. A page that names an evening on
+   a Sunday is forgotten by Saturday, so the line is a link to table-night.ics, one file for everybody (every week, on New Zealand's clock: a
+   phone shows it on its own). A browser opens its calendar over the page or downloads it, and the page stays; the app on a home screen has no
+   way back from a file, so there it opens beside the game. */
+var CAL = "table-night.ics", beside = function(){ return root.DawnUIFull && root.DawnUIFull.state() === "app" ? "_blank" : null; };
+function Hour(p){
+  var n = nightWords((root.PUB || {}).night), t = night(); if(!n) return null;
+  return n.on ? html`<span class=${p.cls} data-b=${p.b || "hour"}>${t}</span>`
+    : html`<a class=${p.cls + " hour"} href=${CAL} target=${beside()} rel="noopener" data-tap data-b=${p.b || "hour"} aria-label=${t + ". Add it to your calendar"}><${F().Ico} n="cal"/>${t}</a>`;
+}
 function Night(){
   var n = nightWords((root.PUB || {}).night); if(!n) return null;
-  return html`<div class=${"pnight" + (n.on ? " on" : "")} data-b="night"><span class="lab">Table night</span><b>${n.on ? "It is now" : n.text}</b>${n.on ? null : html`<span data-b="night-here">${"New Zealand time" + (n.here ? ". On your clock: " + n.here : "")}</span>`}<span>${n.on ? "This is the hour everyone tries to be here." : "The hour everyone tries to be here."}</span></div>`;
+  if(!n.on) return html`<a class="pnight hour" href=${CAL} target=${beside()} rel="noopener" data-tap data-b="night"><span class="lab">Table night</span><b>${n.text}</b><span data-b="night-here">${"New Zealand time" + (n.here ? ". On your clock: " + n.here : "")}</span><span class="pkeep"><${F().Ico} n="cal"/>Add to your calendar</span></a>`;
+  return html`<div class="pnight on" data-b="night"><span class="lab">Table night</span><b>It is now</b><span>This is the hour everyone tries to be here.</span></div>`;
 }
 var NO = {
   no: ["Not this time", "They are busy with something else, so their table has closed."],
@@ -194,5 +206,5 @@ function Bell(p){
   </div></div>`;
 }
 
-return {enter: enter, stand: stand, open: setTable, ask: knockAt, nightWords: nightWords, night: night, rankedFact: rankedFact, lookers: lookers, NO: NO, List: List, Asking: Asking, Sitting: Sitting, Standing: Standing, Bell: Bell, Wait: Wait};
+return {enter: enter, stand: stand, open: setTable, ask: knockAt, nightWords: nightWords, night: night, rankedFact: rankedFact, Hour: Hour, CAL: CAL, lookers: lookers, NO: NO, List: List, Asking: Asking, Sitting: Sitting, Standing: Standing, Bell: Bell, Wait: Wait};
 });

@@ -1,5 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# a calendar file's lines end in CRLF, by its own standard (RFC 5545): served byte for byte
+*.ics -text
 
 # min/ is written by tools/strip.js from ui/ and engine/: never read it in a diff, never merge it by hand (rerun the tool)
 min/** linguist-generated=true -diff

@@ -76,6 +76,7 @@
 .stage.fl .cu-seat.e b{color:var(--ink-1)}
 .stage.fl .cu-seat small{font:600 13px/16px var(--f-text);color:var(--ink-1)}
 .stage.fl .cu-hall .cu-no{min-height:26px;overflow-wrap:anywhere;padding:0 var(--gut) 6px}
+.stage.fl .cu-hour{flex:none;display:flex;justify-content:center;padding:0 var(--gut) 10px}
 .stage.fl .cu-hall .drfoot{display:flex;flex-direction:column;gap:8px}
 .stage.fl .cu-hall .drfoot>.btn{flex:none;height:50px}
 .stage.fl .cu-name h1{flex:none;padding:18px var(--gut) 4px;font:800 34px/38px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0)}

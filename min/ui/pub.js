@@ -13,6 +13,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(root,require("../engine/pub.js"));
 else root.DawnUIPub=factory(root,root.DawnPub);
@@ -98,9 +99,20 @@ Promise.resolve().then(function(){return T.post({op:"cup",v:1,do:"line"});}).the
 var seen=function(){if(owed&&!gone&&!doc.hidden){clearTimeout(t);ask();}};if(doc&&doc.addEventListener)doc.addEventListener("visibilitychange",seen);
 ask();return function(){gone=true;clearTimeout(t);if(doc&&doc.removeEventListener)doc.removeEventListener("visibilitychange",seen);};
 }
+
+
+
+
+var CAL="table-night.ics",beside=function(){return root.DawnUIFull&&root.DawnUIFull.state()==="app"?"_blank":null;};
+function Hour(p){
+var n=nightWords((root.PUB||{}).night),t=night();if(!n)return null;
+return n.on?html`<span class=${p.cls} data-b=${p.b||"hour"}>${t}</span>`
+:html`<a class=${p.cls+" hour"} href=${CAL} target=${beside()} rel="noopener" data-tap data-b=${p.b||"hour"} aria-label=${t+". Add it to your calendar"}><${F().Ico} n="cal"/>${t}</a>`;
+}
 function Night(){
 var n=nightWords((root.PUB||{}).night);if(!n)return null;
-return html`<div class=${"pnight"+(n.on?" on":"")} data-b="night"><span class="lab">Table night</span><b>${n.on?"It is now":n.text}</b>${n.on?null:html`<span data-b="night-here">${"New Zealand time"+(n.here?". On your clock: "+n.here:"")}</span>`}<span>${n.on?"This is the hour everyone tries to be here.":"The hour everyone tries to be here."}</span></div>`;
+if(!n.on)return html`<a class="pnight hour" href=${CAL} target=${beside()} rel="noopener" data-tap data-b="night"><span class="lab">Table night</span><b>${n.text}</b><span data-b="night-here">${"New Zealand time"+(n.here?". On your clock: "+n.here:"")}</span><span class="pkeep"><${F().Ico} n="cal"/>Add to your calendar</span></a>`;
+return html`<div class="pnight on" data-b="night"><span class="lab">Table night</span><b>It is now</b><span>This is the hour everyone tries to be here.</span></div>`;
 }
 var NO={
 no:["Not this time","They are busy with something else, so their table has closed."],
@@ -194,5 +206,5 @@ return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></di
   </div></div>`;
 }
 
-return{enter:enter,stand:stand,open:setTable,ask:knockAt,nightWords:nightWords,night:night,rankedFact:rankedFact,lookers:lookers,NO:NO,List:List,Asking:Asking,Sitting:Sitting,Standing:Standing,Bell:Bell,Wait:Wait};
+return{enter:enter,stand:stand,open:setTable,ask:knockAt,nightWords:nightWords,night:night,rankedFact:rankedFact,Hour:Hour,CAL:CAL,lookers:lookers,NO:NO,List:List,Asking:Asking,Sitting:Sitting,Standing:Standing,Bell:Bell,Wait:Wait};
 });

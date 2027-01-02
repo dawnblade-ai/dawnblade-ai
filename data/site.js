@@ -22,7 +22,7 @@ window.CDN = "https://legendstory-production-s3-public.s3.amazonaws.com/media/ca
 window.SERVER_TABLE = {on: true, url: "https://fokcpzplomjsraquaaid.supabase.co", key: "sb_publishable_E-p8S8CA_F2C-RD25nLiuw_xPZttEAu", fn: "table"};
 /* THE PUB (v9.46, ui/pub.js): `on` puts the list of open tables on play.html's Multiplayer page, for everybody. ON since v9.53 (RULING, user, 2026-12-27: "Pub list open to all but adding
    a password should be an option"). Switched off, a page opened once with ?pub=1 still has it on that phone alone. `night`: table night, the hour everybody tries to be there, on a New Zealand clock (day 0 = Sunday; RULING, user, 2026-12-27: "Time zone for everything should be New Zealand"), shown beside the reader's own time */
-window.PUB = {on: true, night: {day: 6, hour: 19}};
+window.PUB = {on: true, night: {day: 6, hour: 19}};   /* table-night.ics says the same hour to a player's own calendar (test/night.test.js) */
 window.APP_VER = "9.95"; /* v9.95 - The Daily Challenge says how everybody did: how many have played today, how many won, and how many turns a win took. */
 window.DATA_VER = "sage-v21"; /* v9.80: a record keeps only the printings somebody can name or show (tools/pin-pool.js `keptPrintings`); the cards, their text and every picture are the same. What moved it before: CHANGELOG.md, `grep -n sage-v`. */
 window.HEROES = [

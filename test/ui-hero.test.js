@@ -79,6 +79,7 @@ test("J600: the tokens are the ones the printed words name, each a token card wi
   const C = env.DawnCards, db = C.poolDb(env.DAWN_POOL);
   assert.deepStrictEqual(C.deckTokens([{name: "Hyper Driver"}, {name: "x", tx: "Put a counter on a Hyper Driver you control."}], db), [], "a card of the deck's own is not its token");
   assert.deepStrictEqual(C.deckTokens([{name: "Hyper Driver"}, {name: "x", tx: "Create a Hyper Driver token."}], db), ["Hyper Driver"], "unless the text says token");
+  assert.deepStrictEqual(C.deckTokens([{name: "x", tx: "Destroy any number of Runechants."}], db), ["Runechant"], "two Runechants are a Runechant");
   assert.deepStrictEqual(C.deckTokens([{name: "x", tx: "Mighty Golden runechant. Gold - Draw."}], db), [], "whole words, as printed"); assert.deepStrictEqual(C.deckTokens([{name: "x", tx: "Gold."}], null), []);
 });
 
