@@ -51,6 +51,13 @@ test("turns: one on, one back, and back again from inside one; the line runs fro
     /* another table of a tournament: nothing past the place that was watched (J576) */
     const cut = p => RP.lifePath(t, i, p); assert.equal(cut(t.n), d); assert.match(cut(0), /^M0 [\d.]+H0$/); for(const p of t.turns.map(x => x.at)){ const c = cut(p), x = c.match(/H([\d.]+)/g).map(v => +v.slice(1)); assert.ok(d.startsWith(c.replace(/H[\d.]+$/, ""))); assert.ok(x.every(v => v <= +(1000 * RP.xOf(t, p)).toFixed(1))); } }
 });
+test("J591: the line of a game you do not know the end of does not say how long it is", () => {
+  for(const {rec} of GAMES){ const t = RP.tape(rec, env), n = t.turns.length, last = t.stops[t.stops.length - 1]; let was = 0;
+    t.turns.forEach((x, i) => { const s = RP.scaleOf(t, x.at); assert.ok(s >= 6 && s % 2 === 0 && s >= was && s - was <= (was ? 2 : 6), "six, and then two at a time"); assert.ok(s > i + 1, "there is always room for one more turn"); was = s;
+      /* the same number for a game of any length */
+      assert.equal(s, RP.scaleOf({...t, turns: t.turns.slice(0, i + 1), stops: t.stops.concat(last + 9)}, x.at)); });
+    assert.equal(RP.scaleOf(t, last), n, "and once its end was seen, the whole game"); }
+});
 test("a step on is told move by move, a jump in silence", () => {
   const {rec} = GAMES[0], s = RP.reel(rec, env); let told = [], jumps = [], drawn = 0;
   s.onStep(x => told.push(x)); s.onJump(x => jumps.push(x)); s.subscribe(() => drawn++);

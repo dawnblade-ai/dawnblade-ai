@@ -85,6 +85,9 @@ return d+"H"+(upto==null?1000:+(1000*xOf(t,upto)).toFixed(1));
 }
 
 
+function scaleOf(t,upto){return upto>=t.stops[t.stops.length-1]?t.turns.length:Math.max(6,2*Math.ceil((turnAt(t,upto)+2) / 2));}
+
+
 function reel(rec,env){
 env=env||root;
 var J=env.DawnJudge,AG=env.DawnUIAgain,t=tape(rec,env),at=0,g=t.turns[0].state,subs=new Set(),steps=new Set(),jumps=new Set();
@@ -142,15 +145,18 @@ function Icon(p){return html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 
 
 function Line(p){
-var t=p.s.tape,box=P.useRef(null),held=P.useRef(false),n=t.turns.length,every=Math.ceil(n / 12),x=t.xs[p.s.at()],g=p.s.state(),T=t.turns[p.s.turn()];
-var to=function(e){var r=box.current.getBoundingClientRect();p.onGo(stopNear(t,Math.max(0,Math.min(1,(e.clientX-r.left) / r.width))));};
+var t=p.s.tape,box=P.useRef(null),held=P.useRef(false),g=p.s.state(),T=t.turns[p.s.turn()];
 
-var far=P.useRef(0),paths=p.veil?[0,1].map(function(i){return lifePath(t,i,far.current=Math.max(far.current,p.s.pos()));}):p.paths;
+
+var far=P.useRef(0),end=far.current=Math.max(far.current,p.s.at()),n=p.veil?scaleOf(t,t.stops[end]):t.turns.length,grow=n / t.turns.length,every=Math.ceil(n / 12),x=t.xs[p.s.at()] / grow;
+var paths=p.veil?[0,1].map(function(i){return lifePath(t,i,t.stops[end]);}):p.paths,marks=[];
+for(var k=0;k<n;k++){var q=t.turns[k];marks.push({turn:q?q.turn:t.turns[0].turn+k,who:q&&!(p.veil&&q.at>t.stops[end])?(q.who===SEAT?" y":" o"):""});}
+var to=function(e){var r=box.current.getBoundingClientRect(),k=stopNear(t,grow*Math.max(0,Math.min(1,(e.clientX-r.left) / r.width)));p.onGo(p.veil?Math.min(k,end):k);};
 var down=function(e){held.current=true;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}to(e);},up=function(){held.current=false;};
-return html`<div class="rp-line" data-b="replay-line" role="slider" tabindex="0" aria-label="The game, from its first move to its last" aria-valuemin="0" aria-valuemax=${p.s.last()} aria-valuenow=${p.s.at()}
+return html`<div class="rp-line" data-b="replay-line" role="slider" tabindex="0" aria-label="The game, from its first move to its last" aria-valuemin="0" aria-valuemax=${p.veil?end:p.s.last()} aria-valuenow=${p.s.at()}
       aria-valuetext=${"Turn "+T.turn+", "+(T.who===SEAT?"yours":p.foe+"'s")+". You "+g.sides[SEAT].hp+" life, "+p.foe+" "+g.sides[1-SEAT].hp} onPointerDown=${down} onPointerMove=${function(e){if(held.current)to(e);}} onPointerUp=${up} onPointerCancel=${up}>
-    <div class="rp-plot" ref=${box}>${t.turns.map(function(q,i){return html`<i class=${"tk "+(q.who===SEAT?"y":"o")} style=${"left:"+100*i / n+"%;width:"+100 / n+"%"}>${i%every===0?html`<b class=${i / every%2?"x":""}>${q.turn}</b>`:null}</i>`;})}
-      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="o" d=${paths[1]}/><path class="y" d=${paths[0]}/></svg>
+    <div class="rp-plot" ref=${box}>${marks.map(function(q,i){return html`<i class=${"tk"+q.who} style=${"left:"+100*i / n+"%;width:"+100 / n+"%"}>${i%every===0?html`<b class=${i / every%2?"x":""}>${q.turn}</b>`:null}</i>`;})}
+      <svg viewBox=${"0 0 "+(1000*grow).toFixed(1)+" 100"} preserveAspectRatio="none" aria-hidden="true"><path class="o" d=${paths[1]}/><path class="y" d=${paths[0]}/></svg>
       <i class="knob" data-b="replay-knob" style=${"left:"+(100*x).toFixed(2)+"%"}></i></div></div>`;
 }
 function Bar(p){
@@ -243,5 +249,5 @@ return html`<div class=${"rpw"+(both?" open":"")} data-b="replay" data-at=${s.at
     ${pad?html`<div class="stage fl ov"><${K.Sprite}/><${root.DawnUIPad.PadSheet} pad=${s.pad()} names=${[home.me||"You",names[1]]} first=${g.firstPlayer===1?1:0} turn=${g.turn|0} onClose=${function(){setPad(false);}}/></div>`:null}</div>`;
 }
 
-return{tape:tape,reel:reel,eyes:eyes,xOf:xOf,turnAt:turnAt,firstStop:firstStop,lastStop:lastStop,windowOf:windowOf,stopNear:stopNear,stateAt:stateAt,lifePath:lifePath,lastAct:lastAct,Screen:Screen,WHY:WHY};
+return{tape:tape,reel:reel,eyes:eyes,xOf:xOf,turnAt:turnAt,firstStop:firstStop,lastStop:lastStop,windowOf:windowOf,stopNear:stopNear,stateAt:stateAt,lifePath:lifePath,scaleOf:scaleOf,lastAct:lastAct,Screen:Screen,WHY:WHY};
 });

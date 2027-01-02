@@ -83,6 +83,9 @@ function lifePath(t, seat, upto){
   t.life.forEach(function(v, p){ if(v[seat] !== was && !(p > upto)){ was = v[seat]; d += "H" + (1000 * xOf(t, p)).toFixed(1) + "V" + y(was); } });
   return d + "H" + (upto == null ? 1000 : +(1000 * xOf(t, upto)).toFixed(1));
 }
+/* how many turns the line of a game you do not know the end of has room for (J591): always one more than you have seen, never fewer than six,
+   growing two at a time as you watch; the game's own length only once you have seen its end */
+function scaleOf(t, upto){ return upto >= t.stops[t.stops.length - 1] ? t.turns.length : Math.max(6, 2 * Math.ceil((turnAt(t, upto) + 2) / 2)); }
 
 /* ---------------- the session ---------------- */
 function reel(rec, env){
@@ -142,15 +145,18 @@ function Icon(p){ return html`<svg viewBox="0 0 24 24" aria-hidden="true"><path 
 
 /* THE LIFE LINE IS THE SLIDER: a finger anywhere on it goes to the nearest stop. Turns are numbered under it, as many as there is room for. */
 function Line(p){
-  var t = p.s.tape, box = P.useRef(null), held = P.useRef(false), n = t.turns.length, every = Math.ceil(n / 12), x = t.xs[p.s.at()], g = p.s.state(), T = t.turns[p.s.turn()];
-  var to = function(e){ var r = box.current.getBoundingClientRect(); p.onGo(stopNear(t, Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)))); };
-  /* ANOTHER TABLE OF YOUR TOURNAMENT (J576): nobody has told you how it ends, so its line is drawn only as far as you have watched */
-  var far = P.useRef(0), paths = p.veil ? [0, 1].map(function(i){ return lifePath(t, i, far.current = Math.max(far.current, p.s.pos())); }) : p.paths;
+  var t = p.s.tape, box = P.useRef(null), held = P.useRef(false), g = p.s.state(), T = t.turns[p.s.turn()];
+  /* ANOTHER TABLE OF YOUR TOURNAMENT (J576): nobody has told you how it ends, so its line is drawn only as far as you have watched, on a scale
+     that does not say how long it is (J591), and a finger goes no further than you have been */
+  var far = P.useRef(0), end = far.current = Math.max(far.current, p.s.at()), n = p.veil ? scaleOf(t, t.stops[end]) : t.turns.length, grow = n / t.turns.length, every = Math.ceil(n / 12), x = t.xs[p.s.at()] / grow;
+  var paths = p.veil ? [0, 1].map(function(i){ return lifePath(t, i, t.stops[end]); }) : p.paths, marks = [];
+  for(var k = 0; k < n; k++){ var q = t.turns[k]; marks.push({turn: q ? q.turn : t.turns[0].turn + k, who: q && !(p.veil && q.at > t.stops[end]) ? (q.who === SEAT ? " y" : " o") : ""}); }
+  var to = function(e){ var r = box.current.getBoundingClientRect(), k = stopNear(t, grow * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); p.onGo(p.veil ? Math.min(k, end) : k); };
   var down = function(e){ held.current = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_){} to(e); }, up = function(){ held.current = false; };
-  return html`<div class="rp-line" data-b="replay-line" role="slider" tabindex="0" aria-label="The game, from its first move to its last" aria-valuemin="0" aria-valuemax=${p.s.last()} aria-valuenow=${p.s.at()}
+  return html`<div class="rp-line" data-b="replay-line" role="slider" tabindex="0" aria-label="The game, from its first move to its last" aria-valuemin="0" aria-valuemax=${p.veil ? end : p.s.last()} aria-valuenow=${p.s.at()}
       aria-valuetext=${"Turn " + T.turn + ", " + (T.who === SEAT ? "yours" : p.foe + "'s") + ". You " + g.sides[SEAT].hp + " life, " + p.foe + " " + g.sides[1 - SEAT].hp} onPointerDown=${down} onPointerMove=${function(e){ if(held.current) to(e); }} onPointerUp=${up} onPointerCancel=${up}>
-    <div class="rp-plot" ref=${box}>${t.turns.map(function(q, i){ return html`<i class=${"tk " + (q.who === SEAT ? "y" : "o")} style=${"left:" + 100 * i / n + "%;width:" + 100 / n + "%"}>${i % every === 0 ? html`<b class=${i / every % 2 ? "x" : ""}>${q.turn}</b>` : null}</i>`; })}
-      <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="o" d=${paths[1]}/><path class="y" d=${paths[0]}/></svg>
+    <div class="rp-plot" ref=${box}>${marks.map(function(q, i){ return html`<i class=${"tk" + q.who} style=${"left:" + 100 * i / n + "%;width:" + 100 / n + "%"}>${i % every === 0 ? html`<b class=${i / every % 2 ? "x" : ""}>${q.turn}</b>` : null}</i>`; })}
+      <svg viewBox=${"0 0 " + (1000 * grow).toFixed(1) + " 100"} preserveAspectRatio="none" aria-hidden="true"><path class="o" d=${paths[1]}/><path class="y" d=${paths[0]}/></svg>
       <i class="knob" data-b="replay-knob" style=${"left:" + (100 * x).toFixed(2) + "%"}></i></div></div>`;
 }
 function Bar(p){
@@ -243,5 +249,5 @@ function Screen(p){
     ${pad ? html`<div class="stage fl ov"><${K.Sprite}/><${root.DawnUIPad.PadSheet} pad=${s.pad()} names=${[home.me || "You", names[1]]} first=${g.firstPlayer === 1 ? 1 : 0} turn=${g.turn | 0} onClose=${function(){ setPad(false); }}/></div>` : null}</div>`;
 }
 
-return {tape: tape, reel: reel, eyes: eyes, xOf: xOf, turnAt: turnAt, firstStop: firstStop, lastStop: lastStop, windowOf: windowOf, stopNear: stopNear, stateAt: stateAt, lifePath: lifePath, lastAct: lastAct, Screen: Screen, WHY: WHY};
+return {tape: tape, reel: reel, eyes: eyes, xOf: xOf, turnAt: turnAt, firstStop: firstStop, lastStop: lastStop, windowOf: windowOf, stopNear: stopNear, stateAt: stateAt, lifePath: lifePath, scaleOf: scaleOf, lastAct: lastAct, Screen: Screen, WHY: WHY};
 });
