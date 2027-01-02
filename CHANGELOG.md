@@ -8,6 +8,7 @@
 - **How long you have waited** is shown in the tournament's room too (Gem, J605).
 - **A Daily Challenge you conceded says "You conceded"** (Gem, J605), no longer that the other hero finished the game.
 - **The button under your name says Save** (Gem, J605).
+- **Restoring a backup on a full phone** puts what you typed and chose in first and says what had no room; until now it said "Restored" and left games out without a word. An empty file and one that is cut short say so (Gem, J607).
 
 On a phone the table is as it was.
 

@@ -24,8 +24,8 @@ const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : proc
 /* the visible page, in CSS px: small and old phones, the 360 px Androids, folded phones, every iPhone width, each with the browser's bars and
    (the taller of a pair) as the whole screen; then the largest phones, a small tablet and a desktop window, where the mat stays a mat */
 const SIZES = ["320x568", "344x780", "360x560", "360x640", "360x740", "360x800", "375x548", "375x629", "375x667", "375x812", "384x740", "390x664", "390x699",
-  "390x844", "393x660", "393x852", "402x681", "402x874", "412x732", "412x915", "414x719", "414x896", "420x912", "430x740", "430x932", "440x763", "440x956", "768x1024", "1280x800"]
-  .filter((s, i) => (!arg("--vp") || s === arg("--vp")) && (!arg("--part") || i % +arg("--part").split("/")[1] === +arg("--part").split("/")[0] - 1)).map(s => s.split("x").map(Number));
+  "390x844", "393x660", "393x852", "402x681", "402x874", "412x732", "412x915", "414x719", "414x896", "420x912", "430x740", "430x932", "440x763", "440x956", "768x1024", "1180x620", "1280x800"]
+  .filter((s, i) => (!arg("--vp") || arg("--vp").split(",").includes(s)) && (!arg("--part") || i % +arg("--part").split("/")[1] === +arg("--part").split("/")[0] - 1)).map(s => s.split("x").map(Number));
 const PAIRS = [["boltyn", "arakni", 0], ["arakni", "dash", 0], ["boltyn", "arakni", 1], ["arakni", "dash", 1]].filter(x => !arg("--first") || x[2] === +arg("--first"));   /* a soul facing the Agents; two weapons; each going first and going second */
 
 /* runs in the page: fill both sides (a drive's staging of real cards from each deck, no rule), then one real move so the page draws it */
@@ -72,7 +72,7 @@ const LOOK = ([who, second]) => {
   document.querySelectorAll(".bout .side, .bout .por, .bout .life, .bout .opp-hn, .bout [data-b]").forEach(e => { const a = R(e); if(a.w && (a.l < -.5 || a.r > W + .5)) bad.push("the bout's " + name(e) + " leaves the screen: " + f(a.l) + ".." + f(a.r)); });
   pg.querySelectorAll(".zl,.fd,.ctr,.cnt,.mt h2,.mn span,.st").forEach(e => { const fs = parseFloat(getComputedStyle(e).fontSize); if(fs < 11) bad.push(name(e) + " is set in " + fs + " px"); });
   pg.querySelectorAll(".zl:not(.bl)").forEach(e => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), z = R(e); if(t.width > z.w - 3) bad.push(`"${e.textContent}" fills its zone`); });
-  pg.querySelectorAll("[data-tap]").forEach(e => { const a = R(e); if(a.w < 43.9 || a.h < 43.9) bad.push("the tap on " + name(e) + " is " + f(a.w) + "x" + f(a.h)); });
+  pg.querySelectorAll("[data-tap]").forEach(e => { const a = R(e); if(!a.w && matchMedia("(min-width:1180px) and (min-height:600px)").matches && e.closest(".dots,[data-b^=dot-]")) return; if(a.w < 43.9 || a.h < 43.9) bad.push("the tap on " + name(e) + " is " + f(a.w) + "x" + f(a.h)); });
   /* TURNED: a quarter turn, the same as the cards'. The matrix sends the picture's "up" to the right (yours) or to the left (theirs) */
   const cart = q(".cart"), want = left ? 1 : -1, up = e => { const m = new DOMMatrix(getComputedStyle(e).transform), k = Math.hypot(m.a, m.b); return [Math.round(-m.c / k * 100) / 100 + 0, Math.round(-m.d / k * 100) / 100 + 0]; };
   if(!cart) bad.push("no art on the mat"); else {
@@ -103,8 +103,8 @@ const LOOK = ([who, second]) => {
       for(const [w, h] of SIZES){
         await P.setViewportSize({ width: w, height: h });
         for(const who of ["you", "opp"]){
-          await P.evaluate(x => DawnUIApp.pager().go(x), who);
-          await P.waitForFunction(x => Math.abs(document.querySelector('[data-b="page-' + x + '"]').getBoundingClientRect().left) < .3 && document.querySelector(".stage").clientWidth === innerWidth, who, { timeout: 8000 });
+          await P.evaluate(x => DawnUIApp.pager().go(x), who);   /* on a computer both boards stand beside the table and nothing turns (v9.97) */
+          await P.waitForFunction(x => (matchMedia("(min-width:1180px) and (min-height:600px)").matches || Math.abs(document.querySelector('[data-b="page-' + x + '"]').getBoundingClientRect().left) < .3) && document.querySelector(".stage").clientWidth === innerWidth, who, { timeout: 8000 });
           await P.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
           const o = await P.evaluate(LOOK, [who, first]), tag = `${engine} ${w}x${h} ${who === "you" ? hero : foe} (${who}${first ? ", going second" : ""})`;
           if(shots) await P.screenshot({ path: path.join(shots, `mat-${engine}-${who === "you" ? hero : foe}-${w}x${h}-${who}${first ? "-2nd" : ""}.png`) });

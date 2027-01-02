@@ -201,7 +201,9 @@ html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:
 html[data-band]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:15px}
 .centre{--gut:max(16px,calc(var(--ww)/2 - var(--cw-chain) - 190px));--w-hit:120px}
 .mkrow,.ccall.at-line{margin:0 max(0px,calc(var(--ww)/2 - var(--cw-chain) - 206px))}
-html .rpw .stage:not(.fl){--cw-hand:min(100px,calc((var(--ww) - 2*var(--gut) - 10px)/var(--hc) - var(--gap-card)));--ch-hand:calc(var(--cw-hand)*1.3966);--h-hand:154px;--stamp:20px}
+
+html .rpw .stage:not(.fl){--h-hand:clamp(128px,calc(var(--vh) - 628px),154px);--cw-hand:min(calc((var(--h-hand) - 14px)*.716),calc((var(--ww) - 2*var(--gut) - 10px)/var(--hc) - var(--gap-card)));--ch-hand:calc(var(--cw-hand)*1.3966);--stamp:20px}
+html .rpw.open .stage:not(.fl){--h-hand:clamp(128px,calc(var(--vh) - 672px),154px)}
 html .rp-end{bottom:calc(var(--safe-b,0px) + 344px)}
 html[data-band] .centre .hit .n{font-size:46px;line-height:54px}
 html[data-band] .centre .hit .n.nohit{font-size:30px;line-height:54px;white-space:nowrap}
@@ -211,6 +213,9 @@ html[data-band] .pband b{font-size:16px}
 .mface b{font-size:30px;margin-top:-14px}
 .mface span{bottom:10px;font-size:12px}
 .nm{font-size:13px;line-height:15px}
+}
+@media (min-width:1180px) and (min-height:760px) and (max-height:810px){
+html .rpw.open .stage:not(.fl){--ch-chain:calc(var(--vh) - 650px);--cw-chain:calc(var(--ch-chain)*.716)}
 }
 
 @media (min-width:1800px) and (min-height:1080px){
