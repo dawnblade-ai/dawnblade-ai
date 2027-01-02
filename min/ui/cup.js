@@ -133,6 +133,12 @@ var act=!both?null:rule?function(){p.onRule(g);}:on&&!end?p.onPlay:d.watches&&!d
 var cls="cu-g"+(on&&g.live?" mine":"")+(g.live?" live":"")+(p.busy===g.i?" busy":"");
 return html`<div class="cu-cell" style=${"--r:"+p.r}>${act?html`<button class=${cls} data-tap data-b=${"game-"+g.i} aria-label=${words+(rule?". Settle":on&&!end?". Play":". Watch")} onClick=${act}>${body}${rule?html`<${Mark} cls="cu-eye cu-rule" d=${GAVEL}/>`:on&&!end?null:html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>`:html`<div class=${cls} data-b=${"game-"+g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
 }
+
+function past(gs,me){
+var g=gs.filter(function(x){return x.win!=null&&x.turn&&x.life&&x.seats.indexOf(me)>=0;}).pop();if(!g)return null;
+var a=g.seats.indexOf(me),own=g.win===me,w=own?"You won": /^conce/.test(g.how)?"You conceded":g.how==="clock"?"You ran out of time":"You lost";
+return w+" on turn "+g.turn+", "+Math.max(0,g.life[a])+" life to "+Math.max(0,g.life[1-a]);
+}
 function Tree(p){
 var d=p.desk,s=d.state(),me=d.me,gs=C.bracket(s),R=C.rounds(s.n),champ=C.champion(s),jd=!!(d.judged&&d.judged()),m=jd?null:d.match(),lost=d.solo||d.ranked?C.beaten(s,me):null,due=d.due(),sat=!!(m&&m.near&&m.near[1]),st=C.stepOf(s),bz=useState(null),ask2=useState(false),no=useState(""),was=useRef(null);
 var live=gs.filter(function(g){return g.live&&g.seats.indexOf(me)<0;});
@@ -147,9 +153,9 @@ var call=d.solo||!m?"":m.ctx.i+"/"+m.ctx.n+(sat?"+":""),heard=useRef(call);useEf
 var end=st.k==="done",z=d.bye&&gs.every(function(g){return g.round||g.seats.some(d.bye);})?1:0;
 var head=champ!=null?champ===me?"You win":d.name(champ)+" wins":end?"Nobody is left":m?sat?m.who+" is waiting":m.ctx.label:C.roundName(s.n,live.length?live[0].round:R-1);
 var main=m?{b:"play",t:p.saved?"Go on":m.ctx.n?"Play again":"Play",f:p.onPlay}:end||(d.ranked&&lost!=null)?{b:"new",t:"New tournament",f:p.onNew}:jd?{b:"wait",t:"Waiting for the judge"}:lost!=null&&!due.length?{b:"results",t:"Show results",f:function(){d.results();}}:{b:"wait",t:"The others are playing"};
-var h=champ==null?null:gs[s.n-2].heroes[gs[s.n-2].seats.indexOf(champ)];
+var last=past(gs,me),h=champ==null?null:gs[s.n-2].heroes[gs[s.n-2].seats.indexOf(champ)];
 return html`<div class=${"scr cu cu-tree cu-"+(s.n>>z)+(champ!=null?" done"+(champ===me?" yours":""):"")+(ask2[0]?" asks":"")} data-b="cup-tree" data-round=${st.round==null?"":st.round}><div class="frame">
-    <div class="cu-top"><h1 role="status" data-b="cup-head">${head}</h1>${!end?html`<button class="cu-end" data-tap data-b="cup-end" onClick=${function(){ask2[1](true);}}>${d.solo?"End":"Leave"}</button>`:null}</div>
+    <div class="cu-top"><div class="cu-now"><h1 role="status" data-b="cup-head">${head}</h1>${last?html`<p class="cu-past" data-b="cup-past">${last}</p>`:null}</div>${!end?html`<button class="cu-end" data-tap data-b="cup-end" onClick=${function(){ask2[1](true);}}>${d.solo?"End":"Leave"}</button>`:null}</div>
     <div class="cu-map" style=${"--n:"+(s.n>>z)+";--c:"+(R-z)}>${Array.from({length:R-z}).map(function(x,r0){var r=r0+z;return html`<div class="cu-col">${gs.filter(function(g){return g.round===r;}).map(function(g){return html`<${Game} key=${g.i} g=${g} r=${r0} desk=${d} busy=${bz[0]} near=${p.near} onPlay=${p.onPlay} onWatch=${watch} onRule=${p.onRule} left=${!!(p.saved&&m&&m.who)}/>`;})}
       ${r===R-1?html`<div class=${"cu-champ"+(h?" won":"")} style=${art(h)} data-b="champion" role=${h?"img":undefined} aria-label=${h?nameOf(h)+" won the tournament":undefined} aria-hidden=${h?undefined:"true"}><${Mark} d=${CUP}/></div>`:null}</div>`;})}</div>
     <div class="drfoot">${no[0]||p.note?html`<p class="cu-no" role="status">${no[0]||p.note}</p>`:null}<${F().Thumb} onBack=${p.onBack}><button class=${"btn"+(main.f?"":" dis")} disabled=${!main.f} data-tap data-b=${"cup-"+main.b} onClick=${main.f}>${main.t}</button></${F().Thumb}></div>
@@ -179,5 +185,5 @@ var m=d.match(),sv=m&&S.readSave(root),mine=sv&&sv.ctx&&sv.ctx.kind==="cup"&&sv.
 return html`<${Tree} desk=${d} saved=${mine} onBack=${p.onBack} onNew=${function(){st.set(STORE.now,null);ref.current=null;bump();}} onPlay=${function(){if(mine)p.onResume(mine);else p.onPlay(m);}}
     onWatch=${function(i){return watched(d,i,p.onExit);}}/>`;
 }
-return{Page:Page,Start:Start,Board:Board,Tree:Tree,Quit:Quit,watched:watched,one:one,nameOf:nameOf,cue:cue,ask:ask,said:said,lines:lines,STORE:STORE};
+return{Page:Page,Start:Start,Board:Board,Tree:Tree,Quit:Quit,watched:watched,one:one,nameOf:nameOf,cue:cue,ask:ask,said:said,past:past,lines:lines,STORE:STORE};
 });

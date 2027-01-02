@@ -31,6 +31,8 @@
 
 .stage.fl .cu-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;height:56px;padding:6px var(--gut) 0}
 .stage.fl .cu-top h1{min-width:0;font:800 30px/34px var(--f-display);letter-spacing:.03em;text-transform:uppercase;color:var(--ink-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.fl .cu-now{min-width:0}
+.stage.fl .cu-past{font:500 13px/16px var(--f-text);color:var(--ink-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .cu-end{flex:none;min-width:56px;min-height:44px;margin-right:calc(-1*var(--gut));font:800 15px/18px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-1)}
 .stage.fl .cu-map{flex:1;min-height:0;max-height:900px;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:14px;padding:4px var(--gut)}
 .stage.fl .cu-4 .cu-map{max-height:620px;margin:auto 0}
@@ -94,7 +96,7 @@
 .stage.fl .cu-ch .dbn{width:16px;height:16px;border-radius:5px}
 .stage.fl .cu .dask{height:50px;margin-bottom:5px}.stage.fl .cu-time b{top:3px}
 .stage.fl .cu .dask h1{font-size:22px;line-height:24px}
-.stage.fl .cu-top{height:48px;padding-top:2px}
+.stage.fl .cu-top{height:48px;padding-top:2px}.stage.fl .cu-top h1{line-height:31px}.stage.fl .cu-past{line-height:15px}
 .stage.fl .cu-p b{font-size:16px;line-height:16px}
 .stage.fl .cu-p small{line-height:13px}
 

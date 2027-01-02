@@ -91,4 +91,12 @@ test("THE WORDS: a tournament is never a cup on the screen, and no line promises
   const cups = t => (t.match(/"[^"\n]*"|>[^<>${}`\n]*</g) || []).filter(t => /\b[Cc]ups?\b/.test(t) && !/^"[a-z.\-/_|]*"$/.test(t) && !/^"(cup-|\[data|cup\b)/.test(t)); assert.deepEqual(cups(src), []);
   assert.deepEqual(cups('html`<h1>Your cup</h1>`, "You win the cup"'), [">Your cup<", '"You win the cup"'], "the drill's own eyes");
   const root = {htmPreact: {}, DawnUIFlow: {fullName: k => k}}, U = require("../ui/cup.js"); assert.ok(U.lines(4).length && U.lines(8).length > U.lines(4).length); void root;
+  /* how my last game went (Gem, J591): the last one of mine that was played, my life first */
+  const g = (seats, win, o) => ({seats, win, how: win == null ? null : "life", life: null, turn: null, ...o}), me = 1;
+  assert.equal(U.past([g([0, 1], null), g([2, 3], 2, {turn: 9, life: [3, 0]})], me), null, "nothing before I have played");
+  assert.equal(U.past([g([0, 1], 1, {turn: 8, life: [-2, 4]}), g([2, 3], 2, {turn: 9, life: [3, 0]}), g([1, 2], null)], me), "You won on turn 8, 4 life to 0");
+  assert.equal(U.past([g([0, 1], 1, {turn: 8, life: [0, 4]}), g([1, 2], 2, {turn: 11, life: [0, 7]})], me), "You lost on turn 11, 0 life to 7");
+  assert.equal(U.past([g([1, 0], 0, {turn: 3, life: [12, 20], how: "concession"})], me), "You conceded on turn 3, 12 life to 20");
+  assert.equal(U.past([g([1, 0], 1, {turn: 3, life: [12, 20], how: "concession"})], me), "You won on turn 3, 12 life to 20");
+  assert.equal(U.past([g([1, 0], 1, {how: "walkover"})], me), null, "a game nobody played says nothing");
 });
