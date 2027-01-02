@@ -39,18 +39,18 @@ const CELLS = Object.keys(GRID);
 /* THEIR page is yours turned 180 degrees: computed, never a second table. GOING SECOND (J604, user, 2027-01-02: "The boards need to be
    mirrored left/right when the player is going second"): your board is the page on the right then, and both are drawn the other way round
    across the screen: the outer column stays the screen's edge, every card still faces the one who sits there, and no row moves. */
-const sitAt = (g, who, second) => ({col: (who === "you") === !second ? g.col : 2 - g.col, row: who === "you" ? g.row : 6 - g.row});
-const turn = g => sitAt(g, "opp");
-const place = (cell, who, second) => sitAt(GRID[cell], who, second);
+const spotOf = (g, who, second) => ({col: (who === "you") === !second ? g.col : 2 - g.col, row: who === "you" ? g.row : 6 - g.row});
+const turn = g => spotOf(g, "opp");
+const place = (cell, who, second) => spotOf(GRID[cell], who, second);
 /* the side a board's page is on, and so the way its cards lie */
 const sideOf = (who, second) => (who === "you") === !second ? "l" : "r";
 /* THE BROOD (J55): a hero who may become an Agent (Arakni) shows the Agents beside her, on the inner side of the hero. Not one of the
    twelve CR zones, so not in GRID: a spot no zone uses, turned with the page like every cell. */
 const BROOD = Object.freeze({col: 2, row: 3});
-const placeBrood = (who, second) => sitAt(BROOD, who, second);
+const placeBrood = (who, second) => spotOf(BROOD, who, second);
 /* THE MARK (J200): the Marked card beside a marked hero, on the inner side above the brood's spot. A condition (CR 9.3.1), not a zone. */
 const MARK = Object.freeze({col: 2, row: 2});
-const placeMark = (who, second) => sitAt(MARK, who, second);
+const placeMark = (who, second) => spotOf(MARK, who, second);
 
 /* ---------- THE PLAYMAT (user, 2026-12-24: "Use the faded hero art for the playmat, make sure it is orientated in the correct way as
    it would be irl") ----------
