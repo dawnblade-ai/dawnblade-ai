@@ -8,11 +8,13 @@
               edge) are that number too; across it the same; never tighter than the least gap; every card one size
      CLEAR    every zone on the mat, the mat on the page, nothing off the screen (the life bar above included), no two zones on each other, and no
               stamp, count, counter or tag on another one; a label fits its zone; no text under 11 px; every tap 44 px or more
-     TURNED   the art lies the way the cards on it lie: yours a quarter turn clockwise (feet toward the screen's left edge, where you sit), theirs
-              a quarter turn the other way; it covers the mat from edge to edge
+     FACING   going first your board is the page on the left and its outer column (legs, arsenal, banished) is the screen's left edge; going
+              second it is the page on the right and the outer column is the right edge (J604). Your head is always at the top, theirs at the foot
+     TURNED   the art lies the way the cards on it lie: on the left a quarter turn clockwise (feet toward the screen's left edge, where its player
+              sits), on the right a quarter turn the other way; it covers the mat from edge to edge
      FACE     for every hero of the format, the face lies in the open strip between Head and Graveyard: on the mat, and not under the middle row
-   RUN      node tools/ui-mat-drive.js [--engine chromium|webkit] [--vp 360x740] [--part 1/4] [--shots <dir>] [--art]      DEPS as tools/ui-drive.js
-            WebKit is slow here: run its four parts side by side (--engine webkit --part 1/4 ... 4/4)
+   RUN      node tools/ui-mat-drive.js [--engine chromium|webkit] [--vp 360x740] [--part 1/4] [--first 0|1] [--shots <dir>] [--art]      DEPS as tools/ui-drive.js
+            WebKit is slow here: run its four parts side by side (--engine webkit --part 1/4 ... 4/4), --first 0 and then --first 1
    ============================================================ */
 "use strict";
 const fs = require("fs"), path = require("path");
@@ -24,7 +26,7 @@ const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : proc
 const SIZES = ["320x568", "344x780", "360x560", "360x640", "360x740", "360x800", "375x548", "375x629", "375x667", "375x812", "384x740", "390x664", "390x699",
   "390x844", "393x660", "393x852", "402x681", "402x874", "412x732", "412x915", "414x719", "414x896", "420x912", "430x740", "430x932", "440x763", "440x956", "768x1024", "1280x800"]
   .filter((s, i) => (!arg("--vp") || s === arg("--vp")) && (!arg("--part") || i % +arg("--part").split("/")[1] === +arg("--part").split("/")[0] - 1)).map(s => s.split("x").map(Number));
-const PAIRS = [["boltyn", "arakni"], ["arakni", "dash"]];   /* a soul facing the Agents; two weapons */
+const PAIRS = [["boltyn", "arakni", 0], ["arakni", "dash", 0], ["boltyn", "arakni", 1], ["arakni", "dash", 1]].filter(x => !arg("--first") || x[2] === +arg("--first"));   /* a soul facing the Agents; two weapons; each going first and going second */
 
 /* runs in the page: fill both sides (a drive's staging of real cards from each deck, no rule), then one real move so the page draws it */
 const STAGE = () => { const st = DawnUIApp.session().state();
@@ -37,7 +39,7 @@ const STAGE = () => { const st = DawnUIApp.session().state();
     sd.counters = Object.assign({}, sd.counters, { [w.uid]: { rust: 1, steam: 2 } }); if(i === 1) w.used = true; }); };
 
 /* runs in the page: every measure of one board */
-const LOOK = who => {
+const LOOK = ([who, second]) => {
   const pg = document.querySelector(".mat-page." + who), q = s => pg.querySelector(s), bad = [], W = innerWidth, H = innerHeight;
   const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
   const name = e => (e.getAttribute("data-b") || e.className || e.tagName).toString().replace("mat-" + who + "-", "");
@@ -46,7 +48,7 @@ const LOOK = who => {
   const cloth = R(q(".cloth")), head = R(q(".mh")), page = R(pg), zone = {};
   pg.querySelectorAll(".mz").forEach(e => { zone[name(e)] = R(e); });
   /* SPACING */
-  const G = DawnUIMat, at = k => { const p = G.place(k, who); return zone[k] && { ...p, box: zone[k] }; }, all = G.CELLS.map(at);
+  const G = DawnUIMat, at = k => { const p = G.place(k, who, !!second); return zone[k] && { ...p, box: zone[k] }; }, all = G.CELLS.map(at);
   const rows = [], cols = []; all.forEach(z => { rows[z.row] = z.box; cols[z.col] = z.box; });
   const down = [rows[0].t - head.b].concat(rows.slice(1).map((r, i) => r.t - rows[i].b), [cloth.b - rows[6].b]);
   const side = [cols[0].l - cloth.l].concat(cols.slice(1).map((c, i) => c.l - cols[i].r), [cloth.r - cols[2].r]);
@@ -54,6 +56,11 @@ const LOOK = who => {
   if(Math.min(...down) < 6.4) bad.push("the rows are " + f(Math.min(...down)) + " px apart"); if(Math.min(...side) < 9.4) bad.push("the columns are " + f(Math.min(...side)) + " px apart");
   if(!one(all.map(z => z.box.w)) || !one(all.map(z => z.box.h))) bad.push("the zones are not one size");
   all.forEach(z => { if(Math.abs(z.box.t - rows[z.row].t) > 0.6 || Math.abs(z.box.l - cols[z.col].l) > 0.6) bad.push("a zone is off its row or column"); });
+  /* FACING: the outer column is the screen's edge the player sits at, whoever went first (J604); your own rows never move */
+  const left = (who === "you") !== !!second, mid = z => (z.l + z.r) / 2, out = (a, b) => left ? mid(zone[a]) < mid(zone[b]) : mid(zone[a]) > mid(zone[b]);
+  if(!pg.classList.contains(left ? "l" : "r")) bad.push("the board is drawn for the other side");
+  if(!out("arsenal", "hero") || !out("legs", "head") || !out("banish", "gy") || !out("hero", "mark")) bad.push("the arsenal, the legs and the banished zone are not at the outer edge");
+  if((zone.head.t < zone.gy.t) !== (who === "you")) bad.push("the board stands on its head");
   /* CLEAR */
   if(cloth.l < page.l - .1 || cloth.r > page.r + .1 || cloth.b > page.b + .1 || cloth.t < page.t - .1) bad.push("the mat leaves its page");
   const zs = Object.entries(zone);
@@ -67,7 +74,7 @@ const LOOK = who => {
   pg.querySelectorAll(".zl:not(.bl)").forEach(e => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), z = R(e); if(t.width > z.w - 3) bad.push(`"${e.textContent}" fills its zone`); });
   pg.querySelectorAll("[data-tap]").forEach(e => { const a = R(e); if(a.w < 43.9 || a.h < 43.9) bad.push("the tap on " + name(e) + " is " + f(a.w) + "x" + f(a.h)); });
   /* TURNED: a quarter turn, the same as the cards'. The matrix sends the picture's "up" to the right (yours) or to the left (theirs) */
-  const cart = q(".cart"), want = who === "you" ? 1 : -1, up = e => { const m = new DOMMatrix(getComputedStyle(e).transform), k = Math.hypot(m.a, m.b); return [Math.round(-m.c / k * 100) / 100 + 0, Math.round(-m.d / k * 100) / 100 + 0]; };
+  const cart = q(".cart"), want = left ? 1 : -1, up = e => { const m = new DOMMatrix(getComputedStyle(e).transform), k = Math.hypot(m.a, m.b); return [Math.round(-m.c / k * 100) / 100 + 0, Math.round(-m.d / k * 100) / 100 + 0]; };
   if(!cart) bad.push("no art on the mat"); else {
     if(up(cart).join() !== [want, 0].join()) bad.push("the art's up points " + up(cart) + ", wanted " + [want, 0]);
     [...pg.querySelectorAll(".mc:not(.spent) .cd")].forEach(e => { if(up(e).join() !== up(cart).join()) bad.push("a card lies another way than the mat"); });
@@ -88,8 +95,8 @@ const LOOK = who => {
   let fails = 0;
   for(const engine of engines){
     const browser = await D.launch(pw, engine);
-    await Promise.all(PAIRS.map(async ([hero, foe]) => {
-      const errors = [], { page: P, context } = await D.openPage(pw, browser, engine, SIZES[0], pathToFileURL(D.PLAY).href + `?hero=${hero}&foe=${foe}&seed=2&first=0&pace=0&pitch=0`, errors, art);
+    await Promise.all(PAIRS.map(async ([hero, foe, first]) => {
+      const errors = [], { page: P, context } = await D.openPage(pw, browser, engine, SIZES[0], pathToFileURL(D.PLAY).href + `?hero=${hero}&foe=${foe}&seed=2&first=${first}&pace=0&pitch=0`, errors, art);
       await P.waitForSelector(".stage .bout", { timeout: 20000 }); await D.settle(P); await P.evaluate(STAGE);
       for(let k = 0; k < 40; k++){ if(await P.evaluate(() => { const s = DawnUIApp.session(), a = s.suggest(); return !!a && !s.submit(a); })) break; await P.waitForTimeout(80); }
       await P.waitForTimeout(200); await P.evaluate(() => { try { DawnUIApp.director().tapThrough(); } catch(e){} }); await D.settle(P);
@@ -99,13 +106,13 @@ const LOOK = who => {
           await P.evaluate(x => DawnUIApp.pager().go(x), who);
           await P.waitForFunction(x => Math.abs(document.querySelector('[data-b="page-' + x + '"]').getBoundingClientRect().left) < .3 && document.querySelector(".stage").clientWidth === innerWidth, who, { timeout: 8000 });
           await P.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-          const o = await P.evaluate(LOOK, who), tag = `${engine} ${w}x${h} ${who === "you" ? hero : foe} (${who})`;
-          if(shots) await P.screenshot({ path: path.join(shots, `mat-${engine}-${who === "you" ? hero : foe}-${w}x${h}-${who}.png`) });
+          const o = await P.evaluate(LOOK, [who, first]), tag = `${engine} ${w}x${h} ${who === "you" ? hero : foe} (${who}${first ? ", going second" : ""})`;
+          if(shots) await P.screenshot({ path: path.join(shots, `mat-${engine}-${who === "you" ? hero : foe}-${w}x${h}-${who}${first ? "-2nd" : ""}.png`) });
           if(o.bad.length){ fails++; console.log("FAIL " + tag + "\n     " + o.bad.join("\n     ")); }
           else console.log(`ok   ${tag}: cards ${o.card}, ${o.down} apart down, ${o.side} across`);
         }
       }
-      if(errors.length){ fails++; console.log("FAIL " + engine + " " + hero + ": " + errors.slice(0, 3).join(" | ")); }
+      if(errors.length){ fails++; console.log("FAIL " + engine + " " + hero + (first ? " second" : "") + ": " + errors.slice(0, 3).join(" | ")); }
       await context.close();
     }));
     await browser.close();

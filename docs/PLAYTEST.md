@@ -202,9 +202,9 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - On a slow line the title comes before the game itself (v9.10): "Shuffling up the decks…" with a Back button after a tap is the wait for it,
   not a hang. It is a report only if it stays when the network is idle.
 - With Speed at Quick or Instant the computer also thinks for less time (v9.10). Standard keeps the old pace.
-- The hero art on the two boards lies on its side on purpose (v9.13): it is a playmat, and it faces the player who sits there, like the cards on it. Yours has its feet
-  at the left edge of its page, theirs at the right. It is faded, soft at the edges, and a little brighter on that player's turn.
-- **Left is whoever goes first (v9.93).** Where you go second your life bar, your column on the pad and your board's page stand on the right. It is the user's rule (2027-01-02) and the same in every mode. Your own board looks the same on either side; only its page moves.
+- The hero art on the two boards lies on its side on purpose (v9.13): it is a playmat, and it faces the player who sits there, like the cards on it. Its feet are
+  at the outer edge of the screen, where its player sits. It is faded, soft at the edges, and a little brighter on that player's turn.
+- **Left is whoever goes first (v9.93).** Where you go second your life bar, your column on the pad and your board's page stand on the right. It is the user's rule (2027-01-02) and the same in every mode. Since v9.96 both boards are then drawn mirrored left to right (the user's J604), so the arsenal is always at the screen's outer edge. The rows do not move: your head is always at the top, theirs at the foot.
 - In Settings some of "Their color" are dark: they are too close to your own. Picking exactly theirs for yourself trades the two.
 - On a short phone the gaps across a board are wider than the gaps down it. What is even is every gap on the same axis, and the margins with them.
 - The end of a game always says DAWNBREAK, won or lost: the picture and the colour tell them apart (v9.12). On a loss the face behind the word is the hero that beat you.

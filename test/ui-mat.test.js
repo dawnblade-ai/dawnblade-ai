@@ -47,6 +47,19 @@ test("their page is your page turned 180 degrees, computed from the one constant
   assert.ok(Object.isFrozen(M.GRID), "one constant, not editable at run time");
 });
 
+/* J604 (user, 2027-01-02): "The boards need to be mirrored left/right when the player is going second". */
+test("going second, both boards are mirrored left to right: the outer column is the edge the player sits at, and no row moves", () => {
+  ["you", "opp"].forEach(who => {
+    Object.keys(M.GRID).forEach(k => { const a = M.place(k, who), b = M.place(k, who, true);
+      assert.deepStrictEqual({ ...b }, { col: 2 - a.col, row: a.row }, who + " " + k); });
+    assert.deepStrictEqual({ ...M.placeBrood(who, true) }, { col: 2 - M.placeBrood(who).col, row: M.placeBrood(who).row });
+    assert.deepStrictEqual({ ...M.placeMark(who, true) }, { col: 2 - M.placeMark(who).col, row: M.placeMark(who).row });
+  });
+  assert.strictEqual(M.place("arsenal", "you", true).col, 2, "your arsenal is at the screen's right edge, where you sit");
+  assert.strictEqual(M.place("arsenal", "opp", true).col, 0, "theirs at the left edge");
+  assert.deepStrictEqual(["you", "opp"].map(w => [M.sideOf(w, false), M.sideOf(w, true)]), [["l", "r"], ["r", "l"]]);
+});
+
 /* ---------- the weapon rule ---------- */
 
 const gearAt = (m, k) => m.cells[k] && m.cells[k].card && m.cells[k].card.name;
@@ -256,7 +269,7 @@ test("the playmat: each board wears its own hero's art, the large printing over 
   assert.strictEqual(M.clothOf("kayo", "data:x").big, "data:x", "a picture from elsewhere is itself");
   assert.deepStrictEqual([0, 1].map(i => modelOf(st, i, { art }).turn), [0, 1].map(i => st.turnPlayer === i), "the mat of whoever's turn it is burns brighter");
   const css = read("ui/mat.css").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(css, /\.mat-page\{[^}]*--turn:90deg/); assert.match(css, /\.mat-page\.opp\{[^}]*--turn:-90deg/);
+  assert.match(css, /\.mat-page\{[^}]*--turn:90deg/); assert.match(css, /\.mat-page\.r\{[^}]*--turn:-90deg/); assert.ok(!/\.mat-page\.(opp|you)\b[^{]*\{[^}]*(--turn|--sd|left:|right:)/.test(css), "which way a card lies is the side of its page, never whose it is (J604)");
   assert.match(css, /\.mat-page \.cart\{[^}]*rotate\(var\(--turn\)\)/, "the art turns by the seat's own quarter turn");
   assert.match(css, /\.mat-page \.mc \.cd\{[^}]*rotate\(var\(--turn\)\)/, "and so does every card on it: one number for both");
   assert.match(css, /\.mat-page \.mg\{[^}]*place-content:space-evenly/, "the free room is shared evenly, edges included");
@@ -273,12 +286,14 @@ test("a rendered mat has no data-uid and every cell in its grid place (where pre
   let st = stock(deal("boltyn", "viserai", "4"), 0, "soul", 2); st = stock(st, 0, "grave", 3);
   [0, 1].forEach(o => {
     const m = RM.model(env.DawnView.view(st, 0), o, { viewer: 0, game: GAME, hero: { uid: "h", name: "Hero", img: "x" }, name: "Foe" });
-    const out = render(h(RM.Mat, { m, on: {}, page: m.who }));
+    const out = render(h(RM.Mat, { m, on: {}, page: m.who })), turned = render(h(RM.Mat, { m, on: {}, page: m.who, second: true }));
+    assert.ok(out.includes(`class="mat-page ${m.who} ${o ? "r" : "l"}`) && turned.includes(`class="mat-page ${m.who} ${o ? "l" : "r"}`), "the page says which side it is on");
     assert.ok(!/data-uid/.test(out), "a data-uid in the rendered mat");
     assert.ok(/data-muid/.test(out));
     cellsOf(m).concat(["hero"]).forEach(k => {
       const g = RM.place(k, m.who), re = new RegExp('data-b="mat-' + m.who + "-" + k + '"[^>]*grid-column:' + (g.col + 1) + ";grid-row:" + (g.row + 1) + '"');
       assert.ok(re.test(out), `${m.who} ${k} is not at column ${g.col + 1}, row ${g.row + 1}`);
+      assert.ok(new RegExp('data-b="mat-' + m.who + "-" + k + '"[^>]*grid-column:' + (3 - g.col) + ";grid-row:" + (g.row + 1) + '"').test(turned), `${m.who} ${k} is not mirrored when you go second`);
     });
   });
   delete global.self;

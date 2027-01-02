@@ -37,15 +37,20 @@ banish:Object.freeze({col:0,row:6}),deck:Object.freeze({col:1,row:6}),gy:Object.
 });
 const CELLS=Object.keys(GRID);
 
-const turn=g=>({col:2-g.col,row:6-g.row});
-const place=(cell,who)=>who==="you"?GRID[cell]:turn(GRID[cell]);
+
+
+const at=(g,who,second)=>({col:(who==="you")===!second?g.col:2-g.col,row:who==="you"?g.row:6-g.row});
+const turn=g=>at(g,"opp");
+const place=(cell,who,second)=>at(GRID[cell],who,second);
+
+const sideOf=(who,second)=>(who==="you")===!second?"l":"r";
 
 
 const BROOD=Object.freeze({col:2,row:3});
-const placeBrood=who=>who==="you"?BROOD:turn(BROOD);
+const placeBrood=(who,second)=>at(BROOD,who,second);
 
 const MARK=Object.freeze({col:2,row:2});
-const placeMark=who=>who==="you"?MARK:turn(MARK);
+const placeMark=(who,second)=>at(MARK,who,second);
 
 
 
@@ -139,12 +144,12 @@ const T=root.DawnUITable;
 return T&&T.press?T.press(tap,hold):{onClick:tap};
 };
 
-const POSES={you:{pow:"tl",def:"bl"},opp:{pow:"br",def:"tr"},spent:{pow:"bl",def:"br"}};
+const POSES={l:{pow:"tl",def:"bl"},r:{pow:"br",def:"tr"},spent:{pow:"bl",def:"br"}};
 
 
 function Piece(p){
-const{c,who}=p,F=K.Face,B=K.Back;
-const spent=!!c.spent||!!p.spent,pose=POSES[spent?"spent":who];
+const{c,sd}=p,F=K.Face,B=K.Back;
+const spent=!!c.spent||!!p.spent,pose=POSES[spent?"spent":sd];
 const st=p.stamps&&c.card&&!c.back?K.stamps(c.card,"mat",c.def,null,c.pow!=null?{power:c.pow}:null):[];
 const fan=c.fan&&c.fan.length>1?c.fan:null;
 return html`<div class=${"mc"+(spent?" spent":"")+(c.dead?" dead":"")}>
@@ -158,7 +163,7 @@ return html`<div class=${"mc"+(spent?" spent":"")+(c.dead?" dead":"")}>
 const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 
 function Cell(p){
-const{m,k,on}=p,who=m.who,c=m.cells[k],g=place(k,who);
+const{m,k,on}=p,who=m.who,c=m.cells[k],g=place(k,who,p.second);
 const tappable=(k==="gy"||k==="banish"||k==="pitch")?!!c
 :k==="deck"?false:k==="arsenal"?!!c&&c.face:!!c&&!c.back;
 const nm=k==="gy"?"graveyard":k==="banish"?"banished zone":k;
@@ -171,7 +176,7 @@ const count=c&&(k==="gy"||k==="deck"||k==="banish"||(k==="pitch"&&c.n>1))?c.n:c&
 return html`<div class=${"mz z-"+k+(c?" occ":"")} data-b=${"mat-"+who+"-"+k} data-tap=${act?"":undefined}
       style=${"grid-column:"+(g.col+1)+";grid-row:"+(g.row+1)} aria-label=${LABEL[k]+(c?(c.n>1?", "+c.n:""):", empty")}
       ...${act?tapOf(act,k==="gy"||k==="banish"||k==="pitch"?null:act):{}}>
-    ${c?html`<${Piece} c=${c} who=${who} muid=${who+"-"+k} stamps=${k!=="gy"&&k!=="banish"&&k!=="pitch"&&k!=="deck"} label=${k==="deck"?"Deck":k==="arsenal"?"Their arsenal":"Face-down equipment"}/>`:html`<span class="zl">${LABEL[k]}</span>`}
+    ${c?html`<${Piece} c=${c} sd=${sideOf(who,p.second)} muid=${who+"-"+k} stamps=${k!=="gy"&&k!=="banish"&&k!=="pitch"&&k!=="deck"} label=${k==="deck"?"Deck":k==="arsenal"?"Their arsenal":"Face-down equipment"}/>`:html`<span class="zl">${LABEL[k]}</span>`}
     ${count!=null?html`<span class=${"cnt"+(typeof count==="string"?" xn":"")}>${count}</span>`:null}
     ${c&&c.down?html`<span class="fd">Face down</span>`:null}
     ${c&&c.counters&&c.counters.length?html`<span class="ctrs">${c.counters.map(x=>html`<span class="ctr">${x[0]} ${x[1]}</span>`)}</span>`:null}
@@ -180,7 +185,7 @@ return html`<div class=${"mz z-"+k+(c?" occ":"")} data-b=${"mat-"+who+"-"+k} dat
 
 
 function Hero(p){
-const{m,on}=p,who=m.who,h=m.hero,g=place("hero",who),F=K.Face;
+const{m,on}=p,who=m.who,h=m.hero,g=place("hero",who,p.second),F=K.Face;
 
 const HS=root.DawnUIHero,sheet=h.card&&HS&&h.key&&HS.has(h.key);
 
@@ -197,7 +202,7 @@ return html`<div class=${"mz z-hero"+(h.card?" occ":"")} data-b=${"mat-"+who+"-h
 
 
 function Brood(p){
-const{m,on}=p,who=m.who,b=m.brood,g=placeBrood(who),F=K.Face;
+const{m,on}=p,who=m.who,b=m.brood,g=placeBrood(who,p.second),F=K.Face;
 if(!b)return null;
 const now=b.cards.find(c=>c.now);
 const nm="Agents of "+b.cls.replace(/^./,c=>c.toUpperCase());
@@ -205,25 +210,25 @@ const act=()=>on.pile((who==="you"?"Your ":"Their ")+nm,b.cards,{note:now?"Now "
 return html`<div class=${"mz z-brood occ"+(now?" now":"")} data-b=${"mat-"+who+"-brood"} data-tap aria-label=${nm+", "+b.cards.length+(now?", now "+now.name:"")}
       style=${"grid-column:"+(g.col+1)+";grid-row:"+(g.row+1)} ...${tapOf(act,null)}>
     ${now?html`<div class="mc ring"><${F} muid=${now.uid} card=${now} cls="mm" place="none"/></div>`
-:html`<${Piece} c=${{card:b.cards[0]}} who=${who} muid=${who+"-brood"}/>`}
+:html`<${Piece} c=${{card:b.cards[0]}} sd=${sideOf(who,p.second)} muid=${who+"-brood"}/>`}
     <span class="cnt">${b.cards.length}</span>
     <span class="zl bl">Agents</span>
   </div>`;
 }
 
 function Mark(p){
-const{m,on}=p,who=m.who,g=placeMark(who);
+const{m,on}=p,who=m.who,g=placeMark(who,p.second);
 if(!m.mark)return null;
 const act=()=>on.inspect(m.mark,root.DawnUIModel.markLine(who==="you"));
 return html`<div class="mz z-mark occ" data-b=${"mat-"+who+"-mark"} data-tap aria-label="Marked"
       style=${"grid-column:"+(g.col+1)+";grid-row:"+(g.row+1)} ...${tapOf(act,act)}>
-    <${Piece} c=${{card:m.mark}} who=${who} muid=${who+"-mark"}/>
+    <${Piece} c=${{card:m.mark}} sd=${sideOf(who,p.second)} muid=${who+"-mark"}/>
   </div>`;
 }
 
 
 function Soul(p){
-const{m,on}=p,who=m.who,g=place("hero",who),n=m.hero.soulN,top=m.piles.soul[0],F=K.Face,B=K.Back;
+const{m,on}=p,who=m.who,g=place("hero",who,p.second),n=m.hero.soulN,top=m.piles.soul[0],F=K.Face,B=K.Back;
 if(!n)return null;
 const act=()=>on.pile((who==="you"?"Your":"Their")+" soul",m.piles.soul);
 return html`<div class="mz z-soul occ" data-b=${"mat-"+who+"-soul"} data-tap aria-label=${"Soul, "+plural(n,"card")}
@@ -255,19 +260,19 @@ return html`<div class="under" aria-hidden="true">${c?html`<i class="cart" style
 }
 
 function Mat(p){
-const{m,on}=p;
-return html`<section class=${"mat-page "+m.who+(m.turn?" turn":"")} data-b=${"mat-"+m.who} aria-label=${m.title}><div class="cloth" data-b=${"mat-"+m.who+"-cloth"}>
+const{m,on,second}=p;
+return html`<section class=${"mat-page "+m.who+" "+sideOf(m.who,second)+(m.turn?" turn":"")} data-b=${"mat-"+m.who} aria-label=${m.title}><div class="cloth" data-b=${"mat-"+m.who+"-cloth"}>
     <${Cloth} m=${m}/>
-    <${Head} m=${m} on=${on} page=${p.page} second=${p.second}/>
+    <${Head} m=${m} on=${on} page=${p.page} second=${second}/>
     <div class="mb"><div class="mg">
-      ${CELLS.filter(k=>k!=="hero").map(k=>html`<${Cell} key=${k} m=${m} k=${k} on=${on}/>`)}
-      <${Soul} m=${m} on=${on}/>
-      <${Brood} m=${m} on=${on}/>
-      <${Mark} m=${m} on=${on}/>
-      <${Hero} m=${m} on=${on}/>
+      ${CELLS.filter(k=>k!=="hero").map(k=>html`<${Cell} key=${k} m=${m} k=${k} on=${on} second=${second}/>`)}
+      <${Soul} m=${m} on=${on} second=${second}/>
+      <${Brood} m=${m} on=${on} second=${second}/>
+      <${Mark} m=${m} on=${on} second=${second}/>
+      <${Hero} m=${m} on=${on} second=${second}/>
     </div></div>
   </div></section>`;
 }
 
-return{GRID,CELLS,FACE,clothOf,place,turn,BROOD,placeBrood,MARK,placeMark,LABEL,model,Mat,Cell,Hero,Soul,Brood,Mark,Head,PAGES};
+return{GRID,CELLS,FACE,clothOf,place,turn,sideOf,BROOD,placeBrood,MARK,placeMark,LABEL,model,Mat,Cell,Hero,Soul,Brood,Mark,Head,PAGES};
 });

@@ -41,7 +41,7 @@ The card itself is cw x 1.3966 cw, turned 90 degrees about the cell's centre; a 
 
 ## 2. The cells
 
-Grid (yours; theirs is `col 2-c, row 6-r`, computed): r1 LEGS CHEST HEAD · r2 . ARMS . · r3 . WEAPON . · r4 ARSENAL HERO . · r5 . WEAPON 2 . · r6 . PITCH . · r7 BANISHED DECK GRAVEYARD (outer .. inner). Every cell is `data-b="mat-<who>-<cell>"` (legs chest head arms weapon weapon2 hero arsenal pitch deck gy banish) plus `mat-<who>-soul`; the root is `mat-you|mat-opp`.
+Grid (yours when you go first; theirs is `col 2-c, row 6-r`, computed; going second both take `col 2-c` once more, J604): r1 LEGS CHEST HEAD · r2 . ARMS . · r3 . WEAPON . · r4 ARSENAL HERO . · r5 . WEAPON 2 . · r6 . PITCH . · r7 BANISHED DECK GRAVEYARD (outer .. inner). Every cell is `data-b="mat-<who>-<cell>"` (legs chest head arms weapon weapon2 hero arsenal pitch deck gy banish) plus `mat-<who>-soul`; the root is `mat-you|mat-opp`.
 
 - **Zone outline:** `inset -2px`, 1 px, `rgba(216,162,62,.5)` (brass; .3 when occupied), radius 6, over a dark pane when empty (v9.13). Empty zones show only it and a centred upright label (`--t-label`, brass at .72): HEAD, PITCH...; the hero zone with no card shows the hero's name (`--t-title` 18) over HERO.
 - **Card:** the pool's art, `--e1`, edge ring; `decoding="async"`; a card with no art is its real name on its own colour (table.css rule).

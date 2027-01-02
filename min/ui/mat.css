@@ -16,7 +16,8 @@
 
 
 .mat-page{container-type:size;position:relative;width:100%;height:100%;overflow:hidden;--c:var(--you);--sd:1;--turn:90deg}
-.mat-page.opp{--c:var(--opp);--sd:-1;--turn:-90deg}
+.mat-page.opp{--c:var(--opp)}
+.mat-page.r{--sd:-1;--turn:-90deg}
 
 
 .mat-page .cloth{--edge:5px;--gr:8px;--gc:10px;--pw:100cqw;--ph:100cqh;
@@ -39,7 +40,7 @@ opacity:.48}
 
 .mat-page .shade{--far:to left;position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,12,14,.84) 44px,transparent 120px),
 linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--far),transparent 34%,rgba(8,12,14,.66) 100%)}
-.mat-page.opp .shade{--far:to right}
+.mat-page.r .shade{--far:to right}
 
 .mat-page .hem{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 46%,transparent)}@supports not (color:color-mix(in srgb,red,red)){.mat-page .hem{box-shadow:inset 0 0 0 1.5px transparent}}
 .mat-page .hem::after{content:"";position:absolute;inset:4px;border-radius:10px;border:1px dashed rgba(255,255,255,.16)}
@@ -74,7 +75,7 @@ linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--
 .mat-page .mc .cd.hzt{--turn:-90deg}
 .mat-page .mc .cd .cname{font-size:11px}
 
-.mat-page .mc.spent .cd,.mat-page.opp .mc.spent .cd{transform:translate(-50%,-50%) scale(.716)}
+.mat-page .mc.spent .cd,.mat-page.r .mc.spent .cd{transform:translate(-50%,-50%) scale(.716)}
 .mat-page .mc.spent .cd>img,.mat-page .mc.spent .cd::after{filter:brightness(.8)}
 .mat-page .mc.dead .cd>img{filter:var(--card-spent)}
 .mat-page .mc.ring .cd{box-shadow:var(--e2),0 0 0 2px var(--c),inset 0 0 0 1px var(--card-edge)}
@@ -93,14 +94,14 @@ linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--
 .mat-page .p-br{right:2px;bottom:2px;left:auto;top:auto}.mat-page .p-tr{right:2px;top:2px;left:auto;bottom:auto}
 .mat-page .vis .st.def{clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);padding-bottom:3px}
 .mat-page .cnt{position:absolute;z-index:7;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--mat-0);color:var(--ink-0);font:var(--t-stamp);display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--rail),0 1px 3px #000}
-.mat-page.you .cnt{right:-4px;bottom:-4px}.mat-page.opp .cnt{left:-4px;top:-4px}
-.mat-page.opp .cnt.xn{top:auto;bottom:-4px}
+.mat-page.l .cnt{right:-4px;bottom:-4px}.mat-page.r .cnt{left:-4px;top:-4px}
+.mat-page.r .cnt.xn{top:auto;bottom:-4px}
 .mat-page .cnt.xn{border-radius:0;background:var(--brass);color:var(--ink-inv);box-shadow:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);padding:0 7px}
 
 
 .mat-page .fd{position:absolute;z-index:7;left:50%;top:-18px;transform:translateX(-50%);height:18px;padding:0 6px;border-radius:9px;background:var(--you);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
 .mat-page .ctrs{position:absolute;z-index:7;right:-4px;top:-4px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.mat-page.opp .ctrs{right:auto;left:-4px;align-items:flex-start}
+.mat-page.r .ctrs{right:auto;left:-4px;align-items:flex-start}
 .mat-page .ctr{height:18px;padding:0 6px;border-radius:9px;background:var(--brass);color:var(--ink-inv);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 1px 3px #000}
 
 
@@ -109,7 +110,7 @@ linear-gradient(to top,rgba(8,12,14,.7),transparent 96px),linear-gradient(var(--
 .mat-page .z-hero{z-index:1}
 
 .mat-page .z-brood .zl.bl{position:absolute;inset:auto;opacity:1;z-index:7;left:0;bottom:-18px;height:18px;padding:0 6px;border-radius:9px;background:var(--mat-0);color:var(--ink-1);font:var(--t-label);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;white-space:nowrap;box-shadow:0 0 0 1px var(--rail)}
-.mat-page.opp .z-brood .zl.bl{left:auto;right:0;bottom:auto;top:-18px}
+.mat-page.r .z-brood .zl.bl{left:auto;right:0}.mat-page.opp .z-brood .zl.bl{bottom:auto;top:-18px}
 .mat-page .z-brood.now .mc.ring .cd{box-shadow:var(--e2),0 0 0 2px var(--brass),inset 0 0 0 1px var(--card-edge)}
 .mat-page .mz[data-tap]{cursor:pointer}
 .mat-page .mz.pressed .mc{transform:scale(.97)}

@@ -2,8 +2,8 @@
    ui/mat.js — DawnUIMat: THE MAT PAGES (docs/crescendo/MAT.md the plan, SCREENS-MAT.md the boxes, mockups/mat-*.html the
    references this is held to, box for box). A board is the page on the side its life bar stands on, whoever went first to the LEFT:
    each player's half of the mat drawn the way the World Championship stream draws it — three columns by seven rows, every
-   card lying on its side facing its owner (yours 90 degrees clockwise: bottom edge toward the screen's left edge; theirs
-   90 degrees counter-clockwise, their whole layout yours turned 180 degrees). ONLY CARDS TURN: labels, counts, stamps and
+   card lying on its side facing its owner (going first, yours 90 degrees clockwise: bottom edge toward the screen's left edge; theirs
+   90 degrees counter-clockwise, their whole layout yours turned 180 degrees; going second, both mirrored left to right). ONLY CARDS TURN: labels, counts, stamps and
    badges are drawn upright in the cell, never inside the turned card.
 
    Rendered only from `DawnView.view(state, viewer)`: a hidden card is a back and never opens; every number is the view's.
@@ -23,7 +23,7 @@ const html = P.html;
 const K = root.DawnUICard || {};
 
 /* ---------- the ONE layout constant ----------
-   cell -> {col: 0 outer .. 2 inner, row: 0..6} for YOUR page (the outer column is the screen's left edge, where you sit; the
+   cell -> {col: 0 outer .. 2 inner, row: 0..6} for YOUR page when you go first (the outer column is the screen's left edge, where you sit; the
    inner column faces the table page). The classic board, CR v2.4.0's layout text, turned toward its owner as the stream's mat
    draws it. Pitch sits beside the deck (RULING Q26): between weapon 2 and the deck. */
 const GRID = Object.freeze({
@@ -36,16 +36,21 @@ const GRID = Object.freeze({
   banish:  Object.freeze({col: 0, row: 6}), deck:    Object.freeze({col: 1, row: 6}), gy:    Object.freeze({col: 2, row: 6})
 });
 const CELLS = Object.keys(GRID);
-/* THEIR page is yours turned 180 degrees: computed, never a second table */
-const turn = g => ({col: 2 - g.col, row: 6 - g.row});
-const place = (cell, who) => who === "you" ? GRID[cell] : turn(GRID[cell]);
+/* THEIR page is yours turned 180 degrees: computed, never a second table. GOING SECOND (J604, user, 2027-01-02: "The boards need to be
+   mirrored left/right when the player is going second"): your board is the page on the right then, and both are drawn the other way round
+   across the screen: the outer column stays the screen's edge, every card still faces the one who sits there, and no row moves. */
+const at = (g, who, second) => ({col: (who === "you") === !second ? g.col : 2 - g.col, row: who === "you" ? g.row : 6 - g.row});
+const turn = g => at(g, "opp");
+const place = (cell, who, second) => at(GRID[cell], who, second);
+/* the side a board's page is on, and so the way its cards lie */
+const sideOf = (who, second) => (who === "you") === !second ? "l" : "r";
 /* THE BROOD (J55): a hero who may become an Agent (Arakni) shows the Agents beside her, on the inner side of the hero. Not one of the
    twelve CR zones, so not in GRID: a spot no zone uses, turned with the page like every cell. */
 const BROOD = Object.freeze({col: 2, row: 3});
-const placeBrood = who => who === "you" ? BROOD : turn(BROOD);
+const placeBrood = (who, second) => at(BROOD, who, second);
 /* THE MARK (J200): the Marked card beside a marked hero, on the inner side above the brood's spot. A condition (CR 9.3.1), not a zone. */
 const MARK = Object.freeze({col: 2, row: 2});
-const placeMark = who => who === "you" ? MARK : turn(MARK);
+const placeMark = (who, second) => at(MARK, who, second);
 
 /* ---------- THE PLAYMAT (user, 2026-12-24: "Use the faded hero art for the playmat, make sure it is orientated in the correct way as
    it would be irl") ----------
@@ -139,12 +144,12 @@ const tapOf = (tap, hold) => {
   return T && T.press ? T.press(tap, hold) : {onClick: tap};
 };
 
-const POSES = {you: {pow: "tl", def: "bl"}, opp: {pow: "br", def: "tr"}, spent: {pow: "bl", def: "br"}};
+const POSES = {l: {pow: "tl", def: "bl"}, r: {pow: "br", def: "tr"}, spent: {pow: "bl", def: "br"}};
 
 /* the card in its cell: the card itself turns (CSS), its stamps stay upright at the corners it prints them in */
 function Piece(p){
-  const {c, who} = p, F = K.Face, B = K.Back;
-  const spent = !!c.spent || !!p.spent, pose = POSES[spent ? "spent" : who];
+  const {c, sd} = p, F = K.Face, B = K.Back;
+  const spent = !!c.spent || !!p.spent, pose = POSES[spent ? "spent" : sd];
   const st = p.stamps && c.card && !c.back ? K.stamps(c.card, "mat", c.def, null, c.pow != null ? {power: c.pow} : null) : [];
   const fan = c.fan && c.fan.length > 1 ? c.fan : null;
   return html`<div class=${"mc" + (spent ? " spent" : "") + (c.dead ? " dead" : "")}>
@@ -158,7 +163,7 @@ function Piece(p){
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
 function Cell(p){
-  const {m, k, on} = p, who = m.who, c = m.cells[k], g = place(k, who);
+  const {m, k, on} = p, who = m.who, c = m.cells[k], g = place(k, who, p.second);
   const tappable = (k === "gy" || k === "banish" || k === "pitch") ? !!c
     : k === "deck" ? false : k === "arsenal" ? !!c && c.face : !!c && !c.back;
   const nm = k === "gy" ? "graveyard" : k === "banish" ? "banished zone" : k;
@@ -171,7 +176,7 @@ function Cell(p){
   return html`<div class=${"mz z-" + k + (c ? " occ" : "")} data-b=${"mat-" + who + "-" + k} data-tap=${act ? "" : undefined}
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} aria-label=${LABEL[k] + (c ? (c.n > 1 ? ", " + c.n : "") : ", empty")}
       ...${act ? tapOf(act, k === "gy" || k === "banish" || k === "pitch" ? null : act) : {}}>
-    ${c ? html`<${Piece} c=${c} who=${who} muid=${who + "-" + k} stamps=${k !== "gy" && k !== "banish" && k !== "pitch" && k !== "deck"} label=${k === "deck" ? "Deck" : k === "arsenal" ? "Their arsenal" : "Face-down equipment"}/>` : html`<span class="zl">${LABEL[k]}</span>`}
+    ${c ? html`<${Piece} c=${c} sd=${sideOf(who, p.second)} muid=${who + "-" + k} stamps=${k !== "gy" && k !== "banish" && k !== "pitch" && k !== "deck"} label=${k === "deck" ? "Deck" : k === "arsenal" ? "Their arsenal" : "Face-down equipment"}/>` : html`<span class="zl">${LABEL[k]}</span>`}
     ${count != null ? html`<span class=${"cnt" + (typeof count === "string" ? " xn" : "")}>${count}</span>` : null}
     ${c && c.down ? html`<span class="fd">Face down</span>` : null}
     ${c && c.counters && c.counters.length ? html`<span class="ctrs">${c.counters.map(x => html`<span class="ctr">${x[0]} ${x[1]}</span>`)}</span>` : null}
@@ -180,7 +185,7 @@ function Cell(p){
 
 /* the hero zone: the real card, a seat ring, counter badges; with no card to draw, an outline with the hero's name */
 function Hero(p){
-  const {m, on} = p, who = m.who, h = m.hero, g = place("hero", who), F = K.Face;
+  const {m, on} = p, who = m.who, h = m.hero, g = place("hero", who, p.second), F = K.Face;
   /* a tap opens the HERO SHEET (ui/hero.js: the deck, its rules, its tokens) when this page holds the hero's deck; else Inspect */
   const HS = root.DawnUIHero, sheet = h.card && HS && h.key && HS.has(h.key);
   /* a hero who has BECOME an Agent (J55) is that Agent: the tap reads its card, the deck sheet waits for the brood */
@@ -197,7 +202,7 @@ function Hero(p){
 /* THE BROOD (J55): the Agents stacked beside the hero, a count; once the hero IS one, that Agent's face, ringed. A tap browses all of
    them (the pile sheet), the one she is now marked */
 function Brood(p){
-  const {m, on} = p, who = m.who, b = m.brood, g = placeBrood(who), F = K.Face;
+  const {m, on} = p, who = m.who, b = m.brood, g = placeBrood(who, p.second), F = K.Face;
   if(!b) return null;
   const now = b.cards.find(c => c.now);
   const nm = "Agents of " + b.cls.replace(/^./, c => c.toUpperCase());
@@ -205,25 +210,25 @@ function Brood(p){
   return html`<div class=${"mz z-brood occ" + (now ? " now" : "")} data-b=${"mat-" + who + "-brood"} data-tap aria-label=${nm + ", " + b.cards.length + (now ? ", now " + now.name : "")}
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${tapOf(act, null)}>
     ${now ? html`<div class="mc ring"><${F} muid=${now.uid} card=${now} cls="mm" place="none"/></div>`
-      : html`<${Piece} c=${{card: b.cards[0]}} who=${who} muid=${who + "-brood"}/>`}
+      : html`<${Piece} c=${{card: b.cards[0]}} sd=${sideOf(who, p.second)} muid=${who + "-brood"}/>`}
     <span class="cnt">${b.cards.length}</span>
     <span class="zl bl">Agents</span>
   </div>`;
 }
 
 function Mark(p){
-  const {m, on} = p, who = m.who, g = placeMark(who);
+  const {m, on} = p, who = m.who, g = placeMark(who, p.second);
   if(!m.mark) return null;
   const act = () => on.inspect(m.mark, root.DawnUIModel.markLine(who === "you"));
   return html`<div class="mz z-mark occ" data-b=${"mat-" + who + "-mark"} data-tap aria-label="Marked"
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${tapOf(act, act)}>
-    <${Piece} c=${{card: m.mark}} who=${who} muid=${who + "-mark"}/>
+    <${Piece} c=${{card: m.mark}} sd=${sideOf(who, p.second)} muid=${who + "-mark"}/>
   </div>`;
 }
 
 /* the soul, tucked under the hero toward the table: public (RULING 2026-11-07), a count, a tap browses it */
 function Soul(p){
-  const {m, on} = p, who = m.who, g = place("hero", who), n = m.hero.soulN, top = m.piles.soul[0], F = K.Face, B = K.Back;
+  const {m, on} = p, who = m.who, g = place("hero", who, p.second), n = m.hero.soulN, top = m.piles.soul[0], F = K.Face, B = K.Back;
   if(!n) return null;
   const act = () => on.pile((who === "you" ? "Your" : "Their") + " soul", m.piles.soul);
   return html`<div class="mz z-soul occ" data-b=${"mat-" + who + "-soul"} data-tap aria-label=${"Soul, " + plural(n, "card")}
@@ -255,19 +260,19 @@ function Cloth(p){
 }
 
 function Mat(p){
-  const {m, on} = p;
-  return html`<section class=${"mat-page " + m.who + (m.turn ? " turn" : "")} data-b=${"mat-" + m.who} aria-label=${m.title}><div class="cloth" data-b=${"mat-" + m.who + "-cloth"}>
+  const {m, on, second} = p;
+  return html`<section class=${"mat-page " + m.who + " " + sideOf(m.who, second) + (m.turn ? " turn" : "")} data-b=${"mat-" + m.who} aria-label=${m.title}><div class="cloth" data-b=${"mat-" + m.who + "-cloth"}>
     <${Cloth} m=${m}/>
-    <${Head} m=${m} on=${on} page=${p.page} second=${p.second}/>
+    <${Head} m=${m} on=${on} page=${p.page} second=${second}/>
     <div class="mb"><div class="mg">
-      ${CELLS.filter(k => k !== "hero").map(k => html`<${Cell} key=${k} m=${m} k=${k} on=${on}/>`)}
-      <${Soul} m=${m} on=${on}/>
-      <${Brood} m=${m} on=${on}/>
-      <${Mark} m=${m} on=${on}/>
-      <${Hero} m=${m} on=${on}/>
+      ${CELLS.filter(k => k !== "hero").map(k => html`<${Cell} key=${k} m=${m} k=${k} on=${on} second=${second}/>`)}
+      <${Soul} m=${m} on=${on} second=${second}/>
+      <${Brood} m=${m} on=${on} second=${second}/>
+      <${Mark} m=${m} on=${on} second=${second}/>
+      <${Hero} m=${m} on=${on} second=${second}/>
     </div></div>
   </div></section>`;
 }
 
-return {GRID, CELLS, FACE, clothOf, place, turn, BROOD, placeBrood, MARK, placeMark, LABEL, model, Mat, Cell, Hero, Soul, Brood, Mark, Head, PAGES};
+return {GRID, CELLS, FACE, clothOf, place, turn, sideOf, BROOD, placeBrood, MARK, placeMark, LABEL, model, Mat, Cell, Hero, Soul, Brood, Mark, Head, PAGES};
 });
