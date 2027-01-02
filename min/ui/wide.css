@@ -179,6 +179,7 @@ html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:
 .pager .track{left:0;width:100%}
 .pg-you,.pg-opp{flex:0 0 var(--side)}
 .mat-page .dots,.bout .porhit{display:none}
+@supports not (width:1cqw){html .mat-page .cloth{--pw:var(--side)}}
 .mat-page .mh{padding:0 18px}
 .mat-page :is(.mz[data-tap]:hover .cd){box-shadow:var(--e2),0 0 0 2px var(--c)}
 

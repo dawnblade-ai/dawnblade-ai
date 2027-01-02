@@ -179,6 +179,7 @@
   .pager .track{left:0;width:100%}
   .pg-you,.pg-opp{flex:0 0 var(--side)}
   .mat-page .dots,.bout .porhit{display:none}
+  @supports not (width:1cqw){html .mat-page .cloth{--pw:var(--side)}}   /* an iPad on iOS 15: its boards are as wide as their side, not as the window (ui/mat.css) */
   .mat-page .mh{padding:0 18px}
   .mat-page :is(.mz[data-tap]:hover .cd){box-shadow:var(--e2),0 0 0 2px var(--c)}
   /* what the table says stays over the table: the boards keep their light while a card is shown */
