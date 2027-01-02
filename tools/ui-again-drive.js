@@ -64,6 +64,8 @@ async function drive(b, vp){
     await p.evaluate(() => window.DawnUIApp.session().submit({ t: "concede" }));
     await need("result-ko", 15000); await need("continue", 15000); await tap("continue"); await need("result-pad");
     const line = await p.evaluate(() => document.querySelector(".lline path.you").getAttribute("d").split("L").length); ok(line > 3, "the result's life line runs from turn 1 (" + line + " points)");
+    /* the game's own four numbers go into the history 2.5 s after its end (ui/circuit-play.js `shelve`): the bytes are read once they are there */
+    await p.waitForFunction(() => { const g = (JSON.parse(localStorage.getItem(window.DawnCircuit.KEY) || "{}").games || []).slice(-1)[0]; return !g || !!g.num; }, null, { timeout: 20000 });
     const before = await kept(), full = (await look()).acts;
     /* 2 */
     await tap("look-open"); await need("look-turn", 20000); await shot("look");
@@ -82,7 +84,7 @@ async function drive(b, vp){
     await tap("hub-left"); ok(/second try/i.test(await text("manners") || "") && await has("row-again") && !await has("row-concede"), "the menu: a second try, the way back, no concession"); await shot("menu"); await p.keyboard.press("Escape"); await wait(200);
     /* a payment opened and taken back is no choice made */
     const took = await p.evaluate(async () => { const s = window.DawnUIApp.session(), J = window.DawnJudge, h = J.moves(s.state(), 0).filter(m => m.t === "play"); for(const m of h){ const r = J.reduce(s.state(), m, 0); if(r.error || !J.pendingOf(r.state)) continue; if(s.submit(m)) continue; await new Promise(f => setTimeout(f, 60)); const w = s.submit({ t: "payCancel" }); await new Promise(f => setTimeout(f, 400)); return w || "ok"; } return null; });
-    if(took){ await wait(500); ok(took === "ok" && /^last time/i.test(await text("coach-call") || ""), "a payment taken back leaves the choice open (" + took + ")"); }
+    if(took){ await p.waitForFunction(() => /^\s*last time/i.test((document.querySelector('[data-b="coach-call"]') || {}).textContent || ""), null, { timeout: 9000 }).catch(() => {}); ok(took === "ok" && /^last time/i.test(await text("coach-call") || ""), "a payment taken back leaves the choice open (" + took + ")"); }
     /* another move this time, and nobody speaks */
     const call = await p.evaluate(() => window.DawnUIApp.session().suggest());
     const pr = await play('[data-b="both"]', call); ok(!pr, "played on" + (pr ? ": " + pr : "")); ok(!await p.evaluate(() => window.__spoke || 0), "and nobody spoke");
