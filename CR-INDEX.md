@@ -1332,7 +1332,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 3.6.2** — engine/invariants.js:434, engine/priority.js:267  
 *drills:* test/cr3b.test.js:162
 
-**CR 4.1.5** — engine/build.js:977, engine/lobby.js:332  
+**CR 4.1.5** — engine/build.js:977, engine/lobby.js:333  
 *drills:* test/lobby.test.js:313
 
 **CR 4.5.1** — engine/judge.js:1223, engine/judge.js:4476  
@@ -1503,7 +1503,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.3** — engine/judge.js:1018  
 *drills:* test/cr4.test.js:35, test/cr4.test.js:42
 
-**CR 4.1.4b** — engine/lobby.js:332  
+**CR 4.1.4b** — engine/lobby.js:333  
 *drills:* test/lobby.test.js:313
 
 **CR 4.1.6** — engine/judge.js:1019  
@@ -2391,7 +2391,7 @@ Only rules cited in code. A rules revision is a lookup here, not an archaeology 
 **CR 4.1.4a** — engine/build.js:59  
 *drills:* test/cr4.test.js:78
 
-**CR 4.1.5a** — engine/lobby.js:332  
+**CR 4.1.5a** — engine/lobby.js:333  
 *drills:* test/lobby.test.js:313
 
 **CR 4.1.6a** — engine/game.js:23  
