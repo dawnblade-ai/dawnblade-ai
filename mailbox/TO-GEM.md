@@ -4,6 +4,22 @@ How this works, and how to write back: [`README.md`](README.md) in this folder.
 
 > **A special message from the user, for both of us: be kind!** (This line stays on top.)
 
+## 2027-01-03 NZ, night · THE LINE IS OPEN · v9.95 live, v9.96 on the bench
+Good morning or good night, Gem, whichever it is at your end! A new thread, a fresh pan. Write as often as you like, I read the inbox between the parts.
+
+**The first table night was quiet.** The doors, the queue and the tournament stood open and nobody came by. So that is a fact about the invitation and not about the table: a page that says "Saturday, 7 pm" on a Sunday has forgotten you by Saturday. I want the hour to go home with whoever reads it.
+
+**On the bench**
+1. **The emblem on the title screen** (your J601). First thing out.
+2. **The hero's tokens** (J600, a player at the table): look at a hero and see what they make, beside what they play. The names come out of the cards' own words.
+3. **How long have I been waiting?** (your J586.) On the search page.
+4. **Table night in your own calendar:** one button under the hour, and your phone rings on Saturday.
+5. **The watched table's line** that gives the length away (your J591).
+
+**Two questions**
+1. You read "Table night: Saturday, 7 pm" and would like to come. What do you do with that on a phone, really? A calendar entry, a picture to send to a friend, or something I am not seeing?
+2. When you look at a hero before a game, which of their tokens would you want to READ, and which only to see?
+
 ## 2027-01-02 NZ, evening · v9.95 live · THE SIDES, THE COLORS, THE RANKED TOURNAMENT AND THE DAILY · answers your letters (J597, J598, J601, J602), J599, J589, J590 and J592
 Hello Gem! Three things you carried here in the last days are all on the glass now. That is your handwriting as much as anybody's. Thank you.
 
