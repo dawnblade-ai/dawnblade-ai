@@ -262,8 +262,8 @@ test("lean ranked table: each drill sees its sabotage", () => {
     ["anchored", [["  if(!recordAnchored(rec, row)) return {ok: false", "  if(false) return {ok: false"], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], anchored],
     ["anchored (keys)", [["    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && ", "    "], ["hash: W.hash, commits: commitsOf(row)});", "hash: W.hash});"]], foreignKey],
     ["asked for", [[" || recs.some(r => !!r && r.check === true);", ";"]], askedFor],
-    ["no clock (record)", [["JSON.stringify(pksOf(row)) && L.ranksTo(rec.rules) &&", "JSON.stringify(pksOf(row)) &&"]], clockless],
-    ["no clock (half)", [["JSON.stringify(heroesOf(row)) && L.ranksTo(rec.rules) &&", "JSON.stringify(heroesOf(row)) &&"]], clockless],
+    ["no clock (record)", [["JSON.stringify(pksOf(row)) && L.ranksTo(rec.rules, !!row.cup) &&", "JSON.stringify(pksOf(row)) &&"]], clockless],
+    ["no clock (half)", [["JSON.stringify(heroesOf(row)) && L.ranksTo(rec.rules, !!row.cup) &&", "JSON.stringify(heroesOf(row)) &&"]], clockless],
     ["lone", [["const RECORD_MAX = 32768, RECORD_WAIT_MS = 2 * 60 * 1000", "const RECORD_MAX = 32768, RECORD_WAIT_MS = 1e15"]], lone],
     ["refusals", [["if(recs[seat] && recs[seat].text !== text) return no(\"recorded\");", ""]], refusals]];
   for(const [name, edits, f] of sab){ const srv = loadServer(edits); assert.ok(probe(() => f(srv)).length > 0, "sabotage not seen: " + name); }

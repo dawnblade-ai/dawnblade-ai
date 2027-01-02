@@ -153,7 +153,7 @@ test("before the deal: each drill sees its sabotage", async () => {
     ["a word nobody said", [[S, "if(!oks.every(x => x === true)) return {refused: \"bad-word\"};", ""]]],
     ["a word nobody said", [[S, "if(!j.whole || ", "if("]]],
     ["a gap", [[S, "if(q.some((l, s) => l.from > now[s])) return {refused: \"gap\", have: now};", ""]]],
-    ["a sheet ranked does not play by", [[S, "if(!j.whole || !L.ranksTo(j.lob.rules || L.RANKED_RULES))", "if(!j.whole)"]]],
+    ["a sheet ranked does not play by", [[S, "if(!j.whole || !L.ranksTo(j.lob.rules || sheetOf(row), !!row.cup) ||", "if(!j.whole ||"]]],
     ["one deck for the server and one for the foe", [[S, "if(odd !== undefined) return {foul: odd};", ""]]],
     ["heroes the words did not make", [[S, "if(JSON.stringify(a.lob.heroes) !== JSON.stringify(req.heroes) || a.lob.first == null) return no(\"heroes\");", ""]]],
     ["the budget goes on into the game", [[E, "used: c.used.slice(), grace: c.grace.slice()}", "}"]]],
