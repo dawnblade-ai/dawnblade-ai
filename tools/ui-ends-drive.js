@@ -117,7 +117,7 @@ const ENDS = [
   ["ranked-bell-no", async W => { const [A, B] = await W.rbell(); await A.tap("bell-no"); return B; }, /looking again.*nobody gains or loses anything/i, /stop looking/i],
   ["ranked-bell-missed", async W => { const [, B] = await W.rbell(); return B; }, /looking again.*nobody gains or loses anything/i, /stop looking/i],
   /* and it is a search like the first one: whoever comes next is found (J550) */
-  ["ranked-bell-next", async W => { const [A, B] = await W.rbell(); await A.tap("bell-no"); await B.page.waitForFunction(() => /looking again/i.test(document.body.innerText)); await W.up(A); await A.page.goto(W.base + "?screen=doors&pace=0"); await A.tap("door-ranked"); return B; }, /the draft.*the game/i, null, 60],
+  ["ranked-bell-next", async W => { const [A, B] = await W.rbell(); await A.tap("bell-no"); await B.page.waitForFunction(() => /looking again/i.test(document.body.innerText)); await W.up(A); await A.page.goto(W.base + "?screen=doors&pace=0"); await A.tap("door-ranked"); return B; }, /\bchoose(s| one)\b|ban a hero|drafts? (first|second)/i, null, 60],
   ["ranked-bell-missed-2", async W => { const [A] = await W.rbell(); return A; }, /you missed somebody.*the search has ended/i, /all right/i],
   ["ranked-bell-gone", async W => { const [A, B] = await W.rbell(); await B.tap("stop"); return A; }, /the other player is gone.*the search goes on/i, /all right/i],
   ["ranked-bell-gone-next", async W => { const [A, B] = await W.rbell(); await B.tap("stop"); await A.page.waitForFunction(() => /the search goes on/i.test(document.body.innerText)); await A.page.waitForTimeout(700); await A.tap("bell-no"); await B.tap("door-ranked"); return A; }, /an opponent is here.*ranked game/i, /sit down/i, 60],
