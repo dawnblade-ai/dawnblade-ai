@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* tools/trailer.js — THE GAME, FILMED (v9.97): two clips and a few stills for docs/ALPHA-ANNOUNCE.md, taken from the real page.
+/* tools/trailer.js — THE GAME, FILMED (v9.97): the clips for docs/ALPHA-ANNOUNCE.md, taken from the real page (a still is a frame of one: ffmpeg -ss).
 
    HOW IT FILMS. A screen recorder on a slow machine drops frames. Here the browser owns no clock: this tool does. Chromium's headless shell
    draws one frame when it is asked to (HeadlessExperimental.beginFrame) and its time moves by one frame and no more (virtual time), so the
@@ -10,7 +10,7 @@
 
    THE PICTURES SHOW LEGEND STORY STUDIOS' CARD ART. They go to the user and are never committed.
 
-   RUN   node tools/trailer.js --out <dir> [--film wide|tall] [--scene front,game,words,end] [--hero dorinthea --foe kayo --seed 12 --turns 1,2,24,25] [--fps 30] [--stills]
+   RUN   node tools/trailer.js --out <dir> [--film wide|tall] [--scene front,game,words,end] [--hero dorinthea --foe kayo --seed 12 --turns 1,2,24,25] [--fps 30]
    DEPS  as tools/ui-drive.js, and ffmpeg */
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), { pathToFileURL } = require("url");
@@ -36,7 +36,7 @@ async function camera(){
   const cam = { errors, n: 0, on: null, base: null, t: 0, page: null, at: [SIZE.vp[0] * .5, SIZE.vp[1] * 1.1], close: () => browser.close() };
   cam.open = async (query, init) => {
     cam.at = [SIZE.vp[0] * .5, SIZE.vp[1] * 1.1];
-    const opened = await D.openPage(pw, fake, "chromium", SIZE.mouse ? [...SIZE.vp, "desktop"] : SIZE.vp, "about:blank", errors, true, (init || "") + ";(" + hand + ")(" + SIZE.mouse + ")");
+    const opened = await D.openPage(pw, fake, "chromium", SIZE.mouse ? [...SIZE.vp, "desktop"] : SIZE.vp, "about:blank", errors, true, "try{" + (init || "") + "}catch(e){};(" + hand + ")(" + SIZE.mouse + ")");
     cam.page = opened.page; cam.cdp = await opened.context.newCDPSession(opened.page); cam.t = 0;
     const r = await cam.cdp.send("Emulation.setVirtualTimePolicy", { policy: "pause" }); cam.base = r.virtualTimeTicksBase;
     cam.page.goto(pathToFileURL(path.join(ROOT, "play.html")).href + query).catch(e => errors.push(String(e)));

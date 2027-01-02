@@ -17,7 +17,7 @@ Read each place's rules about self-made projects first, and say plainly that it 
 
 ## The pictures (v9.97)
 
-`node tools/trailer.js --out <dir>` films the real game and writes two clips (wide for YouTube and Reddit, tall for a phone's feed) and six stills. They show Legend Story Studios' card art, so they are
+`node tools/trailer.js --out <dir>` films the real game: a wide clip for YouTube and Reddit, and with `--film tall` one for a phone's feed (a still is a frame of it). They show Legend Story Studios' card art, so they are
 handed to the user and never kept in this repository. Rerun it after a change to the table, so that the film is the game people find.
 
 ## One line, to a friend
