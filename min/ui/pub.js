@@ -88,13 +88,15 @@ function night(now){var n=nightWords((root.PUB||{}).night,now);return!n?"":n.on?
 
 function rankedFact(n,now){return n>0?n+(n===1?" player looking":" players looking"):night(now);}
 function lookers(fn){
-var n=0,m=0,t=null,gone=false,ST=root.DawnServerTable,ask=function(){
-t=setTimeout(ask,LOOKS);if(root.document&&root.document.hidden)return;
+var n=0,m=0,t=null,gone=false,owed=false,doc=root.document,ST=root.DawnServerTable,ask=function(){
+t=setTimeout(ask,LOOKS);owed=!!(doc&&doc.hidden);if(owed)return;
 var T=ST.defaultTransport(root.SERVER_TABLE,root);
 ST.looking({transport:T}).then(function(r){if(!gone&&r.ranked!==n){n=r.ranked;fn(n,m);}},function(){});
 T.post({op:"cup",v:1,do:"line"}).then(function(r){if(!gone&&r&&r.ok&&r.n!==m&&r.n>=0&&r.n<=8){m=r.n;fn(n,m);}},function(){});
 };
-ask();return function(){gone=true;clearTimeout(t);};
+
+var seen=function(){if(owed&&!gone&&!doc.hidden){clearTimeout(t);ask();}};if(doc&&doc.addEventListener)doc.addEventListener("visibilitychange",seen);
+ask();return function(){gone=true;clearTimeout(t);if(doc&&doc.removeEventListener)doc.removeEventListener("visibilitychange",seen);};
 }
 function Night(){
 var n=nightWords((root.PUB||{}).night);if(!n)return null;
