@@ -1026,7 +1026,10 @@ async function selectFor(pw, browser, engine, vp){
       const ord = document.querySelector('[data-b="sel-order"]').getBoundingClientRect(), vs = document.querySelector('[data-b="vs"]').getBoundingClientRect();
       return { n: pts.length, small: pts.filter(r => r.width < 44 || r.height < 44).length, off: pts.filter(r => r.top < vs.bottom - 0.5 || r.bottom > ord.top + 0.5 || r.left < -0.5 || r.right > W + 0.5).length,
         scroll: document.documentElement.scrollHeight > H + 1 || [...document.querySelectorAll(".sel *")].some(e => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)),
-        bar: (document.querySelector('[data-b="sel-iyslander"] .bar i') || {}).style?.width || "", camp: document.querySelector('[data-b="sel-record"]').textContent,
+        bar: (document.querySelector('[data-b="sel-iyslander"] .wonbar i') || {}).style?.width || "",
+        /* the line under a portrait stays inside it (J599: it shared its class with the table's life bars, and with it their width, slant and ticks) */
+        out: [...document.querySelectorAll(".sel .pt .wonbar")].filter(e => { const b = e.getBoundingClientRect(), p = e.closest(".pt").getBoundingClientRect(); return b.left < p.left - .5 || b.right > p.right + .5 || b.width < p.width * .7 || getComputedStyle(e).transform !== "none" || getComputedStyle(e, "::after").content !== "none"; }).length,
+        camp: document.querySelector('[data-b="sel-record"]').textContent,
         /* J563: today's challenge is the last tile, in the grid's own band */
         day: (() => { const e = document.querySelector('[data-b="sel-daily"]'); if(!e) return null; const r = e.getBoundingClientRect(), c = document.querySelector('[data-b="sel-cup"]').getBoundingClientRect(), ps = [...document.querySelectorAll(".sel .pt")].map(p => p.getBoundingClientRect());
           return {w: r.width, h: r.height, in: r.top >= vs.bottom - 0.5 && r.bottom <= ord.top + 0.5 && r.right <= W + 0.5, clear: [c, ...ps].every(p => p.right <= r.left + 0.5 || p.left >= r.right - 0.5 || p.bottom <= r.top + 0.5 || p.top >= r.bottom - 0.5), row: Math.abs(c.top - r.top) < 1, faces: e.querySelectorAll("i.hero").length}; })(),
@@ -1039,6 +1042,7 @@ async function selectFor(pw, browser, engine, vp){
     if(g.small) bad.push(`${g.small} portraits under 44x44`);
     if(g.off) bad.push(`${g.off} portraits outside the grid's band (under the vs bar, the order row or off screen)`);
     if(g.scroll) bad.push("the select scrolls");
+    if(g.out) bad.push(`J599: ${g.out} portraits' lines leave their card`);
     if(!/^[1-9]/.test(g.bar)) bad.push(`Iyslander's campaign bar shows no won half (${g.bar})`);
     if(g.camp.trim() !== "Your record ›") bad.push(`the record's word reads "${g.camp}"`);
     if(!g.day || g.day.w < 44 || g.day.h < 44 || !g.day.in || !g.day.clear || !g.day.row || g.day.faces !== 2) bad.push("today's challenge among the portraits: " + JSON.stringify(g.day));

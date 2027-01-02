@@ -45,9 +45,9 @@ box-shadow:var(--e1),inset 0 0 0 1px rgba(255,255,255,.08)}
 text-shadow:0 1px 4px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .stage.fl .sel .pt.on.me{box-shadow:0 0 0 3px var(--you),0 0 14px rgba(var(--you-rgb),.5)}
 .stage.fl .sel .pt.on.foe{box-shadow:0 0 0 3px var(--opp),0 0 14px rgba(var(--opp-rgb),.5)}
-.stage.fl .sel .pt .bar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
-.stage.fl .sel .pt .bar i{display:block;height:100%;background:var(--won)}
-.stage.fl .sel .pt .bar.full{box-shadow:0 0 6px var(--won)}
+.stage.fl .sel .pt .wonbar{position:absolute;left:4px;right:4px;bottom:3px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.stage.fl .sel .pt .wonbar i{display:block;height:100%;background:var(--won)}
+.stage.fl .sel .pt .wonbar.full{box-shadow:0 0 6px var(--won)}
 .stage.fl .sel .pt .halves{position:absolute;left:4px;right:4px;bottom:3px;height:5px;display:flex;gap:2px}
 .stage.fl .sel .pt .halves i{flex:1;border-radius:2px;background:rgba(255,255,255,.2)}
 .stage.fl .sel .pt .halves i.g{background:var(--won)}

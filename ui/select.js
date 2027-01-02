@@ -99,7 +99,7 @@ function Select(p){
         var on = s.step === "hero" ? h.k === s.hero : h.k === s.foe, mark = null;
         if(camp && s.step === "hero"){
           var c = camp.hero[h.k] || {green: 0, total: 1}, pct = Math.round(100 * c.green / Math.max(1, c.total));
-          mark = html`<span class=${"bar" + (c.green === c.total ? " full" : "")} role="img" aria-label=${c.green + " of " + c.total + " matchups won"}><i style=${"width:" + pct + "%"}></i></span>`;
+          mark = html`<span class=${"wonbar" + (c.green === c.total ? " full" : "")} role="img" aria-label=${c.green + " of " + c.total + " matchups won"}><i style=${"width:" + pct + "%"}></i></span>`;
         } else if(camp){
           var a = cell(h.k, true), b = cell(h.k, false);
           mark = html`<span class="halves" role="img" aria-label=${"Going first " + (a ? "won" : "not won") + ", going second " + (b ? "won" : "not won")}><i class=${a ? "g" : ""}></i><i class=${b ? "g" : ""}></i></span>`;
