@@ -1225,6 +1225,8 @@ async function runStates2(pw, browser, engine, vp, opts){
     res.notes.push(`${label} ${j.n} boxes ${j.worst.toFixed(2)}px`);
   };
   const BASE = ["bout", "world", "stage", "tray", "handrow", "hub", "hub-left", "hub-right", "primary", "bout-you", "bout-opp", "medal", "life"];
+  /* on a short phone the middle was laid out anew after the mockups were drawn (J281, J315, J552): what stands in it is measured there, one thing against another */
+  const SHORT = vp[1] < 600 ? Object.fromEntries(["ask", "wall", "blocker", "hit", "eq"].map(k => [k, "a short phone's middle is tools/ui-middle-drive.js's"])) : {};
   try {
     /* T6: the opponent attacks first; you defend. Tap a hand card and a piece of armour to block with. */
     {
@@ -1275,7 +1277,7 @@ async function runStates2(pw, browser, engine, vp, opts){
       ask(wallEq.want > 0 ? /^\d+$/.test(zeroTxt.n) : (/^no hit$/i.test(zeroTxt.n) && zeroTxt.lab === "hidden"), `T6: at ${wallEq.want} the column reads "${zeroTxt && zeroTxt.n}" (want ${wallEq.want > 0 ? "a number" : "NO HIT"})`);
       await P.locator('[data-b="handrow"]').evaluate(e => { e.scrollLeft = 0; }); await P.waitForTimeout(80);
       await cmp("T6", "table-6-defend.html", { only: [...BASE, "ask", "attack", "hit", "eq", "ap", "you-arena", "opp-arena", "wall", "blocker", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
-        alias: { ap: "opp-ap" }, skip: {} });
+        alias: { ap: "opp-ap" }, skip: {...SHORT} });
     }
     /* T7: your attack, their blocker in the wall, the reaction step with priority yours */
     {
@@ -1298,7 +1300,7 @@ async function runStates2(pw, browser, engine, vp, opts){
         /* the wall's WIDTH follows how many blockers stand in it (the mockup's one card; this deal's equipment joins it since v7.28): its x, y and height are compared */
         /* the pill's WIDTH is its word's: "Reaction" beside a card since v9.21, "Reaction step" in the mockup (the word is asked above) */
         await cmp("T7", "table-7-reaction.html", { part: { wall: "xyh", pill: vp[0] < 380 ? "yh" : "xyh" }   /* on a short phone it stands at the right, so the shorter word begins later */, only: [...BASE, "pill", "attack", "wall", "blocker", "hit", "eq", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
-          skip: { stack: "no opponent instant is on the stack in this deal's reaction step (the rail renders when one is)", "stack-card": "same" } });
+          skip: { ...SHORT, stack: "no opponent instant is on the stack in this deal's reaction step (the rail renders when one is)", "stack-card": "same" } });
       }
     }
     /* T9: end your turn; the arsenal question; select a card; SET IN ARSENAL (v7.28: the drop slot left with the lane) */
@@ -1316,7 +1318,7 @@ async function runStates2(pw, browser, engine, vp, opts){
         await P.locator('[data-b="hand-0"]').click(); await P.waitForTimeout(100);
         ask(/^set in arsenal$/i.test(await primaryText(P)), "T9: a selected card should read Set in arsenal (" + await primaryText(P) + ")");
         await cmp("T9", "table-9-arsenal.html", { only: [...BASE, "ask", "peek", "hand-#0", "hand-#1", "hand-#2", "hand-#3"],
-          skip: {} });
+          skip: {...SHORT} });
         await P.locator('.hub [data-b="primary"]').click(); await P.waitForTimeout(250);
         const ars = await P.evaluate(() => !!DawnView.view(DawnUIApp.session().state(), 0).sides[0].arsenal);
         ask(ars, "T9: Set in arsenal did not set the arsenal");
@@ -2489,7 +2491,7 @@ async function main(){
       if(want("tune")) for(const vp of [[375, 548], [393, 852]]) report(await runTune(pw, browser, engine, vp, o), "tune");
       if(want("full")) for(const vp of [[375, 548], [393, 660], [430, 932]]) report(await runFull(pw, browser, engine, vp, o), "full");
       if(want("states")) for(const vp of VIEWPORTS) report(await runStates(pw, browser, engine, vp, o), "states");
-      if(want("states2")) for(const vp of VIEWPORTS) report(await runStates2(pw, browser, engine, vp, o), "states2");
+      if(want("states2")) for(const vp of VIEWPORTS.filter(v => !arg("--vp") || v.join("x") === arg("--vp"))) report(await runStates2(pw, browser, engine, vp, o), "states2");
       if(want("states4")) for(const vp of VIEWPORTS) report(await runStates4(pw, browser, engine, vp, o), "states4");
       if(want("states3")) for(const vp of VIEWPORTS) report(await runStates3(pw, browser, engine, vp, o), "states3");
       if(want("targets")) for(const vp of VIEWPORTS) report(await runTargets(pw, browser, engine, vp, o), "targets");

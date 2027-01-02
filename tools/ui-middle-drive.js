@@ -12,7 +12,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 /* a phone and its safe areas upright [w, h, top, bottom], as tools/ui-safe-drive.js */
-const PHONES = [[375, 667, 20, 0], [375, 812, 50, 34], [390, 844, 47, 34], [393, 852, 59, 34], [440, 956, 62, 34]], ENG = arg("--engine") || "chromium", SHOTS = arg("--shots");
+const PHONES = [[375, 548, 0, 0], [375, 667, 20, 0], [375, 812, 50, 34], [390, 844, 47, 34], [393, 852, 59, 34], [440, 956, 62, 34]], ENG = arg("--engine") || "chromium", SHOTS = arg("--shots");
 const A = (s, t, o) => ({s, a: {t, ...o}}), GAMES = [
   {id: "J281", from: 20, then: [{t: "defend", uid: 6}, {t: "defend", uid: 5}, {t: "pass"}],
     rec: {...{"foe": "lyath", "hero": "prism", "seed": "368825732", "board": null, "first": 0, "askPitch": true}, actions: [A(0, "play", {uid: 3, from: "hand"}), A(0, "paySel", {uid: 1}), A(0, "payConfirm"), A(0, "pass"), A(1, "pass"), A(0, "endTurn"), A(1, "pass"), A(0, "arsenal", {uid: 2}), A(1, "play", {uid: 56, from: "hand"}), A(1, "paySel", {uid: 57}), A(1, "paySel", {uid: 59}), A(1, "payConfirm"), A(1, "pass"), A(0, "pass"), A(1, "play", {uid: 58, from: "hand", target: "hero"}), A(1, "pass"), A(0, "pass"), A(1, "pass"), A(0, "pass"), A(1, "pass")]}},
