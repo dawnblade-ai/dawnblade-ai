@@ -16132,3 +16132,16 @@ the evening it was dealt.
 - **WHAT NOBODY CAN DO WRONG TWICE IS WHAT A PLAYER DOES FIVE TIMES** (v9.91). Each abandoned search cost nothing; the fifth cost two days at the door. For every cap ask who reaches it by doing nothing wrong.
 - **SILENCE IS AN ANSWER NOBODY CAN READ** (J580). A friend's link with a letter missing fell through every check to the title. For every address the page takes, ask the cut one and the one with a full stop behind it: it leads somewhere, or it says why not (`test/ends.test.js`, `test/ui-send.test.js`).
 - **ONE RED IN FIFTY-SEVEN WAS A REAL ONE, TWICE** (v9.90). `ui-send-drive` lost a replay once under load and passed 56 times after. The cause was read, not repeated: `history.go` lands later than the next screen's `pushState` on a busy machine, and its `popstate` looked like the player's Back. Delay the suspect on purpose (`history.go` by 300 ms) and the rare thing happens every time; that delay now stands in the drive.
+
+## v9.92 to v9.94: your record, the sides, the ranked tournament (2027-01-02, New Zealand)
+
+- **A RULE OF PLACE MOVES EVERY DRIVE THAT KNOWS A PLACE** (v9.93). "Left is whoever goes first" was right on the page and wrong in four old drives that dragged left, or held a mockup drawn for the first player. Before calling such a red a bug, ask which seat the deal gave you; before calling it stale, run the
+  drive on the last release too (`git worktree add <scratch>/was <sha>`): the same red there is not yours, and may still be worth mending.
+- **A RED THAT WAS THERE BEFORE IS STILL SOMEBODY'S FAULT TO MEET** (v9.94). The tutorial's card lay on the first permanent of every tall phone, because the row that fills first had been turned round to stand by the hand and the card still kept to the old one. And the rating's sentence ran into the number at 320 px:
+  no drive looked there, a picture taken for something else showed it. Look at the pictures.
+- **NOBODY'S ROOM NEEDS SOMEBODY'S LOOK** (v9.94, `server/cuproom.js`). The function has no clock of its own. A tournament that belongs to no host begins, asks and forgets because whoever looks runs the time that has gone by. So every step must come out the same whoever looks first, and the phones are spread by
+  a quarter of a second a chair so that one of them always does.
+- **A PHONE THAT DIED SAID NO GOODBYE** (v9.94). "They are here" has to be said again, or the one who waits waits for a dead page for ever. And the other way round: two minutes alone may not pass somebody through while the game is being played, whatever the page believes. Ask the table, not the page.
+- **THE DRILL THAT REUSES A DESK HIDES THE WAIT** (v9.94). The first drill of "the judge's word comes by itself" passed with the asking cut out, because another word of the same drill brought the answer. The second one failed at fifteen seconds, because it woke a desk that was awake. The page makes a new desk after a
+  game, and a drill of a page does what the page does.
+- **LOAD 30 IS NOT A TEST** (v9.94). A gate of four lanes with a second series beside it turned `hitgame` and `frames` red for nothing. One gate, nothing beside it, and what measures time runs alone at the end.
