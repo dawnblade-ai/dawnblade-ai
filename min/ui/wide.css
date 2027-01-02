@@ -201,6 +201,7 @@ html[data-band] .stage.fl .f4 .slab{left:50%;width:360px;margin-left:-180px;top:
 html[data-band]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:15px}
 .centre{--gut:max(16px,calc(var(--ww)/2 - var(--cw-chain) - 190px));--w-hit:120px}
 .mkrow,.ccall.at-line{margin:0 max(0px,calc(var(--ww)/2 - var(--cw-chain) - 206px))}
+.ccall.at-centre{margin-bottom:8px}
 
 html .rpw .stage:not(.fl){--h-hand:clamp(128px,calc(var(--vh) - 628px),154px);--cw-hand:min(calc((var(--h-hand) - 14px)*.716),calc((var(--ww) - 2*var(--gut) - 10px)/var(--hc) - var(--gap-card)));--ch-hand:calc(var(--cw-hand)*1.3966);--stamp:20px}
 html .rpw.open .stage:not(.fl){--h-hand:clamp(128px,calc(var(--vh) - 672px),154px)}

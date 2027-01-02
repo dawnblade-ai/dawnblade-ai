@@ -201,6 +201,7 @@
   html[data-band]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:15px}   /* their hand, the points: to be seen from a chair */
   .centre{--gut:max(16px,calc(var(--ww)/2 - var(--cw-chain) - 190px));--w-hit:120px}
   .mkrow,.ccall.at-line{margin:0 max(0px,calc(var(--ww)/2 - var(--cw-chain) - 206px))}
+  .ccall.at-centre{margin-bottom:8px}   /* hung from the foot of the middle (800 high and more): clear of the taller plate that says whose move it is */
   /* watched, the hand is for looking at; on a window about 800 high it gives the middle room, and with both hands face up a little more */
   html .rpw .stage:not(.fl){--h-hand:clamp(128px,calc(var(--vh) - 628px),154px);--cw-hand:min(calc((var(--h-hand) - 14px)*.716),calc((var(--ww) - 2*var(--gut) - 10px)/var(--hc) - var(--gap-card)));--ch-hand:calc(var(--cw-hand)*1.3966);--stamp:20px}
   html .rpw.open .stage:not(.fl){--h-hand:clamp(128px,calc(var(--vh) - 672px),154px)}
