@@ -20,8 +20,15 @@ cup-w-375x548|node tools/ui-cup-drive.js --engine webkit --vp 375x548
 cup-w-393x852|node tools/ui-cup-drive.js --engine webkit --vp 393x852
 cup-w-430x932|node tools/ui-cup-drive.js --engine webkit --vp 430x932
 cup-w-1366x650|node tools/ui-cup-drive.js --engine webkit --vp 1366x650
-hero-w|node tools/ui-hero-drive.js
-mat-w|node tools/ui-mat-drive.js --engine webkit
+hero-w|node tools/ui-hero-drive.js --webkit-only
+mat-w1-0|node tools/ui-mat-drive.js --engine webkit --part 1/4 --first 0
+mat-w2-0|node tools/ui-mat-drive.js --engine webkit --part 2/4 --first 0
+mat-w3-0|node tools/ui-mat-drive.js --engine webkit --part 3/4 --first 0
+mat-w4-0|node tools/ui-mat-drive.js --engine webkit --part 4/4 --first 0
+mat-w1-1|node tools/ui-mat-drive.js --engine webkit --part 1/4 --first 1
+mat-w2-1|node tools/ui-mat-drive.js --engine webkit --part 2/4 --first 1
+mat-w3-1|node tools/ui-mat-drive.js --engine webkit --part 3/4 --first 1
+mat-w4-1|node tools/ui-mat-drive.js --engine webkit --part 4/4 --first 1
 practice-w|node tools/ui-practice-drive.js --engine webkit
 replay-w|node tools/ui-replay-drive.js --engine webkit
 result-w|node tools/ui-result-drive.js --engine webkit
