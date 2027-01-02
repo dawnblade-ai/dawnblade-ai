@@ -96,11 +96,14 @@ test("two phones play a table by its own rules to the end, through a cut line an
     await until(() => B.s.awaiting() === "sit", "the friend is asked"); assert.deepEqual(B.s.rules(), rules, "and has read the rules first"); await until(() => B.s.lobby().heroes[0] === "kayo", "and the host's hero"); assert.equal(A.s.lobby().heroes[1], null, "nothing is chosen for them");
     assert.match(B.s.sitDown("viserai"), /not allowed/); assert.match(B.s.sitDown("nobody"), /no such hero/); assert.equal(B.s.sitDown("dash"), null); assert.equal(B.s.sitDown("fai"), "not waiting on you");
     await playing(A, B); for(const x of [A, B]){ assert.deepEqual(x.s.state().sides.map(s => s.hp), [10, 15]); assert.equal(x.s.state().firstPlayer, 1); assert.equal(x.s.session().clock().of.turn, K.ROPES.slow.turn); assert.ok(x.s.timer && !x.s.timer.judged, "a clock, and no judge"); assert.equal(x.s.pick.hero, x === A ? "kayo" : "dash"); }
+    const heard = [A, B].map(x => new Promise(ok => { x.ends = s => { const off = s.subscribe(g => { if(g && g.over){ off(); CP.lastStory(s).then(ok); } }); }; }));
     await play(A, B, 12); Peer.cut(); await play(A, B, 6);
     const was = {seq: A.s.session().seq(), hash: A.s.session().hash()}; A.s.dispose(); B.s.dispose(); await Promise.all([A.open({resume: true}), B.open({resume: true})]); await until(() => level(A, B), "back");
-    assert.deepEqual({seq: B.s.session().seq(), hash: B.s.session().hash()}, was); for(const x of [A, B]){ assert.deepEqual(x.s.rules(), rules); assert.equal(x.s.session().clock().of.match, 1500); }
+    assert.deepEqual({seq: B.s.session().seq(), hash: B.s.session().hash()}, was); for(const x of [A, B]){ assert.deepEqual(x.s.rules(), rules); assert.equal(x.s.session().clock().of.match, 1500); x.ends(x.s); }
     for(let i = 0; i < 4000 && !A.s.state().over; i++) await play(A, B, 1); /* the deal is chance: a long game takes over 400 moves */ assert.ok(A.s.state().over); await until(() => A.s.audit() && B.s.audit(), "audited"); assert.ok(A.s.audit().ok && B.s.audit().ok, JSON.stringify(A.s.audit()));
     const st = B.s.story(); assert.ok(st, "the friend's phone has the game's story"); assert.deepEqual(st.start.sides.map(s => s.hp), [10, 15], "Look back counts from the life the table gave");
+    /* the record counts the game it is told of at the word "over" (ui/circuit-play.js `lastStory`): with its last move in it. SABOTAGE: `s.story()` read at once there -> one move short, on both phones */
+    const all = await Promise.all(heard); for(const [i, x] of [A, B].entries()) assert.deepEqual([all[i].actions.length, all[i].over], [x.s.story().actions.length, x.s.state().over], "the record has every move of the game, the last one too"); assert.equal(all[0].actions.length, all[1].actions.length);
     assert.deepEqual(A.s.events().concat(B.s.events()).filter(e => /refused|fault|desync|diverged/.test(e.t)), []);
     const g = CP.gameOf(A.s, A.s.state().over, null, 5); assert.equal(g.house, 1); assert.equal(g.kind, "friend");
   } finally { A.s.dispose(); B.s.dispose(); }

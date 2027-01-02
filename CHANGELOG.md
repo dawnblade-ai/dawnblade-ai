@@ -6,6 +6,7 @@
 - **The tokens a hero makes** stand on the hero sheet (J600, a player). They are read off the cards' own words; tap one to read it.
 - **The emblem on the title** (the user): a small brass seal that opens the studio's page.
 - **The bracket says how your last game went** (Gem, J591): "You won on turn 8, 4 life to 0".
+- **"Your record" counts the last blow.** Against another person it had counted every move but the final one since v9.92, so the damage, the blocks and now and then the biggest hit came out too small. Games from now on are right; the ones before keep what they have, because nothing else of such a game is kept.
 - **Another table of your tournament no longer gives away how long its game is** (Gem, J591). The line under it grows as you watch.
 
 ## v9.95 — How everybody did
