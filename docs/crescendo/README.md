@@ -160,6 +160,7 @@ All applied in v7.25.
 | `ui-same-drive` | the same game in every browser, seed by seed; `OLD_WEBKIT` = Safari 16.0's engine too |
 | any one-phone drive with `--engine ios15` | the page as an iPhone on iOS 15 reads it: no `color-mix`, no container units (`ui-mat-drive`, `ui-result-drive`, `ui-small-drive` are the three to run) |
 | `ui-rope-drive` `ui-learn-drive` `ui-front-drive` `ui-hero-drive` | the practice clock · the tutorial · the opening and the title · the hero sheet |
+| `ui-guest-drive` | a stranger in an app's own browser that keeps nothing (play.html's head gives it a store for the visit) |
 | `ui-look-drive` `ui-replay-drive` `ui-shelf-drive` `ui-sums-drive` `ui-send-drive` `ui-again-drive` | Look back |
 | `ui-rcup-drive` | the ranked tournament (v9.94): four phones from the door to the champion with a practice draft and the bell between, two ranked tables at once; `--part absent` the nameless, the sleeper, the no-show, getting up in the middle |
 | `ui-sides-drive` | color says who, the side says when (v9.93): the pick, face to face, the table, the boards, the pad, the result, and the two colors |

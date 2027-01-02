@@ -310,6 +310,10 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
 - **The hero draft (v9.56, its board v9.81):** a best of three with a draft is not built yet. A tap marks a hero, holding the button says it. Against the computer (Single player, Draft) there is no clock, nothing of the draft is kept, and the computer likes other heroes every evening, on purpose. "Banned nobody" with no hero marked, a clock that stands still while the
   other phone is away, and a draft kept for an hour are the rules. Each phone keeps its own clock at a friends' table, so the two may differ by a second. Two windows of one browser share their storage: use two contexts, as `tools/ui-draft-drive.js` does.
 
+## A BROWSER THAT KEEPS NOTHING (v9.97)
+
+Cookies blocked, or an app's own browser: the game plays, and the name, the color and the record hold until the page is closed. That they are gone afterwards is right, and so is that the opening is not shown there.
+
 ## TWO PHONES AT ONE TABLE: what to compare (v9.28; J253, J254)
 
 - **The repo has the two-phone bench already:** `tools/ui-link-drive.js` runs its own rendezvous on this machine over `window.__dawnPeer` (two empty browser contexts, reloads, closed tabs, a frozen page; `--pipe` for the second

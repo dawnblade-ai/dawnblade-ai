@@ -34,6 +34,11 @@
      (measured on iPhones: github.com/LivingSparks10/ios-pwa-status-bar-gap; WebKit 301108). Only there (navigator.standalone is iOS's own
      word for it): in a browser tab 100vh is taller than what the toolbars leave. -->
 <script>if(navigator.standalone===true)document.documentElement.setAttribute("data-icon","")</script>
+<!-- A BROWSER THAT KEEPS NOTHING (v9.97; an app's own browser, or one with its cookies shut: reading the store throws, or there is none) gets a store that
+     lasts the visit, so that a color, a speed and a name hold until the page is closed. It has "seen" the opening, or it would be told it every time. -->
+<script>["localStorage","sessionStorage"].forEach(function(n){try{if(window[n])return}catch(e){}
+var own=Object.prototype.hasOwnProperty,s=Object.create({getItem:function(k){return own.call(this,k)?this[k]:null},setItem:function(k,v){this[k]=String(v)},removeItem:function(k){delete this[k]},key:function(i){return Object.keys(this)[i]||null},clear:function(){for(var k in this)delete this[k]},get length(){return Object.keys(this).length}});
+s["dawnui.story"]="1";try{Object.defineProperty(window,n,{value:s,configurable:true})}catch(e){}})</script>
 <style>body{margin:0;background:#0A0E10}html[data-icon],html[data-icon] body{height:100vh}</style>
 </head>
 <body>

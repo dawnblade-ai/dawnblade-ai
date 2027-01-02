@@ -103,3 +103,16 @@ test("no engine screen opens before the last late sheet is here, and one that ne
   links[0].l.load(); assert.equal(a.here(), false); links[1].l.error(); assert.equal(a.here(), true); assert.equal(asked, 1);
   const b = boot([]); b.ask(() => asked++); assert.equal(b.here(), false); ears.pop()(); assert.equal(asked, 2, "nothing left to wait for");
 });
+
+test("a browser that keeps nothing gets a store for the visit, and every other browser keeps its own (v9.97)", () => {
+  const src = [...html.matchAll(/<script>(\["localStorage","sessionStorage"\][\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.equal(src.length, 1); assert.ok(html.indexOf(src[0]) < html.indexOf("</head>"), "before any file reads the store");
+  const poor = get => { const w = {}; for(const k of ["localStorage", "sessionStorage"]) Object.defineProperty(w, k, {configurable: true, get}); return w; }, run = w => { vm.runInNewContext(src[0], {window: w, Object, String}); return w; };
+  for(const get of [() => { throw new Error("SecurityError"); }, () => null, () => undefined]){
+    const w = run(poor(get)), s = w.localStorage;
+    assert.notEqual(s, w.sessionStorage); assert.equal(s.getItem("a"), null); assert.equal(s.getItem("length"), null, "what the store is made of is not in it"); assert.equal(s.getItem("dawnui.story"), "1", "and nobody is told the opening on every visit");
+    s.setItem("a", 7); assert.equal(s.getItem("a"), "7"); assert.ok(Object.keys(s).includes("a") && !Object.keys(s).includes("getItem")); assert.equal(s.length, 2); assert.equal(s.key(1), "a"); assert.equal(s.key(9), null);
+    s.removeItem("a"); assert.equal(s.getItem("a"), null); s.clear(); assert.equal(s.length, 0);
+  }
+  const own = {getItem(){ return "mine"; }}; assert.equal(run(poor(() => own)).localStorage, own);
+});
