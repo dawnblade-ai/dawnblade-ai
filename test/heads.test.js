@@ -50,7 +50,7 @@ test("either page dies again and again, a host with its last writes lost: every 
   for(let i = 0; i < 4000; i++){
     if(!T.step()) break;
     if(i % 23 !== 22) continue;
-    await settle(T); const seq = T.ss[0].seq(), h = T.ss[0].hash();
+    await signedNow(T); const seq = T.ss[0].seq(), h = T.ss[0].hash();   /* "signed" is the promise: on a slow machine twelve turns are not enough (GitHub, v9.96: the last two moves were not signed yet) */
     T.kill(deaths % 2 ? [1] : [0], deaths % 2 ? 0 : 3); T.back(); await settle(T);
     same(T, "death " + deaths); assert.equal(T.ss[0].seq(), seq, "nothing signed is lost"); assert.equal(T.ss[0].hash(), h); deaths++;
   }
