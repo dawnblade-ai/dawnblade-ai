@@ -109,7 +109,8 @@ html[data-band="compact"] .ccall.at-centre{--lines:3}
 .centre:has(.ccall) .lastact{display:none}
 .ccall.at-hand{bottom:calc(var(--h-half) - var(--seam-gap) - var(--ch-mat));--lines:2}   /* the marker row stays in sight */
 .ccall.at-hand[data-open]{z-index:12}
-html[data-band="tall"] .ccall.at-hand{bottom:28px;padding-top:4px;padding-bottom:5px;--lines:3}   /* 82 px: clear of the first row of permanents */
+html[data-band="tall"] .ccall.at-hand{bottom:28px;padding-top:4px;padding-bottom:5px;--lines:3}   /* 82 px */
+html[data-band="tall"] .half.you:has(.arenahit) .ccall.at-hand{bottom:calc(28px + var(--ch-mat) + var(--row-gap))}   /* your first row is the one by your hand: the free one is above it (v9.94) */
 .half.you:has(.ccall){z-index:3}
 .ccall.slim{padding:0 40px 0 9px;min-height:34px;display:flex;align-items:center}
 .ccall.slim .k{line-height:14px;margin-right:8px}

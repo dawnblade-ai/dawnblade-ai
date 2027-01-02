@@ -266,7 +266,10 @@ const MEASURE = () => {
   const W = innerWidth, H = innerHeight;
   document.querySelectorAll("a[href], button, [data-tap], [role=button]").forEach(e => {
     if(!vis(e) || e.closest(".pg[inert]")) return;   /* a page the pager is not showing is inert: no thumb can reach it (ui/table.js) */
-    const row = e.closest(".handrow"), r = e.getBoundingClientRect(), box = row ? row.getBoundingClientRect() : r;
+    /* copies of one card lie as a fan (v9.90, J564): each strip opens the same card, so the fan is the target, from its first strip to its last */
+    const fan = e.closest(".arenahit") === e && e.closest(".fan"), r0 = e.getBoundingClientRect(), rs = fan ? [...fan.querySelectorAll(".arenahit")].map(x => x.getBoundingClientRect()) : null,
+      r = rs ? new DOMRect(Math.min(...rs.map(x => x.left)), r0.top, Math.max(...rs.map(x => x.right)) - Math.min(...rs.map(x => x.left)), r0.height) : r0;
+    const row = e.closest(".handrow"), box = row ? row.getBoundingClientRect() : r;
     let reach = 0;   /* an invisible ::before / ::after that stands out above and below is the thumb's too */
     for(const ps of ["::before", "::after"]){ const c = getComputedStyle(e, ps); if(c.content !== "none" && c.position === "absolute" && c.pointerEvents !== "none") reach = Math.max(reach, Math.max(0, -parseFloat(c.top) || 0) + Math.max(0, -parseFloat(c.bottom) || 0)); }
     out.tap.push({ n: e.getAttribute("data-b") || e.className || e.tagName, w: r.width, h: r.height + reach, ew: row ? 0 : r.width,
@@ -316,7 +319,10 @@ function judgeBoxes(live, mock, opts){
   const bad = [], diffs = [];
   let worst = 0, worstName = "", n = 0;
   const STATE = /\b(ready|dim|blk|sel|tap|idle|spent|refused)\b/g, st = c => (String(c).match(STATE) || []).sort().join("+");
+  /* the mockups are drawn for whoever goes first; left is whoever goes first (RULING, user, 2027-01-02): where you go second the two life bars have changed places, and nothing else has */
+  const bar = k => L.find(b => b.n === k), crossed = !!bar("bout-you") && !!bar("bout-opp") && bar("bout-you").x > bar("bout-opp").x, SWAP = { "bout-you": "bout-opp", "bout-opp": "bout-you" };
   Mk.forEach(m => {
+    if(crossed && SWAP[m.n]) m = { ...m, n: SWAP[m.n] };
     if(opts.only && !opts.only.includes(m.n)) return;
     if(opts.alias && opts.alias[m.n]) m = { ...m, n: opts.alias[m.n] };
     if(opts.skip && opts.skip[m.n]){ diffs.push(`${m.n}: ${opts.skip[m.n]}`); return; }
@@ -2103,9 +2109,10 @@ async function runMat(pw, browser, engine, vp, opts){
           await P3.evaluate(() => { const d = DawnUIApp.director(), s = d.skip, h = d.hold; window.__skips = 0; window.__held = 0;
             d.skip = function(){ window.__skips++; return s.apply(d, arguments); }; d.hold = function(on){ window.__held += on ? 1 : -1; return h.apply(d, arguments); }; });
           /* the finger rests 260 ms first (past the 150 ms hold): the drag must let go of the hold, or the pager's pointer capture hides the lift and the beat stays held for good */
-          const x0 = 0.85 * W, y0 = 0.45 * H;
+          /* your board stands left of the table when you go first, right of it when you do not (v9.93): the drag goes the way that leads back */
+          const way = await P3.evaluate(() => { const l = [...document.querySelectorAll('[data-b="track"] > *')], x = e => e.getBoundingClientRect().left, t = l[1]; return x(t) > 1 ? 1 : -1; }), x0 = way > 0 ? 0.85 * W : 0.15 * W, y0 = 0.45 * H;
           await P3.mouse.move(x0, y0); await P3.mouse.down(); await P3.waitForTimeout(260);
-          for(let k = 1; k <= 10; k++){ await P3.mouse.move(x0 - 0.7 * W * k / 10, y0 + 3 * k / 10); await P3.waitForTimeout(16); }
+          for(let k = 1; k <= 10; k++){ await P3.mouse.move(x0 - way * 0.7 * W * k / 10, y0 + 3 * k / 10); await P3.waitForTimeout(16); }
           await P3.mouse.up(); await settledPg(P3);
           ask(await pageOf(P3) === "table", "announce: a drag from the scrim did not turn the page (it is on " + await pageOf(P3) + ")");
           ask(await P3.evaluate(() => window.__skips) === 0, "announce: a drag from the scrim skipped the announcement");

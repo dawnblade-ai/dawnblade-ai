@@ -57,6 +57,7 @@ async function rehearse(label, entry, deno){
     await doorPhase(label, base, stub, log);
     await ladderPhase(label, base, stub, log);
     await judgePhase(label, base, stub, log, health.build);
+    await rcupPhase(label, base, stub, log);
   } finally { child.kill(); await stub.close(); }
 }
 
@@ -190,6 +191,24 @@ async function judgePhase(label, base, stub, log, build){
   const gone = await c.say(1, {quit: true});
   row(gone.ok && gone.result && gone.result.how === "forfeit" && gone.result.winner === 0 && gone.result.turns === 0, label + ": parley: getting up before the first card loses the game, recorded once", JSON.stringify([gone.refused, gone.result]));
   row(log.slice(errs).filter(x => /error/i.test(String(x))).length === 0, label + ": judge: the function logged no error", log.slice(errs, errs + 2).join(" ").slice(0, 200));
+}
+
+/* v9.94: THE RANKED TOURNAMENT (server/cuproom.js "THE RANKED ONE") through the real function: four signed-in players, the wait aged in the stub's store, the draft word by word, and a game of it at a table the function
+   makes by itself. What the rules are is test/cuprank.test.js's; here it is this runtime, its WebCrypto and a store reached over HTTP. */
+async function rcupPhase(label, base, stub, log){
+  const H = require("../engine/heads.js"), C = require("../engine/cup.js"), ROOM = require("../server/cuproom.js"), errs = log.length, R = (ok, m, more) => row(ok, label + ": ranked tournament: " + m, more);
+  const go = async b => (await fetch(base + "/functions/v1/table", {method: "POST", headers: {apikey: "sb_publishable_rehearsal", "content-type": "application/json"}, body: JSON.stringify(b)})).json(), cup = q => go({op: "cup", v: 1, ...q});
+  const P = []; for(const i of [0, 1, 2, 3]){ const tok = stub.issueUser("sub-rcup-" + i); await go({op: "me", identity: {token: tok}, name: "Cup " + "ABCD"[i]}); P.push({tok, claim: "rehearse-claim-00" + i}); }
+  for(const p of P) Object.assign(p, await cup({do: "enter", identity: {token: p.tok}, claim: p.claim})); R(P.every((p, i) => p.ok && p.seat === i && p.cup === P[0].cup), "four players, four chairs, one room", JSON.stringify(P.map(p => p.refused || p.seat))); if(!P.every(p => p.ok)) return;
+  const me = p => ({cup: P[0].cup, seat: p.seat, key: p.key}), e = stub.rows.get(ROOM.rowId(P[0].cup)), r = JSON.parse(e.json); r.since -= ROOM.FILL + 1000; e.json = JSON.stringify(r);
+  let a = await cup({do: "look", ...me(P[1])}); R(a.ok && !!a.room.ready && a.room.ready.yes === 0, "the wait is over and everybody is asked", JSON.stringify([a.refused, a.room && a.room.ready])); for(const p of P) a = await cup({do: "say", ...me(p), w: {k: "ready"}}); R(a.ok && !!a.room.state, "everybody is there, and it begins", JSON.stringify([a.refused, a.room && a.room.ready]));
+  for(let i = 0; i < 40 && a.ok && a.room.state && !a.room.state.tree; i++){ const s = a.room.state, st = C.stepOf(s), p = P[C.waitingOn(s)[0]], can = C.legal(s, p.seat).filter(x => x != null); a = await cup({do: "say", ...me(p), w: st.k === "pick" ? {k: "pick", n: s.picks.length, x: can.slice(0, st.take)} : {k: st.k, x: can[0]}}); }
+  R(a.ok && !!a.room.state && !!a.room.state.tree, "drafted, word by word", JSON.stringify(a.refused)); if(!a.ok || !a.room.state || !a.room.state.tree) return;
+  const g = C.bracket(a.room.state).find(x => x.live), two = [g.seats[g.first], g.seats[1 - g.first]].map(s => P[s]), seen = await Promise.all(two.map(p => cup({do: "look", ...me(p)}))), code = seen[0].mine.table && seen[0].mine.table.code;
+  R(!!code && seen[1].mine.table.code === code, "the function makes their table by itself", JSON.stringify(seen.map(x => x.mine.table))); const keys = [], sat = []; for(const [i, p] of two.entries()){ const j = await go({op: "join", table: code, identity: {token: p.tok}}); sat.push(j.seat); keys.push((j.frames || []).filter(f => f.key).map(f => f.key)[0]); const k = await H.mint(); await go({op: "sit", table: code, seat: i, key: keys[i], pk: k.pk}); }
+  const no = await go({op: "join", table: code, identity: {token: P.find(p => two.indexOf(p) < 0).tok}}), end = await go({op: "say", table: code, seat: 1, key: keys[1], quit: true}), told = C.bracket((await cup({do: "look", ...me(P[0])})).room.state)[g.i];
+  R(sat.join() === "0,1" && no.refused === "full" && end.ok && end.result && end.result.winner === 0 && told.win === g.seats[g.first] && told.how === "forfeit", "whoever begins has the first chair, nobody else sits down, and the judge's word is in the bracket", JSON.stringify([sat, no.refused, end.refused, told]));
+  for(const p of P) await cup({do: "say", ...me(p), w: {k: "out"}}); R(log.slice(errs).filter(x => /error/i.test(String(x))).length === 0, "the function logged no error", log.slice(errs, errs + 2).join(" ").slice(0, 200));
 }
 
 /* S5.3: the PUBLIC LADDER through the real function (the stub stands in for 008_ladder.sql's ladder_get: UNVERIFIED against the real SQL over PostgREST). Runs last: it adds

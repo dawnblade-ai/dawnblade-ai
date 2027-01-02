@@ -178,7 +178,7 @@ and `mp-2-tables.html` is Join.
 | door | inside | what it is |
 |---|---|---|
 | **Ranked** | **Draft** | 4.3, one against one, rated |
-| | **Tournament** | 4.5, 4 or 8 players, rated; the button says when the next one starts |
+| | **Tournament** | 4.5, 4 or 8 players, rated; the button says how many wait |
 | **Pub** (never rated) | **Join** | the list of open tables, 4.2 |
 | | **Create** | a duel, a draft or a tournament, with the table's own rules, 4.2 |
 
@@ -398,11 +398,7 @@ at once and your table comes off the list.
   may be skipped; first round of picks 2 heroes, last round 1; random order; 30 s a pick; everyone secretly picks 1 of their 3; the whole
   bracket is revealed at once.
 - **CEO:** all bans are made at the same time and shown together (one wait of 30 s instead of eight).
-- **Ready check:** when the last chair fills, 30 s to say yes. Whoever does not loses the chair; the others keep theirs.
-- **No-show:** two minutes of the judge's clock to sit down for a round, else the other goes through. A game never started moves no rating.
-  One left in the middle is a loss like any other.
-- **Not enough people** after 10 minutes. Casual: the computer takes the empty chairs. Ranked: with 6 or 7 a cup of 8 starts and the
-  missing chairs are byes, drawn at random; with 4 or 5 it becomes a cup of 4, and the fifth is first in line for the next. A bye moves no rating.
+- **Ready check, no-show, not enough people:** "The ranked one, as built" below. Casual: the computer takes the empty chairs.
 - **Between rounds:** the bracket, live, and a practice game if you want one. Results are pushed to the phones, never polled.
 - **How long:** at 15 minutes each a round is at most about 50 minutes and more likely 20 to 25, so an 8 is an evening. Question 3.
 
@@ -433,7 +429,16 @@ Drills: `test/cup.test.js`, `test/ui-cup.test.js`, `tools/ui-cup-drive.js`. On s
 - **The table:** both press Play. Whoever begins opens it, the other phone calls once it stands, and it is a friends' table like any other: Standard rules, no clock of the judge, a phone call costs nothing. Back leads to the bracket, and "Go on" to the game.
 - **Nobody comes:** after three minutes alone at the table "Go through". Somebody vanished in the middle of a game, or against a computer: whoever leads taps that game, "Who goes through?". A gavel stands on every game that may be settled so (v9.89), and on their screen alone.
 - **The games between two computers** are told by whichever phone has nothing left to play this round, and can be watched. A game between two people is theirs alone.
-- **Next (ranked):** seats by sign-in, the judge's word for a result, the ready check and byes.
+
+**The ranked one, as built (v9.94; the user's yes, 2027-01-02).** Ranked's second button, "Tournament". `server/cuproom.js` "THE RANKED ONE" (the reference), `server/referee.js` `cupTools`; on the phone `ui/cuphall.js` `Gather` and the same desk, board and bracket as above. `test/cuprank.test.js`, `tools/ui-rcup-drive.js`. **CEO** throughout.
+- **Nobody's room.** One tournament gathers at a time. A signed-in player with a name taps once and has a chair, the same one from every phone of theirs; the next tournament opens when this one begins. The button says how many wait, and while anybody does nothing else about it is told.
+- **Eight chairs, and four are enough.** It begins when the eighth sits down, or three minutes after the fourth. Empty chairs are byes: no computer ever plays for a rating, and a round that is nothing but byes is not drawn.
+- **Are you here?** 30 seconds. Whoever does not say so has lost the chair; with four left it begins, with fewer it gathers on. Until then a practice draft, and the bell rings behind it. A phone that was not heard for two and a half minutes has no chair.
+- **Every game is a ranked table of its own,** with the clock, the judge and the two heroes the draft gave. The server makes it, keeps its two chairs for those two players, and hands each of them its code. Whoever begins has the first chair, as the bracket says.
+- **The judge's word is the result.** No phone says who won, nobody settles a game. The two phones ask the room every 2.5 s after their last move until it has the word; anybody's look brings it in.
+- **What moves a rating:** every game that was begun, and nothing else. A bye and a no-show move none. Getting up in the middle of a game loses it.
+- **Nobody comes:** two minutes alone at the table, then "Go through". Where neither came for twelve, both are out.
+- **Out is free:** whoever was beaten may sit down for the next tournament at once, while this one plays on.
 
 ### 4.6 The computer at a casual cup
 
@@ -477,7 +482,7 @@ One release per step, each through the full gate. None opens multiplayer to the 
 | B8 | **The draft board** and the practice draft: SHIPPED v9.81 (4.3 "B8 as built") | playable alone, and between friends | opus · medium |
 | B9 | **Seasons** (a migration), and Ranked becomes the draft: the draft SHIPPED v9.83 (4.3 "B9, first half"); seasons BUILT v9.84, AWAKE since 2026-12-31 (4.4 "As built") | the Ranked door is what 4.0 says | opus · high |
 | B10 ✅ v9.88 | **Cups:** the bracket reducer (v9.87) and the server's room (v9.88), 4.5 "As built" | | opus · high |
-| B11 | **Tournaments on the page**: against the computer v9.87 (Single player); with friends v9.88 (the Pub's door), the computer in empty chairs; behind Ranked's door is next | the shape is whole | opus · medium |
+| B11 ✅ v9.94 | **Tournaments on the page**: against the computer v9.87 (Single player); with friends v9.88 (the Pub's door), the computer in empty chairs; ranked v9.94 | the shape is whole | opus · medium |
 | B12 ✅ v9.90 | **Every mode on two phones**, both engines and one of each, then the launch list ("The walk", below) | ready for the user's word | opus · medium |
 
 B5 may go before B2 if the user wants to feel the rope sooner: it needs only B1. Section 5 goes after B6 on a yes.

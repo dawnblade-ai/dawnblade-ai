@@ -144,7 +144,7 @@ test("whole save: every key the page writes is either in the backup or named her
   for(const f of fs.readdirSync(dir).filter(f => f.endsWith(".js"))) for(const m of fs.readFileSync(path.join(dir, f), "utf8").matchAll(/"((?:dawnui|dawnblade|dawn)\.[A-Za-z0-9._-]+)"/g)) seen.add(m[1]);
   /* `dawnblade.` alone is pageStore's prefix, so its keys are named by hand: loadout.* board.* guide.* crescendo.ranked are in ALONE */
   const stays = new Set(["dawnblade.id", "dawnblade.circuit", "dawnblade.circuit.cache", "dawnui.full", "dawnui.asked", "dawnblade.crescendo.friend", "dawnblade.crescendo.friend.ranked", "dawnui.attable", "dawnui.pub", "dawnblade.cup.room"]);
-  assert.ok(seen.size > 15);
+  assert.ok(seen.size > 15); stays.add("dawnblade.cup.room.ranked"); seen.add("dawnblade.cup.room.ranked");   /* `CUP + ".ranked"` in ui/friend.js (v9.94): a chair's key */
   const val = k => k === "dawnblade.crescendo.save" ? ALONE[k] : "1";
   for(const k0 of seen){ if(/\.$/.test(k0)) continue;
     const s = mem({[k0]: val(k0)}); assert.strictEqual(!!B.kept(s)[k0], !stays.has(k0), k0); }

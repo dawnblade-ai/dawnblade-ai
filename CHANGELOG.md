@@ -1,3 +1,14 @@
+## v9.94 — The ranked tournament
+
+The user's yes, 2027-01-02. *Multiplayer*, then *Ranked*: **Tournament** stands beside **Draft**.
+
+- **One tap and you have a chair.** It begins when eight sit down, or three minutes after the fourth. The button says how many wait. Until then there is a practice draft, and a bell that brings you back.
+- **Are you here?** Everybody is asked before it begins, so nobody drafts against a phone in a pocket.
+- **Then it is the tournament you know:** one ban each, the draft, one of your three heroes in secret, and the whole bracket at once. With fewer than eight some go through the first round without a game; no computer ever plays for your rating.
+- **Every game is a ranked game,** with the clock and the judge, and moves your rating like any other. A round without a game moves nothing.
+- **Somebody does not come:** after two minutes you go through. Getting up in the middle of a game loses it.
+- **Out is free:** whoever is beaten can sit down for the next one at once.
+
 ## v9.93 — Color says who, the side says when
 
 The user's idea (J589, J590, written down by Gem; RULING, 2027-01-02).
