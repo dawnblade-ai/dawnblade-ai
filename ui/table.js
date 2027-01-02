@@ -73,10 +73,9 @@ function press(tap, hold){
    (hover + fine), never the width, and a phone's markup does not change by one attribute. A hand or rail card then (1) takes Tab focus and
    Enter / Space does what a tap does, "i" what a hold does (the inspect), and (2) shows a larger copy beside the row while hovered or
    focused. The copy is DOM-only, outside the stage, with no data-uid / data-b (the director resolves [data-uid] by querySelector). */
-const fineMouse = () => { try { return !!(root.matchMedia && root.matchMedia("(hover: hover) and (pointer: fine)").matches); } catch(e){ return false; } };
 function deskHand(tap, hold){
   const p = press(tap, hold);
-  if(!fineMouse()) return p;
+  if(!K.fineMouse()) return p;
   const down = p.onPointerDown, leave = p.onPointerLeave;
   return Object.assign(p, {
     tabIndex: 0, role: "button",
@@ -234,7 +233,7 @@ function Live(p){
     /* the handle the router and the drives hold: go(page), g (the pager's live state: page, moving), inspect(card, where) */
     if(p.pager){ p.pager.go = (id, how) => r.pager.go(id, how || "pop"); p.pager.g = r.pager.g; }
     /* flights resolve only inside the table page: while a mat page shows (settled), a table box is "offscreen" and nothing flies to it */
-    if(r.layout) r.layout.offscreen = () => r.pager.g.page !== HOME && !r.pager.g.moving;
+    if(r.layout){ r.layout.offscreen = () => r.pager.g.page !== HOME && !r.pager.g.moving; r.layout.whole = r.pager.whole; }
     const names = s.names.map(heroName);
     /* the medallion at rest: the pose and the face the state says (yours at 0/360, theirs at 180), whichever beat just ended */
     r.restMedal = () => { const md = root.document.querySelector('[data-b="medal"]'); if(!md || md.getAnimations().length) return;
@@ -366,6 +365,7 @@ function Live(p){
   const v = RT.memo.v;
   /* the pre-hit hold is laid over a copy (the memoized model is shared) */
   const m = {...RT.memo.m, bout: RT.memo.m.bout.map(b => b), page: pgNow, pile: ui.pile, note: ui.note, last: RT.last.act, clk: s.timer || null};
+  if((m.selUid != null || ui.ref) && RT.layout) m.sl -= RT.layout.rowAt();   /* the plates stand over their card in a wide window too, where the hand is centred */
   /* YOUR PITCH ORDER, AT THE END OF THE TURN ONLY (judge `pitchFor`, CR 4.4.3c): the sheet opens itself at (c) and keeps the order being
      built (`ui.porder`) until Done sends it; any other time your pitch pile is only a look */
   if(W) m.pitchStep = false;
@@ -424,7 +424,7 @@ function Live(p){
       if(why) return refuse(why, {k: "hand", i});
       setUi(u => ({...u, sel: {uid: x.card.uid, from: x.from}, ref: null}));
     }, () => open(x.card, x.from === "arsenal" && x.card && x.card._faceUp ? "Your arsenal, face up" : RAIL_WHERE[x.from] || "Yours")),   /* J49 */
-    inspect: (card, where) => press(() => open(card, where), null),
+    inspect: (card, where) => K.hovered(press(() => open(card, where), null)),
     /* the last act's card, opened by a tap or a hold (a card nobody may name has none) */
     last: card => card && card.name ? press(() => open(card, "The last play"), () => open(card, "The last play")) : null,
     /* J37: the ON HIT chip opens the cards that put a "when this hits" clause on the link (a pile sheet, each card opens on a tap); a
@@ -433,19 +433,19 @@ function Live(p){
       if(oh.cards.length && SH.Pile) setUi(u => ({...u, pile: {title: "If it hits", cards: oh.cards}, sel: null, ref: null}));
       else setUi(u => ({...u, ref: {text: oh.text || "A granted ability pays out if this hits", at: {k: "stage"}}, sel: null})); },
     /* a wall card: yours with a live ability selects it (J6); else a tap, or a hold, opens it */
-    wall: card => press(() => {
+    wall: card => K.hovered(press(() => {
       /* J13: in the defend step a declared card of mine is in the wall, and its tap takes the declaration back (the judge's
          `defend` toggles, as the hand tap did) */
       if(m.defending && m.mineWall && m.mineWall[card.uid]) return submit({t: "defend", uid: card.uid}, {k: "stage"});
       const st = m.wallAct && m.wallAct[card.uid];
       if(!st) return open(card, "Blocking");
       setUi(u => ({...u, sel: st === "sel" ? null : {uid: card.uid, from: "hand"}, ref: null}));
-    }, () => open(card, "Blocking")),
+    }, () => open(card, "Blocking"))),
     /* a permanent: yours selects its attack or ability when the judge allows it; any other tap, or a hold, opens the card */
-    perm: (who, x) => press(() => {
+    perm: (who, x) => K.hovered(press(() => {
       if(who === "you" && x.a && x.ready){ if(m.selUid === x.uid) return setUi(u => ({...u, sel: null, ref: null})); return setUi(u => ({...u, sel: {uid: x.uid, from: "board"}, ref: null})); }
       open(x.card, who === "you" ? "Your arena" : "Their arena");
-    }, () => open(x.card, who === "you" ? "Your arena" : "Their arena")),
+    }, () => open(x.card, who === "you" ? "Your arena" : "Their arena"))),
     /* the Marked card reads; it does nothing (J200) */
     mark: (who, c) => { const go = () => open(c, MD.markLine(who === "you")); return press(go, go); },
     /* a sheet closes one layer at a time: the card first (a pile browser stays under it), then the pile or the menu */
@@ -457,7 +457,7 @@ function Live(p){
     /* the bout's portraits: your board, their board; the same portrait again, home */
     por: who => e => { if(e && e.stopPropagation) e.stopPropagation(); if(ui.insp || ui.menu || ui.pile || RT.live.paused || RT.live.sheeted) return; RT.pager.go(RT.pager.g.page === who ? HOME : who, "portrait"); },
     /* what a mat page may do (docs/crescendo/MAT.md, the contract) */
-    mat: {inspect: (card, where) => open(card, where), pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch), note: (opt && opt.note) || null, mark: (opt && opt.mark) || null}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
+    mat: {inspect: (card, where) => { if(!RT.live.sheeted) open(card, where); }, pile: (title, cards, opt) => { if(SH.Pile) setUi(u => ({...u, pile: {title, cards, pitch: !!(opt && opt.pitch), note: (opt && opt.note) || null, mark: (opt && opt.mark) || null}, sel: null, ref: null})); }, go: id => RT.pager.go(id, "dot")},
     /* the selected hand card one place left (-1) or right (+1): this viewer's order, the selection stays */
     order: (i, dir, keep) => { const z = m.hand.map(x => x.card.uid), j = i + dir; if(j < 0 || j >= z.length) return;
       const t = z[i]; z[i] = z[j]; z[j] = t;

@@ -16181,3 +16181,7 @@ the evening it was dealt.
   decodes every box and searches its bytes: chance is out of it, and a text that was packed and never sealed is found, which the old search could not see.
 - **ONE NAME, ONE OWNER:** `at` and then `sitAt` in `ui/mat.js` were both taken by the engine (`test/ui-sync.test.js`). Grep a name before giving it.
 - **THE LONG WAY ROUND FOUND IT:** the drive for the new hour walked out of a practice draft and landed on Single player, with the search running where nobody could see it. Every door gets a walk back.
+- **THE PHONE IS NOT THE ONLY FIRST IMPRESSION (v9.97):** for a hundred releases the computer's table was the phone's, drawn wide: both boards off the glass and 800 px of nothing in the middle. Nobody reported it, for a
+  stranger who finds a page empty closes it. Before an announcement walk the whole game at the sizes the strangers bring, and look at the picture, not at the drive's OK.
+- **A LENGTH WRITTEN AS A SUM IS NOT A NUMBER TO A SCRIPT:** `getPropertyValue("--cw-glimpse")` gives back `calc(...)` as it was typed; `parseFloat` said NaN and the script quietly used the phone's size. `ui/layout.js` `tok` measures it.
+- **A CHECK THAT SAYS `if(found)` HOLDS NOTHING:** the plate's box had no width, the drive skipped it, and only the sabotage told. Count what was found.

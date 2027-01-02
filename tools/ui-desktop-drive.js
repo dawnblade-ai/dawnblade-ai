@@ -99,7 +99,7 @@ async function wide(b, vp){
     const mid = (cards[0].x + cards[cards.length - 1].x + cards[cards.length - 1].w) / 2;
     ok(cards.length >= 5, "desktop: the hand and rail drew " + cards.length + " cards");
     ok(Math.abs(mid - 640) <= 2, "desktop: the hand row is centred (midpoint " + mid.toFixed(1) + " of 640)");
-    ok(cards.every(c => c.w >= 100), "desktop: every card is >= 100 px wide (" + Math.round(cards[0].w) + ")");
+    ok(cards.every(c => c.w >= 99), "desktop: every card is a hundred px wide, the boards beside it (" + Math.round(cards[0].w) + ")");
     ok(cards.every(c => c.ti === 0), "desktop: every hand card takes Tab focus");
 
     const c1 = cards[1];

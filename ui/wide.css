@@ -144,6 +144,64 @@
   .hub{justify-content:center}
   .hub>.btn.primary{max-width:560px}
   .arena{justify-content:center}
-  .centre{--gut:max(16px,calc(50vw - 320px))}   /* the attack, its defenders and what it hits for are read as one thing (J301), not from the two edges of the screen */
-  .mkrow,.ccall.at-line{margin:0 max(0px,calc(50vw - 336px))}   /* and your action points stand in the same column, the tutorial's line after them */
+  .centre{--gut:max(16px,calc(var(--ww,100vw)/2 - 320px))}   /* the attack, its defenders and what it hits for are read as one thing (J301), not from the two edges of the screen */
+  .mkrow,.ccall.at-line{margin:0 max(0px,calc(var(--ww,100vw)/2 - 336px))}   /* and your action points stand in the same column, the tutorial's line after them */
+}
+/* ---------------- THE WHOLE TABLE (v9.97): a computer's window shows all three at once: the board of whoever goes first on the left, the table in the
+   middle, the other board on the right. Nothing slides and nothing has to be looked for. The same two lengths stand in ui/pager.js WHOLE.
+   --side: a board's width, as wide as its height can fill (the mat's own sum turned round, ui/mat.css: seven rows, 3 x 1.3966 across), nearly a quarter of the
+   window at most; --ww: what is left for the table, which every sum about its middle reads ---------------- */
+@media (min-width:1180px) and (min-height:600px){
+  :root{--side:clamp(270px,min(23.4vw,calc((var(--vh) - var(--h-bout) - 118px)*.5986 + 50px)),600px);--ww:calc(100vw - 2*var(--side));
+    --bout-bar-w:clamp(120px,calc(var(--ww)/2 - 200px),340px);--cw-top:80px}
+  /* every card in hand is in sight: a seventh, an eighth and a ninth make them all a little smaller, and nothing has to be scrolled to */
+  .stage{--hc:6;--cw-hand:min(var(--cw-top),calc((var(--ww) - 2*var(--gut) - 10px)/var(--hc) - var(--gap-card)));--ch-hand:calc(var(--cw-hand)*1.3966)}
+  .stage:has(.handrow>.cd:nth-child(7)){--hc:7}
+  .stage:has(.handrow>.cd:nth-child(8)){--hc:8}
+  .stage:has(.handrow>.cd:nth-child(9)){--hc:9}
+  .pager .track{left:0;width:100%}
+  .pg-you,.pg-opp{flex:0 0 var(--side)}
+  .mat-page .dots,.bout .porhit{display:none}
+  .mat-page .mh{padding:0 18px}
+  .mat-page :is(.mz[data-tap]:hover .cd){box-shadow:var(--e2),0 0 0 2px var(--c)}
+  /* what the table says stays over the table: the boards keep their light while a card is shown */
+  .an-pile,.an-scrim,.an-layer>.an-slab,.sh-scrim{left:var(--side);right:var(--side)}
+  .sh-sheet{left:max(var(--side),calc(50% - 380px));right:max(var(--side),calc(50% - 380px))}
+  .stage:not(.fl)>.tgts,.peek.rs{left:var(--side);right:var(--side)}
+  .inspect .veil::before,.inspect .veil::after{content:"";position:absolute;top:100%;width:var(--side);height:var(--h-hub);background:inherit}   /* the veil stops at the button, which is the middle's alone */
+  .inspect .veil::before{left:0} .inspect .veil::after{right:0}
+  /* what is read is a column in the middle, never a strip across the window: a card and its text, a pile, a hero's sheet, the pad of life */
+  :is(.insp-wrap,.pilelayer .sheet.pile,.pilelayer .pfoot,.herosheet .hs-sheet,.stage.fl .f6 .paper){left:max(var(--side),calc(50% - 330px));right:max(var(--side),calc(50% - 330px))}
+}
+/* and with the height for it everything on the table is as large as the room allows (a full-HD window leaves the middle 600 px, a phone 190) */
+@media (min-width:1180px) and (min-height:760px){
+  :root{--h-bout:72px;--bout-portrait:54px;--bout-life-w:56px;--bout-medal-w:58px;--bout-medal-h:62px;--bout-bar-h:19px;--bout-overlap:11px;--t-life:800 50px/50px var(--f-display);
+    --h-half:clamp(112px,calc(var(--vh)*.135),176px);--ch-mat:calc(var(--h-half) - 42px);--cw-mat:calc(var(--ch-mat)*.716);
+    --mid:calc(var(--vh) - var(--h-bout) - 2*var(--h-half) - var(--h-hand) - var(--h-hub));
+    --ch-chain:clamp(150px,calc(var(--mid) - 74px),400px);--cw-chain:calc(var(--ch-chain)*.716);--ch-block:calc(var(--ch-chain)*.52);--cw-block:calc(var(--ch-block)*.716);--ch-link:calc(var(--ch-chain)*.34);--cw-link:calc(var(--ch-link)*.716);
+    --ch-glimpse:clamp(340px,calc(var(--vh)*.42),560px);--cw-glimpse:calc(var(--ch-glimpse)*.716);
+    --cw-top:118px}
+  html[data-band]{--ap:24px;--coin:26px;--hbw:28px;--hbh:39px;--hbstep:15px}   /* their hand, the points: to be seen from a chair */
+  .centre{--gut:max(16px,calc(var(--ww)/2 - var(--cw-chain) - 190px));--w-hit:120px}
+  .mkrow,.ccall.at-line{margin:0 max(0px,calc(var(--ww)/2 - var(--cw-chain) - 206px))}
+  html .rpw .stage:not(.fl){--cw-hand:min(100px,calc((var(--ww) - 2*var(--gut) - 10px)/var(--hc) - var(--gap-card)));--ch-hand:calc(var(--cw-hand)*1.3966);--h-hand:154px;--stamp:20px}   /* watched, the hand is for looking at */
+  html .rp-end{bottom:calc(var(--safe-b,0px) + 344px)}
+  html[data-band] .centre .hit .n{font-size:46px;line-height:54px}
+  html[data-band] .centre .hit .n.nohit{font-size:30px;line-height:54px;white-space:nowrap}
+  .centre .hit .lab{font-size:14px}
+  html[data-band] .pband{height:28px;padding:0 12px 0 9px}
+  html[data-band] .pband b{font-size:16px}
+  .mface b{font-size:30px;margin-top:-14px}
+  .mface span{bottom:10px;font-size:12px}
+  .nm{font-size:13px;line-height:15px}
+}
+/* and a large monitor (1440 lines and more): the hand and the small type grow again, or a player a metre away leans in to read them */
+@media (min-width:1800px) and (min-height:1080px){
+  :root{--cw-top:156px;--h-hand:272px;--hn:38px;--hn-size:18px;--h-bout:82px;--bout-portrait:62px;--bout-life-w:64px;--bout-bar-h:22px;--bout-bar-w:clamp(120px,calc(var(--ww)/2 - 230px),420px);--t-life:800 58px/58px var(--f-display)}
+  .stage:not(.fl){--t-label:600 14px/16px var(--f-mono);--t-stamp:800 18px/20px var(--f-display);--t-small:500 16px/21px var(--f-text);--t-body:500 18px/25px var(--f-text);--stamp:30px}
+  .mat-page .mt h2{font-size:24px;line-height:26px;max-width:320px}
+  html[data-band]{--ap:30px;--coin:32px;--hbw:34px;--hbh:47px;--hbstep:18px}
+  html[data-band] .centre .hit .n{font-size:64px;line-height:70px}
+  html[data-band] .centre .hit .n.nohit{font-size:42px;line-height:70px}
+  .centre{--w-hit:170px;--gut:max(16px,calc(var(--ww)/2 - var(--cw-chain) - 240px))}
 }

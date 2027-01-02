@@ -73,10 +73,9 @@ onContextMenu:e=>e.preventDefault()
 
 
 
-const fineMouse=()=>{try{return!!(root.matchMedia&&root.matchMedia("(hover: hover) and (pointer: fine)").matches);}catch(e){return false;}};
 function deskHand(tap,hold){
 const p=press(tap,hold);
-if(!fineMouse())return p;
+if(!K.fineMouse())return p;
 const down=p.onPointerDown,leave=p.onPointerLeave;
 return Object.assign(p,{
 tabIndex:0,role:"button",
@@ -234,7 +233,7 @@ off:()=>!!(r.live.paused||r.live.ui&&(r.live.ui.insp||r.live.ui.menu||r.live.ui.
 
 if(p.pager){p.pager.go=(id,how)=>r.pager.go(id,how||"pop");p.pager.g=r.pager.g;}
 
-if(r.layout)r.layout.offscreen=()=>r.pager.g.page!==HOME&&!r.pager.g.moving;
+if(r.layout){r.layout.offscreen=()=>r.pager.g.page!==HOME&&!r.pager.g.moving;r.layout.whole=r.pager.whole;}
 const names=s.names.map(heroName);
 
 r.restMedal=()=>{const md=root.document.querySelector('[data-b="medal"]');if(!md||md.getAnimations().length)return;
@@ -366,6 +365,7 @@ RT.memo={key,v:v0,m:m0};
 const v=RT.memo.v;
 
 const m={...RT.memo.m,bout:RT.memo.m.bout.map(b=>b),page:pgNow,pile:ui.pile,note:ui.note,last:RT.last.act,clk:s.timer||null};
+if((m.selUid!=null||ui.ref)&&RT.layout)m.sl-=RT.layout.rowAt();
 
 
 if(W)m.pitchStep=false;
@@ -424,7 +424,7 @@ const why=L(withTarget(x.a,x.card));
 if(why)return refuse(why,{k:"hand",i});
 setUi(u=>({...u,sel:{uid:x.card.uid,from:x.from},ref:null}));
 },()=>open(x.card,x.from==="arsenal"&&x.card&&x.card._faceUp?"Your arsenal, face up":RAIL_WHERE[x.from]||"Yours")),
-inspect:(card,where)=>press(()=>open(card,where),null),
+inspect:(card,where)=>K.hovered(press(()=>open(card,where),null)),
 
 last:card=>card&&card.name?press(()=>open(card,"The last play"),()=>open(card,"The last play")):null,
 
@@ -433,19 +433,19 @@ onHit:e=>{if(e&&e.stopPropagation)e.stopPropagation();const oh=m.chain&&m.chain.
 if(oh.cards.length&&SH.Pile)setUi(u=>({...u,pile:{title:"If it hits",cards:oh.cards},sel:null,ref:null}));
 else setUi(u=>({...u,ref:{text:oh.text||"A granted ability pays out if this hits",at:{k:"stage"}},sel:null}));},
 
-wall:card=>press(()=>{
+wall:card=>K.hovered(press(()=>{
 
 
 if(m.defending&&m.mineWall&&m.mineWall[card.uid])return submit({t:"defend",uid:card.uid},{k:"stage"});
 const st=m.wallAct&&m.wallAct[card.uid];
 if(!st)return open(card,"Blocking");
 setUi(u=>({...u,sel:st==="sel"?null:{uid:card.uid,from:"hand"},ref:null}));
-},()=>open(card,"Blocking")),
+},()=>open(card,"Blocking"))),
 
-perm:(who,x)=>press(()=>{
+perm:(who,x)=>K.hovered(press(()=>{
 if(who==="you"&&x.a&&x.ready){if(m.selUid===x.uid)return setUi(u=>({...u,sel:null,ref:null}));return setUi(u=>({...u,sel:{uid:x.uid,from:"board"},ref:null}));}
 open(x.card,who==="you"?"Your arena":"Their arena");
-},()=>open(x.card,who==="you"?"Your arena":"Their arena")),
+},()=>open(x.card,who==="you"?"Your arena":"Their arena"))),
 
 mark:(who,c)=>{const go=()=>open(c,MD.markLine(who==="you"));return press(go,go);},
 
@@ -457,7 +457,7 @@ pgRef:RT.pager.ref,
 
 por:who=>e=>{if(e&&e.stopPropagation)e.stopPropagation();if(ui.insp||ui.menu||ui.pile||RT.live.paused||RT.live.sheeted)return;RT.pager.go(RT.pager.g.page===who?HOME:who,"portrait");},
 
-mat:{inspect:(card,where)=>open(card,where),pile:(title,cards,opt)=>{if(SH.Pile)setUi(u=>({...u,pile:{title,cards,pitch:!!(opt&&opt.pitch),note:(opt&&opt.note)||null,mark:(opt&&opt.mark)||null},sel:null,ref:null}));},go:id=>RT.pager.go(id,"dot")},
+mat:{inspect:(card,where)=>{if(!RT.live.sheeted)open(card,where);},pile:(title,cards,opt)=>{if(SH.Pile)setUi(u=>({...u,pile:{title,cards,pitch:!!(opt&&opt.pitch),note:(opt&&opt.note)||null,mark:(opt&&opt.mark)||null},sel:null,ref:null}));},go:id=>RT.pager.go(id,"dot")},
 
 order:(i,dir,keep)=>{const z=m.hand.map(x=>x.card.uid),j=i+dir;if(j<0||j>=z.length)return;
 const t=z[i];z[i]=z[j];z[j]=t;

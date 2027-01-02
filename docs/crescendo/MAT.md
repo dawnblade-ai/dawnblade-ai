@@ -4,6 +4,7 @@
 message. Team A writes `SCREENS-MAT.md` + `mockups/mat-*.html` from this and builds the mat; team B builds the pager.
 Binding beside `BRIEF.md`, `DESIGN-SYSTEM.md`, `MOTION.md`, `PHONE.md`.)*
 
+> **Since v9.97 a computer's window (1180 by 600 and more) shows all three at once** and nothing below about turning applies there: README.md "THE WHOLE TABLE".
 > **Since v9.93 (RULING, user, 2027-01-02) left is whoever goes FIRST.** Where you go second your board is the page on the RIGHT and theirs the one on the left, as the life bars stand (`ui/pager.js` `order`). **Since v9.96 (J604, user, 2027-01-02: "The boards need to be mirrored left/right when the player is going second") the boards turn with their pages:** going second, both are drawn mirrored left to right (`place(cell, who, second)`, classes `.mat-page.l` / `.r`), so the OUTER column is always the edge of the screen its player sits at and the cards face them. No row moves: your head is always at the top, theirs at the foot. Below is the board of a player who goes first.
 
 ## The user's words

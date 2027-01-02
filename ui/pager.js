@@ -41,6 +41,10 @@ function pagerAxis(dx, dy){
   return ax > PAN.ratio * ay ? "x" : "y";
 }
 
+/* THE WHOLE TABLE (v9.97): a window wide enough shows the three side by side, and nothing slides. The words are ui/wide.css's own
+   (test/ui-pager.test.js holds the two together) */
+const WHOLE = "(min-width:1180px) and (min-height:600px)";
+
 /* THE PAGER'S RUNTIME: one per live table, on the DOM the Table renders. It owns the track's transform (set by hand, 1:1 with the
    finger, never through a render: BRIEF 1, input to response in one frame); React only hears of a page when it is chosen.
    o: {root, second (they went first), onPage(id, how), off() -> true while a sheet or a decision overlay owns the touch, onSettle(id)} */
@@ -49,6 +53,7 @@ function makePager(o){
   const g = {i: HOME_I, page: HOME, el: null, tr: null, ptr: null, anim: null, moving: false, swallow: 0, wacc: 0, wlock: false, wt: 0, ms: 220, ease: "cubic-bezier(.16,.84,.24,1)", ends: []};
   const reduced = () => { try { return !!(R.matchMedia && R.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ return false; } };
   const W = () => (g.el && g.el.clientWidth) || 393;
+  const mq = (() => { try { return R.matchMedia ? R.matchMedia(WHOLE) : null; } catch(e){ return null; } })(), whole = () => !!(mq && mq.matches), off = () => whole() || o.off();
   const T = x => "translate3d(" + x + "px,0,0)";
   const pose = x => { if(g.tr) g.tr.style.transform = x ? T(x) : ""; };
   const nowX = () => { try { const t = R.getComputedStyle(g.tr).transform; return !t || t === "none" ? 0 : new R.DOMMatrix(t).m41; } catch(e){ return restX(g.i, W()); } };
@@ -56,16 +61,16 @@ function makePager(o){
   /* only the page that shows answers a finger, a key or a reader. The page left behind is sealed when the track RESTS (V7): `inert` restyles
      everything inside the page it lands on, and that stall fell on the first frames of the slide. The page that ARRIVES opens as it is chosen:
      the table comes home by itself when a decision opens, and a press on the hand in that quarter second must find the hand. */
-  const open = () => { [].forEach.call((g.tr && g.tr.children) || [], (e, i) => { if(i !== g.i){ e.removeAttribute("data-on"); return; }
+  const open = () => { [].forEach.call((g.tr && g.tr.children) || [], (e, i) => { if(i !== g.i && !whole()){ e.removeAttribute("data-on"); return; }
     e.setAttribute("data-on", ""); if(e.hasAttribute("inert")){ e.removeAttribute("inert"); e.removeAttribute("aria-hidden"); } }); };   /* data-on: the page chosen, from the first frame of the slide (ui/layout.js "world") */
-  const seal = () => { [].forEach.call((g.tr && g.tr.children) || [], (e, i) => { const off = i !== g.i;
+  const seal = () => { [].forEach.call((g.tr && g.tr.children) || [], (e, i) => { const off = i !== g.i && !whole();
     if(e.hasAttribute("inert") !== off){ if(off) e.setAttribute("inert", ""); else e.removeAttribute("inert"); }
     if(off) e.setAttribute("aria-hidden", "true"); else e.removeAttribute("aria-hidden"); }); };
   const done = () => { g.moving = false; if(g.tr) g.tr.style.willChange = ""; seal(); if(o.onSettle) o.onSettle(g.page); };
   const stop = () => { const a = g.anim; g.anim = null; if(a){ try { a.cancel(); } catch(e){} } };
   /* choose a page: slide the track there (--m-std; under reduced motion a 120 ms crossfade) */
   function go(id, how){
-    const i = PAGES.indexOf(id); if(i < 0) return;
+    const i = PAGES.indexOf(id); if(i < 0 || whole() && id !== HOME) return;   /* every page is there already */
     const w = W(), from = g.tr ? nowX() : 0, to = restX(i, w), changed = g.page !== id;
     stop(); g.i = i; g.page = id; g.moving = true; open();
     if(changed) o.onPage(id, how || "go");
@@ -85,7 +90,7 @@ function makePager(o){
   const step = (dir, how) => { const i = Math.max(0, Math.min(PAGES.length - 1, g.i + dir)); if(i !== g.i) go(PAGES[i], how); };
   /* ---- the finger ---- */
   const down = e => {
-    if(o.off() || (e.pointerType === "mouse" && e.button !== 0) || (e.target.closest && e.target.closest(".handrow,.rp-line"))) return;
+    if(off() || (e.pointerType === "mouse" && e.button !== 0) || (e.target.closest && e.target.closest(".handrow,.rp-line"))) return;
     let x0 = restX(g.i, W()); const held = !!g.anim;   /* a slide that was stopped is always settled by the lift, even one stopped on its last pixel: only `done` seals */
     if(g.anim){ x0 = nowX(); stop(); pose(x0); g.moving = false; }
     g.ptr = {id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, x0, froze: held || x0 !== restX(g.i, W()), s: [[e.timeStamp, e.clientX]]};
@@ -121,7 +126,7 @@ function makePager(o){
   /* the click that ends a pan lands on whatever lay under the finger: it is not a tap */
   const click = e => { if(g.swallow && R.performance.now() - g.swallow < 400){ g.swallow = 0; e.stopPropagation(); e.preventDefault(); } };
   const wheel = e => {
-    if(o.off()) return;
+    if(off()) return;
     const ax = Math.abs(e.deltaX), ay = Math.abs(e.deltaY);
     if(ax <= ay * PAN.ratio || !ax) return;
     e.preventDefault();
@@ -131,12 +136,15 @@ function makePager(o){
     if(Math.abs(g.wacc) > 40){ g.wlock = true; step(g.wacc > 0 ? 1 : -1, "wheel"); }
   };
   const key = e => {
-    if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || o.off()) return;
+    if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || off()) return;
     const t = e.target, tag = t && t.tagName;
     if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
     if(e.key === "ArrowLeft") step(-1, "key"); else if(e.key === "ArrowRight") step(1, "key");
   };
   const resize = () => { if(g.tr && !g.moving && !g.ptr) pose(restX(g.i, W())); };
+  /* the window grew or shrank past the line: the table is home either way, and the pages beside it open or close */
+  const turned = () => { g.ptr = null; stop(); g.moving = false; if(g.page !== HOME){ g.i = HOME_I; g.page = HOME; o.onPage(HOME, "go"); } pose(0); open(); done(); };
+  if(mq && mq.addEventListener) mq.addEventListener("change", turned);
   /* the finger goes down on the pager but its moves and its lift are heard on the window: a card re-rendered away under the finger, or a sheet
      that opened over it, must not leave a pan waiting for an end that no one will see */
   const ON = [["pointerdown", down, {passive: true}], ["click", click, true], ["wheel", wheel, {passive: false}]];
@@ -154,9 +162,9 @@ function makePager(o){
     pose(restX(g.i, W())); open(); seal();
   }
   R.addEventListener("keydown", key); R.addEventListener("resize", resize);
-  return {g, go, step, ref, dispose(){ stop(); ref(null); R.removeEventListener("keydown", key); R.removeEventListener("resize", resize); R.clearTimeout(g.wt); },
+  return {g, go, step, ref, whole, dispose(){ stop(); ref(null); R.removeEventListener("keydown", key); R.removeEventListener("resize", resize); if(mq && mq.removeEventListener) mq.removeEventListener("change", turned); R.clearTimeout(g.wt); },
     abort(){ if(g.ptr && g.ptr.axis === "x") g.swallow = R.performance.now(); g.ptr = null; }};
 }
 
-return {PAGES, order, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager};
+return {WHOLE, PAGES, order, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager};
 });

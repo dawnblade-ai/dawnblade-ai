@@ -95,6 +95,7 @@ Why the phone fights back (evidence in FRAMEWORK.md §1): every drive ran Chromi
 | `ui/feel.css` | THE FEEL (user, 2026-12-23): the small touches (home's arrival and drift, the press detent and sheen, the menu's spring and blur, the pulse on a newly playable card, the knock as life drops), one file behind one reduced-motion gate; rules and times in `MOTION.md` 3.19 |
 | `ui/result.js` · `result.css` | THE END OF A GAME (V8, v9.12): the KO frame with its sky (`skyFaces`: who stands behind the word), the result sheet (one column that shares the height out) and the way to Look back; split from flow.js, re-exported by it. The paper and its life line (`lifeLine`, pure) are `ui/pad.js` |
 | `ui/wide.css` | THE WIDE WINDOW (W5, v9.20): the title, pick, sit-down, sheets and Circuit on a computer and a tablet; the link's own `media` keeps it off phones. What a short wide window needs of the table is at its foot; the rest of the table's rules stay in `table.css`/`tokens.css`. Drive: `tools/ui-desktop-drive.js` |
+| THE WHOLE TABLE (v9.97) | a window of 1180 by 600 and more: both boards stand beside the table, all the time, left is who goes first. One line, `ui/pager.js` `WHOLE`, is the sheet's own (`ui/wide.css`, its foot: `--side`, `--ww`); `pager.whole()` says it to the rest: nothing is `inert`, nothing turns, flights land on the boards (`ui/layout.js` `cell`), a mouse reads a card where it lies (`ui/card.js` `hovered`), a full hand shrinks (`--hc`). `test/ui-whole.test.js`, `tools/ui-whole-drive.js` |
 | `ui/card.js` (foot) | the desktop hover card: where it stands so it hides nothing (`zoomPlace`); `test/ui-zoom.test.js`, `tools/ui-desktop-drive.js` |
 | `ui/wait.js` · `wait.css` | F9 the wait: a friend, a stranger, a phone that is gone, a seat claimed back; split from flow.js at v9.96 (the title does not wait for it), re-exported by it |
 | `ui/menu.js` | F8 the menu (JUDGE!!, concede, the game log) + the ranked name sheet; split from flow.js at v7.40, re-exported by it |
@@ -146,7 +147,7 @@ All applied in v7.25.
 | `ui-drive.js --only <section>` | the table, section by section (`UI_VP=393x852` = one size; all of it takes over half an hour: split it) |
 | `ui-flow-drive.js` | every screen before and after a game (`--only boxes\|modes\|…`; `--only modes --mode "server clock"` = the ranked clock, `--mode rejoin` = the title with Back to your table) |
 | `ui-circuit-drive` `ui-result-drive` | The Circuit · the KO and the result sheet |
-| `ui-mat-drive` `ui-safe-drive` `ui-desktop-drive` | 29 phone sizes · the icon's insets · a wide window |
+| `ui-mat-drive` `ui-safe-drive` `ui-desktop-drive` `ui-whole-drive` | 29 phone sizes · the icon's insets · a wide window · the three boards of one |
 | `ui-sideways-drive` | a phone held sideways is asked to turn, and nothing else is; the game is as it was after |
 | `ui-small-drive` | the last row, the long names, the portrait's ring, the red reason, at 320 px and up |
 | `ui-split-drive` | a split card lies on its side everywhere but in a hand, and lands where it lies (J527) |

@@ -143,6 +143,8 @@ const tapOf = (tap, hold) => {
   const T = root.DawnUITable;
   return T && T.press ? T.press(tap, hold) : {onClick: tap};
 };
+/* a card that can be read: a mouse that rests on it reads it there (ui/card.js) */
+const readOf = (tap, hold) => K.hovered ? K.hovered(tapOf(tap, hold)) : tapOf(tap, hold);
 
 const POSES = {l: {pow: "tl", def: "bl"}, r: {pow: "br", def: "tr"}, spent: {pow: "bl", def: "br"}};
 
@@ -175,7 +177,7 @@ function Cell(p){
   const count = c && (k === "gy" || k === "deck" || k === "banish" || (k === "pitch" && c.n > 1)) ? c.n : c && c.n > 1 ? "×" + c.n : null;
   return html`<div class=${"mz z-" + k + (c ? " occ" : "")} data-b=${"mat-" + who + "-" + k} data-tap=${act ? "" : undefined}
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} aria-label=${LABEL[k] + (c ? (c.n > 1 ? ", " + c.n : "") : ", empty")}
-      ...${act ? tapOf(act, k === "gy" || k === "banish" || k === "pitch" ? null : act) : {}}>
+      ...${act ? readOf(act, k === "gy" || k === "banish" || k === "pitch" ? null : act) : {}}>
     ${c ? html`<${Piece} c=${c} sd=${sideOf(who, p.second)} muid=${who + "-" + k} stamps=${k !== "gy" && k !== "banish" && k !== "pitch" && k !== "deck"} label=${k === "deck" ? "Deck" : k === "arsenal" ? "Their arsenal" : "Face-down equipment"}/>` : html`<span class="zl">${LABEL[k]}</span>`}
     ${count != null ? html`<span class=${"cnt" + (typeof count === "string" ? " xn" : "")}>${count}</span>` : null}
     ${c && c.down ? html`<span class="fd">Face down</span>` : null}
@@ -192,7 +194,7 @@ function Hero(p){
   const act = h.card ? () => { if(h.agent || !(sheet && HS.show(h.key, null, h.card.name))) on.inspect(h.card, (who === "you" ? "Your hero" : "Their hero") + (h.agent ? ", an Agent now" : "")); } : null;
   return html`<div class=${"mz z-hero" + (h.card ? " occ" : "")} data-b=${"mat-" + who + "-hero"} data-tap=${act ? "" : undefined}
       style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} aria-label=${"Hero, " + h.name}
-      ...${act ? tapOf(act, act) : {}}>
+      ...${act ? readOf(act, act) : {}}>
     ${h.card ? html`<div class=${"mc" + (h.tapped ? " spent" : "") + " ring"}><${F} muid=${h.card.uid != null ? h.card.uid : who + "-hero"} card=${h.card} cls="mm" place="none"/></div>`
       : html`<span class="zl hn">${h.name}<small>Hero</small></span>`}
     ${h.counters.length ? html`<span class="ctrs">${h.counters.map(x => html`<span class="ctr">${x[0]} ${x[1]}</span>`)}</span>` : null}
@@ -208,7 +210,7 @@ function Brood(p){
   const nm = "Agents of " + b.cls.replace(/^./, c => c.toUpperCase());
   const act = () => on.pile((who === "you" ? "Your " : "Their ") + nm, b.cards, {note: now ? "Now " + now.name : "Becomes one at random", mark: now ? now.uid : null});
   return html`<div class=${"mz z-brood occ" + (now ? " now" : "")} data-b=${"mat-" + who + "-brood"} data-tap aria-label=${nm + ", " + b.cards.length + (now ? ", now " + now.name : "")}
-      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${tapOf(act, null)}>
+      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${readOf(act, null)}>
     ${now ? html`<div class="mc ring"><${F} muid=${now.uid} card=${now} cls="mm" place="none"/></div>`
       : html`<${Piece} c=${{card: b.cards[0]}} sd=${sideOf(who, p.second)} muid=${who + "-brood"}/>`}
     <span class="cnt">${b.cards.length}</span>
@@ -221,7 +223,7 @@ function Mark(p){
   if(!m.mark) return null;
   const act = () => on.inspect(m.mark, root.DawnUIModel.markLine(who === "you"));
   return html`<div class="mz z-mark occ" data-b=${"mat-" + who + "-mark"} data-tap aria-label="Marked"
-      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${tapOf(act, act)}>
+      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${readOf(act, act)}>
     <${Piece} c=${{card: m.mark}} sd=${sideOf(who, p.second)} muid=${who + "-mark"}/>
   </div>`;
 }
@@ -232,7 +234,7 @@ function Soul(p){
   if(!n) return null;
   const act = () => on.pile((who === "you" ? "Your" : "Their") + " soul", m.piles.soul);
   return html`<div class="mz z-soul occ" data-b=${"mat-" + who + "-soul"} data-tap aria-label=${"Soul, " + plural(n, "card")}
-      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${tapOf(act, null)}>
+      style=${"grid-column:" + (g.col + 1) + ";grid-row:" + (g.row + 1)} ...${readOf(act, null)}>
     <div class="mc">${top && !top.hidden ? html`<${F} muid=${top.uid} card=${top} cls="mm" place="none"/>` : html`<${B} muid=${who + "-soul"} cls="mm" label="Soul"/>`}</div>
     <span class="cnt">${n}</span>
   </div>`;

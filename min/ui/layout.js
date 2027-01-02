@@ -28,7 +28,10 @@ const who=seat=>seat===me?"you":"opp";
 const W=()=>{const s=st();return s?s.clientWidth:393;};
 
 
-const tok=name=>{const s=st();return s?parseFloat(root.getComputedStyle(s).getPropertyValue(name))||0:0;};
+const tok=name=>{const s=st();if(!s)return 0;
+const v=root.getComputedStyle(s).getPropertyValue(name).trim(),n=parseFloat(v);if(n||!v||!/\(/.test(v))return n||0;
+const e=root.document.createElement("i");e.style.cssText="position:absolute;visibility:hidden;width:var("+name+")";
+s.appendChild(e);const w=e.getBoundingClientRect().width;e.remove();return w;};
 const band=()=>W()>=414?"l":W()<380?"s":"m";
 const fallback={x:0,y:0,w:64,h:90};
 
@@ -48,11 +51,16 @@ const y=tray?Math.max(y0-5,Math.min(y0,tray.y-h-2)):y0,k=tray?Math.min(1,(tray.y
 return{x:(W()-w*k-pw) / 2,y,w:w*k,h:h*k};
 };
 
+const rowAt=()=>{const c=q(".handrow > .cd"),t=c&&box(q(".tray"));return t?Math.round(t.x+c.offsetLeft-tok("--gut")):0;};
+
 
 
 
 const OFF={x:-2000,y:-2000,w:64,h:90};
 const PAGE_FREE={glimpse:1,small:1,bout:1,life:1,loser:1};
+
+const CELL={deck:"deck",pile:"pitch",grave:"gy",arsenal:"arsenal"};
+const cell=(place,seat)=>{const c=L.whole&&L.whole()?box(q(`[data-b="mat-${who(seat)}-${CELL[place]}"]`)):null;return c&&{x:c.x+(c.w-c.h) / 2,y:c.y+(c.h-c.w) / 2,w:c.h,h:c.w};};
 const zones=seat=>box(q(`[data-anchor="${who(seat)}-zones"]`))||box(q(`.side.${who(seat)} .por`))||fallback;
 const rect=(place,a,b)=>{
 if(L.offscreen&&!PAGE_FREE[place]&&L.offscreen())return OFF;
@@ -69,10 +77,10 @@ return r||(uid!=null&&remembered&&remembered.get(uid))||box(q(".handrow .cd"))||
 }
 case "oppHand":{const r=box(q(".hf"));return r?{x:r.x+r.w / 2-14,y:r.y,w:28,h:39}:{x:W() / 2-14,y:56,w:28,h:39};}
 
-case "deck":return zones(a);
+case "deck":return cell(place,a)||zones(a);
 case "chain":return box(q('[data-anchor="chain"] .cd'))||fallback;
 
-case "pile":case "grave":case "arsenal":return zones(a);
+case "pile":case "grave":case "arsenal":return cell(place,a)||zones(a);
 case "wall":{const w=box(q('[data-anchor="wall"] .cd'))||fallback,all=box(q('[data-anchor="wall"]')),ov=W()>=414?30:26,n=b||0;
 
 const step=n&&all&&all.w>w.w?Math.min(w.w-ov,(all.w-w.w) / n):w.w-ov;return{...w,x:w.x+n*step};}
@@ -99,7 +107,7 @@ default:return null;
 };
 const room=()=>{const bout=box(q(".bout")),tray=box(q(".tray")),mid=box(q(".centre"));
 return{top:(bout?bout.y+bout.h:56)+4,head:band()==="s"?48:60,card:tok("--ch-glimpse")||324,floor:tray?tray.y-2:1e4,centre:mid?mid.y:0};};
-const L={rect,el,band,extras:0,under:null,room};
+const L={rect,el,band,rowAt,extras:0,under:null,room};
 return L;
 }
 

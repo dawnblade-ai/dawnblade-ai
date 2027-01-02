@@ -190,7 +190,8 @@ return[best,least];
 const SMALL="190px";
 let zoom=null;
 function zoomOff(){if(zoom){clearInterval(zoom.t);if(zoom.el.parentNode)zoom.el.parentNode.removeChild(zoom.el);zoom=null;}}
-function zoomOn(src){
+
+function zoomOn(src,cell){
 zoomOff();
 const doc=root.document;
 if(!src||!doc||!doc.body)return;
@@ -201,9 +202,11 @@ c.className=c.className.replace(/\b(ready|refused|pressed|holding|sel|blk)\b/g,"
 doc.body.appendChild(c);
 const vw=doc.documentElement.clientWidth;
 const boxes=[].slice.call(doc.querySelectorAll(KEEP)).filter(e=>e!==src&&!src.contains(e)&&!e.closest(".handrow")).map(e=>e.getBoundingClientRect()).filter(b=>b.width&&b.height);
+const own=cell&&cell.getBoundingClientRect(),pg=cell&&cell.closest(".mat-page"),lie=pg&&pg.getBoundingClientRect();
 const spot=size=>{
 if(size)c.style.setProperty("--w",size);
 const w=c.offsetWidth,h=c.offsetHeight,name=c.querySelector(".hname"),nh=name?name.offsetHeight:0;
+if(lie)return{size:size,hid:0,left:Math.max(lie.left+8,Math.min(lie.right-w-8,(own.left+own.right-w) / 2)),top:own.bottom+10+h<=lie.bottom?own.bottom+10:Math.max(8,own.top-10-h)};
 const top=Math.max(8+nh,r.top-h-46);
 const at=zoomPlace(r.left+r.width / 2-w / 2,vw-w-8,w,top-nh,top+h+18,boxes);
 return{size:size,left:at[0],hid:at[1],top:top};
@@ -214,5 +217,17 @@ c.style.left=s.left+"px";c.style.top=s.top+"px";
 zoom={el:c,t:setInterval(()=>{if(!src.isConnected)zoomOff();},250)};
 }
 
-return{zoomOn,zoomOff,zoomPlace,PITCH_CLASS,pitchClass,stamps,kindWord,handWords,nameFit,freshLit,tickOf,useTick,Face,Back,isAbility,abilityOf,setAbilityArt,abilityDom};
+
+const fineMouse=()=>{try{return!!(root.matchMedia&&root.matchMedia("(hover: hover) and (pointer: fine)").matches);}catch(e){return false;}};
+function hovered(h){
+if(!fineMouse())return h;
+const down=h.onPointerDown,leave=h.onPointerLeave;
+return Object.assign({},h,{
+onPointerEnter:e=>{const b=e.currentTarget,c=e.pointerType!=="mouse"?null:b.classList.contains("cd")?b:b.querySelector(".mc .fp:last-child .cd,.mc>.cd");if(c&&c.querySelector("img")&&b.offsetWidth<170)zoomOn(c,c===b?null:b);},
+onPointerLeave:e=>{zoomOff();if(leave)leave(e);},
+onPointerDown:e=>{zoomOff();if(down)down(e);}
+});
+}
+
+return{fineMouse,hovered,zoomOn,zoomOff,zoomPlace,PITCH_CLASS,pitchClass,stamps,kindWord,handWords,nameFit,freshLit,tickOf,useTick,Face,Back,isAbility,abilityOf,setAbilityArt,abilityDom};
 });

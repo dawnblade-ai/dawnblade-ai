@@ -175,6 +175,7 @@ return r.k==="a"
 
 
 function PadSheet(p){
+useEffect(function(){var k=function(e){if(e.key!=="Escape"||e.repeat)return;e.preventDefault();p.onClose();};root.addEventListener("keydown",k);return function(){root.removeEventListener("keydown",k);};},[p.onClose]);
 return html`<div class="scr f6" data-b="pad"><div class="frame">
     <div class="scrim" data-b="scrim" onClick=${p.onClose}></div>
     <${Paper} pad=${p.pad} names=${p.names} first=${p.first} turn=${p.turn} onClose=${p.onClose} style="top:68px;bottom:14px"/>
