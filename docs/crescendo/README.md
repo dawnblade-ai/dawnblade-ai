@@ -161,7 +161,7 @@ All applied in v7.25.
 | `ui-look-drive` `ui-replay-drive` `ui-shelf-drive` `ui-sums-drive` `ui-send-drive` `ui-again-drive` | Look back |
 | `ui-rcup-drive` | the ranked tournament (v9.94): four phones from the door to the champion with a practice draft and the bell between, two ranked tables at once; `--part absent` the nameless, the sleeper, the no-show, getting up in the middle |
 | `ui-sides-drive` | color says who, the side says when (v9.93): the pick, face to face, the table, the boards, the pad, the result, and the two colors |
-| `ui-leave-drive` | every kind of question left in the middle (hidden, Back, the page opened anew, half an answer given) and found as it was (J583) |
+| `ui-leave-drive` | every kind of question left in the middle (hidden, Back, the page opened anew, half an answer given) and found as it was (J583); a question that comes while a pile lies open (`--only pile`) |
 | `ui-ward-drive` `ui-lastact-drive` `ui-middle-drive` | a choice of ward · the last act at rest · an attack in an iPhone's short middle |
 | `ui-early-drive` `ui-door-drive` `ui-autosave-drive` `ui-sound-drive` `sw-drive` | the first load · the old links · the saved game · sound · the service worker |
 | `ui-chaos.js` · `contrast.js` | random taps through whole games · every text's contrast and size |

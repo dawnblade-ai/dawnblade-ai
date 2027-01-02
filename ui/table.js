@@ -549,15 +549,15 @@ function Live(p){
   /* what owns the touch: a sheet over the table (a prompt, an options sheet), read by the pager's gestures; the app's overlays say so through `paused` */
   RT.live.ui = ui; RT.live.paused = !!p.paused; RT.live.sheeted = !!(on.prompt || m.sheet || m.pitchStep);
   /* THE TABLE COMES BACK BY ITSELF when the game asks this seat something (pay, defend, the arsenal step, a prompt, an options sheet) and a mat page is
-     showing with no card or pile open: on the OPENING edge only, never every frame */
+     showing: on the OPENING edge only, never every frame. A card or a pile being read is let finish, and the table comes back when it closes (v9.95) */
   /* ESCAPE closes what is open over the table (Inspect, a pile; J74): the hero sheet takes its own Escape first, in the capture phase */
   const lid = !!(ui.insp || ui.pile);
   useEffect(() => { if(!lid) return; const k = e => { if(e.key === "Escape"){ e.preventDefault(); on.close(); } }; root.addEventListener("keydown", k); return () => root.removeEventListener("keydown", k); }, [lid]);
   const asks = !W && asksMe(m);
   useEffect(() => {
-    const was = RT.asked; RT.asked = asks;
-    if(asks && !was){ const g = RT.pager.g; if(g.page !== HOME && !ui.insp && !ui.pile){ RT.pager.abort(); RT.pager.go(HOME, "ask"); } }
-  }, [asks]);
+    if(asks !== RT.asked){ RT.asked = asks; RT.owed = asks; }
+    if(RT.owed && !lid){ RT.owed = false; if(RT.pager.g.page !== HOME){ RT.pager.abort(); RT.pager.go(HOME, "ask"); } }
+  }, [asks, lid]);
   return html`<${Table} m=${m} on=${on}/>`;
 }
 

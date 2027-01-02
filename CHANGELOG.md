@@ -6,6 +6,7 @@ The user's idea, and their yes, 2027-01-02: "Yes, show how everybody did in the 
 - **When you are done,** the result says it too, with how many turns a win took on average. Yours stand right above it.
 - **Facts, no ranking, no names.** Your phone sends one thing once a day: won or lost, in how many turns, under a number it makes up for that day alone. Nothing says whose it is. Practice is not counted.
 - **Left is whoever goes first** on that page as well, and on its tile.
+- **A question brings you back to the table** also when a card or a pile was open as it came: you finish reading, close it, and the table is there. Until now you stayed on the other board and the question stood out of sight.
 - **The line under each portrait** (how many of a hero's matchups are won) stays inside its card (J599, Gem).
 
 ## v9.94 — The ranked tournament

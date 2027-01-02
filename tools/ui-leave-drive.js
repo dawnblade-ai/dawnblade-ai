@@ -6,9 +6,10 @@
      away      the page is hidden for a moment and shown again, with half an answer given where the question takes more than one tap
      back      the phone's Back, and whatever it opened shut again
      again     the page is gone; Dawnblade is opened anew and the title's Resume taken
-   and the screen must be the one that was left: the same words, the same things to press and to choose, over the same position. What is asked is read off the
+   One more way (v9.95): their graveyard lies open on THEIR board when the question comes. It is left open, and when it closes the table comes back.
+   And the screen must be the one that was left: the same words, the same things to press and to choose, over the same position. What is asked is read off the
    judge, never off the screen: a stale label shows as a difference.
-   RUN  node tools/ui-leave-drive.js [--engine chromium|webkit] [--vp 375x667] [--only <hero>] [--verbose] [--shots <dir>]   exit 1 on a finding   DEPS as tools/ui-drive.js
+   RUN  node tools/ui-leave-drive.js [--engine chromium|webkit] [--vp 375x667] [--only <hero>|pile] [--verbose] [--shots <dir>]   exit 1 on a finding   DEPS as tools/ui-drive.js
    ============================================================ */
 "use strict";
 const pw = require("playwright"), path = require("path"), fs = require("fs"), D = require("./ui-drive.js");
@@ -73,7 +74,28 @@ const diff = (a, b) => { const A = a.slice(), B = b.slice(); for(const x of a){ 
     await a.context.close();
   };
   const todo = DEALS.slice(), lane = async () => { while(todo.length){ const d = todo.shift(); try { await one(d); } catch(e){ bad.push(d.join(" ") + ": " + String(e.message || e).split("\n")[0]); } } };
-  await Promise.all([lane(), lane()]); await browser.close();
+  /* UNDER A PILE: nobody is torn from what they read, and nobody is left on the other side's board with a question standing on the table */
+  const pile = async () => {
+    const a = await D.openPage(pw, browser, ENG, VP, "file://" + D.PLAY + "?hero=dorinthea&foe=boltyn&seed=3&first=0&pace=0&search=0", errors), P = a.page, no = why => bad.push("under a pile: " + why); let seen = 0, blocks = 0;
+    await P.waitForFunction(() => window.DawnUIApp && window.DawnUIApp.session() && document.querySelector('[data-b="bout"]'), null, { timeout: 40000 });
+    await P.evaluate(() => { window.__pol = () => { const g = window.DawnUIApp.session().state(); return g.over || window.DawnJudge.waitingOn(g) !== 0 ? null : window.DawnSparring.act(g, 0, {search: false}); }; });
+    const look = () => P.evaluate(() => ({ page: window.DawnUIApp.pager().g.page, pile: !!document.querySelector(".pilelayer"), ask: (document.querySelector(".centre .ask") || {}).textContent || "", other: !!document.querySelector(".sh-sheet,.options") || document.querySelector(".stage").getAttribute("data-state") === "t3", gy: !!document.querySelector('[data-b="mat-opp-gy"][data-tap]'), ends: /^(pass|endTurn)$/.test((window.__pol() || {}).t) }));
+    const next = () => P.evaluate(() => { const x = window.__pol(); if(x) window.DawnUIApp.session().submit(x); });
+    for(let i = 0; i < 400 && (seen < 3 || !blocks); i++){
+      const l = await look(); if(l.pile && !l.ask){ await P.keyboard.press("Escape"); await P.waitForTimeout(80); continue; }   /* no question came the last time */
+      if(l.ask || l.other || !l.gy || !l.ends){ await next(); await P.waitForTimeout(40); continue; }
+      await P.evaluate(() => window.DawnUIApp.pager().go("opp", "dot")); await P.waitForTimeout(450);
+      const e = await P.locator('[data-b="mat-opp-gy"]').boundingBox({ timeout: 2000 }); await P.mouse.click(e.x + e.width / 2, e.y + e.height / 2); await P.waitForTimeout(150);
+      const open = (await look()).pile; await next(); await P.waitForTimeout(700); const q = await look(); if(!open || !q.pile || !q.ask) continue;
+      if(q.page !== "opp") no(`"${q.ask}" tore the player from the pile they were reading`);
+      await P.keyboard.press("Escape"); for(let w = 0; w < 60 && (await look()).page !== "table"; w++) await P.waitForTimeout(50);
+      const r = await look(), order = /^Pitch/.test(r.ask); seen++; n++; if(!order) blocks++;   /* the pitch order is asked in a pile of its own, which only an answer closes */
+      if(r.pile && !order) no("it did not close"); else if(r.page !== "table") no(`it is closed, "${r.ask}" stands on the table, and the ${r.page} board is still shown`);
+    }
+    if(seen < 2 || !blocks) no("only " + seen + " questions came under it, " + blocks + " of them a block"); await a.context.close();
+  };
+  const under = async () => { if(!arg("--only") || arg("--only") === "pile") try { await pile(); } catch(e){ bad.push("under a pile: " + String(e.message || e).split("\n")[0]); } };
+  await Promise.all([lane(), lane(), under()]); await browser.close();
   for(const e of errors) bad.push("page error: " + e);
   console.log([...kinds.keys()].sort().join(" · ") + "\nhalf an answer: " + halves.join(" · ")); for(const b of bad) console.log("FAIL  " + b.slice(0, 700));
   console.log(`${bad.length ? "FAIL" : "PASS"}  ${ENG} leave  ${kinds.size} kinds of question, ${n} ways back`); process.exit(bad.length ? 1 : 0);

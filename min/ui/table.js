@@ -555,9 +555,9 @@ const lid=!!(ui.insp||ui.pile);
 useEffect(()=>{if(!lid)return;const k=e=>{if(e.key==="Escape"){e.preventDefault();on.close();}};root.addEventListener("keydown",k);return()=>root.removeEventListener("keydown",k);},[lid]);
 const asks=!W&&asksMe(m);
 useEffect(()=>{
-const was=RT.asked;RT.asked=asks;
-if(asks&&!was){const g=RT.pager.g;if(g.page!==HOME&&!ui.insp&&!ui.pile){RT.pager.abort();RT.pager.go(HOME,"ask");}}
-},[asks]);
+if(asks!==RT.asked){RT.asked=asks;RT.owed=asks;}
+if(RT.owed&&!lid){RT.owed=false;if(RT.pager.g.page!==HOME){RT.pager.abort();RT.pager.go(HOME,"ask");}}
+},[asks,lid]);
 return html`<${Table} m=${m} on=${on}/>`;
 }
 

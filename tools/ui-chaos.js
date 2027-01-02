@@ -12,7 +12,7 @@
    point under the bout, a hand-row swipe that must never turn the page), a tap on one of the bout's portraits, or an arrow key. After each, the
    pager must be consistent (a known page, the data-page attribute and the one live slot agreeing, the track resting exactly on its page once it
    settles, no [data-uid] inside a mat page); and when a coach move or a tap OPENS a decision (the arsenal step, a defence, a payment, a sheet)
-   while a mat page showed, the table must be back within 0.8 s (an inspect or a pile open excepted).
+   while a mat page showed, the table must be back; a card or a pile open over it is closed first, as a player would (v9.95: it stayed away).
 
    NOT TAPPED: Concede (it would end every game at once), JUDGE!! send, the Classic board link, anything that leaves the page.
 
@@ -143,6 +143,8 @@ const PINV = () => {
   return out;
 };
 const INSPECT = () => !!document.querySelector('[data-b="inspect-card"]');
+const LID = () => document.querySelector('[data-b="inspect-card"]') ? "a card" : document.querySelector(".pilelayer") ? "a pile" : "";
+const CLOSE_LID = () => { const v = document.querySelector('[data-b="inspect-card"]') ? document.querySelector('[data-b="veil"]') : document.querySelector('[data-b="pile-done"]'); if(v) v.click(); };
 const CLOSE_INSPECT = () => { const v = document.querySelector('[data-b="veil"]'); if(v) v.click(); };
 const COACH = () => { const s = window.DawnUIApp.session(), a = s.suggest(); if(!a) return "none"; const why = s.submit(a); return why ? "refused: " + why : "ok"; };
 const STATE = () => { const s = window.DawnUIApp.session(); if(!s) return null; const st = s.state(); return { over: st.over || null, turn: st.turn, hp: st.sides.map(x => x.hp), n: window.__chaos ? window.__chaos.n : 0 }; };
@@ -220,8 +222,10 @@ async function oneGame(D, pw, browser, engine, game, o, log){
       if(pg0 !== "table" && !ask0 && !insp0 && await page.evaluate(ASKING)){
         /* the slide home takes as long as any other (above): on a loaded machine 800 ms once called a page still moving a page that stayed (v9.20). 6 s is stuck */
         await page.waitForTimeout(800);
-        for(let w = 0; w < 104 && !(await page.evaluate(INSPECT)) && (await page.evaluate(PAGE)) !== "table"; w++) await page.waitForTimeout(50);
-        if(!(await page.evaluate(INSPECT)) && (await page.evaluate(PAGE)) !== "table") finds.push(`PAGER: a decision opened with the ${pg0} page showing and the table did not come back (step ${steps})`);
+        const lid = await page.evaluate(LID);
+        for(let i = 0; i < 3 && await page.evaluate(LID); i++){ await page.evaluate(CLOSE_LID); await page.waitForTimeout(80); }
+        for(let w = 0; w < 104 && (await page.evaluate(PAGE)) !== "table"; w++) await page.waitForTimeout(50);
+        if((await page.evaluate(PAGE)) !== "table") finds.push(`PAGER: a decision opened with the ${pg0} page showing${lid ? " under " + lid : ""} and the table did not come back (step ${steps})`);
         else returns++;
       }
     }
