@@ -16185,3 +16185,9 @@ the evening it was dealt.
   stranger who finds a page empty closes it. Before an announcement walk the whole game at the sizes the strangers bring, and look at the picture, not at the drive's OK.
 - **A LENGTH WRITTEN AS A SUM IS NOT A NUMBER TO A SCRIPT:** `getPropertyValue("--cw-glimpse")` gives back `calc(...)` as it was typed; `parseFloat` said NaN and the script quietly used the phone's size. `ui/layout.js` `tok` measures it.
 - **A CHECK THAT SAYS `if(found)` HOLDS NOTHING:** the plate's box had no width, the drive skipped it, and only the sabotage told. Count what was found.
+
+- **A new layout is tested at the sizes people own, not at the two you drew it for.** The whole table was drawn at 1440x900 and 1280x800. The replay with both hands face up was 19 px short at 1280x800 and
+  worse at 1366x768, the commonest laptop there is, because one rule grew the hand and another (from 760 px up) grew the card in the middle. A size that follows the window (`clamp(128px, calc(var(--vh) - 628px), 154px)`)
+  has no gap between two media queries to fall into.
+- **Every drive that turns a page knows a layout.** `ui-mat-drive` and `ui-sides-drive` waited for a page to turn in a window where nothing turns any more. When a mode takes something away, `grep` the drives for the verb.
+- **A film is a review.** `tools/trailer.js` asks the headless shell for one frame after another, so the page is seen as on a good computer. Watching one whole game as a stranger would, with the mouse in it, shows more than sixty stills.

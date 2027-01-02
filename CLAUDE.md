@@ -25,7 +25,7 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
   `.github/workflows/playtest.yml` (a real phone browser on the live site), which files its verdict as `source playtester`: read it, mark it.
 - **THE OUTSIDE TESTER (Gemini):** standing rules and KNOWN NON-BUGS in `docs/PLAYTEST.md`; each relay sends only its ROUND NOTE (its foot), and each handoff answers her in `mailbox/` on `findings/queue` (its README).
 - **ALPHA (the public release):** `docs/ALPHA.md` (spec + rulings),
-  `SERVER-LEAN.md` (the ranked server), `docs/MULTIPLAYER.md` (time, modes, tournaments 4.5, "The walk"; an allowance reads PUBLIC state only). The Pub and Ranked are open (RULING, user, 2027-01-01), the ranked tournament since v9.94; posting outside the game is the user's (`docs/ALPHA-ANNOUNCE.md`).
+  `SERVER-LEAN.md` (the ranked server), `docs/MULTIPLAYER.md` (time, modes, tournaments 4.5, "The walk"; an allowance reads PUBLIC state only). The Pub, Ranked and its tournament are open (RULING, user, 2027-01-01); posting outside the game is the user's (`docs/ALPHA-ANNOUNCE.md`).
 - **LESS IS MORE (user, 2026-12-28; the chapter now):** cut before you add. A screen explains nothing it can show; a menu row is its name. `ui/story.js`: every fact needs its `src`. AI and card work only on a player's report.
 - **COLOR SAYS WHO, THE SIDE SAYS WHEN** (RULING, user, 2027-01-02): left goes first, in every mode: `.side.r`, `.mat-page.r`, never `.opp`, for a place. `ui/paint.js`: `--you`, `--opp`, `--mat-*`, never a hard-coded jade or slate.
 - **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict
@@ -166,5 +166,5 @@ npm run fairness      # no card STRONGER than printed (non-zero exit on a findin
 
 ## Tools
 
-`tools/weight.js` (a first visit's download) · `tools/supabase-rehearse.js` (the real function under Deno, before a server deploy) · `tools/approx.js` (approximation ledger) · `npm run gaps|sweep|crindex|cup|eight` ·
+`tools/weight.js` (a first visit's download) · `tools/trailer.js` (films the game for an announcement) · `tools/supabase-rehearse.js` (the real function under Deno, before a server deploy) · `tools/approx.js` (approximation ledger) · `npm run gaps|sweep|crindex|cup|eight` ·
 `tools/selfplay.js` · `tools/worth.js` (one move against another). Scripted multi-edits: assert each anchor is unique.
