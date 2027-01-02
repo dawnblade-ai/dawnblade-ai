@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Dawnblade Agency — Public Portal &amp; Wiki (Portal v14 · Launch Week Edition · App v9.91)</title>
+  <title>The Dawnblade Agency — Public Portal &amp; Wiki (Portal v15 · Chrysler Polish Edition · App v9.92)</title>
+  <meta name="description" content="The Dawnblade Agency public portal and player wiki for Dawnblade AI (Portal v15 · App v9.92 Chrysler Polish Edition) — free, fan-made, ad-free Flesh and Blood Silver Age simulator.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -666,7 +667,9 @@
       font-weight: 600;
       padding: 3px 8px;
       border-radius: 6px;
-      white-space: nowrap;
+      white-space: normal;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .tag-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(240, 192, 90, 0.3); }
     .tag-indigo { background: var(--indigo-soft); color: #c0c9ff; border: 1px solid rgba(124, 140, 255, 0.3); }
@@ -1142,6 +1145,153 @@
       font-size: 0.74rem;
       color: var(--text-muted);
     }
+
+    /* Portal v15 · J593 Mobile Overflow Containment & Brass Monogram Tokens */
+    :root {
+      --brass: #D8B56A;
+      --brass-soft: rgba(216, 181, 106, 0.12);
+      --brass-border: rgba(216, 181, 106, 0.42);
+    }
+
+    .tag, .tag-coral {
+      white-space: normal;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .wiki-shell, .wiki-main {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    .table-wrap {
+      max-width: 100%;
+    }
+
+    .qa-pill, .lock-pill, .eyebrow {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .qa-pill {
+      flex-wrap: wrap;
+      line-height: 1.45;
+    }
+
+    .version-pill {
+      max-width: 100%;
+      white-space: normal;
+      line-height: 1.3;
+    }
+
+    /* Engineering Receipts Grid */
+    .receipts-card {
+      background: linear-gradient(155deg, rgba(18, 24, 38, 0.98), rgba(9, 13, 21, 0.98));
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin: 16px 0 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .receipts-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(216, 181, 106, 0.22);
+    }
+    .receipts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 560px) { .receipts-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .receipts-grid { grid-template-columns: repeat(3, 1fr); } }
+    .receipt-tile {
+      background: rgba(7, 9, 14, 0.62);
+      border: 1px solid rgba(216, 181, 106, 0.2);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .receipt-num {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--brass);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .receipt-lbl {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Title-Screen Brand Mark Showcase */
+    .brandmark-showcase {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (min-width: 720px) {
+      .brandmark-showcase { grid-template-columns: 190px 1fr; gap: 24px; }
+    }
+    .brandmark-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 14px;
+      background: radial-gradient(circle at 50% 45%, rgba(216, 181, 106, 0.14), rgba(7, 9, 14, 0.92) 72%);
+      border: 1px solid var(--brass-border);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+    .brandmark-tap-demo {
+      width: 56px;
+      height: 56px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: 1px dashed rgba(216, 181, 106, 0.42);
+      background: rgba(13, 17, 26, 0.72);
+      opacity: 0.88;
+      transition: opacity 0.18s ease, border-color 0.18s ease;
+    }
+    .brandmark-tap-demo:hover { opacity: 1; border-color: var(--brass); }
+    .brandmark-tap-demo svg { width: 38px; height: 38px; }
+
+    /* Public Roadmap Strip */
+    .roadmap-strip {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    @media (min-width: 600px) { .roadmap-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .roadmap-strip { grid-template-columns: repeat(3, 1fr); } }
+    .strip-item {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .strip-item strong { font-size: 0.9rem; color: var(--text-primary); }
+    .strip-item span.strip-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -1150,10 +1300,13 @@
   <!-- Mobile Sticky Top Bar (52px) -->
   <header class="mobile-topbar">
     <a class="mobile-brand" href="#overview">
-      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M32 4L56 16V34C56 48 44 57 32 60C20 57 8 48 8 34V16L32 4Z" fill="#0d111a" stroke="#f0c05a" stroke-width="2.5"/>
-        <path d="M32 13L38 30L32 49L26 30L32 13Z" fill="#f0c05a"/>
-        <path d="M22 31H42" stroke="#f0c05a" stroke-width="2.5" stroke-linecap="round"/>
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" stroke="#D8B56A" stroke-width="1.5" opacity="0.52"/>
+        <path d="M12 40H52" stroke="#D8B56A" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M21 40A11 11 0 0 1 43 40" stroke="#D8B56A" stroke-width="1.35" stroke-linecap="round" opacity="0.82"/>
+        <path d="M32 10L34.4 38L32 51L29.6 38L32 10Z" stroke="#D8B56A" stroke-width="1.5" stroke-linejoin="round" fill="rgba(216,181,106,0.12)"/>
+        <path d="M25 32.5H39" stroke="#D8B56A" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="32" cy="54" r="1.6" fill="#D8B56A"/>
       </svg>
       <span>Dawnblade Portal</span>
     </a>
@@ -1174,7 +1327,8 @@
     <a class="rail-pill" href="#multiplayer">Multiplayer</a>
     <a class="rail-pill" href="#modes">Modes</a>
     <a class="rail-pill" href="#heroes">17 Heroes</a>
-    <a class="rail-pill" href="#craft">Craft</a>
+    <a class="rail-pill" href="#craft">Craft &amp; Receipts</a>
+    <a class="rail-pill" href="#brand-mark">Brand Mark</a>
     <a class="rail-pill" href="#trivia">Trivia</a>
     <a class="rail-pill" href="#launch-week">Launch Week</a>
     <a class="rail-pill" href="#resilience">2037 Plan</a>
@@ -1189,7 +1343,7 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="mobile-drawer" id="mobileDrawer" aria-label="Wiki navigation drawer">
     <div class="drawer-head">
-      <span class="version-pill"><span class="version-dot"></span> Portal v14 · App v9.91</span>
+      <span class="version-pill"><span class="version-dot"></span> Portal v15 · App v9.92</span>
       <button type="button" class="drawer-close" id="menuCloseBtn" aria-label="Close wiki navigation menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"/>
@@ -1207,21 +1361,19 @@
     <!-- Desktop Sticky Left Wiki Sidebar -->
     <aside class="wiki-sidebar">
       <a class="sidebar-brand" href="#overview">
-        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <path d="M32 4L56 16V34C56 48 44 57 32 60C20 57 8 48 8 34V16L32 4Z" fill="#0d111a" stroke="#f0c05a" stroke-width="2.5"/>
-          <path d="M32 13L38 30L32 49L26 30L32 13Z" fill="url(#sideBlade)"/>
-          <path d="M22 31H42" stroke="#f0c05a" stroke-width="2.5" stroke-linecap="round"/>
-          <defs>
-            <linearGradient id="sideBlade" x1="32" y1="13" x2="32" y2="49" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#ffd982"/><stop offset="0.6" stop-color="#f0c05a"/><stop offset="1" stop-color="#ff7a6b"/>
-            </linearGradient>
-          </defs>
-        </svg>
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" stroke="#D8B56A" stroke-width="1.5" opacity="0.52"/>
+        <path d="M12 40H52" stroke="#D8B56A" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M21 40A11 11 0 0 1 43 40" stroke="#D8B56A" stroke-width="1.35" stroke-linecap="round" opacity="0.82"/>
+        <path d="M32 10L34.4 38L32 51L29.6 38L32 10Z" stroke="#D8B56A" stroke-width="1.5" stroke-linejoin="round" fill="rgba(216,181,106,0.12)"/>
+        <path d="M25 32.5H39" stroke="#D8B56A" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="32" cy="54" r="1.6" fill="#D8B56A"/>
+      </svg>
         <span>Dawnblade Agency</span>
       </a>
 
       <div style="padding: 0 4px;">
-        <span class="version-pill"><span class="version-dot"></span> Portal v14 · App v9.91</span>
+        <span class="version-pill"><span class="version-dot"></span> Portal v15 · App v9.92</span>
       </div>
 
       <nav role="navigation" aria-label="Wiki navigation" id="desktopWikiNav">
@@ -1248,7 +1400,8 @@
           <ul class="nav-list">
             <li><a href="#what-is">What Is Dawnblade AI?</a></li>
             <li><a href="#heroes">17-Hero Spotlight</a></li>
-            <li><a href="#craft">Built With Craft</a></li>
+            <li><a href="#craft">Built With Craft &amp; Receipts</a></li>
+            <li><a href="#brand-mark">Title-Screen Brand Mark</a></li>
             <li><a href="#trivia">Silver Age Trivia</a></li>
             <li><a href="#accessibility">Accessibility &amp; Keyboard</a></li>
           </ul>
@@ -1290,7 +1443,8 @@
         <div class="otp-links">
           <a href="#overview">Overview &amp; Welcome</a>
           <a href="#heroes">17-Hero Spotlight</a>
-          <a href="#craft">Built With Craft</a>
+          <a href="#craft">Built With Craft &amp; Receipts</a>
+          <a href="#brand-mark">Title-Screen Brand Mark</a>
           <a href="#trivia">Silver Age Trivia</a>
           <a href="#launch-week">Launch Week Plan</a>
           <a href="#resilience">10-Year Resilience Plan</a>
@@ -1312,7 +1466,7 @@
       <section class="content-section" id="overview" data-crumb="Overview & Welcome">
         <div class="hero-grid">
           <div>
-            <span class="eyebrow eyebrow-gold">Portal v14 · Launch Week Edition · App v9.91 · RANKED IS OPEN</span>
+            <span class="eyebrow eyebrow-gold">Portal v15 · Chrysler Polish Edition · App v9.92 · v9.94 in Long Test</span>
             <div class="hero-motto">"We will never give up."</div>
             <h1>The Dawnblade Agency</h1>
             <p style="font-size:1.05rem;">
@@ -1320,7 +1474,7 @@
             </p>
 
             <div class="trust-badges">
-              <span class="qa-pill">RANKED IS OPEN · Season 1 &ldquo;Alpha season&rdquo; · 986 chaos games · 206,214 random legal moves · 0 findings · 289/289 hero pairs deterministic</span>
+              <span class="qa-pill">RANKED IS OPEN · 1,489 games · 415,266 moves · 0 engine findings since v9.90 · 20/20 SHA-256 determinism replays · 546.00 KB cold · 47/47 SW/strip/wire tests</span>
             </div>
 
             <div class="btn-row">
@@ -1331,27 +1485,29 @@
           </div>
 
           <div class="crest-card">
-            <svg viewBox="0 0 200 200" fill="none" aria-label="Dawnblade Agency Crest">
-              <circle cx="100" cy="100" r="88" stroke="url(#heroRing)" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.72"/>
-              <path d="M100 26L152 50V104C152 138 128 162 100 172C72 162 48 138 48 104V50L100 26Z" fill="#0f1522" stroke="url(#heroStroke)" stroke-width="3"/>
-              <path d="M100 42L113 94L100 144L87 94L100 42Z" fill="url(#heroBlade)"/>
-              <path d="M72 95C84 89 92 92 100 92C108 92 116 89 128 95C119 101 109 100 100 100C91 100 81 101 72 95Z" fill="#f0c05a"/>
-              <circle cx="100" cy="148" r="5" fill="#ff7a6b" stroke="#ffd982" stroke-width="1.5"/>
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Dawnblade Agency Brass Sword-and-Horizon Monogram">
+              <circle cx="100" cy="100" r="88" stroke="#D8B56A" stroke-width="1.2" stroke-dasharray="5 6" opacity="0.48"/>
+              <circle cx="100" cy="100" r="76" stroke="#D8B56A" stroke-width="1.4" opacity="0.32"/>
+              <path d="M38 124H162" stroke="#D8B56A" stroke-width="2" stroke-linecap="round" opacity="0.92"/>
+              <path d="M66 124A34 34 0 0 1 134 124" stroke="#D8B56A" stroke-width="1.6" stroke-linecap="round" opacity="0.78"/>
+              <path d="M100 32L108 118L100 156L92 118L100 32Z" stroke="#D8B56A" stroke-width="2.2" stroke-linejoin="round" fill="url(#brassBlade)"/>
+              <path d="M100 38V148" stroke="#f5e1a8" stroke-width="0.9" opacity="0.72"/>
+              <path d="M78 100H122" stroke="#D8B56A" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="78" cy="100" r="2.2" fill="#D8B56A"/>
+              <circle cx="122" cy="100" r="2.2" fill="#D8B56A"/>
+              <circle cx="100" cy="166" r="3.6" stroke="#D8B56A" stroke-width="1.8" fill="#0d111a"/>
               <defs>
-                <linearGradient id="heroRing" x1="12" y1="12" x2="188" y2="188" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#f0c05a"/><stop offset="0.5" stop-color="#7c8cff"/><stop offset="1" stop-color="#ff7a6b"/>
-                </linearGradient>
-                <linearGradient id="heroStroke" x1="48" y1="26" x2="152" y2="172" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#ffd982"/><stop offset="0.55" stop-color="#f0c05a"/><stop offset="1" stop-color="#7c8cff"/>
-                </linearGradient>
-                <linearGradient id="heroBlade" x1="100" y1="42" x2="100" y2="144" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#fff4d6"/><stop offset="0.4" stop-color="#f0c05a"/><stop offset="0.8" stop-color="#7c8cff"/><stop offset="1" stop-color="#ff7a6b"/>
+                <linearGradient id="brassBlade" x1="100" y1="32" x2="100" y2="156" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f3dfaa" stop-opacity="0.36"/>
+                  <stop offset="0.55" stop-color="#D8B56A" stop-opacity="0.18"/>
+                  <stop offset="1" stop-color="#D8B56A" stop-opacity="0.06"/>
                 </linearGradient>
               </defs>
             </svg>
             <small>
-              <strong style="color:var(--gold);letter-spacing:0.05em;">PORTAL v14 · APP v9.91</strong><br>
-              Free · Fan-Made · Mobile-First
+              <strong style="color:var(--brass);letter-spacing:0.05em;">PORTAL v15 · APP v9.92</strong><br>
+              <code>main 31929fb</code> · <code>VER="9.92"</code> · <code>sage-v21</code><br>
+              Chrysler Polish Edition · <code>v9.94</code> in long test
             </small>
           </div>
         </div>
@@ -1496,16 +1652,41 @@
         <h2>Built With Craft</h2>
         <p>Small, thoughtful details separate a quick prototype from a game people love returning to night after night.</p>
 
-        <div class="craft-stat-row">
-          <div class="craft-stat">
-            <div class="big">833 chaos games · 177,531 legal moves</div>
-            <div class="sub">0 findings — incl. 102-game high-speed sprint (max turn 59), 95/95 core UI/engine tests &amp; 1,778 zero-leak view checks.</div>
+        <article class="receipts-card" id="receipts" aria-label="Verified Engineering Receipts">
+          <div class="receipts-head">
+            <div>
+              <span class="tag tag-gold" style="margin-bottom:4px;">Verified Engineering Receipts · App v9.92</span>
+              <h3 style="margin-bottom:0;">Live-Verified Engine &amp; Payload Totals</h3>
+            </div>
+            <span class="tag tag-green">main 31929fb · sage-v21</span>
           </div>
-          <div class="craft-stat">
-            <div class="big">575.36 KB cold / 0 B warm offline reload</div>
-            <div class="sub">Supports ~141K–169K MAU on free GitHub Pages; repeat launches serve directly from local cache.</div>
+          <div class="receipts-grid">
+            <div class="receipt-tile">
+              <div class="receipt-num">1,489 games · 415,266 moves</div>
+              <div class="receipt-lbl"><strong>0 engine findings</strong> cumulatively verified since <code>v9.90</code>.</div>
+            </div>
+            <div class="receipt-tile">
+              <div class="receipt-num">20 / 20 replays</div>
+              <div class="receipt-lbl">SHA-256 determinism replays verified across <strong>9,736 steps</strong>.</div>
+            </div>
+            <div class="receipt-tile">
+              <div class="receipt-num">3,590 view checks</div>
+              <div class="receipt-lbl">Hidden-info view checks passed with <strong>0 leaks</strong>.</div>
+            </div>
+            <div class="receipt-tile">
+              <div class="receipt-num">921 clean texts</div>
+              <div class="receipt-lbl">Card texts audited clean across the Silver Age database (<code>sage-v21</code>).</div>
+            </div>
+            <div class="receipt-tile">
+              <div class="receipt-num">546.00 KB cold (gzip-6)</div>
+              <div class="receipt-lbl"><strong>89</strong> cold files · <strong>140</strong> SW entries · <strong>0</strong> missing/stale (<code>0 B</code> warm reload).</div>
+            </div>
+            <div class="receipt-tile">
+              <div class="receipt-num">47 / 47 tests</div>
+              <div class="receipt-lbl">Service worker, strip, and wire checks passing in <code>v9.92</code>.</div>
+            </div>
           </div>
-        </div>
+        </article>
 
         <div class="grid-2">
           <article class="card card-gold">
@@ -1527,6 +1708,39 @@
         </div>
       </section>
 
+
+      <!-- TITLE-SCREEN PORTAL LINK / BRAND MARK -->
+      <section class="content-section" id="brand-mark" data-crumb="Title-Screen Brand Mark">
+        <span class="eyebrow eyebrow-gold">Brand Identity · Play → Portal Loop</span>
+        <h2>Title-Screen Portal Link &amp; Brand Mark</h2>
+        <div class="brandmark-showcase">
+          <div class="brandmark-preview">
+            <a class="brandmark-tap-demo" href="#overview" aria-label="The Dawnblade Agency public portal">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" stroke="#D8B56A" stroke-width="1.5" opacity="0.52"/>
+        <path d="M12 40H52" stroke="#D8B56A" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M21 40A11 11 0 0 1 43 40" stroke="#D8B56A" stroke-width="1.35" stroke-linecap="round" opacity="0.82"/>
+        <path d="M32 10L34.4 38L32 51L29.6 38L32 10Z" stroke="#D8B56A" stroke-width="1.5" stroke-linejoin="round" fill="rgba(216,181,106,0.12)"/>
+        <path d="M25 32.5H39" stroke="#D8B56A" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="32" cy="54" r="1.6" fill="#D8B56A"/>
+      </svg>
+            </a>
+            <small style="font-family:var(--font-mono);font-size:0.72rem;color:var(--brass);line-height:1.4;">
+              #D8B56A Brass<br>≥44px Tap Area
+            </small>
+          </div>
+          <article class="card card-gold">
+            <h3>Subtle Corner Monogram Emblem</h3>
+            <p>A quiet, non-intrusive corner mark on the <code>play.html</code> title screen links players straight back to the public portal at <code>/agency/</code> without cluttering the playfield or mimicking official LSS/FAB logos.</p>
+            <ul class="clean-list">
+              <li><strong>Color &amp; craft:</strong> Minimalist antique brass <code>#D8B56A</code> hairline sword-and-horizon monogram rendered as inline SVG (zero external broken image URLs).</li>
+              <li><strong>Touch ergonomics:</strong> Dedicated <strong>≥44px</strong> tap target with subtle, unobtrusive resting opacity that brightens gently on hover or keyboard focus.</li>
+              <li><strong>Accessibility:</strong> Explicitly labeled with <code>aria-label="The Dawnblade Agency public portal"</code> and clean keyboard focus ring.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
       <!-- HOW THE AGENCY WORKS -->
       <section class="content-section" id="agency" data-crumb="How the Agency Works">
         <span class="eyebrow eyebrow-indigo">Project &amp; Stewardship</span>
@@ -1535,8 +1749,8 @@
 
         <div class="grid-3" style="margin:16px 0 22px;">
           <article class="card card-coral">
-            <span class="tag tag-coral" style="margin-bottom:8px;">Owner &amp; Maintainer</span>
-            <h3>David</h3>
+            <span class="tag tag-coral" style="margin-bottom:8px;">Final Keyholder &amp; Treasury Steward</span>
+            <h3>Trustee</h3>
             <p>Sets the vision, holds final keys and spending approvals, oversees legal boundaries, and keeps the mission grounded for players.</p>
           </article>
           <article class="card card-gold">
@@ -1552,7 +1766,7 @@
         </div>
 
         <div class="notice notice-gold">
-          <strong>Free &amp; Ad-Free Hosting Commitment:</strong> Hosted free on static infrastructure; AI tooling is funded privately so the game stays 100% free. Thanks to a lean <strong>~575 KB cold / 0 B warm</strong> static footprint, free GitHub Pages hosting can comfortably serve roughly <strong>141K–169K monthly active players</strong> before any paid upgrade is needed.
+          <strong>Free &amp; Ad-Free Hosting Commitment:</strong> Hosted free on static infrastructure; AI tooling is funded privately so the game stays 100% free. Thanks to a lean <strong>546.00 KB cold (gzip-6) / 0 B warm</strong> static footprint, free GitHub Pages hosting can comfortably serve roughly <strong>141K–169K monthly active players</strong> before any paid upgrade is needed.
         </div>
 
         <div class="table-wrap">
@@ -1628,10 +1842,10 @@
       <section class="content-section" id="launch-week" data-crumb="Launch Week Plan (Jan 1–3)">
         <span class="eyebrow eyebrow-green">Jan 1–3 Sprint · Public Plan</span>
         <h2>Launch-Week Plan</h2>
-        <p>Four calm, focused waves — with <strong>Wave 1 now live in <code>v9.91</code></strong> (Ranked doors open for Season 1 &ldquo;Alpha season&rdquo;).</p>
+        <p>Four calm, focused waves — with <strong>App <code>v9.92</code> live</strong> (<code>main 31929fb</code>, Chrysler Polish Edition) and <strong><code>v9.94</code> in long test</strong> (live-swapping <code>Left=1ST / Right=2ND</code> hero-select portraits + Ranked Tournament).</p>
         <div class="wave-grid">
           <article class="wave-card wave-1">
-            <span class="tag tag-green" style="margin-bottom:8px;">Wave 1 · LIVE (v9.91)</span>
+            <span class="tag tag-green" style="margin-bottom:8px;">Wave 1 · LIVE (v9.92)</span>
             <h3>Ranked Doors Are Open</h3>
             <ul class="clean-list">
               <li>Ranked Season 1 (&ldquo;Alpha season&rdquo;) is live with a clean ladder and live queue line.</li>
@@ -1673,9 +1887,41 @@
       <section class="content-section" id="roadmap" data-crumb="Master Roadmap">
         <span class="eyebrow eyebrow-green">Project &amp; Stewardship</span>
         <h2>Master Roadmap</h2>
+        <div class="roadmap-strip" aria-label="Public Roadmap Strip">
+          <div class="strip-item">
+            <span class="tag tag-green" style="align-self:flex-start;">Shipped / Active · J598</span>
+            <strong>Daily Challenge Live Results</strong>
+            <span class="strip-desc">Live result summary and clean daily completion tracking for players.</span>
+          </div>
+          <div class="strip-item">
+            <span class="tag tag-gold" style="align-self:flex-start;">In Long Test (v9.94) · J597</span>
+            <strong>Hero Select Left/Right Flip</strong>
+            <span class="strip-desc">Live-swapping <code>Left=1ST / Right=2ND</code> hero-select portraits to match table order.</span>
+          </div>
+          <div class="strip-item">
+            <span class="tag tag-indigo" style="align-self:flex-start;">Roadmap · J592</span>
+            <strong>Your Record Stats</strong>
+            <span class="strip-desc">Mirrored lifetime record (damage dealt &amp; blocked) with circular mode navigation.</span>
+          </div>
+          <div class="strip-item">
+            <span class="tag tag-coral" style="align-self:flex-start;">Open Polish · J599</span>
+            <strong>Hero Select Bar CSS</strong>
+            <span class="strip-desc">Tightening hero-select bar alignment and spacing on narrow mobile screens.</span>
+          </div>
+          <div class="strip-item">
+            <span class="tag tag-coral" style="align-self:flex-start;">Open Polish · J588</span>
+            <strong><code>.tapfull:focus</code> Ring Polish</strong>
+            <span class="strip-desc">Consistent visible gold focus ring styling on full-width touch buttons.</span>
+          </div>
+          <div class="strip-item">
+            <span class="tag tag-gold" style="align-self:flex-start;">Preview (v9.94 Long Test)</span>
+            <strong>Ranked Tournament</strong>
+            <span class="strip-desc">Bracketed Ranked Tournament flow currently running extended soak verification.</span>
+          </div>
+        </div>
         <div class="grid-2">
           <article class="card card-gold">
-            <span class="tag tag-green" style="margin-bottom:8px;">Shipped (v9.91) · Up Next</span>
+            <span class="tag tag-green" style="margin-bottom:8px;">Shipped (v9.92) · v9.94 in Long Test</span>
             <h3>Launch-Week Polish</h3>
             <ul class="clean-list">
               <li><strong>Shipped in v9.91:</strong> Mid-pitch Resume restoration, zero-shift Replay tab, unified gold focus ring, named result dialog, and Enter/Space continue.</li>
@@ -1778,7 +2024,7 @@
               <span class="lock-pill">Security &amp; privacy</span>
               <span class="lock-pill">LSS goodwill &amp; IP compliance</span>
               <span class="lock-pill">Always free, always ad-free, cosmetic-free multiplayer</span>
-              <span class="lock-pill">Owner &amp; Final Keyholder veto</span>
+              <span class="lock-pill">Trustee (Final Keyholder) veto</span>
             </div>
           </div>
         </article>
@@ -1835,7 +2081,7 @@
         </details>
         <details class="faq-item">
           <summary>What happens if I lock my phone or switch apps mid-match?</summary>
-          <div class="faq-body">Locking your screen, briefly switching tabs, or resuming mid-pitch preserves your match state identically (verified in <code>v9.91</code>). Deeper hard-reload recovery cues for uncommitted draft/sideboard picks remain queued for the next polish pass.</div>
+          <div class="faq-body">Locking your screen, briefly switching tabs, or resuming mid-pitch preserves your match state identically (verified through <code>v9.92</code>). Deeper hard-reload recovery cues for uncommitted draft/sideboard picks remain queued for the next polish pass.</div>
         </details>
         <details class="faq-item">
           <summary>Why do cards show simplified faces when I'm offline?</summary>
@@ -1854,7 +2100,8 @@
         <details class="builder-drawer" id="builder-notes">
           <summary>Internal / Builder Notes (Collapsed by default — for maintainers &amp; Claude)</summary>
           <div class="builder-content">
-            <p><strong>Verified Live Build:</strong> <code>v9.91</code> (<code>sw.js</code> <code>VER = "9.91"</code>, <code>APP_VER = "9.91"</code>, <code>main</code> <code>c466704</code>) — <strong>RANKED IS OPEN</strong> (Season 1 &ldquo;Alpha season&rdquo;, live queue line + local table night on the Ranked door, bell alert Copy, old refereed table removed).</p>
+            <p><strong>Verified Live Build (Portal v15 · Chrysler Polish Edition):</strong> <code>v9.92</code> (<code>main</code> <code>31929fb</code>, <code>sw.js</code> <code>VER = "9.92"</code>, <code>DATA_VER = "sage-v21"</code>) — <strong>RANKED IS OPEN</strong> (Season 1 &ldquo;Alpha season&rdquo;). <strong>In long test:</strong> <code>v9.94</code> (live-swapping <code>Left=1ST / Right=2ND</code> hero-select portraits + Ranked Tournament).</p>
+            <p><strong>Verified Engineering Receipts (<code>v9.92</code>):</strong> <strong>1,489 games, 415,266 moves, 0 engine findings</strong> since <code>v9.90</code> · <strong>20/20</strong> SHA-256 determinism replays (<code>9,736</code> steps) · <strong>3,590</strong> hidden-info view checks (<code>0</code> leaks) · <strong>921</strong> clean card texts · <strong>546.00 KB</strong> gzip-6 cold footprint (<code>89</code> cold files, <code>140</code> SW entries, <code>0</code> missing/stale) · <strong>47/47</strong> SW/strip/wire tests.</p>
             <p><strong>Fixed &amp; Verified in <code>v9.91</code>:</strong></p>
             <ul class="clean-list" style="margin-bottom:12px;">
               <li><code>J583</code> — mid-pitch <strong>Resume</strong> restores identically.</li>
@@ -1874,13 +2121,14 @@
               <li>Cumulative chaos (<code>v9.90</code> + <code>v9.91</code>): <strong>986 games, 206,214 random legal moves, 0 findings</strong>.</li>
               <li>Live Supabase check: <code>ranked: 0</code>, Season 1 ladder clean; simulated <code>6m20s</code> staggered Ranked Draft passed <code>ui/flow.js</code> queue-poll fix + in-flight <code>seek({cancel:true})</code> race.</li>
             </ul>
-            <p><strong>Minor Known Items (Queued / With David):</strong></p>
+            <p><strong>Minor Known Items (Queued / With Trustee):</strong></p>
             <ul class="clean-list" style="margin-bottom:12px;">
               <li><code>J587</code> — hard-reload recovery UX (uncommitted pitch/sideboard/draft taps + title-screen Resume cue for Tournament Draft).</li>
-              <li><code>J589</code> / <code>J590</code> — with David for table-framing ruling (local Identity Colors You vs. Opponent, positional Left=1ST/Right=2ND turn order, Ranked draft split &amp; Opponent ID/ELO visibility).</li>
+              <li><code>J589</code> / <code>J590</code> — with Trustee for table-framing ruling (local Identity Colors You vs. Opponent, positional Left=1ST/Right=2ND turn order, Ranked draft split &amp; Opponent ID/ELO visibility).</li>
               <li><code>J591</code> — Tournament upgrades &amp; <code>ui/replay.js:152</code> veiled ticks.</li>
               <li><code>J592</code> — mirrored <em>Your record</em> + lifetime stats + circular Single Player ↔ Ranked CTAs (queued after Ranked opening days).</li>
-              <li><code>J593</code> — mobile <code>.rail-pill</code> overflow on Portal v13 / external font-video width (<code>.pill-rail</code> box-sizing &amp; <code>max-width: 100%</code> tightened in Portal v14).</li>
+              <li><code>J593</code> — <strong>FIXED in Portal v15:</strong> <code>.tag</code> / <code>.tag-coral</code> updated with <code>white-space: normal; max-width: 100%; overflow-wrap: anywhere;</code> and container bounds locked so <code>body.scrollWidth</code> stays cleanly <code>&le; 320px</code> at <code>320×568</code> and <code>&le; 393px</code> at <code>393×852</code>.</li>
+              <li><code>J598</code> — Daily Challenge Live Results; <code>J597</code> — Hero Select Left/Right flip (<code>v9.94</code> long test); <code>J599</code> — Hero Select bar CSS open polish.</li>
             </ul>
             <p><strong>Sandbox-Blocked Checks (Transparently Unreached):</strong></p>
             <ul class="clean-list">
@@ -1908,7 +2156,7 @@
           Dawnblade AI is an independent, non-commercial fan project and is not affiliated with, endorsed by, sponsored by, or officially connected to Legend Story Studios (LSS) or <em>Flesh and Blood</em>. Game assets and intellectual property remain the property of Legend Story Studios, referenced in goodwill under their official <a href="https://fabtcg.com/resources/terms-use-licensed-assets/" target="_blank" rel="noopener noreferrer" style="color:#ffd982;text-decoration:underline;">Terms of Use for Game and Studio Assets and IP ↗</a> and <a href="https://fabtcg.com/resources/terms-of-service/" target="_blank" rel="noopener noreferrer" style="color:#ffd982;text-decoration:underline;">Terms of Service ↗</a>.
         </div>
         <div class="footer-meta">
-          <span>Portal v14 · App v9.91</span>
+          <span>Portal v15 · App v9.92 · Chrysler Polish Edition · Trustee Governance</span>
           <span>We will never give up.</span>
         </div>
       </footer>
