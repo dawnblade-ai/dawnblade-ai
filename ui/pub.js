@@ -92,7 +92,7 @@ function lookers(fn){
     t = setTimeout(ask, LOOKS); owed = !!(doc && doc.hidden); if(owed) return;
     var T = ST.defaultTransport(root.SERVER_TABLE, root);
     ST.looking({transport: T}).then(function(r){ if(!gone && r.ranked !== n){ n = r.ranked; fn(n, m); } }, function(){});
-    T.post({op: "cup", v: 1, do: "line"}).then(function(r){ if(!gone && r && r.ok && r.n !== m && r.n >= 0 && r.n <= 8){ m = r.n; fn(n, m); } }, function(){});
+    Promise.resolve().then(function(){ return T.post({op: "cup", v: 1, do: "line"}); }).then(function(r){ if(!gone && r && r.ok && r.n !== m && r.n >= 0 && r.n <= 8){ m = r.n; fn(n, m); } }, function(){});
   };
   /* a question that was not asked because nobody saw the page is asked the moment somebody does (v9.94), not half a minute later */
   var seen = function(){ if(owed && !gone && !doc.hidden){ clearTimeout(t); ask(); } }; if(doc && doc.addEventListener) doc.addEventListener("visibilitychange", seen);
