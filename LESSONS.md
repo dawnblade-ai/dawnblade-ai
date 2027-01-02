@@ -16145,3 +16145,16 @@ the evening it was dealt.
 - **THE DRILL THAT REUSES A DESK HIDES THE WAIT** (v9.94). The first drill of "the judge's word comes by itself" passed with the asking cut out, because another word of the same drill brought the answer. The second one failed at fifteen seconds, because it woke a desk that was awake. The page makes a new desk after a
   game, and a drill of a page does what the page does.
 - **LOAD 30 IS NOT A TEST** (v9.94). A gate of four lanes with a second series beside it turned `hitgame` and `frames` red for nothing. One gate, nothing beside it, and what measures time runs alone at the end.
+
+## v9.95: how everybody did, and a gate that was right once and wrong four times (2027-01-02, New Zealand)
+
+- **A RED IS READ TO ITS END, EVERY TIME.** Five reds in the last rounds: one was a fault players had had since v9.07 (a question that came under an open
+  pile left them on the other board), two were a drive that gave up at once (`waitForFunction` ends when its predicate THROWS: write `?.innerText`), two a
+  drive that turned the server's clock before the phone had been heard. "It is the load" would have been the wrong answer to all five.
+- **THE FIRST EXPLANATION WAS WRONG TWICE.** "The other side is choosing" (one line above already left that out) and "it stays after the pile is closed"
+  (the script had never closed the pile). Print the state at the moment of the finding before changing a line.
+- **A SABOTAGE GOES INTO THE SOURCE:** `tools/page.js` writes `min/` anew before a drive, so an edit in `min/` is healed and the drive passes.
+- **`--only <word>` THAT NAMES NO PART RUNS NOTHING AND PASSES** (`ui-drive`): take the words from its `want("...")` lines.
+- **A NEW ELEMENT TAKES NO NAME THE TABLE HAS** (J599): `.bar` under a portrait inherited the life bar's width, slant and ticks.
+- **WHAT MAY LEAVE THE PHONE** (the Daily): one row a day under a number made up for that day, no id, no name; and the phone is believed because nothing
+  is won there.
