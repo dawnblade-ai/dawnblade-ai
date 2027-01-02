@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Dawnblade Agency — Public Portal &amp; Wiki (Portal v13 · App v9.90)</title>
+  <title>The Dawnblade Agency — Public Portal &amp; Wiki (Portal v14 · Launch Week Edition · App v9.91)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -168,6 +168,9 @@
       background: rgba(11, 15, 23, 0.94);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
     .pill-rail::-webkit-scrollbar { display: none; }
     .rail-pill {
@@ -1186,7 +1189,7 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="mobile-drawer" id="mobileDrawer" aria-label="Wiki navigation drawer">
     <div class="drawer-head">
-      <span class="version-pill"><span class="version-dot"></span> Portal v13 · App v9.90</span>
+      <span class="version-pill"><span class="version-dot"></span> Portal v14 · App v9.91</span>
       <button type="button" class="drawer-close" id="menuCloseBtn" aria-label="Close wiki navigation menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"/>
@@ -1218,7 +1221,7 @@
       </a>
 
       <div style="padding: 0 4px;">
-        <span class="version-pill"><span class="version-dot"></span> Portal v13 · App v9.90</span>
+        <span class="version-pill"><span class="version-dot"></span> Portal v14 · App v9.91</span>
       </div>
 
       <nav role="navigation" aria-label="Wiki navigation" id="desktopWikiNav">
@@ -1309,7 +1312,7 @@
       <section class="content-section" id="overview" data-crumb="Overview & Welcome">
         <div class="hero-grid">
           <div>
-            <span class="eyebrow eyebrow-gold">Portal v13 · Launch Week Edition · App v9.90</span>
+            <span class="eyebrow eyebrow-gold">Portal v14 · Launch Week Edition · App v9.91 · RANKED IS OPEN</span>
             <div class="hero-motto">"We will never give up."</div>
             <h1>The Dawnblade Agency</h1>
             <p style="font-size:1.05rem;">
@@ -1317,7 +1320,7 @@
             </p>
 
             <div class="trust-badges">
-              <span class="qa-pill">833 chaos games · 177,531 random legal moves · 0 findings (v9.90) · 95/95 core tests · 1,778 zero-leak checks</span>
+              <span class="qa-pill">RANKED IS OPEN · Season 1 &ldquo;Alpha season&rdquo; · 986 chaos games · 206,214 random legal moves · 0 findings · 289/289 hero pairs deterministic</span>
             </div>
 
             <div class="btn-row">
@@ -1347,7 +1350,7 @@
               </defs>
             </svg>
             <small>
-              <strong style="color:var(--gold);letter-spacing:0.05em;">PORTAL v13 · APP v9.90</strong><br>
+              <strong style="color:var(--gold);letter-spacing:0.05em;">PORTAL v14 · APP v9.91</strong><br>
               Free · Fan-Made · Mobile-First
             </small>
           </div>
@@ -1398,7 +1401,7 @@
       <section class="content-section" id="multiplayer" data-crumb="Multiplayer & Friend Links">
         <span class="eyebrow eyebrow-indigo">Play &amp; Modes</span>
         <h2>Multiplayer &amp; Friend Links</h2>
-        <p>Challenge a friend across two phones or laptops using direct peer-to-peer rooms — no game server reading your cards.</p>
+        <p><strong>Ranked is open</strong> for Season 1 (&ldquo;Alpha season&rdquo;), featuring a live queue line, local table-night timing, and a clean ladder name guard — alongside direct peer-to-peer friend rooms with no game server reading your cards.</p>
         <div class="grid-2">
           <article class="card card-indigo">
             <h3>Private Link Tables &amp; Safe Links</h3>
@@ -1436,8 +1439,8 @@
           </article>
           <article class="card">
             <span class="tag tag-coral" style="margin-bottom:8px;">Daily &amp; Season 1</span>
-            <h3>Daily Challenge</h3>
-            <p>Fresh daily matchup resetting at <strong>midnight NZDT</strong>. <strong>Season 1 Alpha</strong> runs <strong>Jan 1 → end of March 2027 (NZ time)</strong>.</p>
+            <h3>Daily Challenge &amp; Ranked</h3>
+            <p>Fresh daily matchup resetting at <strong>midnight NZDT</strong>. <strong>Ranked Season 1 (&ldquo;Alpha season&rdquo;)</strong> is now open (<strong>Jan 1 → end of March 2027, NZ time</strong>) with live queue status, local table-night hours, and bell alert copy.</p>
           </article>
         </div>
       </section>
@@ -1625,15 +1628,15 @@
       <section class="content-section" id="launch-week" data-crumb="Launch Week Plan (Jan 1–3)">
         <span class="eyebrow eyebrow-green">Jan 1–3 Sprint · Public Plan</span>
         <h2>Launch-Week Plan</h2>
-        <p>Four calm, focused waves taking Dawnblade AI from <code>v9.90</code> stability into full Ranked Launch Week polish.</p>
+        <p>Four calm, focused waves — with <strong>Wave 1 now live in <code>v9.91</code></strong> (Ranked doors open for Season 1 &ldquo;Alpha season&rdquo;).</p>
         <div class="wave-grid">
           <article class="wave-card wave-1">
-            <span class="tag tag-green" style="margin-bottom:8px;">Wave 1 · Ranked Launch (v9.91)</span>
-            <h3>Open the Ranked Doors</h3>
+            <span class="tag tag-green" style="margin-bottom:8px;">Wave 1 · LIVE (v9.91)</span>
+            <h3>Ranked Doors Are Open</h3>
             <ul class="clean-list">
-              <li>Open Ranked matchmaking for players worldwide.</li>
-              <li>Staggered 5-minute two-phone patience smoke test before full signal.</li>
-              <li>Updated Ranked door copy so expectations and timing are crystal clear.</li>
+              <li>Ranked Season 1 (&ldquo;Alpha season&rdquo;) is live with a clean ladder and live queue line.</li>
+              <li>Local table-night timing, bell alert copy, and old refereed table removed.</li>
+              <li>Staggered 6m20s simulated Ranked Draft smoke check passed queue-poll resilience.</li>
             </ul>
           </article>
           <article class="wave-card wave-2">
@@ -1672,12 +1675,12 @@
         <h2>Master Roadmap</h2>
         <div class="grid-2">
           <article class="card card-gold">
-            <span class="tag tag-green" style="margin-bottom:8px;">Now · Next Patch (v9.91)</span>
-            <h3>Polish &amp; Quick Wins</h3>
+            <span class="tag tag-green" style="margin-bottom:8px;">Shipped (v9.91) · Up Next</span>
+            <h3>Launch-Week Polish</h3>
             <ul class="clean-list">
-              <li>Small mobile tab-shift &amp; narrow-screen spacing polish.</li>
-              <li>Hard-reload recovery cues (warning or preserving uncommitted picks + a clear <strong>Resume</strong> cue for in-progress Tournament Drafts).</li>
-              <li>Accessibility upgrades: dialog semantics, keyboard dismissal on overlays, and stronger gold focus rings.</li>
+              <li><strong>Shipped in v9.91:</strong> Mid-pitch Resume restoration, zero-shift Replay tab, unified gold focus ring, named result dialog, and Enter/Space continue.</li>
+              <li><strong>Next up:</strong> Hard-reload recovery cues and Tournament Draft Resume visibility.</li>
+              <li><strong>Queued after opening days:</strong> Match-framing options, veiled replay ticks, and mirrored lifetime record stats.</li>
             </ul>
           </article>
           <article class="card card-indigo">
@@ -1832,7 +1835,7 @@
         </details>
         <details class="faq-item">
           <summary>What happens if I lock my phone or switch apps mid-match?</summary>
-          <div class="faq-body">Locking your screen or briefly switching tabs preserves your match state. A full hard browser reload can clear uncommitted selections (like mid-pitch or mid-pick taps) — a clearer recovery cue is planned in the next polish update.</div>
+          <div class="faq-body">Locking your screen, briefly switching tabs, or resuming mid-pitch preserves your match state identically (verified in <code>v9.91</code>). Deeper hard-reload recovery cues for uncommitted draft/sideboard picks remain queued for the next polish pass.</div>
         </details>
         <details class="faq-item">
           <summary>Why do cards show simplified faces when I'm offline?</summary>
@@ -1851,34 +1854,40 @@
         <details class="builder-drawer" id="builder-notes">
           <summary>Internal / Builder Notes (Collapsed by default — for maintainers &amp; Claude)</summary>
           <div class="builder-content">
-            <p><strong>Verified Live Build:</strong> <code>v9.90</code> (<code>sw.js</code> <code>VER = "9.90"</code>, <code>window.APP_VER = "9.90"</code>).</p>
-            <p><strong>Ticket Log Summary:</strong></p>
+            <p><strong>Verified Live Build:</strong> <code>v9.91</code> (<code>sw.js</code> <code>VER = "9.91"</code>, <code>APP_VER = "9.91"</code>, <code>main</code> <code>c466704</code>) — <strong>RANKED IS OPEN</strong> (Season 1 &ldquo;Alpha season&rdquo;, live queue line + local table night on the Ranked door, bell alert Copy, old refereed table removed).</p>
+            <p><strong>Fixed &amp; Verified in <code>v9.91</code>:</strong></p>
             <ul class="clean-list" style="margin-bottom:12px;">
-              <li>Verified PASS in <code>v9.90</code> 5-track regression swarm: <code>J572</code>, <code>J573</code>, <code>J576</code>, <code>J577</code> (+ shrink check), <code>J578</code>, <code>J579</code>, <code>J580</code> (+ trailing-dot friend link), <code>TRY FIRST #1</code> &amp; <code>#4</code>, <code>visibilitychange</code> lifecycle checks, and precache audits (<code>sw.test.js</code>, <code>site.test.js</code>, <code>build.test.js</code>, <code>strip.test.js</code>).</li>
-              <li><code>J586</code>: Rest/handoff note logged (not a bug).</li>
-              <li><strong>Complete Pre-1pm Verified Queue:</strong>
-                <br>• <code>J584</code> — on bench for <code>v9.91</code> (30 ms tab-shift + <code>&lt;380px</code> cascade order)
-                <br>• <code>J586</code> — good-rest note until 1pm EST
-                <br>• <code>J587</code> — hard-reload UX (uncommitted pitch/sideboard/draft taps + title-screen Resume cue for Tournament Draft)
-                <br>• <code>J588</code> — a11y polish (Result sheet dialog semantics + <code>inert</code>, <code>Enter</code>/<code>Space</code> Dawn Break dismiss, gold focus ring on Title icon/link buttons)
-                <br>• <code>J589</code> — local-only Identity Colors (You vs Opponent) + positional Left=1ST / Right=2ND turn order
-                <br>• <code>J590</code> — Ranked draft split + Opponent ID / ELO visibility
-                <br>• <code>J591</code> — Tournament upgrades + <code>ui/replay.js:152</code> veiled ticks
-                <br>• <code>J592</code> — mirrored <em>Your record</em> + lifetime stats (damage dealt/blocked) + circular return CTAs (Single Player ↔ Ranked)
-              </li>
-              <li><strong>3 Tiny UX Polish Gems:</strong>
-                <br>• Live hero intellect in <code>ui/tips.js</code>
-                <br>• Sunrise pips in <code>ui/story.js</code>
-                <br>• Reuse <code>GLOSS</code> lines for Boost, Blood Debt, and Spectra
-              </li>
+              <li><code>J583</code> — mid-pitch <strong>Resume</strong> restores identically.</li>
+              <li><code>J584</code> — Look back <strong>Replay</strong> tab reserves slot from frame 1 at <code>238.3 ms</code>, zero shift.</li>
+              <li><code>J588</code> — <code>Enter</code>/<code>Space</code> past &ldquo;Tap to continue&rdquo;, named result dialog, unified gold focus ring; intro <strong>Skip</strong> verified live (<code>flow.css</code> <code>.sheet.mn</code>/<code>.f7</code>/<code>.f7 .tapfull</code> noted for follow-up).</li>
+              <li><strong>Server replay determinism:</strong> all <strong>289</strong> hero pairs verified identical every time.</li>
             </ul>
-            <p><strong>Audit Numbers (v9.90):</strong></p>
+            <p><strong><code>v9.91</code> Shrink &amp; Door Checks:</strong></p>
+            <ul class="clean-list" style="margin-bottom:12px;">
+              <li>Look back 4 tabs at <code>320×568</code>: <code>0</code> overflow/clipping, <code>48px</code> targets.</li>
+              <li>Ranked door &amp; empty wait at <code>320×568</code> and <code>393×852</code>: <em>&ldquo;Table night: Saturday, 1 am&rdquo;</em>, <em>&ldquo;Nobody else is looking right now&rdquo;</em>, <code>0</code> overflow/clipping, <code>52px</code>/<code>60px</code> buttons, ladder name guard rejects spaces &amp; duplicate collisions. Tiny polish note: brief <em>&ldquo;1 player looking&rdquo;</em> self-echo right after <code>STOP LOOKING</code>.</li>
+            </ul>
+            <p><strong><code>v9.91</code> Targeted Tests, Chaos &amp; Live Supabase Check:</strong></p>
+            <ul class="clean-list" style="margin-bottom:12px;">
+              <li>Targeted unit suites: <strong>231/231</strong> non-Ed25519 suites pass (6 expected Node 18 Ed25519 quirks).</li>
+              <li>Fresh <code>v9.91</code> chaos: <strong>153/153</strong> chaos games (<code>SALT=v991</code>, <code>28,683</code> moves, <code>0</code> findings).</li>
+              <li>Cumulative chaos (<code>v9.90</code> + <code>v9.91</code>): <strong>986 games, 206,214 random legal moves, 0 findings</strong>.</li>
+              <li>Live Supabase check: <code>ranked: 0</code>, Season 1 ladder clean; simulated <code>6m20s</code> staggered Ranked Draft passed <code>ui/flow.js</code> queue-poll fix + in-flight <code>seek({cancel:true})</code> race.</li>
+            </ul>
+            <p><strong>Minor Known Items (Queued / With David):</strong></p>
+            <ul class="clean-list" style="margin-bottom:12px;">
+              <li><code>J587</code> — hard-reload recovery UX (uncommitted pitch/sideboard/draft taps + title-screen Resume cue for Tournament Draft).</li>
+              <li><code>J589</code> / <code>J590</code> — with David for table-framing ruling (local Identity Colors You vs. Opponent, positional Left=1ST/Right=2ND turn order, Ranked draft split &amp; Opponent ID/ELO visibility).</li>
+              <li><code>J591</code> — Tournament upgrades &amp; <code>ui/replay.js:152</code> veiled ticks.</li>
+              <li><code>J592</code> — mirrored <em>Your record</em> + lifetime stats + circular Single Player ↔ Ranked CTAs (queued after Ranked opening days).</li>
+              <li><code>J593</code> — mobile <code>.rail-pill</code> overflow on Portal v13 / external font-video width (<code>.pill-rail</code> box-sizing &amp; <code>max-width: 100%</code> tightened in Portal v14).</li>
+            </ul>
+            <p><strong>Sandbox-Blocked Checks (Transparently Unreached):</strong></p>
             <ul class="clean-list">
-              <li>Unit tests: <code>608/611</code> targeted pass (3 Node 18 quirks skipped).</li>
-              <li>Chaos stability: <code>833</code> total chaos games / <code>177,531</code> random legal moves / <code>0</code> findings (incl. 102-game <code>EPS=0.50</code> / <code>SHARP=50</code> lightning sprint, max turn 59!), <code>95/95</code> core UI/engine tests passing, and <code>1,778</code> zero-leak view checks.</li>
-              <li>Performance &amp; BW audit: Cold mobile (<code>393×852</code>) GH Pages payload <code>575.36 KB</code> wire / <code>1,919.56 KB</code> raw (<code>3.34×</code> gzip), warm reload <code>96/96</code> reqs from SW (<code>0 B</code> GH Pages), SW <code>dawnblade-9.90</code> <code>147</code> entries / <code>2.57 MB</code> uncompressed. GH Pages <code>100 GB/mo</code> math: <code>169,730</code> cold-only MAU, <code>162,214</code> w/ 304 reval, <code>141,442</code> w/ 20% delta update.</li>
-              <li>Open unreached checks to close in Q1: <code>viserai</code> Runechant token fan sync on <code>320×568</code> &amp; mid-turn card-inspect modal past pager settle.</li>
+              <li>Full live keyboard walk beyond Skip.</li>
+              <li>Live two-page Chromium Ranked match.</li>
             </ul>
+            <p style="margin-top:12px;"><strong>Prior Baseline Reference (<code>v9.90</code>):</strong> <code>608/611</code> unit tests (3 Node 18 quirks skipped); <code>833</code> chaos games / <code>177,531</code> moves / <code>0</code> findings; cold mobile (<code>393×852</code>) GH Pages payload <code>575.36 KB</code> wire / <code>1,919.56 KB</code> raw (<code>3.34×</code> gzip); warm reload <code>96/96</code> reqs from SW (<code>0 B</code> GH Pages); SW <code>147</code> entries / <code>2.57 MB</code> uncompressed; GH Pages <code>100 GB/mo</code> math: <code>169,730</code> cold-only MAU, <code>162,214</code> w/ 304 reval, <code>141,442</code> w/ 20% delta update.</p>
           </div>
         </details>
       </section>
@@ -1899,7 +1908,7 @@
           Dawnblade AI is an independent, non-commercial fan project and is not affiliated with, endorsed by, sponsored by, or officially connected to Legend Story Studios (LSS) or <em>Flesh and Blood</em>. Game assets and intellectual property remain the property of Legend Story Studios, referenced in goodwill under their official <a href="https://fabtcg.com/resources/terms-use-licensed-assets/" target="_blank" rel="noopener noreferrer" style="color:#ffd982;text-decoration:underline;">Terms of Use for Game and Studio Assets and IP ↗</a> and <a href="https://fabtcg.com/resources/terms-of-service/" target="_blank" rel="noopener noreferrer" style="color:#ffd982;text-decoration:underline;">Terms of Service ↗</a>.
         </div>
         <div class="footer-meta">
-          <span>Portal v13 · App v9.90</span>
+          <span>Portal v14 · App v9.91</span>
           <span>We will never give up.</span>
         </div>
       </footer>
