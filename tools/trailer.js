@@ -10,7 +10,7 @@
 
    THE PICTURES SHOW LEGEND STORY STUDIOS' CARD ART. They go to the user and are never committed.
 
-   RUN   node tools/trailer.js --out <dir> [--film wide|tall] [--scene title,pick,game,end] [--hero fai --foe kayo --seed 7] [--fps 30] [--stills]
+   RUN   node tools/trailer.js --out <dir> [--film wide|tall] [--scene front,game,words] [--hero dorinthea --foe kayo --seed 12 --turns 1,2,24,25] [--fps 30] [--stills]
    DEPS  as tools/ui-drive.js, and ffmpeg */
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), { pathToFileURL } = require("url");
@@ -42,14 +42,15 @@ async function camera(){
     cam.page.goto(pathToFileURL(path.join(ROOT, "play.html")).href + query).catch(e => errors.push(String(e)));
   };
   /* one frame: time moves by 1/fps, then the picture is drawn; with the film rolling it is kept */
-  cam.frame = async () => {
-    const step = 1000 / FPS, spent = new Promise(r => cam.cdp.once("Emulation.virtualTimeBudgetExpired", r));
+  cam.frame = async ms => {
+    const step = ms || 1000 / FPS, spent = new Promise(r => cam.cdp.once("Emulation.virtualTimeBudgetExpired", r));
     await cam.cdp.send("Emulation.setVirtualTimePolicy", { policy: "pauseIfNetworkFetchesPending", budget: step, maxVirtualTimeTaskStarvationCount: 100000 }); await spent;
     cam.t += step; cam.n++;
     const r = await cam.cdp.send("HeadlessExperimental.beginFrame", { frameTimeTicks: cam.base + cam.t, interval: step, ...(cam.on || cam.want ? { screenshot: { format: "jpeg", quality: 96 } } : {}) });
     if(r.screenshotData) cam.last = Buffer.from(r.screenshotData, "base64");
     if(cam.on && cam.last && !cam.on.stdin.write(cam.last)) await new Promise(ok => cam.on.stdin.once("drain", ok));
   };
+  cam.leap = async s => { for(let t = 0; t < s; t += .25) await cam.frame(250); };   /* off camera: time in big steps */
   cam.run = async (s, each) => { const n = Math.max(1, Math.round(s * FPS)); for(let i = 0; i < n; i++){ if(each) await each((i + 1) / n); await cam.frame(); } };
   cam.until = async (fn, a, max = 20) => { for(let i = 0; i < max * FPS; i++){ const v = await cam.page.evaluate(fn, a).catch(() => null); if(v) return v; await cam.frame(); } throw new Error("waited " + max + " s of film for " + String(fn).slice(0, 120)); };
   cam.roll = name => { cam.on = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-vf", "scale=" + (FILM === "wide" ? "1920:1080" : "1080:1920") + ":flags=lanczos", "-r", String(FPS), path.join(OUT, name)], { stdio: ["pipe", "inherit", "inherit"] }); };
@@ -84,19 +85,21 @@ function hand(mouse){
 }
 
 /* ---------- the scenes ---------- */
-const HERO = arg("--hero", "fai"), FOE = arg("--foe", "kayo"), SEED = arg("--seed", "7"), FIRST = arg("--first", "0");
+const HERO = arg("--hero", "dorinthea"), FOE = arg("--foe", "kayo"), SEED = arg("--seed", "12"), FIRST = arg("--first", "0");
 const SCENES = {
-  /* the sunrise, the word, the three doors */
-  async title(c){ await c.open("", 'localStorage.setItem("dawnui.story","1")'); await c.until(() => !!document.querySelector('[data-b="play"]')); c.roll(FILM + "-title.mp4"); await c.run(3.4); await c.tap('[data-b="play"]', .7); await c.run(.35); await c.cut(); },
-  /* seventeen portraits, and two of them chosen */
-  async pick(c){
-    await c.open("?screen=sel", 'localStorage.setItem("dawnui.story","1")'); await c.until(() => document.querySelectorAll('[data-b^="pk-"],[data-b^="hero-"],.tile').length > 8); await c.run(1.2);
-    c.roll(FILM + "-pick.mp4"); await c.run(.5); await c.cut();
+  /* one take: the title, two heroes, the versus screen, the first hand. The deal is the one the game below is played with */
+  async front(c){
+    await c.open("", 'localStorage.setItem("dawnui.story","1");Math.random=function(){return ' + (+SEED + .5) + '/1e9}'); await c.until(() => !!document.querySelector('[data-b="play"]')); await c.run(.6);
+    c.roll(FILM + "-1-front.mp4"); await c.run(1.9); await c.tap('[data-b="play"]', .8); await c.until(() => !!document.querySelector('[data-b="sel-grid"]')); await c.run(.5);
+    if(SIZE.mouse) for(const h of ["viserai", "enigma", "briar"]) { await c.go(await c.box('[data-b="sel-' + h + '"]'), .42); await c.run(.12); }
+    await c.tap('[data-b="sel-' + HERO + '"]', .5); await c.run(.7); await c.tap('[data-b="sel-' + FOE + '"]', .6); await c.run(.6); await c.tap('[data-b="sel-fight"]', .6);
+    await c.until(() => !!document.querySelector('[data-b="shuffle"]:not([disabled])')); await c.run(1.9); await c.tap('[data-b="shuffle"]', .6);
+    await c.until(() => document.querySelectorAll('.handrow [data-uid]').length > 3); await c.run(2.2); await c.cut();
   },
   /* one game between two engines: the turns in --turns are filmed, the others are played with the camera off */
   async game(c){
-    const turns = arg("--turns", "1,2").split(",").map(Number), pace = "&pace=" + arg("--pace", "std");
-    await c.open("?hero=" + HERO + "&foe=" + FOE + "&seed=" + SEED + "&first=" + FIRST + pace, ""); await c.until(() => window.DawnUIApp && DawnUIApp.session && DawnUIApp.session() && DawnUIApp.session().state(), null, 30);
+    const turns = arg("--turns", "1,2,24,25").split(",").map(Number), pace = "&pace=" + arg("--pace", "std");
+    await c.open("?hero=" + HERO + "&foe=" + FOE + "&seed=" + SEED + "&first=" + FIRST + "&search=0" + pace, ""); await c.until(() => window.DawnUIApp && DawnUIApp.session && DawnUIApp.session() && DawnUIApp.session().state(), null, 30);
     let over = false, shot = -1;
     for(let guard = 0; guard < 4000 && !over; guard++){
       const r = await c.page.evaluate(() => {
@@ -108,21 +111,31 @@ const SCENES = {
         const b = e ? e.getBoundingClientRect() : null; return { turn: st.turn, t: a.t, uid, at: b ? [b.left + b.width / 2, b.top + b.height / 2] : null };
       });
       const want = turns.includes(r.turn) || r.over;
-      if(want && !c.on && !r.over){ shot = r.turn; c.roll(FILM + "-game-" + r.turn + ".mp4"); } else if(c.on && !r.over && r.turn !== shot) { await c.cut(); continue; }
+      if(want && !c.on && !r.over){ shot = r.turn; c.roll(FILM + "-" + (r.turn < 9 ? "2" : "4") + "-turn" + String(r.turn).padStart(2, "0") + ".mp4"); } else if(c.on && !r.over && r.turn !== shot) { await c.cut(); continue; }
       if(r.over){ await c.run(arg("--tail", 6)); await c.cut(); over = true; break; }
       if(r.t){
         if(c.on && r.at){ await c.go(r.at, r.uid != null ? .5 : .3); if(r.uid != null) await c.run(.35); await c.hand("down"); await c.run(.08); }
-        await c.page.evaluate(() => { DawnUIApp.session().submit(window.__next); }); await c.hand("up"); await c.run(c.on ? .3 : .1);
-      } else await c.frame();
+        await c.page.evaluate(() => { DawnUIApp.session().submit(window.__next); }); await c.hand("up"); if(c.on) await c.run(.3); else await c.leap(.25);
+      } else await c.frame(c.on ? 0 : 250);
       if(guard % 200 === 0) console.log("   turn " + r.turn + ", " + c.n + " frames");
     }
     await c.still(FILM + "-after");
+  },
+  /* words on a dark page, as long as it takes to read them: what the cut left out, and where to play */
+  async words(c){
+    await c.open("", 'localStorage.setItem("dawnui.story","1")'); await c.until(() => !!document.querySelector('[data-b="play"]')); await c.run(.8);
+    const say = (html, over) => c.page.evaluate(([h, over]) => { let e = document.getElementById("say"); if(!e){ e = document.createElement("div"); e.id = "say"; document.documentElement.appendChild(e); } e.innerHTML = h;
+      e.style.cssText = "position:fixed;inset:0;z-index:9999;display:grid;place-content:" + (over ? "end center;padding-bottom:7vh" : "center") + ";text-align:center;" + (over ? "" : "background:radial-gradient(90% 70% at 50% 45%,#16262b,#0b1215);") + "color:#F4EFE3;font-family:'Big Shoulders Display',sans-serif;text-transform:uppercase"; }, [html, over]);
+    const big = SIZE.mouse ? 64 : 42;
+    await say('<b style="font-size:' + big + 'px;letter-spacing:.02em">Twenty-three turns later</b>'); c.roll(FILM + "-3-later.mp4"); await c.run(1.5); await c.cut();
+    await say('<div style="background:rgba(11,18,21,.94);border-radius:18px;padding:' + (SIZE.mouse ? "26px 54px" : "18px 22px") + ';box-shadow:0 18px 60px rgba(0,0,0,.6)"><b style="font-size:' + big * .8 + 'px">Play it in your browser</b><div style="font-size:' + big * .5 + 'px;color:#E9B44C;text-transform:none;margin-top:6px">dawnblade-ai.github.io/dawnblade-ai</div><div style="font:' + big * .26 + "px 'Spline Sans',sans-serif;text-transform:none;opacity:.8;margin-top:10px" + '">Free, no account, no ads. Fan-made, not affiliated with Legend Story Studios.</div></div>', true);
+    c.roll(FILM + "-5-end.mp4"); await c.run(5); await c.cut();
   }
 };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const t0 = Date.now(), c = await camera();
-  for(const s of arg("--scene", "title,pick,game").split(",")){ console.log(s); await SCENES[s](c); console.log("  done, " + c.n + " frames, " + ((Date.now() - t0) / 1000).toFixed(0) + " s"); }
+  for(const s of arg("--scene", "front,game,words").split(",")){ console.log(s); await SCENES[s](c); console.log("  done, " + c.n + " frames, " + ((Date.now() - t0) / 1000).toFixed(0) + " s"); }
   if(c.errors.length) console.log("page errors:", c.errors.slice(0, 5));
   await c.close();
 })().catch(e => { console.error(e); process.exit(1); });

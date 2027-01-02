@@ -44,7 +44,7 @@ function Who(p){
   var pickFile = function(e){
     var f = e.target.files && e.target.files[0]; if(!f) return;
     var rd = new root.FileReader();
-    rd.onload = function(){ var r = BK().importText(rd.result); if(!r.ok){ setMsg(r.why); return; } var back = p.onImport(r), had = BK().contents(r.circuit && CV() ? CV().store() : r.circuit, r.kept);   /* the record as it stands here now, not as the file promised */ setDraft(back.name || ""); setMsg("Restored: you are " + (back.name || "player " + Id.fmtId(back.id)) + " again" + (had ? ", with " + had : "") + "."); };
+    rd.onload = function(){ var r = BK().importText(rd.result); if(!r.ok){ setMsg(r.why); return; } var back = p.onImport(r), left = r.left || {}, had = BK().contents(r.circuit && CV() ? CV().store() : r.circuit, Object.keys(r.kept).reduce(function(m, k){ if(!(k in left)) m[k] = r.kept[k]; return m; }, {})), not = BK().contents(null, left);   /* the record as it stands here now, not as the file promised */ setDraft(back.name || ""); setMsg("Restored: you are " + (back.name || "player " + Id.fmtId(back.id)) + " again" + (had ? ", with " + had : "") + "." + (not ? " No room here for " + not + "." : "")); };
     rd.onerror = function(){ setMsg("That file could not be read."); };
     rd.readAsText(f); e.target.value = "";
   };

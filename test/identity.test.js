@@ -206,3 +206,24 @@ test("whole save: restored the way the page asks for it (null = this phone), the
     had.forEach(([k, d]) => { if(d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; });
   }
 });
+
+test("a full phone: what was typed and chosen lands first, and the page is told what did not fit (Gem, J607)", () => {
+  const src = mem({"dawnblade.shelf.a1": J({c: {}, x: "g".repeat(900)}), "dawnblade.sum.a1": J({n: "s".repeat(900)}), "dawnblade.guide.kayo.fai": J("block the second one"), "dawnui.you": "rose"});
+  const f = B.importText(B.exportText(I.ensure(src), null, B.kept(src))); assert.ok(f.ok); assert.strictEqual(Object.keys(f.kept).length, 4);
+  const t = mem(), put = t.setItem; t.setItem = (k, v) => { if(String(v).length > 800) throw new Error("QuotaExceededError"); put(k, v); };
+  const order = []; const was = t.setItem; t.setItem = (k, v) => { order.push(k); was(k, v); };
+  B.restore(t, f, C);
+  assert.strictEqual(t.getItem("dawnblade.guide.kayo.fai"), J("block the second one")); assert.strictEqual(t.getItem("dawnui.you"), "rose");
+  assert.deepStrictEqual(Object.keys(f.left).sort(), ["dawnblade.shelf.a1", "dawnblade.sum.a1"]);
+  assert.strictEqual(B.contents(null, f.left), "a game to look back on and the numbers of a game");
+  const at = k => order.indexOf(k); assert.ok(at("dawnblade.guide.kayo.fai") < at("dawnblade.sum.a1") && at("dawnui.you") < at("dawnblade.sum.a1") && at("dawnblade.sum.a1") < at("dawnblade.shelf.a1"), order.join());
+  const room = mem(); B.restore(room, f, C); assert.deepStrictEqual(f.left, {}, "with room, nothing is left out");
+});
+
+test("a file that is empty, cut short or something else says which", () => {
+  const text = B.exportText(I.ensure(mem()), null, {});
+  assert.match(B.importText("").why, /empty/); assert.match(B.importText(" \n").why, /empty/);
+  assert.match(B.importText(text.slice(0, text.length - 9)).why, /cut short/);
+  for(const x of ["hello", "{\"kind\":\"photo\"", "{}"]) assert.match(B.importText(x).why, /not a Dawnblade backup/);
+  assert.ok(B.importText("\n" + text + "\n").ok);
+});

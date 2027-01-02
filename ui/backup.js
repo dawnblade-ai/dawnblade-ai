@@ -11,7 +11,8 @@
      fit; what is finished (a tutorial, a tip) stays finished; a game already in progress HERE is never replaced, and a
      game the record says was played out since the backup is not brought back.
    API: exportText(rec, circuit?, kept?) ·
-        importText(text) -> {ok:true, rec, circuit|null, kept} | {ok:false, why} · restore(storage, parsed, Circuit?) -> rec ·
+        importText(text) -> {ok:true, rec, circuit|null, kept} | {ok:false, why} · restore(storage, parsed, Circuit?) -> rec, and
+          parsed.left = what had no room here ·
         kept(storage) -> {key: text} · contents(circuit, kept) -> "your record, 3 sideboards and your settings"
         merge(Circuit, a, b, heroes?) -> one store holding both records, each game once (the device id is a's)
    Loaded with `defer`: the title and WHO draw without it (WHO's two buttons wait for it). Uses ui/identity.js and ui/circuit.js.
@@ -70,9 +71,11 @@ function playedOut(save, circuit){
   var r = save && save.rec;
   return !!(r && circuit && (circuit.games || []).some(function(g){ return g.seed != null && String(g.seed) === String(r.seed) && g.me === r.hero && g.foe === r.foe && g.at >= (save.at || 0); }));
 }
+var LAST = {sum: 1, shelf: 2};   /* a full phone takes what was typed and chosen first, the kept games last */
+/* -> what did not fit, {key: text}: the page says so (Gem, J607; until v9.98 it was left out without a word) */
 function putKept(storage, map, circuit){
-  var s = st(storage); if(!s) return;
-  Object.keys(map).forEach(function(k){
+  var s = st(storage), left = {}; if(!s) return left;
+  Object.keys(map).sort(function(a, b){ return (LAST[whatOf(a)] || 0) - (LAST[whatOf(b)] || 0); }).forEach(function(k){
     try {
       var w = whatOf(k), v = map[k], here = s.getItem(k);
       if(here != null && here !== ""){
@@ -83,8 +86,9 @@ function putKept(storage, map, circuit){
       }
       if(w === "game" && playedOut(parsedOr(v, null), circuit)) return;
       s.setItem(k, v);
-    } catch(e){}   /* one that does not fit is skipped; the rest still land */
+    } catch(e){ left[k] = map[k]; }   /* one that does not fit is skipped; the rest still land */
   });
+  return left;
 }
 /* the player's words for what a file holds (ui/select.js says them after a save and after a restore) */
 function contents(circuit, map){
@@ -102,8 +106,9 @@ function exportText(rec, circuit, more){
   return JSON.stringify({kind: KIND, v: V, secret: rec.secret, name: I().cleanName(rec.name), created: rec.created, circuit: circuit || null, kept: cleanKept(more)});
 }
 function importText(text){
-  var o;
-  try { o = JSON.parse(String(text)); } catch(e){ return {ok: false, why: "That file is not a Dawnblade backup."}; }
+  var o, t = String(text == null ? "" : text).trim();
+  if(!t) return {ok: false, why: "That file is empty."};
+  try { o = JSON.parse(t); } catch(e){ return {ok: false, why: t.indexOf('{"kind":"' + KIND + '"') === 0 ? "That backup is cut short: part of the file is missing. Save it again where you made it." : "That file is not a Dawnblade backup."}; }
   if(!o || o.kind !== KIND) return {ok: false, why: "That file is not a Dawnblade backup."};
   if(o.v !== V) return {ok: false, why: "That backup was made by a newer Dawnblade. Update the page and try again."};
   var rec = I().cleanRec({v: V, secret: o.secret, name: o.name, created: o.created, welcomed: true});
@@ -120,7 +125,7 @@ function restoreFrom(storage, parsed, Circuit){
     var here = C.load(storage), back = C.cleanStore(parsed.circuit);
     if(back) C.save(kin(C, here) ? merge(C, here, back) : back, storage);
   }
-  putKept(storage, parsed.kept || {}, C ? C.load(storage) : null);
+  parsed.left = putKept(storage, parsed.kept || {}, C ? C.load(storage) : null);
   return I().load(storage);
 }
 
