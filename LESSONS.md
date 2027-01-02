@@ -16174,5 +16174,7 @@ the evening it was dealt.
   light differs by one step in 255 from run to run.
 - **A PICTURE CANNOT SHOW WHERE A THUMB LANDS:** a line-height under 1 leaves the letters' own box standing out of the line, and `elementFromPoint` answers with it: the big DAWN took the emblem's lower half at
   every phone size (14 points of 25 got through). `ui-flow-drive --only dead` asks; words nobody taps are `pointer-events:none`.
+- **NEVER SEARCH CIPHERTEXT FOR A SHORT WORD:** a drive said that the server could read "kayo" in a friends' game. Four letters stand in a megabyte of base64 once in sixteen games. `readable()` (`tools/ui-link-drive.js`)
+  decodes every box and searches its bytes: chance is out of it, and a text that was packed and never sealed is found, which the old search could not see.
 - **ONE NAME, ONE OWNER:** `at` and then `sitAt` in `ui/mat.js` were both taken by the engine (`test/ui-sync.test.js`). Grep a name before giving it.
 - **THE LONG WAY ROUND FOUND IT:** the drive for the new hour walked out of a practice draft and landed on Single player, with the search running where nobody could see it. Every door gets a walk back.

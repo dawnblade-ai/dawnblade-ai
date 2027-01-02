@@ -67,7 +67,7 @@ async function evening(browser, vp, web, id){
       await LK.moves(A, B, 12);
     }
     { const v = (await A.on(() => window.DawnInvariants.errors(window.DawnUIApp.session().state()).map(e => e.code || e))); ok(!v.length, "the board is a legal one", JSON.stringify(v)); void INV; }
-    const said = Bus.log.join("\n"); ok(!/deckSeed|"t":|kayo|iyslander|viserai|bravo/.test(said), "and nothing of it is readable on the server's channel");
+    const r = LK.readable(Bus.log, /deckSeed|"t":|kayo|iyslander|viserai|bravo/); ok(!r && Bus.log.join("").length > 20000, "and nothing of it is readable on the server's channel", r);
   } catch(e){ bad.push(n + ": " + at + ": " + String(e.message || e).split("\n")[0]); for(const [i, X] of open.entries()) if(!X.page.isClosed()){ await X.shot("failed"); bad.push("   phone " + i + ": " + await X.on(() => { const s = window.DawnUIApp && window.DawnUIApp.session(); return JSON.stringify([[...document.querySelectorAll("[data-b]")].slice(0, 14).map(e => e.dataset.b), s && s.phase && s.phase(), s && s.link && s.link(), s && s.fault && s.fault()]); }).catch(() => "?")); } }
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
   for(const X of open) await X.ctx.close(); await R.down();

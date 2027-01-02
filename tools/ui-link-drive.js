@@ -58,6 +58,15 @@ function bus(){
   });
   return B;
 }
+/* WHAT THE SERVICE COULD READ of everything that crossed its channel: -> the first place one of `words` stands, or null. The words in the clear are searched as they are; a sealed
+   box travels as base64, so it is OPENED as far as anybody can (decoded, never decrypted) and its bytes are searched: a text that was only packed and not sealed is found too. Never
+   search the base64 itself: four letters stand in a megabyte of it by chance once in sixteen games ("kayo", in v9.96's gate) */
+function readable(log, words){
+  const re = new RegExp(words.source, words.flags.replace("g", "")), near = (w, t, m) => w + ": " + JSON.stringify(t.slice(Math.max(0, m.index - 30), m.index + 50));
+  for(const line of log){ const clear = line.replace(/"i":"[^"]{16}"/, '"i":"~"').replace(/[A-Za-z0-9+\/]{24,}={0,2}/g, "~"), m = re.exec(clear); if(m) return near("in the clear", clear, m);
+    for(const box of line.match(/[A-Za-z0-9+\/]{24,}={0,2}/g) || []){ const t = Buffer.from(box, "base64").toString("latin1"), n = re.exec(t); if(n) return near("packed, not sealed", t, n); } }
+  return null;
+}
 const BUS = `(()=>{const on=new Map();window.__busHear=(i,s)=>{const f=on.get(i);if(f)f(JSON.parse(s));};
   const no=()=>Promise.reject(Object.assign(new Error("off"),{why:"unavailable"}));
   const hall=new Map();window.__busHall=(i,s)=>{const f=hall.get(i);if(f)f(JSON.parse(s));};const id=()=>Math.random().toString(36).slice(2);
@@ -218,7 +227,7 @@ async function run(browser, vp, web, R){
     if(OWN){ const r = await Promise.all([A, B].map(X => X.page.evaluate(() => JSON.stringify(window.DawnUIApp.session().rules())))); ok(r[0] === r[1] && /"life":10,"head":5,"headTo":1,"rope":"slow"/.test(r[0]), "after every page died once, the same rules", r.join(" / ")); }
     if(!LIVE) await after(A, B, ok, OWN);
     if(!LIVE){ const said = Bus.log.join("\n"); if(WAY === "direct") ok(Bus.log.every(x => /"k":"(up|hi)"/.test(x)), "nothing of the game crossed the server's channel", Bus.n + " messages");
-      else { ok(Bus.n > 20 && !/deckSeed|"t":|iyslander|viserai/.test(said) && !said.includes(link.slice(-32)), "what crossed can not be read"); console.log("      " + n + ": " + Bus.n + " messages, " + Math.round(said.length / 1024) + " KB, " + (await peek(A)).seq + " moves"); } } }
+      else { const r = readable(Bus.log, /deckSeed|"t":|iyslander|viserai/); ok(Bus.n > 20 && !r && !said.includes(link.slice(-32)), "what crossed can not be read", r); console.log("      " + n + ": " + Bus.n + " messages, " + Math.round(said.length / 1024) + " KB, " + (await peek(A)).seq + " moves"); } } }
 
     /* a table of drawn heroes: the first friend turns it down, the second loads the page again while they read, and sits down */
     if(!LIVE){ const H = await go(base + "?screen=doors&pace=0"); await H.tap("door-link"); await H.see("house-create"); await H.tap("set-chaos"); await H.tap("house-open"); await H.see("waiting-phone"); await H.page.waitForFunction(() => window.DawnRoom); await H.page.waitForTimeout(600); await H.tap("share");
@@ -246,7 +255,7 @@ async function run(browser, vp, web, R){
   for(const a of open) await a.context.close(); await R.down();
 }
 /* tools/ui-ranked-drive.js drives a ranked pair over the same rendezvous, pages and channel */
-if(require.main !== module) module.exports = { pw, D, engine, PIPE, DEAF, PEERJS, CAN, relay, site, bus, BUS, peek, level, phone, moves };
+if(require.main !== module) module.exports = { pw, D, engine, PIPE, DEAF, PEERJS, CAN, relay, site, bus, BUS, readable, peek, level, phone, moves };
 else (async () => {
   /* --live: the page's own supabase-js and a real socket, through this machine's proxy where it has one */
   const via = LIVE && process.env.HTTPS_PROXY, browser = via && engine === "chromium" ? await pw.chromium.launch({ proxy: { server: via, bypass: "127.0.0.1,localhost" } }) : await D.launch(pw, engine), web = await site();
