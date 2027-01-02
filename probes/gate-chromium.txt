@@ -43,3 +43,9 @@ friends-c-crowd|node tools/ui-friends-drive.js --part crowd --vp 393x852
 learn-c|node tools/ui-learn-drive.js --engine chromium
 leave-c|node tools/ui-leave-drive.js --engine chromium
 autosave-c|node tools/ui-autosave-drive.js chromium
+rcup-c-320x568|node tools/ui-rcup-drive.js --vp 320x568 --part evening
+rcup-c-375x548|node tools/ui-rcup-drive.js --vp 375x548 --part evening
+rcup-c-393x852|node tools/ui-rcup-drive.js --vp 393x852 --part evening
+rcup-c-1366x650|node tools/ui-rcup-drive.js --vp 1366x650 --part evening
+rcup-c-absent|node tools/ui-rcup-drive.js --vp 393x852 --part absent
+rcup-pipe|node tools/ui-rcup-drive.js --vp 393x852 --part evening --pipe

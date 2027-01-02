@@ -5,3 +5,6 @@ link-w|node tools/ui-link-drive.js --engine webkit
 round-w|node tools/ui-round-drive.js --engine webkit
 middle-w|node tools/ui-middle-drive.js --engine webkit
 send-w|node tools/ui-send-drive.js --engine webkit
+rcup-w|node tools/ui-rcup-drive.js --engine webkit --vp 393x852 --part evening
+rcup-w-absent|node tools/ui-rcup-drive.js --engine webkit --vp 393x852 --part absent
+rcup-m|node tools/ui-rcup-drive.js --engine mixed --vp 393x852 --part evening
