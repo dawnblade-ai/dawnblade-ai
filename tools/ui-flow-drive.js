@@ -182,11 +182,13 @@ async function deadTaps(pw, browser, engine, vp){
       const idx = (await a.page.evaluate(CONTROLS)).indexOf(name);
       if(idx < 0){ await a.context.close(); continue; }   /* the sit-down's coin is random: a control that this load did not draw */
       const before = await a.page.evaluate(SIG);
+      /* a way out of the game opens a page of its own (the emblem): that page is the answer, and what stands on it is not this check's business */
+      let out = false; a.context.on("page", () => { out = true; }); await a.context.route(/\/agency\//, r => r.fulfill({ contentType: "text/html", body: "<title>the portal</title>" }));
       await a.page.evaluate(i => { const all = [...document.querySelectorAll("button, a[href], [data-tap]")].filter(e => !e.disabled && e.getAttribute("aria-disabled") !== "true" && !e.closest(".fl-sprite") && e.getClientRects().length && getComputedStyle(e).pointerEvents !== "none"); all[i].click(); }, idx);
       await a.page.waitForTimeout(250);
       const after = await a.page.evaluate(SIG).catch(() => "navigated");
       n++;
-      if(before === after) bad.push(`${q} "${name}" is enabled and does nothing`);
+      if(before === after && !out) bad.push(`${q} "${name}" is enabled and does nothing`);
       await a.context.close();
     }
   }

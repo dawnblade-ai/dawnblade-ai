@@ -16172,5 +16172,7 @@ the evening it was dealt.
 - **THE TITLE'S BUDGET IS FOR THE TITLE** (`test/weight.test.js`, 130,500 bytes): five small things put it over by 697. The answer was not a higher number: the page of the wait is never drawn there, so it
   left `ui/flow.js` (`ui/wait.js`, `ui/wait.css`), and the title waits for 2 KB less than the limit. Held to the page before it by comparing pictures, old against new; and old against OLD, because WebKit's
   light differs by one step in 255 from run to run.
+- **A PICTURE CANNOT SHOW WHERE A THUMB LANDS:** a line-height under 1 leaves the letters' own box standing out of the line, and `elementFromPoint` answers with it: the big DAWN took the emblem's lower half at
+  every phone size (14 points of 25 got through). `ui-flow-drive --only dead` asks; words nobody taps are `pointer-events:none`.
 - **ONE NAME, ONE OWNER:** `at` and then `sitAt` in `ui/mat.js` were both taken by the engine (`test/ui-sync.test.js`). Grep a name before giving it.
 - **THE LONG WAY ROUND FOUND IT:** the drive for the new hour walked out of a practice draft and landed on Single player, with the search running where nobody could see it. Every door gets a walk back.

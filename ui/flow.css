@@ -84,7 +84,7 @@
 .stage.fl .scrim.full,.stage.fl:not(.ov) .scrim{top:var(--out-t)}   /* the bout stays lit under a sheet; a screen without one dims whole */
 .stage.fl .sheet{position:absolute;left:0;right:0;bottom:0;z-index:var(--z-sheet);background:var(--mat-3);border-radius:var(--r-sheet) var(--r-sheet) 0 0;box-shadow:0 var(--safe-b) 0 var(--mat-3),var(--e4),0 1px 0 rgba(255,255,255,.10) inset;   /* its floor runs on under the home bar, over its own shadow */
   background-image:linear-gradient(to bottom,rgba(255,255,255,.045),transparent 90px)}
-.stage.fl .f1 .wm{position:absolute;left:0;right:0;text-align:left;font:900 var(--wm,118px)/.84 var(--f-display);letter-spacing:.012em;text-transform:uppercase;white-space:nowrap}
+.stage.fl .f1 .wm{position:absolute;left:0;right:0;text-align:left;font:900 var(--wm,118px)/.84 var(--f-display);letter-spacing:.012em;text-transform:uppercase;white-space:nowrap;pointer-events:none}   /* a letter's box reaches 20px over its line, and lay on the emblem */
 .stage.fl .f1 .w1{color:var(--ink-0);text-shadow:0 3px 0 rgba(0,0,0,.45)}
 .stage.fl .f1 .w2{background:linear-gradient(to bottom,var(--brass-hi) 0 28%,var(--brass) 28% 70%,var(--brass-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
 .stage.fl .f1 .sunglow{position:absolute;right:-90px;top:70px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(var(--dawn),.30),rgba(var(--dawn),.10) 45%,transparent 68%)}
