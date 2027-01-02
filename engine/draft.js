@@ -1,5 +1,5 @@
 /* ============================================================
-   engine/draft.js — DawnDraft: THE HERO DRAFT, PURE (B7a, docs/MULTIPLAYER.md 4.3; rulings: user, 2026-12-03).
+   engine/draft.js — DawnDraft: THE HERO DRAFT, PURE (B7a, docs/MULTIPLAYER.md 4.3; rulings: user, 2026-12-03, 2027-01-02).
 
    Two calls, four bans, six picks, and a secret choice of one of your three. It deals nothing, sends nothing and reads no card: the lobby carries its
    words (B7b), the board draws it (B8), and a computer drafts with it alone.
@@ -9,8 +9,9 @@
        pool     the hero keys this draft may use, in one order both phones know (the table's own bans are gone from it already); at least MIN_POOL
        winner   who won the flip: the lobby's seal and opening, as for `first: "random"`; nobody throws
        log      TWELVE WORDS IN ONE FIXED ORDER. Its length says which one comes next (`WORDS`), so a step can never be stored wrong
-                  0 call     the winner takes one of four: draft first, draft second, play first, play second
-                  1 call     the other one chooses in the pair that is left
+                  0 call     the winner of the flip chooses who starts the GAME: play first, play second
+                  1 call     the other one chooses who starts the DRAFT: draft first, draft second. One flip, two levers, and nobody
+                             holds both (RULING, user, 2027-01-02; before it the winner took either of them and could leave the other one thin)
                   2-5 ban    taking turns from whoever drafts first; x null: the ban is let go
                   6-11 pick  taking turns, three each
        seals    then each seat seals the hero it will play, in any order; open: and shows it once both are sealed
@@ -26,7 +27,7 @@
                                          and harmless, as everywhere in engine/lobby.js; another word in a place that is filled is refused
      word(s, seat, x, auto) -> m         {t: "draft", k, n, seat, x, auto?}
      chooseFor(seat, hero, rand) -> {seal, open}    send `seal` now, keep `open` until `canOpen(s, seat)`: as a sealed throw
-     defaultFor(s, seat, most) -> x      what silence means: draft first, then play second · no ban · the hero of `most` (the keys this player plays most, most
+     defaultFor(s, seat, most) -> x      what silence means: first, for both calls · no ban · the hero of `most` (the keys this player plays most, most
                                          first) that is still open. The other phone cannot know that list and checks only that the hero may be taken
      holds(s, seat) · banned(s) · mirrors(s, seat) · result(s) -> {heroes: [a, b], first} | null
 
@@ -49,7 +50,7 @@
 const MIN_POOL = 9, HOLD = 3;
 /* who speaks each word: "w" the winner of the flip, "o" the other one, 0 whoever drafts first, 1 whoever drafts second */
 const WORDS = [["call", "w"], ["call", "o"], ["ban", 0], ["ban", 1], ["ban", 0], ["ban", 1], ["pick", 0], ["pick", 1], ["pick", 0], ["pick", 1], ["pick", 0], ["pick", 1]];
-const DRAFT = ["draft-first", "draft-second"], PLAY = ["play-first", "play-second"], CALLS = DRAFT.concat(PLAY);
+const DRAFT = ["draft-first", "draft-second"], PLAY = ["play-first", "play-second"], CALLS = PLAY.concat(DRAFT);
 const HERO_RE = /^[a-z0-9]{1,32}$/, SEAL_RE = /^[0-9a-f]{64}$/;
 const isSeat = x => x === 0 || x === 1;
 
@@ -82,7 +83,7 @@ function waitingOn(s){
 }
 function legal(s, seat){
   const st = stepOf(s); if(waitingOn(s).indexOf(seat) < 0) return [];
-  if(st.k === "call"){ const e = s.log[0]; return !e ? CALLS.slice() : (DRAFT.indexOf(e.x) >= 0 ? PLAY : DRAFT).slice(); }
+  if(st.k === "call") return (st.n ? DRAFT : PLAY).slice();
   if(st.k === "choice" || st.k === "open") return holds(s, seat);
   const out = new Set(banned(s)); if(st.k === "ban") return [null].concat(s.pool.filter(h => !out.has(h)));
   const mine = holds(s, seat), theirs = holds(s, 1 - seat), spent = mirrors(s, seat) > 0;
@@ -100,7 +101,7 @@ function chooseFor(seat, hero, rand){
 const canOpen = (s, seat) => stepOf(s).k === "open" && s.open[seat] == null;
 
 function whyNot(s, st, seat, x){
-  if(st.k === "call") return CALLS.indexOf(x) < 0 ? "no such call" : "the other pair is what is left to choose from";
+  if(st.k === "call") return CALLS.indexOf(x) < 0 ? "no such call" : st.n ? "who starts the game is settled: this call is the draft's" : "the winner of the flip chooses who starts the game";
   if(s.pool.indexOf(x) < 0) return "that hero is not in this draft";
   if(banned(s).indexOf(x) >= 0) return "that hero is banned";
   if(holds(s, seat).indexOf(x) >= 0) return "you hold that hero already";
@@ -134,7 +135,7 @@ function reduce(s, m){
 }
 function defaultFor(s, seat, most){
   const can = legal(s, seat); if(!can.length) return undefined;
-  const k = stepOf(s).k; if(k === "call") return can.indexOf("draft-first") >= 0 ? "draft-first" : "play-second"; if(k === "ban") return null;
+  const k = stepOf(s).k; if(k === "call") return can[0]; if(k === "ban") return null;
   return (most || []).find(h => can.indexOf(h) >= 0) || can[0];
 }
 
@@ -161,7 +162,7 @@ function near(list, rng){
 }
 function draftAct(s, seat, table, rng, taste){
   const can = legal(s, seat), k = stepOf(s).k; if(!can.length) return {x: undefined, rng};
-  if(k === "call"){ const f = table.first == null ? 50 : table.first, want = f >= 52 ? ["play-first", "draft-second"] : f <= 48 ? ["play-second", "draft-second"] : ["draft-second", "play-first"]; return {x: want.find(x => can.indexOf(x) >= 0) || can[0], rng}; }
+  if(k === "call") return {x: s.log.length ? "draft-second" : table.first != null && table.first <= 48 ? "play-second" : "play-first", rng};
   const likes = h => taste && taste[h] || 0, W = reader(table), foe = holds(s, 1 - seat), mine = holds(s, seat);
   if(k === "choice" || k === "open"){ const m = mix(mine.map(a => foe.map(b => W(a, b) + likes(a) / LAST))), r = RNG.next(rng); let x = r.v; for(let i = 0; i < mine.length; i++){ x -= m.p[i]; if(x < 0) return {x: mine[i], rng: r.rng}; } return {x: mine[mine.length - 1], rng: r.rng}; }
   const out = new Set(banned(s)), left = s.pool.filter(h => !out.has(h)), good = h => left.reduce((n, o) => n + (o === h ? 0 : W(h, o)), 0) / Math.max(1, left.length - 1);

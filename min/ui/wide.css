@@ -91,22 +91,26 @@ html[data-band=compact] .stage.fl .c8 .vsm{top:50%;margin-top:-28px}
 .stage.fl .sel .foot{padding-bottom:18px}
 
 
-.stage.fl .f4 .half.y{left:var(--out-l);right:44%;top:var(--out-t);bottom:var(--out-b);height:auto;background-size:auto 230%;background-position:50% 21.5%;clip-path:polygon(0 0,100% 0,78.6% 100%,0 100%)}
-.stage.fl .f4 .half.o{left:44%;right:var(--out-r);top:var(--out-t);bottom:var(--out-b);height:auto;background-size:auto 230%;background-position:50% 21.5%;clip-path:polygon(21.4% 0,100% 0,100% 100%,0 100%)}
+.stage.fl .f4 :is(.half.y,.half.o){top:var(--out-t);bottom:var(--out-b);height:auto;background-size:auto 230%;background-position:50% 21.5%}
+.stage.fl .f4:not(.rev) .half.y,.stage.fl .f4.rev .half.o{left:var(--out-l);right:44%;clip-path:polygon(0 0,100% 0,78.6% 100%,0 100%)}
+.stage.fl .f4:not(.rev) .half.o,.stage.fl .f4.rev .half.y{left:44%;right:var(--out-r);clip-path:polygon(21.4% 0,100% 0,100% 100%,0 100%)}
 .stage.fl .f4 .tint{clip-path:none}
 .stage.fl .f4 .tint.o{background:linear-gradient(to bottom,rgba(8,11,13,.6),transparent 26%)}
 .stage.fl .f4 .tint.y{background:linear-gradient(to top,rgba(8,11,13,.97) 60px,rgba(8,11,13,.62) 22%,transparent 52%)}
 .stage.fl .f4 .seam{display:none}
 .stage.fl .f4 .bg::after{content:"";position:absolute;inset:var(--out);background:var(--brass-hi);clip-path:polygon(calc(56% - 1.5px) 0,calc(56% + 1.5px) 0,calc(44% + 1.5px) 100%,calc(44% - 1.5px) 100%)}
 .stage.fl .f4 .hit{top:64px!important;height:auto!important;bottom:100px}
-.stage.fl .f4 .hit[data-b="hit-you"]{right:52%}
-.stage.fl .f4 .hit[data-b="hit-opp"]{left:52%}
+.stage.fl .f4:not(.rev) .hit[data-b="hit-you"],.stage.fl .f4.rev .hit[data-b="hit-opp"]{right:52%}
+.stage.fl .f4:not(.rev) .hit[data-b="hit-opp"],.stage.fl .f4.rev .hit[data-b="hit-you"]{left:52%}
 html[data-band] .stage.fl .f4 :is(.nameo,.namey){top:auto;bottom:112px}
-.stage.fl .f4 .namey{left:max(40px,5vw)}
-.stage.fl .f4 .nameo{right:max(40px,5vw)}
+.stage.fl .f4:not(.rev) .namey,.stage.fl .f4.rev .nameo{left:max(40px,5vw);right:auto;text-align:left}
+.stage.fl .f4:not(.rev) .nameo,.stage.fl .f4.rev .namey{left:auto;right:max(40px,5vw);text-align:right}
 html[data-band] .stage.fl .f4 :is(.nameo,.namey) b{font-size:clamp(56px,7vw,92px);line-height:.92}
-.stage.fl .f4 .swap{top:24px!important;bottom:auto!important;right:max(40px,5vw)!important}
-.stage.fl .f4 .swap.low{right:auto!important;left:max(40px,5vw)}
+.stage.fl .f4.rev .nameo .bar3{margin-left:0}
+.stage.fl .f4.rev .namey .bar3{margin-left:auto}
+.stage.fl .f4 .swap{top:24px!important;bottom:auto!important}
+.stage.fl .f4:not(.rev) .swap:not(.low),.stage.fl .f4.rev .swap.low{right:max(40px,5vw)!important}
+.stage.fl .f4:not(.rev) .swap.low,.stage.fl .f4.rev .swap:not(.low){right:auto!important;left:max(40px,5vw)}
 .stage.fl .f4 [data-b="sit-label"]{left:50%!important;right:auto!important;top:28px!important;transform:translateX(-50%);padding:9px 16px;border-radius:18px;background:rgba(10,14,16,.74);white-space:nowrap}
 html[data-band] .stage.fl .f4 .coin{width:112px;height:112px;margin:-56px 0 0 -56px;top:44%}
 html[data-band] .stage.fl .f4 .coin .face{width:72px;height:72px}

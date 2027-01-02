@@ -1,6 +1,6 @@
 /* ============================================================
    ui/mat.js — DawnUIMat: THE MAT PAGES (docs/crescendo/MAT.md the plan, SCREENS-MAT.md the boxes, mockups/mat-*.html the
-   references this is held to, box for box). Your board is the page to the LEFT of the table, theirs the page to the RIGHT:
+   references this is held to, box for box). A board is the page on the side its life bar stands on, whoever went first to the LEFT:
    each player's half of the mat drawn the way the World Championship stream draws it — three columns by seven rows, every
    card lying on its side facing its owner (yours 90 degrees clockwise: bottom edge toward the screen's left edge; theirs
    90 degrees counter-clockwise, their whole layout yours turned 180 degrees). ONLY CARDS TURN: labels, counts, stamps and
@@ -242,7 +242,7 @@ function Head(p){
     <div class="mt"><h2 data-b=${"mat-" + m.who + "-title"}>${m.title}</h2>
       <div class="mn" data-b=${"mat-" + m.who + "-counts"}><span>Hand <b>${m.counts.hand}</b></span><span>Int <b>${m.counts.int}</b></span></div></div>
     <nav class="dots" data-b=${"mat-" + m.who + "-dots"} aria-label="Pages">
-      ${PAGES.map(x => html`<button class=${"dot" + (cur === x[0] ? " on" : "") + " d-" + x[0]} data-tap data-b=${"mat-" + m.who + "-dot-" + x[0]} aria-label=${x[1]}
+      ${(p.second ? PAGES.slice().reverse() : PAGES).map(x => html`<button class=${"dot" + (cur === x[0] ? " on" : "") + " d-" + x[0]} data-tap data-b=${"mat-" + m.who + "-dot-" + x[0]} aria-label=${x[1]}
         aria-current=${cur === x[0] ? "page" : undefined} ...${tapOf(() => on.go(x[0]), null)}><i></i></button>`)}
     </nav>
   </header>`;
@@ -258,7 +258,7 @@ function Mat(p){
   const {m, on} = p;
   return html`<section class=${"mat-page " + m.who + (m.turn ? " turn" : "")} data-b=${"mat-" + m.who} aria-label=${m.title}><div class="cloth" data-b=${"mat-" + m.who + "-cloth"}>
     <${Cloth} m=${m}/>
-    <${Head} m=${m} on=${on} page=${p.page}/>
+    <${Head} m=${m} on=${on} page=${p.page} second=${p.second}/>
     <div class="mb"><div class="mg">
       ${CELLS.filter(k => k !== "hero").map(k => html`<${Cell} key=${k} m=${m} k=${k} on=${on}/>`)}
       <${Soul} m=${m} on=${on}/>

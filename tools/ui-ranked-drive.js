@@ -90,6 +90,10 @@ async function run(browser, vp, web, R, build){
     const heard = []; for(const X of [A, B]){ await find(X); heard.push(await X.has("fr"), await X.has("name-sheet")); }
     ok(!heard.some(Boolean), "one tap on Ranked looks for a player: no hero is asked for, and a named player is not asked a name", heard.join());
     await Promise.all([A, B].map(X => X.see("draft", 45000))); ok(!(await A.has("pick-rock")) && !(await B.has("pick-rock")), "nobody throws");
+    /* v9.93: who you are against stands on the board before the first ban; left is whoever goes first, on both phones, once the winner of the flip has said so */
+    const sides = X => X.page.evaluate(() => [...document.querySelectorAll(".dsd")].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(e => [e.dataset.b.slice(6), e.querySelector(".dnm").textContent, (e.querySelector(".dpl b") || {}).textContent || "", (e.querySelector(".dpl i") || {}).textContent || ""])), before = [await sides(A), await sides(B)];
+    ok(before.every((s, i) => s[0].join() === ["yours", "You", "", "1200"].join() && s[1].join() === ["theirs", "Dawn " + (i ? "One" : "Two"), "", "1200"].join()), "before the first word: you, their name, and both ratings", JSON.stringify(before));
+    await word([A, B]); await nap(900); const after = [await sides(A), await sides(B)]; ok(after.every(s => s[0][2] === "1st" && s[1][2] === "2nd") && after[0][0][0] !== after[1][0][0], "after it: first on the left, second on the right, on both phones", JSON.stringify(after)); await A.shot("board");
     for(let i = 0; i < 40 && !(await A.has("shuffle")) && !(await B.has("shuffle")); i++) if(!(await Promise.race([word([A, B]).then(() => true, () => false), nap(12000).then(() => false)]))) break;
     await Promise.all([A, B].map(async X => { await X.page.waitForFunction(() => { const b = document.querySelector('[data-b="shuffle"]'); return b && !b.disabled; }, null, { timeout: 30000 }); await X.tap("shuffle"); await X.see("bout"); }));
     const [H, G] = (await K.peek(A)).seat === 0 ? [A, B] : [B, A], play = k => moves(H, G, k); let was = await play(6), now;

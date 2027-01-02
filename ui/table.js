@@ -28,7 +28,7 @@ const CHAN = root.DawnUIChannel || {};   /* THE CHANNEL BUTTON (ui/channel.js, A
 const MD = root.DawnUIModel || (typeof require === "function" ? require("./model.js") : {});
 const {model, pillOf, permsOf, firstName, heroName, cap} = MD;
 const PGR = root.DawnUIPager || (typeof require === "function" ? require("./pager.js") : {});
-const {PAGES, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager} = PGR;
+const {PAGES, order, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager} = PGR;
 
 
 /* a decision has OPENED for this seat: pay, defend, the arsenal step, an engine prompt, a plain options sheet */
@@ -148,7 +148,7 @@ function Table(p){
     </div>` : null;
   /* the side pages: the mat (ui/mat.js, DawnUIMat) when it is loaded, else a plain stand-in so the pager runs without it */
   const MV = root.DawnUIMat;
-  const matPage = who => MV && MV.Mat && m.mats && m.mats[who] ? html`<${MV.Mat} m=${m.mats[who]} on=${on.mat} page=${m.page}/>`
+  const matPage = who => MV && MV.Mat && m.mats && m.mats[who] ? html`<${MV.Mat} m=${m.mats[who]} on=${on.mat} page=${m.page} second=${m.second}/>`
     : html`<section class=${"mat-page " + who} data-b=${"mat-" + who}><div class="mat-ph">${who === "you" ? "Your board" : "Their board"}</div></section>`;
   const slot = (id, inner) => html`<section class=${"pg pg-" + id} data-b=${"page-" + id} key=${id}>${inner}</section>`;
   /* THE DUEL (P19, the Melee look-back): the two heroes face each other behind the play, theirs above the seam and yours below, the
@@ -183,7 +183,7 @@ function Table(p){
   const pages = {you: slot("you", matPage("you")), table: slot("table", tablePage), opp: slot("opp", matPage("opp"))};
   return html`<div class="stage" data-state=${m.insp ? "t10" : m.pay ? "t3" : "t1"} data-page=${m.page}>
     <${Bout} m=${m} onPad=${on.pad} onPor=${on.por} page=${m.page}/>
-    <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id => pages[id])}</div></div>
+    <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${order(m.second).map(id => pages[id])}</div></div>
     ${chooser}
     ${selI >= 0 && !m.ref ? plate(selI, html`${ord(selI, false, m.plateL)}<span class=${"name" + (m.plateL ? " l" : "")}>${railAll[selI].card.name}</span>`, m.plateL) : null}
     ${m.ref ? html`${at != null ? plate(at, ord(at, true, false)) : null}<div class=${"peek rs" + (at != null ? " up" : "")} data-b="why" role="status"><span class="reason">${m.ref.text}</span></div>` : null}
@@ -229,7 +229,7 @@ function Live(p){
     if(root.DawnUILayout) r.layout = root.DawnUILayout.create(() => root.document.querySelector(".stage"), me, r.rects);
     /* THE PAGER: the page the table shows. A sheet, a decision or the app's overlays own the touch, the keys and the wheel (r.paused is the app's) */
     r.live = {ui: null, paused: false};
-    r.pager = makePager({root, onPage: (id, how) => { setPg(id); if(p.onPage) p.onPage(id, how); },
+    r.pager = makePager({root, second: s.state().firstPlayer === 1 - me, onPage: (id, how) => { setPg(id); if(p.onPage) p.onPage(id, how); },
       off: () => !!(r.live.paused || r.live.ui && (r.live.ui.insp || r.live.ui.menu || r.live.ui.pile) || r.live.sheeted) });
     /* the handle the router and the drives hold: go(page), g (the pager's live state: page, moving), inspect(card, where) */
     if(p.pager){ p.pager.go = (id, how) => r.pager.go(id, how || "pop"); p.pager.g = r.pager.g; }

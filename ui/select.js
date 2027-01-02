@@ -86,14 +86,12 @@ function Select(p){
   var random = function(){ var pk = C && store ? C.pickUnbeaten(store, heroes) : null; if(pk) p.onFight(pk); };
   var nm = function(k){ return label(cat.byKey(k) || {k: k, n: k}); };
   var name = function(k){ var h = cat.byKey(k) || {k: k, n: k}; return second(h) ? html`<b class="two">${F().firstName(h.n)}<small>${second(h)}</small></b>` : html`<b>${nm(k)}</b>`; };
+  /* left is who goes first, as at the table: a tap on "Go second" and the two trade places (ui/paint.js) */
+  var vs = useRef(null), stood = useRef(s.first); P.useLayoutEffect(function(){ if(stood.current === s.first) return; stood.current = s.first; var e = vs.current.querySelectorAll(".side"); root.DawnUIPaint.cross(e[0], e[1]); }, [s.first]);
+  var side = function(me){ var k = me ? s.hero : s.foe; return html`<button key=${me ? "me" : "foe"} class=${"side " + (me ? "me" : "foe") + (me === s.first ? "" : " r") + ((s.step === "hero") === me ? " live" : "")} data-tap data-b=${me ? "vs-me" : "vs-foe"} aria-label=${(me ? "Your hero: " : "Your opponent: ") + nm(k) + ". Tap to change"} onClick=${function(){ set({step: me ? "hero" : "foe"}); }}>
+        <span class="por hero" style=${bg(cat.art(k))}></span><span class="nm"><span class="lab">${me ? "You" : "Foe"}</span>${name(k)}</span></button>`; };
   return html`<div class="scr sel" data-b="select" data-step=${s.step}><div class="frame">
-    <div class="vs" data-b="vs">
-      <button class=${"side me" + (s.step === "hero" ? " live" : "")} data-tap data-b="vs-me" aria-label=${"Your hero: " + nm(s.hero) + ". Tap to change"} onClick=${function(){ set({step: "hero"}); }}>
-        <span class="por hero" style=${bg(cat.art(s.hero))}></span><span class="nm"><span class="lab">You</span>${name(s.hero)}</span></button>
-      <span class="v">vs</span>
-      <button class=${"side foe" + (s.step === "foe" ? " live" : "")} data-tap data-b="vs-foe" aria-label=${"Your opponent: " + nm(s.foe) + ". Tap to change"} onClick=${function(){ set({step: "foe"}); }}>
-        <span class="nm"><span class="lab">Foe</span>${name(s.foe)}</span><span class="por hero" style=${bg(cat.art(s.foe))}></span></button>
-    </div>
+    <div class="vs" data-b="vs" ref=${vs}>${side(s.first)}<span class="v" key="v">vs</span>${side(!s.first)}</div>
     <div class="ask"><span class="lab" data-b="sel-ask">${s.step === "hero" ? "Pick your hero" : "Pick your opponent"}</span>
       ${begun ? html`<button class="lab cp" data-tap data-b="sel-record" onClick=${p.onRecord}>Your record ›</button>` : null}</div>
     <div class="grid" data-b="sel-grid" style=${"grid-template-columns:repeat(" + cols + ",minmax(0,1fr));grid-template-rows:repeat(" + rows + ",minmax(0,148px))"}>

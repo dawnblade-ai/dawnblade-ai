@@ -9,7 +9,7 @@ const say = (s, seat, x) => { const r = D.reduce(s, D.word(s, seat, x)); assert.
 const now = (s, x) => say(s, D.waitingOn(s)[0], x), no = (s, m, re) => { const r = D.reduce(s, m); assert.ok(r.error, "refused"); assert.equal(r.state, s, "and the state is as it was"); if(re) assert.match(r.error.why, re); return r.error; };
 /* the two calls, four bans and six picks a list gives */
 const run = (s, xs) => xs.reduce(now, s);
-const FULL = ["draft-first", "play-second", "kayo", "prism", null, "briar", "fai", "dash", "azalea", "fai", "bravo", "lyath"];
+const FULL = ["play-first", "draft-second", "kayo", "prism", null, "briar", "fai", "dash", "azalea", "fai", "bravo", "lyath"];
 /* a whole draft by the computer: [state, words said, the final choice's messages] */
 function computer(seed, winner, pool, act){
   let s = start(winner, pool), rng = R.make(seed); const said = [], put = m => { const r = D.reduce(s, m); assert.equal(r.error, null, JSON.stringify(m) + " " + (r.error && r.error.why)); s = r.state; said.push(m); };
@@ -18,22 +18,23 @@ function computer(seed, winner, pool, act){
   return {s, said};
 }
 
-test("the order: the winner calls, the other one calls in what is left, four bans and six picks in turns, a choice", () => {
+test("the order: the winner calls, the other one calls, four bans and six picks in turns, a choice", () => {
   let s = start(1); const seen = []; for(const x of FULL){ const st = D.stepOf(s); assert.deepEqual(D.waitingOn(s), [st.seat]); assert.deepEqual(D.legal(s, 1 - st.seat), []); seen.push(st.k[0] + st.seat); s = now(s, x); }
   assert.equal(seen.join(" "), "c1 c0 b1 b0 b1 b0 p1 p0 p1 p0 p1 p0"); assert.deepEqual(D.banned(s), ["kayo", "prism", "briar"], "a ban let go takes nobody"); assert.deepEqual(D.holds(s, 1), ["fai", "azalea", "bravo"]); assert.deepEqual(D.holds(s, 0), ["dash", "fai", "lyath"]); assert.equal(D.mirrors(s, 0), 1); assert.equal(D.mirrors(s, 1), 0);
   assert.equal(D.stepOf(s).k, "choice"); assert.deepEqual(D.waitingOn(s), [0, 1]); assert.equal(D.result(s), null);
 });
-test("the flip's winner takes one of four and the other chooses in the other pair", () => {
-  assert.deepEqual(D.legal(start(0), 0), ["draft-first", "draft-second", "play-first", "play-second"]);
-  const want = {"draft-first play-first": [0, 1], "draft-first play-second": [0, 0], "draft-second play-first": [1, 1], "draft-second play-second": [1, 0], "play-first draft-first": [1, 0], "play-first draft-second": [0, 0], "play-second draft-first": [1, 1], "play-second draft-second": [0, 1]};
+test("one flip, two levers: the winner chooses who starts the game, the other one who starts the draft, and nobody holds both", () => {
+  assert.deepEqual(D.legal(start(0), 0), ["play-first", "play-second"]); assert.deepEqual(D.legal(now(start(0), "play-second"), 1), ["draft-first", "draft-second"]);
+  const want = {"play-first draft-first": [1, 0], "play-first draft-second": [0, 0], "play-second draft-first": [1, 1], "play-second draft-second": [0, 1]};
   for(const [k, [drafts, plays]] of Object.entries(want)) for(const w of [0, 1]){ const [a, b] = k.split(" "), s = run(start(w), [a, b]); assert.equal(D.drafter(s), w ? 1 - drafts : drafts, k); assert.equal(D.starter(s), w ? 1 - plays : plays, k); assert.equal(D.stepOf(s).seat, D.drafter(s)); }
-  const s = now(start(0), "play-first"); no(s, D.word(s, 1, "play-second"), /other pair/); no(s, D.word(s, 1, "sleep"), /no such call/);
+  assert.equal(D.starter(start(0)), null); const s = now(start(0), "play-first"); assert.equal(D.starter(s), 0, "the sides are known before the draft's order is"); assert.equal(D.drafter(s), null);
+  for(const x of ["draft-first", "draft-second"]) no(start(0), D.word(start(0), 0, x), /who starts the game/); for(const x of ["play-first", "play-second"]) no(s, D.word(s, 1, x), /settled/); no(s, D.word(s, 1, "sleep"), /no such call/);
 });
 test("what may be picked: not a banned hero, not one you hold, and one of theirs once", () => {
-  let s = run(start(0), ["draft-first", "play-first", "kayo", null, null, null]); no(s, D.word(s, 0, "kayo"), /banned/); no(s, D.word(s, 0, "nobody"), /not in this draft/); no(s, D.word(s, 0, null)); no(s, D.word(s, 0, undefined));
+  let s = run(start(0), ["play-first", "draft-second", "kayo", null, null, null]); no(s, D.word(s, 0, "kayo"), /banned/); no(s, D.word(s, 0, "nobody"), /not in this draft/); no(s, D.word(s, 0, null)); no(s, D.word(s, 0, undefined));
   s = run(s, ["fai", "fai", "dash"]); no(s, D.word(s, 1, "fai"), /hold that hero already/); assert.ok(!D.legal(s, 1).includes("dash") && D.legal(s, 1).includes("briar"), "one mirror each"); no(s, D.word(s, 1, "dash"), /one mirror/);
   s = now(s, "briar"); assert.ok(D.legal(s, 0).includes("briar"), "the other seat still has its own"); s = now(s, "briar"); assert.equal(D.mirrors(s, 0), 1);
-  const b = run(start(0), ["draft-first", "play-first", "kayo"]); no(b, D.word(b, 1, "kayo"), /banned/); assert.equal(D.legal(b, 1)[0], null, "a ban may be let go"); assert.ok(!D.legal(b, 1).includes("kayo"));
+  const b = run(start(0), ["play-first", "draft-second", "kayo"]); no(b, D.word(b, 1, "kayo"), /banned/); assert.equal(D.legal(b, 1)[0], null, "a ban may be let go"); assert.ok(!D.legal(b, 1).includes("kayo"));
 });
 test("a word said again changes nothing, one out of its place is refused, and neither seat speaks for the other", () => {
   let s = start(0); const said = []; for(const x of FULL){ const m = D.word(s, D.waitingOn(s)[0], x); said.push(m);
@@ -41,11 +42,11 @@ test("a word said again changes nothing, one out of its place is refused, and ne
     for(const old of said){ assert.equal(no(s, JSON.parse(JSON.stringify(old))).dup, true); assert.ok(!no(s, {...old, x: "zzz"}, /filled/).dup); } }
   /* both phones, each with the words in the order they reached it and every one of them twice */
   for(const twice of [m => [m, m], m => [m]]) assert.deepEqual(said.flatMap(twice).reduce((x, m) => D.reduce(x, m).state, start(0)), s);
-  for(const m of [null, 7, "draft", {}, {t: "hero"}, {t: "draft"}, {t: "draft", k: "pick", seat: 2, n: 0, x: "fai"}, {t: "draft", k: "call", seat: 0, n: -1, x: "draft-first"}, {t: "draft", k: "call", seat: 0, n: 0.5, x: "draft-first"}, {t: "draft", k: "call", seat: 0, n: 0, x: "draft-first", auto: "yes"}]) no(start(0), m);
+  for(const m of [null, 7, "draft", {}, {t: "hero"}, {t: "draft"}, {t: "draft", k: "pick", seat: 2, n: 0, x: "fai"}, {t: "draft", k: "call", seat: 0, n: -1, x: "play-first"}, {t: "draft", k: "call", seat: 0, n: 0.5, x: "play-first"}, {t: "draft", k: "call", seat: 0, n: 0, x: "play-first", auto: "yes"}]) no(start(0), m);
 });
 test("nobody runs dry: nine heroes are enough for every draft, and eight are not", () => {
   /* every way the six picks can go once four heroes are gone */
-  const dry = n => { const pool = POOL.slice(0, n), s0 = {pool, winner: 0, log: [["call", 0, "draft-first"], ["call", 1, "play-first"]].concat(pool.slice(0, 4).map((h, i) => ["ban", i % 2, h])).map(([k, seat, x]) => ({k, seat, x})), seals: [null, null], open: [null, null]}; let bad = 0, ends = 0;
+  const dry = n => { const pool = POOL.slice(0, n), s0 = {pool, winner: 0, log: [["call", 0, "play-first"], ["call", 1, "draft-second"]].concat(pool.slice(0, 4).map((h, i) => ["ban", i % 2, h])).map(([k, seat, x]) => ({k, seat, x})), seals: [null, null], open: [null, null]}; let bad = 0, ends = 0;
     (function go(s){ if(s.log.length === D.WORDS.length){ ends++; return; } const seat = D.waitingOn(s)[0], can = D.legal(s, seat); if(!can.length){ bad++; return; } for(const h of can) go(D.reduce(s, D.word(s, seat, h)).state); })(s0); return {bad, ends}; };
   const nine = dry(9), eight = dry(8); assert.equal(nine.bad, 0); assert.ok(nine.ends > 1000, String(nine.ends)); assert.ok(eight.bad > 0, "eight can run dry, so MIN_POOL is not one too many"); assert.equal(D.MIN_POOL, 9);
   assert.equal(start(0, POOL.slice(0, 8)), null); assert.ok(start(0, POOL.slice(0, 9))); assert.equal(D.newDraft({pool: POOL, winner: 2}), null); assert.equal(start(0, POOL.concat("fai")), null, "a hero twice"); assert.equal(start(0, POOL.slice(0, 9).concat("<b>")), null); assert.equal(D.newDraft(null), null);
@@ -58,10 +59,10 @@ test("the choice is made blind: sealed by both, then shown, and it can be neithe
   assert.deepEqual(D.reduce(D.reduce(s, b.open).state, a.open).state, end, "whoever shows first"); assert.equal(no(end, D.word(run(start(0), FULL.slice(0, 3)), 1, "fai")).dup, undefined); no(end, {t: "draft", k: "pick", n: 12, seat: 0, x: "gravy"}, /too early/);
   assert.ok(!JSON.stringify(a.seal).includes("fai"), "a seal says nothing of the hero");
 });
-test("silence: draft first, then play second, no ban, the most played hero that is still open", () => {
-  let s = start(0); assert.equal(D.defaultFor(s, 0), "draft-first"); assert.equal(D.defaultFor(s, 1), undefined, "nobody waits for them"); s = now(s, "draft-first"); assert.equal(D.defaultFor(s, 1), "play-second"); assert.equal(D.defaultFor(now(start(0), "play-first"), 1), "draft-first");
-  s = now(s, "play-second"); assert.equal(D.defaultFor(s, 0), null); s = run(s, ["kayo", null, null, null]); assert.equal(D.defaultFor(s, 0, ["kayo", "gone", "lyath", "fai"]), "lyath"); assert.ok(POOL.includes(D.defaultFor(s, 0))); assert.ok(POOL.includes(D.defaultFor(s, 0, [])));
-  s = run(s, ["fai", "dash", "azalea", "bravo", "lyath", "gravy"]); assert.equal(D.defaultFor(s, 1, ["kayo", "fai", "gravy"]), "gravy"); const m = D.word(start(0), 0, "draft-first", true); assert.equal(D.reduce(start(0), m).state.log[0].auto, 1, "the list says that it was the clock");
+test("silence: first and first, no ban, the most played hero that is still open", () => {
+  let s = start(0); assert.equal(D.defaultFor(s, 0), "play-first"); assert.equal(D.defaultFor(s, 1), undefined, "nobody waits for them"); s = now(s, "play-first"); assert.equal(D.defaultFor(s, 1), "draft-first");
+  s = now(s, "draft-second"); assert.equal(D.defaultFor(s, 0), null); s = run(s, ["kayo", null, null, null]); assert.equal(D.defaultFor(s, 0, ["kayo", "gone", "lyath", "fai"]), "lyath"); assert.ok(POOL.includes(D.defaultFor(s, 0))); assert.ok(POOL.includes(D.defaultFor(s, 0, [])));
+  s = run(s, ["fai", "dash", "azalea", "bravo", "lyath", "gravy"]); assert.equal(D.defaultFor(s, 1, ["kayo", "fai", "gravy"]), "gravy"); const m = D.word(start(0), 0, "play-first", true); assert.equal(D.reduce(start(0), m).state.log[0].auto, 1, "the list says that it was the clock");
 });
 test("the table: a number for each pair that this game can deal, and the two sides of it agree", () => {
   assert.deepEqual(T.heroes.slice().sort(), POOL.slice().sort(), "a hero joined or left: node tools/matchups.js (its header), then --table"); assert.equal(T.w.length, POOL.length); assert.ok(T.games >= 800 && T.first > 30 && T.first < 70);
@@ -74,7 +75,7 @@ test("mix: what a blind choice is worth, and how to make it", () => {
 });
 test("three hundred drafts by the computer: nothing refused, nobody else's word, the same each time it is asked", () => {
   for(let i = 0; i < 300; i++){ const {s} = computer(i, i % 2, i % 3 ? POOL : POOL.slice(i % 8, i % 8 + 9)); const r = D.result(s); assert.ok(r && [0, 1].every(k => D.holds(s, k).length === 3 && D.holds(s, k).includes(r.heroes[k]) && D.mirrors(s, k) <= 1)); }
-  assert.deepEqual(computer(7, 0).s, computer(7, 0).s); const s = run(start(0), FULL.slice(0, 6)), f = JSON.stringify(s); D.draftAct(s, D.waitingOn(s)[0], T, R.make(1)); assert.equal(JSON.stringify(s), f, "asking changes nothing"); assert.equal(D.draftAct(s, 1 - D.waitingOn(s)[0], T, R.make(1)).x, undefined);
+  assert.deepEqual(computer(7, 0).s, computer(7, 0).s); for(const f of [40, 52, 60]) assert.deepEqual([D.draftAct(start(0), 0, {...T, first: f}, R.make(1)).x, D.draftAct(now(start(0), "play-first"), 1, {...T, first: f}, R.make(1)).x], [f < 50 ? "play-second" : "play-first", "draft-second"]); const s = run(start(0), FULL.slice(0, 6)), f = JSON.stringify(s); D.draftAct(s, D.waitingOn(s)[0], T, R.make(1)); assert.equal(JSON.stringify(s), f, "asking changes nothing"); assert.equal(D.draftAct(s, 1 - D.waitingOn(s)[0], T, R.make(1)).x, undefined);
 });
 test("the computer drafts better than chance, from either chair, and not always alike", () => {
   const at = h => T.heroes.indexOf(h), chance = (s, seat, t, rng) => { const p = R.pick(rng, D.legal(s, seat)); return {x: p.v, rng: p.rng}; }; const good = h => T.w[at(h)].reduce((x, y) => x + y, 0) / T.heroes.length; let sum = 0, taken = 0; const N = 200, bans = new Set(), firsts = new Set();

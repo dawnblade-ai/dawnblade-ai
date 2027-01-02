@@ -63,6 +63,7 @@ const PLAYED = () => { if(!localStorage.getItem("dawnblade.circuit")) localStora
         await P.evaluate(() => document.querySelector('[data-b="vs-foe"]').click()); await P.waitForTimeout(60);
         for(const k of await P.evaluate(() => HEROES.map(x => x.k))){ await P.evaluate(x => document.querySelector('[data-b="sel-' + x + '"]').click(), k); await P.waitForTimeout(40); bad.push(...await P.evaluate(NAMES)); }
         say(t + " Hero Select", bad); }, PLAYED),
+      each("?hero=dorinthea&foe=viseraibw&seed=404&first=1&pace=0", '[data-b="opp-hn"]', async (P, t) => say(t + " the header where they went first (v9.93)", await P.evaluate(HEAD))),
       each("?hero=viseraibw&foe=dorinthea&seed=404&first=0&pace=0", '[data-b="opp-hn"]', async (P, t) => { say(t + " the table's header", await P.evaluate(HEAD)); say(t + " a question's words", await P.evaluate(CUT, [...WORDS])); }) ]);
     await browser.close();
   }

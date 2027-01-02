@@ -420,7 +420,7 @@ function openNetworked(o0, env){
       say(L.draftWord(DR().word(d, seat, x, auto))); return null;
     },
     /* a ranked table before its deal (ui/parley.js): the page is in front, so this phone may sit down · the one who judges it · what the other player is called */
-    show: on => { front = on !== false; if(pl) pl.show(front); }, table: () => pl, counts: () => !!pl && pl.counts(), other: () => srv ? srv.names()[1 - seat] : null,
+    show: on => { front = on !== false; if(pl) pl.show(front); }, table: () => pl, counts: () => !!pl && pl.counts(), other: () => srv ? srv.names()[1 - seat] : null, rates: () => srv ? srv.rank().ratings : null,
     awaiting: () => waiting, onAwait: fn => { awaits.add(fn); return () => awaits.delete(fn); },
     throwNow(pick){
       if(waiting !== "throw") return "not waiting on a throw";

@@ -18,6 +18,10 @@ test("PAGES: your board | the table | their board, ONE constant; the table is ho
   assert.strictEqual(T.restX(2, W), -W);
 });
 
+test("a board lies on the side its life bar stands on: where they went first, theirs is the left page, and home stays home", () => {
+  const P = require("../ui/pager.js"); assert.deepStrictEqual(P.order(false), ["you", "table", "opp"]); assert.deepStrictEqual(P.order(true), ["opp", "table", "you"]); assert.deepStrictEqual(P.PAGES, ["you", "table", "opp"], "and the list itself is as it was"); assert.strictEqual(P.order(true).indexOf(P.HOME), P.HOME_I);
+});
+
 test("the axis is picked in the first 10 px: |dx| > 1.2 |dy| is a page pan", () => {
   assert.strictEqual(T.pagerAxis(9, 0), null);
   assert.strictEqual(T.pagerAxis(0, 9.9), null);

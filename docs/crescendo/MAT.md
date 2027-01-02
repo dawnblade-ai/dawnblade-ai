@@ -4,6 +4,8 @@
 message. Team A writes `SCREENS-MAT.md` + `mockups/mat-*.html` from this and builds the mat; team B builds the pager.
 Binding beside `BRIEF.md`, `DESIGN-SYSTEM.md`, `MOTION.md`, `PHONE.md`.)*
 
+> **Since v9.93 (RULING, user, 2027-01-02) left is whoever goes FIRST.** Where you go second your board is the page on the RIGHT and theirs the one on the left, as the life bars stand (`ui/pager.js` `order`). What lies on a page is as written below: your board always looks the same to you, theirs is always turned round.
+
 ## The user's words
 
 First (2026-11-29, after reviewing the v7.24 table):

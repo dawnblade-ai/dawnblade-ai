@@ -146,10 +146,10 @@ function resultLine(o, names){
 
 /* the paper. `result` = the result sheet (winner's final total ringed, GG); `names` = [you, them] hero names. */
 function Paper(p){
-  var cols = columns(p.pad, p.names), ref = useRef(null);
+  var cols = columns(p.pad, p.names), ref = useRef(null); if(p.first === 1) cols.reverse();   /* each under its own life bar: left is who went first */
   /* the working pad opens at its newest line; the RESULT opens at the top so both columns show (the shorter one used to scroll out of sight: a blank page) */
   useEffect(function(){ var e = ref.current; if(e) e.scrollTop = p.result ? 0 : e.scrollHeight; }, [p.pad, p.result]);
-  var heading = (p.names[0] || "You") + " vs " + (p.names[1] || "Them");
+  var two = [p.names[0] || "You", p.names[1] || "Them"], heading = (p.first === 1 ? two.reverse() : two).join(" vs ");
   var sub = p.result ? resultLine(p, p.names) + " · turn " + p.turn
     : (p.first === 0 ? "You went first" : (p.names[1] || "They") + " went first") + " · turn " + p.turn;
   return html`<div class=${"paper" + (p.result ? " res" : "")} data-b="paper" style=${p.style || ""}>

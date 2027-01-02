@@ -146,10 +146,10 @@ return w==null||o.how!=="clock"&&!/^conce/.test(o.how||"")?won:o.light?won+" at 
 
 
 function Paper(p){
-var cols=columns(p.pad,p.names),ref=useRef(null);
+var cols=columns(p.pad,p.names),ref=useRef(null);if(p.first===1)cols.reverse();
 
 useEffect(function(){var e=ref.current;if(e)e.scrollTop=p.result?0:e.scrollHeight;},[p.pad,p.result]);
-var heading=(p.names[0]||"You")+" vs "+(p.names[1]||"Them");
+var two=[p.names[0]||"You",p.names[1]||"Them"],heading=(p.first===1?two.reverse():two).join(" vs ");
 var sub=p.result?resultLine(p,p.names)+" · turn "+p.turn
 :(p.first===0?"You went first":(p.names[1]||"They")+" went first")+" · turn "+p.turn;
 return html`<div class=${"paper"+(p.result?" res":"")} data-b="paper" style=${p.style||""}>

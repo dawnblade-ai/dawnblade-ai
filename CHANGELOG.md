@@ -1,3 +1,13 @@
+## v9.93 — Color says who, the side says when
+
+The user's idea (J589, J590, written down by Gem; RULING, 2027-01-02).
+
+- **Left is whoever goes first.** From the flip to the result: the draft's board, the two heroes before the game, both life bars, the two boards beside the table, the life pad and the result. It stays so for the whole game, and the two cross over when the next one has the other order. The same in every mode.
+- **Their color.** Beside *Your color* there is now one for the other side, eight to choose from. Two that are hard to tell apart are never offered together; pick exactly theirs for yourself and the two are traded. It is kept on your phone and nobody else sees it.
+- **One flip, two choices.** In a draft the winner of the flip says who starts the game, and the other player who starts the draft. Until now the winner could take either, and the other had what was left.
+- **You see who you are against before the first ban:** both names and both ratings stand at the top of a ranked draft, with 1st and 2nd beside them.
+- A draft asks one question at a time.
+
 ## v9.92 — Your record
 
 A wish of the user's (J592, carried by Gem).

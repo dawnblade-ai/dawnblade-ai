@@ -407,7 +407,7 @@ seat:me,over:!!v.over,mine,pay:!!pay,payCancel:pay&&PAN.cancelWord?PAN.cancelWor
 
 bout:[bout(you,me),bout(opp,1-me)].map((x,i)=>{const d=chain&&hit&&hit.kind==="hit"&&!hit.dealt&&hit.n>0&&(chain.mine?1:0)===i,
 max=(i?opp:you).maxHp||1;return d?{...x,threat:{at:Math.max(0,x.life-hit.n) / max,w:Math.min(hit.n,x.life) / max}}:x;}),
-medal:{n:v.turn,mine:v.turnPlayer===me},
+medal:{n:v.turn,mine:v.turnPlayer===me},second:v.firstPlayer===1-me,
 stage,primary,staged,chain,hit,wall,wallAct,mineWall,rail,links,crail,band,cue,lit:v.over?null:ctx.holder,targets,routes,
 menu:!!ui.menu,
 opp:half(opp,false),you:half(you,true),hand,xtra,

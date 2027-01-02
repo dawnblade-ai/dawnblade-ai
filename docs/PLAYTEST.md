@@ -203,7 +203,9 @@ most: answer what we asked, ask something, or say where we are wrong. A bug is s
   not a hang. It is a report only if it stays when the network is idle.
 - With Speed at Quick or Instant the computer also thinks for less time (v9.10). Standard keeps the old pace.
 - The hero art on the two boards lies on its side on purpose (v9.13): it is a playmat, and it faces the player who sits there, like the cards on it. Yours has its feet
-  at the left edge of the screen, theirs at the right. It is faded, soft at the edges, and a little brighter on that player's turn.
+  at the left edge of its page, theirs at the right. It is faded, soft at the edges, and a little brighter on that player's turn.
+- **Left is whoever goes first (v9.93).** Where you go second your life bar, your column on the pad and your board's page stand on the right. It is the user's rule (2027-01-02) and the same in every mode. Your own board looks the same on either side; only its page moves.
+- In Settings some of "Their color" are dark: they are too close to your own. Picking exactly theirs for yourself trades the two.
 - On a short phone the gaps across a board are wider than the gaps down it. What is even is every gap on the same axis, and the margins with them.
 - The end of a game always says DAWNBREAK, won or lost: the picture and the colour tell them apart (v9.12). On a loss the face behind the word is the hero that beat you.
 - On the result's life line two changes in one turn stand side by side, and on a short phone the written list of changes is left out (the line and the biggest hit stay). The pad in the game keeps the whole list.

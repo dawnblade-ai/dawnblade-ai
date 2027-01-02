@@ -41,6 +41,7 @@
 
 
 
+
 (function(root,factory){
 if(typeof module==="object"&&module.exports)module.exports=factory(require("./sha256.js"),require("./rng.js"));
 else root.DawnDraft=factory(root.DawnSHA,root.DawnRNG);
@@ -49,7 +50,7 @@ else root.DawnDraft=factory(root.DawnSHA,root.DawnRNG);
 const MIN_POOL=9,HOLD=3;
 
 const WORDS=[["call","w"],["call","o"],["ban",0],["ban",1],["ban",0],["ban",1],["pick",0],["pick",1],["pick",0],["pick",1],["pick",0],["pick",1]];
-const DRAFT=["draft-first","draft-second"],PLAY=["play-first","play-second"],CALLS=DRAFT.concat(PLAY);
+const DRAFT=["draft-first","draft-second"],PLAY=["play-first","play-second"],CALLS=PLAY.concat(DRAFT);
 const HERO_RE= /^[a-z0-9]{1,32}$/,SEAL_RE= /^[0-9a-f]{64}$/;
 const isSeat=x=>x===0||x===1;
 
@@ -82,7 +83,7 @@ const slots=st.k==="choice"?s.seals:s.open;return[0,1].filter(i=>slots[i]==null)
 }
 function legal(s,seat){
 const st=stepOf(s);if(waitingOn(s).indexOf(seat)<0)return[];
-if(st.k==="call"){const e=s.log[0];return!e?CALLS.slice():(DRAFT.indexOf(e.x)>=0?PLAY:DRAFT).slice();}
+if(st.k==="call")return(st.n?DRAFT:PLAY).slice();
 if(st.k==="choice"||st.k==="open")return holds(s,seat);
 const out=new Set(banned(s));if(st.k==="ban")return[null].concat(s.pool.filter(h=>!out.has(h)));
 const mine=holds(s,seat),theirs=holds(s,1-seat),spent=mirrors(s,seat)>0;
@@ -100,7 +101,7 @@ return{seal:{t:"draft",k:"seal",seat,c:k.c},open:{t:"draft",k:"open",seat,x:hero
 const canOpen=(s,seat)=>stepOf(s).k==="open"&&s.open[seat]==null;
 
 function whyNot(s,st,seat,x){
-if(st.k==="call")return CALLS.indexOf(x)<0?"no such call":"the other pair is what is left to choose from";
+if(st.k==="call")return CALLS.indexOf(x)<0?"no such call":st.n?"who starts the game is settled: this call is the draft's":"the winner of the flip chooses who starts the game";
 if(s.pool.indexOf(x)<0)return "that hero is not in this draft";
 if(banned(s).indexOf(x)>=0)return "that hero is banned";
 if(holds(s,seat).indexOf(x)>=0)return "you hold that hero already";
@@ -134,7 +135,7 @@ return{state:{...s,log:s.log.concat(e)},error:null};
 }
 function defaultFor(s,seat,most){
 const can=legal(s,seat);if(!can.length)return undefined;
-const k=stepOf(s).k;if(k==="call")return can.indexOf("draft-first")>=0?"draft-first":"play-second";if(k==="ban")return null;
+const k=stepOf(s).k;if(k==="call")return can[0];if(k==="ban")return null;
 return(most||[]).find(h=>can.indexOf(h)>=0)||can[0];
 }
 
@@ -161,7 +162,7 @@ return{x:a[k][0],rng:r.rng,eyes:a.filter((e,i)=>i!==k).slice(0,2).map(e=>e[0])};
 }
 function draftAct(s,seat,table,rng,taste){
 const can=legal(s,seat),k=stepOf(s).k;if(!can.length)return{x:undefined,rng};
-if(k==="call"){const f=table.first==null?50:table.first,want=f>=52?["play-first","draft-second"]:f<=48?["play-second","draft-second"]:["draft-second","play-first"];return{x:want.find(x=>can.indexOf(x)>=0)||can[0],rng};}
+if(k==="call")return{x:s.log.length?"draft-second":table.first!=null&&table.first<=48?"play-second":"play-first",rng};
 const likes=h=>taste&&taste[h]||0,W=reader(table),foe=holds(s,1-seat),mine=holds(s,seat);
 if(k==="choice"||k==="open"){const m=mix(mine.map(a=>foe.map(b=>W(a,b)+likes(a) / LAST))),r=RNG.next(rng);let x=r.v;for(let i=0;i<mine.length;i++){x-=m.p[i];if(x<0)return{x:mine[i],rng:r.rng};}return{x:mine[mine.length-1],rng:r.rng};}
 const out=new Set(banned(s)),left=s.pool.filter(h=>!out.has(h)),good=h=>left.reduce((n,o)=>n+(o===h?0:W(h,o)),0) / Math.max(1,left.length-1);

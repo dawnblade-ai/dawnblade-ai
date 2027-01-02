@@ -378,7 +378,7 @@ var role=function(i,chair){var l=life(i,chair);return(second(i.hero.n)||String(i
 var foeName=firstName(them.hero.n);
 var cx=p.ctx||null,fixFoe=!!p.net||!!(cx&&(cx.kind==="daily"||cx.kind==="road"||cx.kind==="tutorial"||cx.kind==="draft"||cx.kind==="cup")),fixHero=!!p.net||!!(cx&&(cx.kind==="daily"||cx.kind==="draft"||cx.kind==="cup")),label=cx&&CP()?CP().sitLabel(cx,p.foe):null;
 var coinArt=sg.first===0?catalog.art(p.hero):(sg.first===1?catalog.art(p.foe):null);
-return html`<div class=${"scr f4"+(sg.choices?" asks":"")+(cl?" clash":"")} data-b="sitdown">
+return html`<div class=${"scr f4"+(sg.choices?" asks":"")+(sg.first===1?" rev":"")+(cl?" clash":"")} data-b="sitdown">
     <div class="bg"><div class="half o hero" style=${pic(catalog.art(p.foe))+bg(catalog.art(p.foe))}></div><div class="half y hero" style=${pic(catalog.art(p.hero))+bg(catalog.art(p.hero))}></div><div class="tint o"></div><div class="tint y"></div>
       <svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="54" x2="100" y2="46" stroke="#F2C66E" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
     <div class="frame">

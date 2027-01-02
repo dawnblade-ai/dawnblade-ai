@@ -60,8 +60,8 @@ is a background-image on ONE element (`.table`), not per zone.
 | `--ink-2` | #97A2A6 | muted labels, disabled text (≥ 11px) | 6.9 on mat-1, 5.5 on mat-3 |
 | `--ink-inv` | #0A0E10 | text on bone/yellow/jade/orchid/silver | bone 17.0, jade 10.8, orchid 8.0, yellow 13.3, btn 14.7 |
 | `--brass` / `-hi` | #D8A23E / #F2C66E | chrome accent / lit | 7.9 / 11.3 |
-| **`--you` jade** | #4FD8A4 (lo #1D7A5A) | the seat at the BOTTOM / left bar | 10.1 (lo 3.4, fills only) |
-| **`--opp` orchid** | #B794FF (lo #5E3FB3) | the seat at the TOP / right bar | 7.5 (lo 2.4, fill shade only: the lit top 70% carries the 3:1) |
+| **`--you` jade** | #4FD8A4 (lo #1D7A5A) | you: the bottom of the table; the LEFT bar where you go first (v9.93) | 10.1 (lo 3.4, fills only) |
+| **`--opp` orchid** | #B794FF (lo #5E3FB3) | them: the top; the other bar | 7.5 (lo 2.4, fill shade only: the lit top 70% carries the 3:1) |
 | `--pitch-red` | chip #C9302A, hi #F0493D | white text 5.3; hi on mat 4.9 |
 | `--pitch-yellow` | #FFD12E | dark text 13.3; on mat 12.4 |
 | `--pitch-blue` | chip #2A6FD0, hi #4A9BFF | white text 4.9; hi on mat 6.4 |
@@ -75,7 +75,7 @@ is a background-image on ONE element (`.table`), not per zone.
 
 Rules: body/label text ≥ 4.5:1, numerals and ≥ 14px bold ≥ 3:1 (all pass, see ratios). **Colour never carries a
 fact alone**: pitch = colour + the numeral on the stamp (1/2/3) + the top strip; seat = colour + position (you
-bottom/left, them top/right) + the name; damage = red + a minus sign; refused = ring + words.
+at the bottom, them at the top) + the name; who goes first = the left bar (v9.93); damage = red + a minus sign; refused = ring + words.
 
 ### 3.2 Seat identity
 You are **jade**, they are **orchid**; both are cool, both are away from the pitch triad (red, yellow, blue) so a

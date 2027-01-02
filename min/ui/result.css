@@ -74,7 +74,7 @@ html[data-band=compact] .stage.fl .f7 .rescol .plate.beats .beat+.beat{display:n
 .stage.fl .paper .lline .base{stroke:rgba(27,34,51,.34);stroke-width:1.2}
 .stage.fl .paper .lline .them{stroke:var(--line-them)}
 .stage.fl .paper .lline .you{stroke:var(--line-you)}
-.stage.fl .paper.res{--line-you:#08805A;--line-them:#5E3FB3}
+.stage.fl .paper.res{--line-you:var(--you-lo);--line-them:var(--opp-lo)}
 .stage.fl .paper .lline .ax{position:absolute;left:-18px;width:14px;top:-9px;text-align:right;font:700 16px/18px var(--f-hand);color:var(--pencil-soft)}
 .stage.fl .paper .lline .ax.z{top:auto;bottom:-9px}
 .stage.fl .paper .lline .big{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2.6px solid var(--pencil);border-radius:52% 48% 55% 45%/48% 55% 45% 52%;transform:rotate(-12deg)}

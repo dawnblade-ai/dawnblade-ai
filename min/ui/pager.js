@@ -12,8 +12,9 @@ else root.DawnUIPager=factory(root);
 
 
 
+
 const PAGES=["you","table","opp"];
-const HOME="table",HOME_I=PAGES.indexOf(HOME);
+const HOME="table",HOME_I=PAGES.indexOf(HOME),order=second=>second?PAGES.slice().reverse():PAGES;
 const PAN={lock:10,ratio:1.2,commit:.3,fling:.4,rubber:.35};
 
 const restX=(i,w)=>(HOME_I-i)*w;
@@ -44,7 +45,7 @@ return ax>PAN.ratio*ay?"x":"y";
 
 
 function makePager(o){
-const R=o.root,doc=R.document;
+const R=o.root,doc=R.document,PAGES=order(o.second);
 const g={i:HOME_I,page:HOME,el:null,tr:null,ptr:null,anim:null,moving:false,swallow:0,wacc:0,wlock:false,wt:0,ms:220,ease:"cubic-bezier(.16,.84,.24,1)",ends:[]};
 const reduced=()=>{try{return!!(R.matchMedia&&R.matchMedia("(prefers-reduced-motion: reduce)").matches);}catch(e){return false;}};
 const W=()=>(g.el&&g.el.clientWidth)||393;
@@ -157,5 +158,5 @@ return{g,go,step,ref,dispose(){stop();ref(null);R.removeEventListener("keydown",
 abort(){if(g.ptr&&g.ptr.axis==="x")g.swallow=R.performance.now();g.ptr=null;}};
 }
 
-return{PAGES,HOME,HOME_I,PAN,restX,pagerX,pagerLand,pagerAxis,makePager};
+return{PAGES,order,HOME,HOME_I,PAN,restX,pagerX,pagerLand,pagerAxis,makePager};
 });

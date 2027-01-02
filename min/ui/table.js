@@ -28,7 +28,7 @@ const CHAN=root.DawnUIChannel||{};
 const MD=root.DawnUIModel||(typeof require==="function"?require("./model.js"):{});
 const{model,pillOf,permsOf,firstName,heroName,cap}=MD;
 const PGR=root.DawnUIPager||(typeof require==="function"?require("./pager.js"):{});
-const{PAGES,HOME,HOME_I,PAN,restX,pagerX,pagerLand,pagerAxis,makePager}=PGR;
+const{PAGES,order,HOME,HOME_I,PAN,restX,pagerX,pagerLand,pagerAxis,makePager}=PGR;
 
 
 
@@ -148,7 +148,7 @@ const chooser=(tg||rt)&&m.page===HOME?html`<div class="tgts" data-b=${tg?"target
     </div>`:null;
 
 const MV=root.DawnUIMat;
-const matPage=who=>MV&&MV.Mat&&m.mats&&m.mats[who]?html`<${MV.Mat} m=${m.mats[who]} on=${on.mat} page=${m.page}/>`
+const matPage=who=>MV&&MV.Mat&&m.mats&&m.mats[who]?html`<${MV.Mat} m=${m.mats[who]} on=${on.mat} page=${m.page} second=${m.second}/>`
 :html`<section class=${"mat-page "+who} data-b=${"mat-"+who}><div class="mat-ph">${who==="you"?"Your board":"Their board"}</div></section>`;
 const slot=(id,inner)=>html`<section class=${"pg pg-"+id} data-b=${"page-"+id} key=${id}>${inner}</section>`;
 
@@ -183,7 +183,7 @@ const tablePage=html`<main class="world" data-b="world">${duel}
 const pages={you:slot("you",matPage("you")),table:slot("table",tablePage),opp:slot("opp",matPage("opp"))};
 return html`<div class="stage" data-state=${m.insp?"t10":m.pay?"t3":"t1"} data-page=${m.page}>
     <${Bout} m=${m} onPad=${on.pad} onPor=${on.por} page=${m.page}/>
-    <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${PAGES.map(id=>pages[id])}</div></div>
+    <div class="pager" data-b="pager" ref=${on.pgRef}><div class="track" data-b="track">${order(m.second).map(id=>pages[id])}</div></div>
     ${chooser}
     ${selI>=0&&!m.ref?plate(selI,html`${ord(selI,false,m.plateL)}<span class=${"name"+(m.plateL?" l":"")}>${railAll[selI].card.name}</span>`,m.plateL):null}
     ${m.ref?html`${at!=null?plate(at,ord(at,true,false)):null}<div class=${"peek rs"+(at!=null?" up":"")} data-b="why" role="status"><span class="reason">${m.ref.text}</span></div>`:null}
@@ -229,7 +229,7 @@ if(root.DawnUIAudio&&root.DawnUIAudio.init)root.DawnUIAudio.init();
 if(root.DawnUILayout)r.layout=root.DawnUILayout.create(()=>root.document.querySelector(".stage"),me,r.rects);
 
 r.live={ui:null,paused:false};
-r.pager=makePager({root,onPage:(id,how)=>{setPg(id);if(p.onPage)p.onPage(id,how);},
+r.pager=makePager({root,second:s.state().firstPlayer===1-me,onPage:(id,how)=>{setPg(id);if(p.onPage)p.onPage(id,how);},
 off:()=>!!(r.live.paused||r.live.ui&&(r.live.ui.insp||r.live.ui.menu||r.live.ui.pile)||r.live.sheeted)});
 
 if(p.pager){p.pager.go=(id,how)=>r.pager.go(id,how||"pop");p.pager.g=r.pager.g;}

@@ -37,7 +37,7 @@ var KEEPS = [
   {what: "game", re: /^dawnblade\.crescendo\.save$/},
   {what: "done", re: /^(dawnui\.tut\.[a-z0-9]+|dawnui\.tip\.[A-Za-z0-9]+|dawn\.tip\.pay|dawnui\.quickpay\.said)$/},
   {what: "old", re: /^dawnblade\.(aiRecord|best|cup(s|\.end)?)$/},   /* what this phone keeps if it has any: the classic board's counts, the tournament that is running and how many were won (ui/cup.js) */
-  {what: "set", re: /^(dawnblade\.crescendo\.(last|ranked)|dawnui\.(table\.rules|speed|coach|story|you|sky|quickpay|tips|notice|pile|bigcard|holdact|holdgo|holdcareful|holdplay|holdread|autopitch|autopass|allart|clock|audio\.(muted|volume)))$/}
+  {what: "set", re: /^(dawnblade\.crescendo\.(last|ranked)|dawnui\.(table\.rules|speed|coach|story|you|opp|sky|quickpay|tips|notice|pile|bigcard|holdact|holdgo|holdcareful|holdplay|holdread|autopitch|autopass|allart|clock|audio\.(muted|volume)))$/}
 ];
 function whatOf(k){ for(var i = 0; i < KEEPS.length; i++) if(KEEPS[i].re.test(k)) return KEEPS[i].what; return null; }
 function parsedOr(t, f){ try { return JSON.parse(t); } catch(e){ return f; } }

@@ -9,11 +9,12 @@
 })(typeof self !== "undefined" ? self : this, function(root){
 
 /* ---------- the pager: three pages, one track (docs/crescendo/MAT.md "The system") ----------
-   YOUR BOARD | THE TABLE | THEIR BOARD. ONE constant orders them (flipping it is this line); the table is home. The numbers
+   YOUR BOARD | THE TABLE | THEIR BOARD where you went first, the two boards changed about where they did: a board lies on the side its life bar
+   stands on (`order`; RULING, user, 2027-01-02: left is who goes first). The table is home. The numbers
    below are MAT.md's: the first 10 px pick the axis (|dx| > 1.2 |dy| is a page pan), release commits past 30 % of the width
    or faster than 0.4 px/ms, past either end the track rubber-bands at x0.35. Pure: `restX`, `pagerX`, `pagerLand`, `pagerAxis`. */
 const PAGES = ["you", "table", "opp"];
-const HOME = "table", HOME_I = PAGES.indexOf(HOME);
+const HOME = "table", HOME_I = PAGES.indexOf(HOME), order = second => second ? PAGES.slice().reverse() : PAGES;
 const PAN = {lock: 10, ratio: 1.2, commit: .3, fling: .4, rubber: .35};
 /* the track's translate (px) when page index i rests: the home page is at 0 (the track's own `left` puts it there) */
 const restX = (i, w) => (HOME_I - i) * w;
@@ -42,9 +43,9 @@ function pagerAxis(dx, dy){
 
 /* THE PAGER'S RUNTIME: one per live table, on the DOM the Table renders. It owns the track's transform (set by hand, 1:1 with the
    finger, never through a render: BRIEF 1, input to response in one frame); React only hears of a page when it is chosen.
-   o: {root, onPage(id, how), off() -> true while a sheet or a decision overlay owns the touch, onSettle(id)} */
+   o: {root, second (they went first), onPage(id, how), off() -> true while a sheet or a decision overlay owns the touch, onSettle(id)} */
 function makePager(o){
-  const R = o.root, doc = R.document;
+  const R = o.root, doc = R.document, PAGES = order(o.second);
   const g = {i: HOME_I, page: HOME, el: null, tr: null, ptr: null, anim: null, moving: false, swallow: 0, wacc: 0, wlock: false, wt: 0, ms: 220, ease: "cubic-bezier(.16,.84,.24,1)", ends: []};
   const reduced = () => { try { return !!(R.matchMedia && R.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ return false; } };
   const W = () => (g.el && g.el.clientWidth) || 393;
@@ -157,5 +158,5 @@ function makePager(o){
     abort(){ if(g.ptr && g.ptr.axis === "x") g.swallow = R.performance.now(); g.ptr = null; }};
 }
 
-return {PAGES, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager};
+return {PAGES, order, HOME, HOME_I, PAN, restX, pagerX, pagerLand, pagerAxis, makePager};
 });

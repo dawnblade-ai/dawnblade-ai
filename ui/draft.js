@@ -27,8 +27,8 @@ var F = function(){ return root.DawnUIFlow; }, nameOf = function(k){ return F() 
 var TIMES = {normal: {call: 15, ban: 30, pick: 30, choice: 10}, slow: {call: 25, ban: 45, pick: 45, choice: 20}, fast: {call: 10, ban: 20, pick: 20, choice: 8}};
 var BEAT = 200, SILENT = 45000;
 var CALL = {"draft-first": "Draft first", "draft-second": "Draft second", "play-first": "Play first", "play-second": "Play second"};
-/* the flip's four answers are two pairs, and who takes one leaves the other pair: so they stand in two rows */
-var ROWS = [["The draft", [["draft-first", "First", "First ban, first pick"], ["draft-second", "Second", "Last ban, last pick"]]], ["The game", [["play-first", "First", "The first turn"], ["play-second", "Second", "The second turn"]]]];
+/* ONE FLIP, TWO QUESTIONS, one at a time: the winner is asked about the game, then the other one about the draft (engine/draft.js) */
+var ROWS = [["The game", [["play-first", "First", "The first turn"], ["play-second", "Second", "The second turn"]]], ["The draft", [["draft-first", "First", "First ban, first pick"], ["draft-second", "Second", "Last ban, last pick"]]]];
 /* the friend who gave no name, in the middle of a sentence */
 var inside = function(n){ return n === "Your friend" ? "your friend" : n; };
 function limit(d, rope){ var t = TIMES[rope], k = DR.stepOf(d).k; return t && t[k] ? t[k] * 1000 : null; }
@@ -50,8 +50,10 @@ function ask(d, me, name){
 /* one of a side's five places: a hero, nobody yet, or a ban let go. `now`: the word that is being waited for goes here */
 function Place(p){ var h = p.h, cat = F().catalog; return html`<i class=${(p.ban ? "dbn" : "dsl") + (h ? "" : " e") + (p.none ? " none" : "") + (p.now ? " now" : "")} data-at=${p.at} style=${h ? "background-image:url(" + cat.art(h) + ")" : ""} role="img" aria-label=${h ? (p.ban ? "Banned: " : "") + nameOf(h) : p.none ? "Banned nobody" : p.ban ? "A ban to come" : "A hero to come"}></i>`; }
 function Side(p){ var h = DR.holds(p.d, p.seat), b = p.d.log.filter(function(e){ return e.k === "ban" && e.seat === p.seat; }), st = DR.stepOf(p.d), own = st.seat === p.seat;
-  return html`<div class=${"dsd" + (p.opp ? " opp" : "")} data-b=${p.opp ? "draft-theirs" : "draft-yours"}><div class="dhd"><span class="dnm">${p.name}</span><span class="dbs">${[0, 1].map(function(i){ return html`<${Place} ban=${true} at=${"b" + p.seat + i} h=${b[i] && b[i].x} none=${!!b[i] && b[i].x == null} now=${st.k === "ban" && own && i === b.length}/>`; })}</span></div>
+  return html`<div class=${"dsd" + (p.opp ? " opp" : "") + (p.right ? " r" : "")} data-b=${p.opp ? "draft-theirs" : "draft-yours"}><div class="dhd"><span class="dwho"><span class="dnm">${p.name}</span>${p.place || p.rate ? html`<span class="dpl">${p.place ? html`<b>${p.place}</b>` : null}${p.rate ? html`<i aria-label=${"Rating: " + p.rate}>${p.rate}</i>` : null}</span>` : null}</span><span class="dbs">${[0, 1].map(function(i){ return html`<${Place} ban=${true} at=${"b" + p.seat + i} h=${b[i] && b[i].x} none=${!!b[i] && b[i].x == null} now=${st.k === "ban" && own && i === b.length}/>`; })}</span></div>
     <div class="dpk">${[0, 1, 2].map(function(i){ return html`<${Place} at=${"p" + p.seat + i} h=${h[i]} now=${st.k === "pick" && own && i === h.length}/>`; })}</div></div>`; }
+/* LEFT IS WHO GOES FIRST (RULING, user, 2027-01-02): color says who, the side says when. Until the flip's winner has chosen you stand on the left; the moment they
+   have, both sides take their places (ui/paint.js `cross`), and the table keeps them (ui/arena.js) */
 /* A HERO FLIES TO THE SIDE THAT TOOK IT: a picture of the tile, over everything, that takes no tap and is gone when it lands. Nothing waits for it */
 function fly(page, from, to){
   try {
@@ -98,6 +100,8 @@ function Board(p){
     if(e && e.k !== "call") cue(e.k === "pick" ? "slap" : e.x == null ? "tap" : "thud", {gain: .6}); if(st.k === "done") cue("hit3", {gain: .6});
     if(mine) cue("turn", {delayMs: e ? 320 : 0});
   }, [step, mine]);
+  var first = DR.starter(d), left0 = first == null ? me : first, stood = useRef(left0); P.useLayoutEffect(function(){ if(stood.current !== left0){ stood.current = left0; var e = pg.current ? pg.current.querySelectorAll(".dtop>.dsd") : []; root.DawnUIPaint.cross(e[0], e[1]); } }, [left0]);
+  var rates = net.rates ? net.rates() : null, side = function(seat, right){ return html`<${Side} key=${"s" + seat} d=${d} seat=${seat} name=${seat === me ? "You" : p.label || name} opp=${seat !== me} right=${right} place=${first == null ? "" : first === seat ? "1st" : "2nd"} rate=${rates && rates[seat] != null ? String(rates[seat]) : ""}/>`; };
   var pick = function(x){ wh[1](""); pk[1]({at: step, x: x}); };
   var last = d.log[n - 1], out = DR.banned(d), my = DR.holds(d, me), their = DR.holds(d, 1 - me), call = st.k === "call", end = st.k !== "call" && st.k !== "ban" && st.k !== "pick", eye = net.eyes ? net.eyes() : null;
   var verb = {ban: "Ban", pick: "Take", choice: "Play"}[st.k], label = lost ? "In another window" : st.k === "done" ? "Both have chosen" : !mine ? (st.k === "open" ? "Both have chosen" : end ? "Waiting for " + inside(name) : name + (call ? " chooses" : "\u2019s turn")) : !chosen ? (call ? "Choose one" : "Choose a hero") : call ? CALL[sel] : sel === null ? "Ban nobody" : verb + " " + nameOf(sel);
@@ -112,13 +116,13 @@ function Board(p){
     var no = out.indexOf(h) >= 0, y = my.indexOf(h) >= 0, o = their.indexOf(h) >= 0, ok = mine && can.indexOf(h) >= 0, on = sel === h;
     return html`<button key=${h} class=${"dt hero" + (no ? " no" : "") + (y ? " me" : "") + (o && !end ? " foe" : "") + (mine && !ok && !no && !y ? " shut" : "") + (on ? " sel" : "") + (eye === h ? " eye" : "") + shown(h, me)} disabled=${!ok} aria-pressed=${on ? "true" : "false"} data-tap data-b=${"draft-" + h}
       aria-label=${nameOf(h) + (no ? ", banned" : "") + (y ? ", yours" : "") + (o ? ", theirs" : "") + (mine && !ok && !no && !y ? ", not open: you have shared one hero already" : "")} style=${"background-image:url(" + cat.art(h) + ")"} onClick=${function(){ pick(h); }}>${end ? null : y ? html`<em class=${o ? "y yo" : "y"}>${o ? "Both" : "Yours"}</em>` : o ? html`<em class="o">Theirs</em>` : null}<span class="dtn">${label2(h)}</span></button>`; };
-  var opt = function(o){ var x = o[0], on = sel === x, ok = mine && can.indexOf(x) >= 0, took = d.log.filter(function(e){ return e.k === "call" && e.x.split("-")[0] === x.split("-")[0]; })[0], whose = took ? took.x === x ? took.seat : 1 - took.seat : null;
-    return html`<button key=${x} class=${"dopt" + (on ? " sel" : "") + (whose == null ? "" : whose === me ? " me" : " foe")} disabled=${!ok} aria-pressed=${on ? "true" : "false"} aria-label=${CALL[x] + ". " + o[2] + (whose == null ? "" : ". " + (whose === me ? "You" : name))} data-tap data-b=${"draft-" + x} onClick=${function(){ pick(x); }}><b>${o[1]}</b><span>${whose == null ? o[2] : whose === me ? "You" : name}</span></button>`; };
+  var opt = function(o){ var x = o[0], on = sel === x, ok = mine && can.indexOf(x) >= 0;
+    return html`<button key=${x} class=${"dopt" + (on ? " sel" : "")} disabled=${!ok} aria-pressed=${on ? "true" : "false"} aria-label=${CALL[x] + ". " + o[2]} data-tap data-b=${"draft-" + x} onClick=${function(){ pick(x); }}><b>${o[1]}</b><span>${o[2]}</span></button>`; };
   var M = root.DawnUIMenu;
   return html`<div class=${"scr dr-page" + (end ? " end" : "")} ref=${pg} data-b="draft" data-step=${step} data-mine=${mine ? "1" : "0"}><div class="frame">
-    <div class="dtop"><${Side} d=${d} seat=${me} name="You"/>${left == null ? html`<b class="dvs" aria-hidden="true">vs</b>` : html`<b class=${"dclock" + (mine ? " on" : "") + (left <= 5 && mine ? " low" : "") + ((away && !rk) || lost ? " still" : "")} role="timer" aria-label=${left + " seconds"} data-b="draft-clock">${left}</b>`}<${Side} d=${d} seat=${1 - me} name=${p.label || name} opp=${true}/></div>
+    <div class="dtop">${side(left0, false)}${left == null ? html`<b class="dvs" aria-hidden="true">vs</b>` : html`<b class=${"dclock" + (mine ? " on" : "") + (left <= 5 && mine ? " low" : "") + ((away && !rk) || lost ? " still" : "")} role="timer" aria-label=${left + " seconds"} data-b="draft-clock">${left}</b>`}${side(1 - left0, true)}</div>
     <div class=${"dask" + (mine ? " on" : "")}><h1 key=${st.k}>${ask(d, me, name)}</h1><p class=${away || stuck || wh[0] ? "warn" : ""} role="status" data-b="draft-said">${note}</p></div>
-    <div class="drbody">${call ? html`<div class="dopts"><i class=${"dcoin " + (d.winner === me ? "you" : "opp")} aria-hidden="true"></i>${ROWS.map(function(r){ return html`<div class="drow" role="group" aria-label=${r[0]}><h2>${r[0]}</h2>${r[1].map(opt)}</div>`; })}</div>`
+    <div class="drbody">${call ? html`<div class="dopts"><i class=${"dcoin " + (d.winner === me ? "you" : "opp")} aria-hidden="true"></i><div class="drow" key=${n} role="group" aria-label=${ROWS[n][0]}><h2>${ROWS[n][0]}</h2>${ROWS[n][1].map(opt)}</div></div>`
       : end ? html`<div class="dduel"><div class="dthree opp" role="group" aria-label=${"The heroes of " + inside(name)}>${their.map(function(h){ return html`<div key=${h} class=${"dt hero foe" + shown(h, 1 - me)} role="img" aria-label=${nameOf(h)} data-b=${"foe-" + h} style=${"background-image:url(" + cat.art(h) + ")"}><span class="dtn">${label2(h)}</span></div>`; })}</div>
           <div class="dthree" role="group" aria-label="Your three heroes">${my.map(tile)}</div></div>`
       : html`<div class="dgrid" role="group" aria-label="The heroes">${d.pool.map(tile)}<div class="dnote" style=${"--s5:" + cols(5) + ";--s9:" + cols(9)}>${st.k === "ban" ? html`<button class=${"dnone" + (sel === null ? " sel" : "")} disabled=${!mine} aria-pressed=${sel === null ? "true" : "false"} data-tap data-b="draft-none" onClick=${function(){ pick(null); }}>Ban nobody</button>`

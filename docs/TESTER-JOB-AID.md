@@ -137,6 +137,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 128 | (v9.91, **the launch**) With a friend, each on your own phone: both tap **Multiplayer**, then **Ranked**. One of you first, the other a minute later. Play the whole game, at least ten minutes. | You find each other, draft and play to the end on both phones. The result moves both ratings and both names stand under "Your record", Ladder. Until v9.90 the first phone dropped out of the game after about a minute and a half, so this is the one to try first. | v9.91 |
 | 129 | (v9.91) Look at the **Ranked** door when nobody is there, and again while your friend is looking. | First it says when table night is, on your own clock. Then it says that one player is looking. | v9.91 |
 | 130 | (v9.92, **your wish**) Single player, then **Your record**. Tap **Multiplayer** at the top, then the button at the bottom left. | Six numbers about all your games, yours from before too. The button at the bottom names where it goes and takes you there. Play one game: a few seconds after its end its damage is in the numbers. | v9.92 |
+| 131 | (v9.93, **your idea**) **Settings**, then **Their color**: pick one for the other side. Play one game where you go first and one where you go second. | Both life bars wear the colors you picked. Where you go first you stand on the left, where you go second on the right, and it stays so until the result. | v9.93 |
+| 132 | (v9.93, **your idea**) **Ranked** with a friend (or **Single player**, then **Draft**, alone): watch the flip. | The winner says who starts the game, the other one who starts the draft. In Ranked you read both names and ratings before the first ban. | v9.93 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -182,7 +184,7 @@ that game is best (it carries the game's replay); a line number in chat works to
   Ranked becomes the hero draft. While you wait for somebody, you play the computer. The full plan is `docs/MULTIPLAYER.md`; its five questions each have an answer already, so you only speak up if you disagree.
 - **Who sees it first (2026-12-25)** — my advice is three to five people you know, one at a time, before any group or public post. Ready-made messages are in `docs/ALPHA-ANNOUNCE.md`. Nothing is posted for you.
 
-- **The wide window (v9.20, 2026-12-25)** — on a computer you sit on the left and they on the right, the same way round as in the match. Settings and lists stay a narrow column in the middle, because long lines are hard to read.
+- **The wide window (v9.20, 2026-12-25)** — on a computer the two heroes stand face to face, whoever goes first on the left (v9.93), the same way round as in the match. Settings and lists stay a narrow column in the middle, because long lines are hard to read.
   The art is the hero's card painting, enlarged. CEO default, you may overrule (the other choice: the phone's layout, centred, with empty sides).
 - **Tips on a small phone are shorter (v9.20, 2026-12-25)** — one line and a tap for the rest, so the attack stays in sight. Phones taller than 600 points keep the whole tip. CEO default, you may overrule.
 

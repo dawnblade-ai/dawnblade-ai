@@ -257,7 +257,7 @@ at once and your table comes off the list.
 ### 4.3 Ranked: the draft duel
 
 - **Ranked is the draft.** The finder that seats the hero you came with retires when this ships.
-- **Order** (RULINGS, user, 2026-12-03): the flip's winner takes the draft order OR the turn order. Ban, ban, ban, ban, then three picks
+- **Order** (RULINGS, user, 2026-12-03; the flip: RULING, user, 2027-01-02, below): the flip's winner says who starts the GAME, the other player who starts the DRAFT. Ban, ban, ban, ban, then three picks
   each, taking turns. One mirror pick each. A secret choice of 1 of your 3 in 10 s; no answer means the one you play most. One minute to
   sideboard. One game.
 - **Times** (**CEO**): 30 s a ban or pick, the rope in the last 15. Out of time: no ban; or your most played hero still open.
@@ -268,6 +268,14 @@ at once and your table comes off the list.
   375x548 with no scroll. Every pick is a hold.
 - **Practice draft:** the same board against the computer, then the game. The computer bans and picks from `MATCHUPS.md`'s table. It is also
   how the board is tested.
+
+**The frame of a ranked table (v9.93; RULING, user, 2027-01-02: "That was my idea with the colors and draft order!", J589 and J590).** Three rules, one picture from the flip to the result:
+- **One flip, two levers.** The winner chooses who starts the game, the other one who starts the draft; nobody holds both (`engine/draft.js` `PLAY`, `DRAFT`). Until v9.92 the winner took one of the two and the other what was left. Silence is "first" for both (**CEO**). The computer reads `data/matchups.js`'s `first` for the game, and bans second.
+- **Color says who, the side says when.** LEFT is whoever goes first, RIGHT goes second, from the moment the flip's winner has spoken: the draft's board, the sit-down in a wide window, both life bars, the board pages, the life pad, the result. It never changes inside a game, only when a new one has the other order. **CEO:** the same everywhere, practice and
+  friends too, so that one evening teaches it. Your own board never turns round: only the page it lies on changes its place.
+- **Who you are against stands on the board before the first ban:** both names and both ratings as they sat down (`net.rates()`), 1st and 2nd beside them as soon as it is known.
+- **Your color and theirs** are this phone's own and go nowhere (`ui/paint.js`, `dawnui.you`, `dawnui.opp`). Two colors too close to tell apart are never offered together (`near`; measured in `test/ui-story.test.js`); picking exactly theirs trades the two. Dawn can only be yours, orchid only theirs (**CEO**).
+- Drills: `test/draft.test.js`, `tools/ui-sides-drive.js` (everything one phone shows), `ui-practice-drive` (the board), `ui-ranked-drive --part 1` (two phones, names and ratings).
 
 **B7a as built (2026-12-27).** `engine/draft.js` (its header is the reference), `data/matchups.js` (generated), `tools/drafts.js` (a census), `test/draft.test.js`. Pure, headless, and no page loads it yet. Where it differs from the paper below, the code is right:
 - **The two calls of the flip are words of the draft too,** so there are twelve places and not ten: call, call, four bans, six picks. A word is `{t: "draft", k, n, seat, x, auto?}`: `x` is a call, a hero, or null for a ban let go. The state keeps `pool` and `winner` beside the list; who drafts first and who starts the game are read from the two calls (`drafter`, `starter`).
