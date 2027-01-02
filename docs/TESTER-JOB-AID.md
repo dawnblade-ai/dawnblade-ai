@@ -141,6 +141,7 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 132 | (v9.93, **your idea**) **Ranked** with a friend (or **Single player**, then **Draft**, alone): watch the flip. | The winner says who starts the game, the other one who starts the draft. In Ranked you read both names and ratings before the first ban. | v9.93 |
 | 133 | (v9.94, **your yes**) **Multiplayer**, then **Ranked**, **Tournament**, alone: sit down, start **Practice draft**, go back in by the same button, then **Leave**. | One tap and your name has a chair. Four players are enough, so alone nothing begins. The button under Ranked says "The chairs" while you have one, and "1 waiting" on a friend's phone. | v9.94 |
 | 134 | (v9.94) The same with three friends, each on their own phone and with a name. | Three minutes after the fourth sits down everybody is asked "Are you here?". Then the draft, two games at once, the final, and a champion on all four phones. Every game moves your ratings. | v9.94 |
+| 135 | (v9.95, **your idea**) **Single player**, then the **Daily** tile: read the first line, then play it to the end. | Before: how many have played today and how many won. After: the same with you in it, and how many turns a win took on average. Whoever goes first stands on the left. | v9.95 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 

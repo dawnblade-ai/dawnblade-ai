@@ -54,7 +54,7 @@
                 answer can be retried)
      {op:"join", table, seat, key}                a returning phone's own chair: nothing is written
      {op:"sit" | "say" | "commit" | "call" | "claim" | "submit", table, seat, key, ...}   see "THE TABLE" below
-     {op:"seek" | "looking" | "close" | "me" | "ladder" | "recovery-mint" | "recovery-redeem" | "report" | "cup", ...}   each at its own code
+     {op:"seek" | "looking" | "close" | "me" | "ladder" | "recovery-mint" | "recovery-redeem" | "report" | "daily" | "cup", ...}   each at its own code
      `ranked` and `lean` are asked for by name though there is no other kind of table left: a page of before v9.91 sends them, and one that
      asks for the table that is gone (either word missing) is told `unavailable`. `key` is the secret a seat was dealt.
 
@@ -726,6 +726,25 @@ function opReport(req, deps){
   });
 }
 
+/* ---- {op:"daily", day, key?, r?, turns?} (v9.95) — how everybody did in the Daily Challenge -------------------------------------------
+   With a `key`: one phone's first finished game of that day, counted once (017_daily.sql daily_put). Without: the day's facts alone (daily_facts). -> {ok, day, n, won, turns}, where
+   `turns` is what a win took on average, null while nobody has won. PUBLIC and nameless: `key` is a number the phone made up for this one day, nobody signs in for it, and a sign-in
+   that came along would not be looked at. The phone is believed (nothing is won here, nobody is listed). The database's clock says which days are on.
+   Refused: unavailable (no `daily` wired) | bad-request | late (a day that is neither today nor yesterday in New Zealand) | busy. */
+const DAY_RE = /^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/, DAILY_KEY = /^[0-9a-f]{32}$/;
+const realDay = d => { if(typeof d !== "string" || !DAY_RE.test(d)) return false; const t = Date.parse(d + "T00:00:00Z"); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d; };
+function opDaily(req, deps){
+  if(typeof deps.daily !== "function") return no("unavailable");
+  const put = req.key !== undefined;
+  if(!realDay(req.day) || (put && !(typeof req.key === "string" && DAILY_KEY.test(req.key) && ["w", "l", "d"].includes(req.r) && intIn(req.turns, 1, 999)))) return no("bad-request");
+  return then(deps.daily(put ? {day: req.day, key: req.key, r: req.r, turns: req.turns} : {day: req.day}), a => {
+    if(a && a.late === true) return no("late");
+    if(a && a.busy === true) return no("busy");
+    if(!a || !intIn(a.n, 0, 1e9) || !intIn(a.won, 0, a.n) || !(a.turns === null ? a.won === 0 : a.won > 0 && intIn(a.turns, 1, 999)) || (put && a.n < 1)) throw new Error("daily answered something that is not a day: " + JSON.stringify(a));
+    return {ok: true, day: req.day, n: a.n, won: a.won, turns: a.turns};
+  });
+}
+
 /* ---- THE TABLE (M13 S5b): the phones play peer to peer; the server keeps the commitments and settles the RECORDS --------------------------
    `create` makes one and `join` seats a player; the game itself never reaches this function.
      {op:"sit", table, seat, key, pk}   B7c: THIS SEAT IS AT THE TABLE, sent once its phone has heard the other one, before either names a hero or bans one. `pk`: the public
@@ -1141,6 +1160,7 @@ function serve(req, deps){
   if(req.op === "recovery-mint") return opMintCode(req, deps);
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
   if(req.op === "report") return opReport(req, deps);
+  if(req.op === "daily") return opDaily(req, deps);
   if(req.op === "cup") return Rooms.handle(req, deps, cupTools(deps));      /* a tournament between people: a file of its own (cuproom.js) */
   const fn = typeof req.op === "string" && Object.prototype.hasOwnProperty.call(AT_TABLE, req.op) ? AT_TABLE[req.op] : null;
   if(!fn || typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");

@@ -69,21 +69,22 @@ function ladderAnswer(v){
   return { ...base, you: YOU, mine: mineRows };
 }
 /* runs in the page BEFORE its scripts: the store, the cache, the last choices, and the fake server (mode: ok | signedout | empty | provisional | fail | hang) */
-const INIT = ({ store, cache, mode, ans }) => {
+const INIT = ({ store, cache, mode, ans, crowd }) => {
   try {
     localStorage.clear();
     localStorage.setItem("dawnblade.crescendo.last", JSON.stringify({ hero: "iyslander", foe: "viserai" }));
     if (store) localStorage.setItem("dawnblade.circuit", store);
     if (cache) localStorage.setItem("dawnblade.circuit.cache", cache);
   } catch (e) {}
-  window.__dawnServerTransport = { post: env => mode === "fail" ? Promise.reject(new Error("down")) : mode === "hang" ? new Promise(() => {}) : Promise.resolve(env.op === "ladder" ? (window.__asked = (window.__asked || []).concat([env.season]), env.season != null && ans.past ? ans.past[env.season] || { ok: false, refused: "no-season" } : ans) : { ok: false, refused: "x" }), subscribe: () => () => {} };
+  window.__dawnServerTransport = { post: env => mode === "fail" ? Promise.reject(new Error("down")) : mode === "hang" ? new Promise(() => {}) : Promise.resolve(env.op === "ladder" ? (window.__asked = (window.__asked || []).concat([env.season]), env.season != null && ans.past ? ans.past[env.season] || { ok: false, refused: "no-season" } : ans) : env.op === "daily" && crowd ? ((window.__daily = window.__daily || []).push(env), { ok: true, day: env.day, n: crowd + (env.key ? 1 : 0), won: 12, turns: 11 }) : { ok: false, refused: "x" }), subscribe: () => () => {} };
 };
-const initFor = (o) => ({ store: o.store || null, cache: o.cache || null, mode: o.mode || "ok", ans: o.mode === "fail" || o.mode === "hang" ? null : ladderAnswer(o.mode === "ok" || !o.mode ? "you" : o.mode) });
+const initFor = (o) => ({ crowd: o.crowd || 0, store: o.store || null, cache: o.cache || null, mode: o.mode || "ok", ans: o.mode === "fail" || o.mode === "hang" ? null : ladderAnswer(o.mode === "ok" || !o.mode ? "you" : o.mode) });
 
 /* ---------- what is compared ---------- */
 const S = (...a) => a;
 const FULL = { store: fixtureStore(), cache: CACHE };
 const ONE = JSON.stringify(Object.assign({}, CC.record(CC.empty("d_one"), mk(1, "ai", "iyslander", "kayo", "w", 6, [11, 0], NOW - DAY), H).store, { flag: undefined }));   /* a phone that has played: the daily and the record are there from the first game on */
+const dayStore = r => { const t = CC.dailyDeal(CC.dayOf(NOW), H); return JSON.stringify(Object.assign({}, CC.record(CC.empty("d_day"), mk(1, "daily", t.me, t.foe, r, 14, r === "w" ? [3, 0] : [0, 6], NOW - 60e3, { day: t.day }), H).store, { flag: undefined })); };   /* a phone that has played today's deal */
 const TOP = S(".cx-seg", ".cx-seg button");   /* Back names its door since v9.92: peopleFlow holds it */   /* the head's own words changed with the two sides */
 const PEOPLE = "&side=people";
 const SCREENS = [
@@ -111,7 +112,11 @@ const SCREENS = [
   { id: "C4 loading", mock: "circuit-4-ladder.html?v=loading", app: "?screen=c4", root: ".c4", fx: { mode: "hang" }, sel: S(".cx-seg", ".lr", ".skel") },
   { id: "C4 fail", mock: "circuit-4-ladder.html?v=fail", app: "?screen=c4", root: ".c4", fx: { mode: "fail" }, sel: S(".cx-seg", ".note", ".hub .btn") },
   { id: "C7 field", mock: "circuit-7-field.html?v=fresh", app: "?screen=c7", root: ".c7", fx: {}, sel: S(".hdr h1", ".bar2", ".bar2 .tr", ".fsc", ".fq.corner", ".fq.fhd", ".fq.frw", ".fhalf", ".fsel", ".hub .btn") },
-  { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } }
+  { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } },
+  /* how everybody did (v9.95): the longest sentence each face of the page can carry, in five figures */
+  { id: "C8 crowd", app: "?screen=c8", root: ".c8", fx: { crowd: 48212 }, has: { '[data-b="crowd"]': 1, ".rl": 3, ".wd": 7, ".hub .btn": 1 } },
+  { id: "C8 crowd, lost", app: "?screen=c8", root: ".c8", fx: { crowd: 48212, store: dayStore("l") }, has: { '[data-b="crowd"]': 0, ".rs": 1, ".wd": 7, ".hub .btn": 2 } },
+  { id: "C8 crowd, won", app: "?screen=c8", root: ".c8", fx: { crowd: 48212, store: dayStore("w") }, has: { '[data-b="crowd"]': 0, ".rs": 1, ".wd": 7, ".hub .btn": 2 } }
 ];
 
 async function openApp(pw, browser, engine, vp, url, fx, errors){
@@ -159,7 +164,7 @@ async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
 const STORE = page => page.evaluate(() => { try { return JSON.parse(localStorage.getItem("dawnblade.circuit") || "null"); } catch (e) { return null; } });
 async function flows(pw, browser, engine, vp){
   const errors = [], bad = [], steps = [], ok = s => steps.push(s);
-  const a = await openApp(pw, browser, engine, vp, "?screen=sel", { store: ONE }, errors), page = a.page;
+  const a = await openApp(pw, browser, engine, vp, "?screen=sel", { store: ONE, crowd: 31 }, errors), page = a.page, says = (q, re, what) => page.waitForFunction(([q, re]) => { const e = document.querySelector(q); return e && new RegExp(re).test(e.textContent); }, [q, re], { timeout: 6000 }).then(() => ok(what), async () => bad.push(what + ": " + JSON.stringify(await page.evaluate(q => (document.querySelector(q) || {}).textContent, q))));
   const need = async (q, what, ms) => { try { await page.waitForSelector(q, { timeout: ms || 9000, state: "attached" }); ok(what); } catch (e) { bad.push(`${what}: ${q} never appeared`); throw new Error("stop"); } };
   try {
     await settle(page, 300);
@@ -169,6 +174,14 @@ async function flows(pw, browser, engine, vp){
     if (tile.faces !== 2 || tile.w < 44 || tile.h < 44 || tile.mark || !/^Today's challenge: .+ against .+[^,]$/.test(tile.say)) bad.push("the daily's tile: " + JSON.stringify(tile));
     await tapB(page, "sel-daily"); await need('[data-b="c8"]', "the tile -> Today's challenge (C8)");
     await tapB(page, "back"); await need('[data-b="select"]', "C8's Back -> the select"); await tapB(page, "sel-daily"); await need('[data-b="c8"]', "and in again");
+    await says('[data-b="crowd"]', "^ 31 have played today\\. 12 won\\.$", "before you play: how many have, and how many won");
+    /* left is whoever goes first (RULING, user, 2027-01-02): today's deal, and the same page with the coin the other way */
+    const stands = () => page.evaluate(() => { const x = q => document.querySelector(".c8 .face." + q).getBoundingClientRect().left; return x("me") < x("them"); });
+    if ((await stands()) !== (daily.first === 0)) bad.push("the daily's faces stand on the wrong sides");
+    await page.evaluate(() => { const C = window.DawnCircuit, f = C.dailyDeal; C.dailyDeal = (...a) => { const d = f(...a); return { ...d, first: 1 - d.first }; }; window.__undeal = () => { C.dailyDeal = f; }; });
+    await tapB(page, "back"); await need('[data-b="select"]', "back once more"); await tapB(page, "sel-daily"); await need('[data-b="c8"]', "the other coin");
+    if ((await stands()) !== (daily.first !== 0)) bad.push("the coin the other way, and the faces stay where they are"); else ok("the faces stand by who goes first");
+    await page.evaluate(() => window.__undeal()); await tapB(page, "back"); await need('[data-b="select"]', "and back"); await tapB(page, "sel-daily"); await need('[data-b="c8"]', "to today's deal");
     await tapB(page, "play"); await need('[data-b="sitdown"]', "C8 -> F4 (fixed)");
     const f4 = await page.evaluate(() => ({ hits: document.querySelectorAll(".f4 .hit").length, gear: !!document.querySelector('[data-b="gear"]'), label: (document.querySelector('[data-b="sit-label"]') || {}).textContent, slab: (document.querySelector('[data-b="slab"]') || {}).textContent, swap: document.querySelectorAll(".f4 .swap").length }));
     if (f4.hits || f4.swap) bad.push("the daily's F4 is not fixed: " + JSON.stringify(f4));
@@ -185,6 +198,8 @@ async function flows(pw, browser, engine, vp){
     if (!/official try/.test(await page.evaluate(() => { document.querySelector('[data-b="row-concede"]').click(); return new Promise(r => setTimeout(() => r(document.body.textContent), 150)); }))) bad.push("the concede copy does not say it counts");
     await tapB(page, "concede"); await need('[data-b="continue"]', "concede -> the KO frame", 12000);
     await tapB(page, "continue"); await need('[data-b="plate"]', "the pad shows the plate");
+    await says('[data-b="plate"]', "32 have played today\\. 12 won\\. Winning took 11 turns on average\\.", "the plate says how everybody did, this phone among them");
+    const sent = await page.evaluate(() => window.__daily.filter(q => "key" in q)); if (sent.length !== 1 || Object.keys(sent[0]).sort().join() !== "day,key,op,r,turns" || sent[0].r !== "l" || !/^[0-9a-f]{32}$/.test(sent[0].key)) bad.push("the official try goes out once, with no name on it: " + JSON.stringify(sent)); else ok("the official try went out once, with no name on it");
     const rec = await STORE(page);
     const day = await page.evaluate(() => window.DawnCircuit.dayOf());
     if (!rec || rec.games.length !== 2 || rec.games[1].kind !== "daily" || rec.games[1].result !== "l" || rec.games[1].how !== "concession" || !rec.marks.days[day] || rec.games[1].seed !== daily.seed) bad.push("the store did not take the official loss: " + JSON.stringify(rec && rec.games));
@@ -202,6 +217,8 @@ async function flows(pw, browser, engine, vp){
     await tapB(page, "game"); await need('[data-b="detail-sheet"]', "C3 -> the game's detail");
     await tapB(page, "replay"); await need('[data-b="sitdown"]', "PLAY THIS DEAL AGAIN -> F4");
     await tapB(page, "back"); await need('[data-b="c8"]', "F4 back -> C8 (the daily's own door)");
+    await says('[data-b="foot"]', "have played today\\. 12 won\\. Winning took 11 turns on average\\.$", "and the day's own page says it too");
+    if (await page.evaluate(() => window.__daily.filter(q => "key" in q).length) !== 1) bad.push("the official try was sent again");
     /* a win's third button is the way on: the select it came from */
     const on = await page.evaluate(() => { let went = 0; const D = window.DawnCircuit, s = D.load(), d = D.dayOf(), g = { id: "k", kind: "daily", day: d, me: "kayo", foe: "fai", result: "w", turns: 7, life: [5, 0] };
       s.marks.days[d] = { r: "w", turns: 7, life: 5, me: "kayo", foe: "fai" }; const k = window.DawnUICircuitPlay.resultKit({ kind: "daily", game: g, store: s, events: [{ t: "daily", r: "w", turns: 7 }], hooks: { onSolo: () => went++ } }); k.acts.c.onClick(); return [k.acts.c.label, went]; });

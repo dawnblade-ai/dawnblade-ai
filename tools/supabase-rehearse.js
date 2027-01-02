@@ -247,6 +247,9 @@ async function ladderPhase(label, base, stub, log){
   /* v7.26: JUDGE!! — a report goes into the inbox (013_reports.sql's report_put) and is answered with its reference */
   const rep = await post({op: "report", report: {note: "rehearsal", kind: "rules", turn: 2, feed: ["x"]}});
   R(rep && rep.ok === true && /^J[0-9]+$/.test(rep.ref) && (stub.stats.reports || []).length === 1 && stub.stats.reports[0].kind === "rules", "report: stored once through report_put and answered with its reference", JSON.stringify(rep));
+  /* v9.95: the Daily Challenge — a nameless result through daily_put, once a key; the day read back through daily_facts */
+  const dk = i => String(i).repeat(32), dq = q => post({op: "daily", day: "2027-01-02", ...q}), d0 = await dq({}), d1 = await dq({key: dk(1), r: "w", turns: 9}), d2 = await dq({key: dk(1), r: "l", turns: 3}), d3 = await dq({key: dk(2), r: "l", turns: 30}), d4 = await dq({}), d5 = await post({op: "daily", day: "2026-12-30", key: dk(3), r: "w", turns: 5});
+  R(JSON.stringify([d0, d1, d2, d3, d4].map(x => [x.ok, x.n, x.won, x.turns])) === "[[true,0,0,null],[true,1,1,9],[true,1,1,9],[true,2,1,9],[true,2,1,9]]" && d5.refused === "late", "daily: each key once, the facts with it, and a day that is over is late", JSON.stringify([d0, d1, d2, d3, d4, d5]));
   const pub = await post({op: "ladder"});
   R(pub.ok === true && pub.ladder.length === 50 && pub.cap === 50 && pub.floor === 3, "ladder: 55 players listed, the top 50 are shown (cap 50, floor 3)", String(pub.ladder && pub.ladder.length));
   R(pub.ladder[0].name === "Crowd 54" && pub.ladder[0].rating === 1354 && pub.ladder.every((x, i) => i === 0 || pub.ladder[i - 1].rating >= x.rating), "ladder: the best is first and the list is in rating order");

@@ -49,6 +49,39 @@ function dailyStats(s, day){
   return run + " · best " + st.best + " · " + won + " won of " + ds.length + " played";
 }
 
+/* ---------------- how everybody did (v9.95, the user's idea and their yes, 2027-01-02) ----------------
+   One day's facts from the server: {n, won, turns}: who has played it, who won, how many turns a win took on average. The phone sends its official try ONCE, with a number
+   it makes up for that day alone: no name, no sign-in, nothing that says whose it is, and the secret id stays where it is. A browser that is driven by a program only reads.
+   No answer: the page says nothing of the others. */
+var SENT = "daily.sent";
+function askDay(msg){
+  var ST = root.DawnServerTable, S = root.DawnUISession;
+  return Promise.resolve().then(function(){
+    return ST && S && root.SERVER_TABLE && S.modes(root).server ? ST.defaultTransport(root.SERVER_TABLE, root).post(Object.assign({op: "daily"}, msg)) : null;
+  }).then(function(r){
+    if(!r || !r.ok) return {no: r && r.refused || "quiet"};
+    var whole = function(v, lo){ return typeof v === "number" && v >= lo && v === Math.floor(v); };
+    return r.day === msg.day && whole(r.n, 0) && whole(r.won, 0) && r.won <= r.n && (r.turns === null || whole(r.turns, 1)) ? {n: r.n, won: r.won, turns: r.turns} : {no: "odd"};
+  }, function(){ return {no: "quiet"}; });
+}
+/* -> the facts, or null. `rec`: this phone's official result of the day ({r, turns}), sent if it has not been; a send nobody answered is made again when the page is next looked at */
+function crowdOf(day, rec){
+  var box = root.DawnUISession.pageStore(root), was = box.get(SENT, null), mine = was && was.day === day && /^[0-9a-f]{32}$/.test(was.key) ? was : null, bot = !!(root.navigator && root.navigator.webdriver) && !root.__dawnServerTransport;
+  if(!rec || bot || mine && mine.done) return askDay({day: day}).then(function(a){ return a.no ? null : a; });
+  if(!mine){ mine = {day: day, key: root.DawnSHA.nonce(), done: false}; box.set(SENT, mine); }
+  return askDay({day: day, key: mine.key, r: rec.r, turns: rec.turns}).then(function(a){
+    if(!a.no || a.no === "late" || a.no === "bad-request") box.set(SENT, {day: day, key: mine.key, done: true});
+    return a.no ? null : a;
+  });
+}
+/* `after`: this phone has played, and is one of them */
+function crowdWords(c, after){
+  if(!c || !c.n) return "";
+  if(after && c.n === 1) return "You are the first to play it today.";
+  return (c.n === 1 ? "1 has" : c.n + " have") + " played today. " + (c.won ? (c.won === c.n && c.n > 1 ? "All" : c.won) + " won." : "Nobody has won yet.")
+    + (after && c.turns ? " Winning took " + PT().plural(c.turns, "turn") + " on average." : "");
+}
+
 /* ============================================================
    RECORDING A FINISHED GAME
    ============================================================ */
@@ -99,7 +132,12 @@ function finish(s, over, ctx, o){
   if(!g) return {kind: "none", events: [], store: V().store()};
   if(g.kind !== "ranked"){
     var rec = recordGame(g); if(rec && (g.seed || s.networked)) shelve(g.id, s);
-    return {kind: g.kind, game: rec ? rec.game : g, events: rec ? rec.events : [], store: rec ? rec.store : V().store(), ranked: null};
+    var told = {kind: g.kind, game: rec ? rec.game : g, events: rec ? rec.events : [], store: rec ? rec.store : V().store(), ranked: null}, gone = false;
+    if(told.events.some(function(e){ return e.t === "daily"; })){   /* the day's official try: the others' facts come onto the plate when the server has answered */
+      told.cancel = function(){ gone = true; };
+      Promise.resolve().then(function(){ return crowdOf(g.day, {r: g.result, turns: g.turns}); }).then(function(c){ if(c && !gone) update(Object.assign({}, told, {crowd: c})); }, function(){});
+    }
+    return told;
   }
   /* ranked: what the cache knew BEFORE this read (for "was #14 when you last looked") */
   var was = V().readCache(), model = {kind: "ranked", game: g, events: [], store: V().store(), ranked: {state: "wait", was: was && was.you && was.you.rank != null && Date.now() - was.at < 7 * 86400000 ? was.you.rank : null}};
@@ -137,7 +175,7 @@ function finish(s, over, ctx, o){
    C5 THE PLATE — beats, the ranked plate, the buttons per variant
    ============================================================ */
 /* the beats of a game (P9 order, at most two): [{ic, t, d}] — every sentence is a fact of the store after the game */
-function beatsOf(events, g, s){
+function beatsOf(events, g, s, crowd){
   var Pt = PT(), h = root.HEROES || [], camp = CC().campaign(s, h), out = [];
   events.forEach(function(e){
     var m, t, d;
@@ -150,13 +188,13 @@ function beatsOf(events, g, s){
       out.push({k: e.t, ic: "seal", t: t, d: d});
     }
     else if(e.t === "daily"){
-      var st = CC().streak(s, g.day || today()), days = s.marks.days, fast = null;
+      var st = CC().streak(s, g.day || today()), days = s.marks.days, fast = null, all = crowdWords(crowd, true);
       Object.keys(days).forEach(function(k){ if(days[k].r === "w" && (fast == null || days[k].turns < fast)) fast = days[k].turns; });
       if(e.r === "w"){
         var bits = []; if(st.cur >= 2) bits.push(Pt.cap1(Pt.numw(st.cur)) + " days running");
         bits.push(fast === e.turns ? "your fastest daily win so far" : "your fastest daily win so far is " + fast);
-        out.push({k: e.t, ic: "cal", t: "Won in " + e.turns + " turns", d: bits.join(" · ").replace(/^./, function(c){ return c.toUpperCase(); })});
-      } else out.push({k: e.t, ic: "cal", t: (e.r === "l" ? "Lost" : "Drew") + " on turn " + e.turns, d: "That is today’s result. Play it again for practice: same deal, nothing changes."});
+        out.push({k: e.t, ic: "cal", t: "Won in " + e.turns + " turns", d: all || bits.join(" · ").replace(/^./, function(c){ return c.toUpperCase(); })});
+      } else out.push({k: e.t, ic: "cal", t: (e.r === "l" ? "Lost" : "Drew") + " on turn " + e.turns, d: all || "That is today’s result. Play it again for practice: same deal, nothing changes."});
     }
     else if(e.t === "best"){
       out.push({k: e.t, ic: "sun", t: e.which === "fastWin" ? "Fastest win: " + e.value + " turns" : "Closest win: " + e.value + " life left",
@@ -198,7 +236,7 @@ function resultKit(m){
   var kit = {cls: "cx c5", plate: null, cap: null, acts: {}};
   var daily = ev.filter(function(e){ return e.t === "daily"; })[0], camp = !!g && CC().campaignGame(g);
   if(m.kind === "ranked"){ kit.plate = html`<${Pt.Sprite}/><${RankedPlate} ranked=${m.ranked} onLadder=${h.onLadder}/>`; return kit; }
-  var beats = beatsOf(ev, g || {}, s);
+  var beats = beatsOf(ev, g || {}, s, m.crowd);
   if(beats.length){
     kit.plate = html`<${Pt.Sprite}/><${Beats} beats=${beats} label=${daily ? "Today’s challenge · your official try" : "What this game did"}/>`;
   } else kit.cap = g && g.house ? "House rules: saved to your history, and counted nowhere else." : "Saved to your record.";
@@ -259,14 +297,16 @@ function C7(p){
    C8 Today's challenge
    ============================================================ */
 function Faces(p){
-  var Pt = PT(), a = Pt.art(p.deal.me), b = Pt.art(p.deal.foe);
-  return html`<div class=${"faces" + (p.sh ? " sh" : "")}><div class="face me" style=${a ? "background-image:url(" + a + ")" : ""}><div class="who"><b>${Pt.hname(p.deal.me)}</b><span>You play</span></div></div>
-    <div class="vsm">VS</div>
-    <div class="face them" style=${b ? "background-image:url(" + b + ")" : ""}><div class="who"><b>${Pt.hname(p.deal.foe)}</b><span>Against</span></div></div></div>`;
+  /* left is whoever goes first, here too (RULING, user, 2027-01-02) */
+  var Pt = PT(), at = function(me){ var k = me ? p.deal.me : p.deal.foe, a = Pt.art(k);
+    return html`<div key=${me ? "me" : "them"} class=${"face " + (me ? "me" : "them")} style=${a ? "background-image:url(" + a + ")" : ""}><div class="who"><b>${Pt.hname(k)}</b><span>${me ? "You play" : "Against"}</span></div></div>`; };
+  return html`<div class=${"faces" + (p.sh ? " sh" : "")}>${at(p.deal.first === 0)}<div class="vsm" key="vs">VS</div>${at(p.deal.first !== 0)}</div>`;
 }
 function C8(p){
   var nav = p.nav, Pt = PT(), Vw = V(), s = Vw.useStore(), Ic = Pt.Ic, ui = useState(""), msg = ui[0], setMsg = ui[1];
   var day = today(), deal = CC().dailyDeal(day, root.HEROES || []), rec = s.marks.days[day];
+  var cr = useState(null), others = cr[0] && cr[0].day === day ? cr[0].c : null;
+  useEffect(function(){ var off = false; crowdOf(day, rec || null).then(function(c){ if(!off && c) cr[1]({day: day, c: c}); }); return function(){ off = true; }; }, [day, !!rec]);
   var week = weekStrip(s, day), stats = dailyStats(s, day), rules = {fn: Pt.hname(deal.foe)};
   var wk = html`<div class="week">${week.map(function(w){
     var c = w.r === "w" ? "w" : w.r === "l" ? "l" : w.r === "d" ? "d" : "n", word = w.r === "w" ? "won" : w.r === "l" ? "lost" : w.r === "d" ? "drew" : "not played";
@@ -279,7 +319,7 @@ function C8(p){
   var line = function(ic, t){ return html`<div class="rl">${Ic(ic, 22)}<div class="t13" style="font-size:14px;line-height:19px;color:var(--ink-1)">${t}</div></div>`; };
   var body;
   if(!rec) body = html`<div class="stack"><${Faces} deal=${deal}/>
-      <div>${line("cal", html`<b>Same deal for everyone.</b>`)}${line("board", html`<b>${deal.first === 0 ? "You go first" : rules.fn + " goes first"}.</b>`)}${line("flag", html`<b>Your first finished game counts.</b>`)}</div>
+      <div>${line("cal", html`<b>Same deal for everyone.</b>${others && others.n ? html`<span data-b="crowd"> ${crowdWords(others)}</span>` : null}`)}${line("board", html`<b>${deal.first === 0 ? "You go first" : rules.fn + " goes first"}.</b>`)}${line("flag", html`<b>Your first finished game counts.</b>`)}</div>
       ${wk}${Object.keys(s.marks.days).length ? html`<div class="mono i1" style="text-align:center">${stats}</div>` : null}</div>
       <div class="hub"><button class="btn" data-tap data-b="play" onClick=${function(){ nav.daily(); }}>Play today’s deal</button></div>`;
   else {
@@ -288,7 +328,7 @@ function C8(p){
     var days = s.marks.days, fast = null; Object.keys(days).forEach(function(k){ if(days[k].r === "w" && (fast == null || days[k].turns < fast)) fast = days[k].turns; });
     var foot = won ? (fast != null ? "Your fastest daily win so far is " + fast + " turns." : "") : "That is today’s result. A new deal arrives in " + resetIn() + ".";
     body = html`<div class="stack two"><${Faces} deal=${deal} sh=${true}/><div class="cx-card lead"><div class="row"><span class=${"rs " + rec.r}>${rec.r === "w" ? "WON" : rec.r === "l" ? "LOST" : "DREW"}</span><span style="margin-left:12px"><div class="ttl2">${head}</div><div class="mono i1" style="margin-top:3px">${sub1}</div></span></div>
-        <div class="mono only-c" style="margin-top:8px">${Pt.hname(deal.me)} vs ${Pt.hname(deal.foe)}</div><p class="t13" style="margin-top:10px">${foot}</p></div>
+        <div class="mono only-c" style="margin-top:8px">${Pt.hname(deal.me)} vs ${Pt.hname(deal.foe)}</div><p class="t13" style="margin-top:10px" data-b="foot">${crowdWords(others, true) || foot}</p></div>
       <div class="share" data-b="share">${shareText(day, rec)}</div>${wk}<div class="mono i1" style="text-align:center">${stats}</div></div>
       <div class="hub two"><button class="btn sec sp" style="min-width:0" data-tap data-b="practice" onClick=${function(){ nav.daily(true); }}>Practice this deal</button></div>
       <div class="hub"><button class="btn" data-tap data-b="copy" onClick=${copy}>${msg ? null : Ic("copy", 22)}${msg || "Copy my result"}</button></div>`;
@@ -330,6 +370,6 @@ function dailySeating(first, foeName){
 }
 
 return {C5: null, C7: C7, C8: C8, finish: finish, gameOf: gameOf, recordGame: recordGame, beatsOf: beatsOf, resultKit: resultKit, RankedPlate: RankedPlate, Beats: Beats,
-  shareText: shareText, weekStrip: weekStrip, dailyStats: dailyStats, resetIn: resetIn, dateWord: dateWord, today: today,
+  crowdOf: crowdOf, crowdWords: crowdWords, shareText: shareText, weekStrip: weekStrip, dailyStats: dailyStats, resetIn: resetIn, dateWord: dateWord, today: today,
   tilePips: tilePips, peekPips: peekPips, sitLabel: sitLabel, dailySeating: dailySeating};
 });

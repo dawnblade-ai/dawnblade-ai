@@ -119,7 +119,8 @@ async function ladderOverHttp(cfg, toks, row){
    alone when somebody is there; the second it stands in it itself is as short as four requests. Called off, it leaves no wait in the log of 011_seek_wait.sql. */
 async function seekOverHttp(cfg, toks, row){
   const post = functionPost(cfg), [named, nameless] = toks, ask = (t, x) => post({ op: "seek", identity: { token: t }, ranked: true, lean: true, ...x });
-  const lk = await post({ op: "looking" });
+  const lk = await post({ op: "looking" }), dd = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Auckland" }).format(new Date()), dy = await post({ op: "daily", day: dd }), dx = await post({ op: "daily", day: "2027-01-01", key: "0".repeat(32), r: "w", turns: 0 });
+  row(dy.ok === true && dy.day === dd && Number.isInteger(dy.n) && dy.won <= dy.n && dx.refused === "bad-request", "the Daily Challenge: today's facts are read, and a game of no turns is refused", JSON.stringify([dy, dx]));
   row(lk.ok === true && Number.isInteger(lk.ranked) && Object.keys(lk).sort().join() === "ok,ranked", "seek: the public count answers a number only", JSON.stringify(lk));
   const no = await ask(nameless); row(no.ok === false && no.refused === "ranked-name", "seek: nobody looks without a name", JSON.stringify(no));
   if(lk.ranked > 0){ row(true, "seek: somebody is really looking right now, so the queue was left alone"); return; }

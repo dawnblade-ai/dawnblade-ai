@@ -109,7 +109,7 @@ function Select(p){
       })}
       <button class="cupdoor" style=${"grid-column:span " + free} data-tap data-b="sel-cup" onClick=${p.onCup}><b>Tournament</b>${cupAt() ? html`<span>${cupAt()}</span>` : null}</button>
       ${begun ? html`<button class="daydoor" data-tap data-b="sel-daily" aria-label=${"Today's challenge" + (deal ? ": " + nm(deal.me) + " against " + nm(deal.foe) : "") + (today ? today.r === "w" ? ", won" : today.r === "l" ? ", lost" : ", drawn" : "")} onClick=${p.onDaily}>
-        ${deal ? [html`<i class="hero" style=${bg(cat.art(deal.me))}></i>`, html`<i class="hero b" style=${bg(cat.art(deal.foe))}></i>`] : null}${today ? html`<span class=${"rs " + today.r}>${today.r.toUpperCase()}</span>` : null}<b>Daily</b></button>` : null}
+        ${deal ? [html`<i class="hero" style=${bg(cat.art(deal.first ? deal.foe : deal.me))}></i>`, html`<i class="hero b" style=${bg(cat.art(deal.first ? deal.me : deal.foe))}></i>`] : null}${today ? html`<span class=${"rs " + today.r}>${today.r.toUpperCase()}</span>` : null}<b>Daily</b></button>` : null}
     </div>
     <div class="order">
       <div class="seg two" role="radiogroup" aria-label="Turn order" data-b="sel-order">${[[true, "Go first"], [false, "Go second"]].map(function(x){

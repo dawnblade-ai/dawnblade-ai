@@ -144,6 +144,14 @@ function makeStub(o){
           stats.reports = (stats.reports || []); stats.reports.push(r);
           return reply(200, {id: stats.reports.length});
         }
+        if(req.method === "POST" && /^\/rest\/v1\/rpc\/daily_(put|facts)$/.test(url.pathname)){   /* 017_daily.sql: a day's nameless results, each key once */
+          const a = JSON.parse(body), put = /put$/.test(url.pathname), keys = Object.keys(a).sort().join(), rows = stats.daily = stats.daily || new Map();
+          if(keys !== (put ? "p_day,p_key,p_r,p_turns" : "p_day")){ stats.bad.push("daily args " + keys); return reply(400, {message: "bad args"}); }
+          if(put && a.p_day < "2027") return reply(200, {late: true});
+          if(put && !rows.has(a.p_day + a.p_key)) rows.set(a.p_day + a.p_key, {day: a.p_day, r: a.p_r, turns: a.p_turns});
+          const day = [...rows.values()].filter(x => x.day === a.p_day), won = day.filter(x => x.r === "w");
+          return reply(200, {n: day.length, won: won.length, turns: won.length ? Math.round(won.reduce((n, x) => n + x.turns, 0) / won.length) : null});
+        }
         if(req.method === "POST" && url.pathname === "/rest/v1/rpc/seek_wait_stats"){   /* 011_seek_wait.sql: the usual wait (the drills' fake queue's log) */
           stats.seekWaits = (stats.seekWaits || 0) + 1; seekQ.clock = Date.now();
           return reply(200, seekQ.wait(JSON.parse(body).p_ranked));

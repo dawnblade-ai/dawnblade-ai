@@ -110,6 +110,7 @@ function makeAnswer(deps){
     /* the Ranked door asks who is looking while it is on the glass (v9.91): nobody is. Every other question to the server is a drive's own to answer */
     if(/\/functions\/v1\/table$/.test(u.pathname) && /"op":"looking"/.test(body || "")) return ok("application/json", Buffer.from('{"ok":true,"ranked":0}'));
     if(/\/functions\/v1\/table$/.test(u.pathname) && /"op":"cup".*"do":"line"/.test(body || "")) return ok("application/json", Buffer.from('{"ok":true,"n":0}'));      /* and nobody waits for a ranked tournament (v9.94) */
+    if(/\/functions\/v1\/table$/.test(u.pathname) && /"op":"daily"/.test(body || "")) return ok("application/json", Buffer.from('{"ok":false,"refused":"unavailable"}'));      /* nor does anybody count the Daily (v9.95) */
     return { status: 404, contentType: "text/plain", body: Buffer.from("offline harness: unrouted"),
              error: `unrouted external request: ${url}` };
   };

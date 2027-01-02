@@ -1,3 +1,12 @@
+## v9.95 — How everybody did
+
+The user's idea, and their yes, 2027-01-02: "Yes, show how everybody did in the Daily Challenge!"
+
+- **Today's challenge** says how many have played it today and how many won, before you play.
+- **When you are done,** the result says it too, with how many turns a win took on average. Yours stand right above it.
+- **Facts, no ranking, no names.** Your phone sends one thing once a day: won or lost, in how many turns, under a number it makes up for that day alone. Nothing says whose it is. Practice is not counted.
+- **Left is whoever goes first** on that page as well, and on its tile.
+
 ## v9.94 — The ranked tournament
 
 The user's yes, 2027-01-02. *Multiplayer*, then *Ranked*: **Tournament** stands beside **Draft**.

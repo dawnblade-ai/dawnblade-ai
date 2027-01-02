@@ -73,6 +73,10 @@ nothing happens. You play in a rhythm instead of tapping fast.
 - **RULING (user, 2026-12-10): "we shouldn't see our opponent's sideboard choices before the game starts."** Shipped
   v7.78: boards are SEALED (commit, then open once both are sealed), so no seat can answer the other's board. The plain
   host still needs the opened cuts to referee; the lean wiring (M13 S3c) hides the cuts until the end of the game.
+- **RULING (user, 2027-01-02): "Yes, show how everybody did in the Daily Challenge!"** (v9.95). One phone sends its first
+  finished game of the day once: result, turns, and a number made up for that day. The secret id still leaves the phone
+  with a ranked result alone. CEO defaults, the user may overrule: two facts and no list of names (a day can be started
+  again in a private window); the phone is believed; the calendar is New Zealand's, and yesterday still counts.
 - **WISH (user, 2026-12-09), later:** each player may customize the channel time per button (a settings screen over the
   table above; `ui/channel.js`'s `scaled` already applies one page-wide factor — per-button overrides would sit there).
 - Possible clashes: a tap on a hand card SELECTS and a 1 s hold PREVIEWS; the announcer's 150 ms "hold to keep a beat up"
