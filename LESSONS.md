@@ -16158,3 +16158,15 @@ the evening it was dealt.
 - **A NEW ELEMENT TAKES NO NAME THE TABLE HAS** (J599): `.bar` under a portrait inherited the life bar's width, slant and ticks.
 - **WHAT MAY LEAVE THE PHONE** (the Daily): one row a day under a number made up for that day, no id, no name; and the phone is believed because nothing
   is won there.
+
+## v9.96: the hour nobody came (2027-01-03, New Zealand)
+
+- **THE FIRST TABLE NIGHT WAS EMPTY** (Saturday 2027-01-02, 7 pm in New Zealand): no search, no chair, no Pub table between the release before it and the morning after. Nothing
+  was broken: nobody had been told. An hour that only the game's own door names reaches the people who are in the game already. So the door now hands the hour over (`table-night.ics`), and
+  the rest is a post outside, which is the user's.
+- **A CALENDAR FILE MUST NOT TAKE THE GAME'S PAGE.** In Safari a link to an `.ics` opens a sheet over the page; in the app from the Home Screen it would replace it, so there it opens a window of its own.
+- **WHO AND WHERE ARE TWO QUESTIONS, ONE CLASS EACH** (J604). Since v9.93 the pages changed places, and the style sheet went on deciding by `.you` / `.opp` which way a card lies. Colour belongs to who
+  (`.you`, `.opp`), direction to the side (`.l`, `.r`). `test/ui-mat.test.js` refuses a direction written under a name.
+- **WHAT HIDES AN END MUST HIDE ITS LENGTH** (J591). Not the marks alone: the knob's pace, the scale, the slider's top value for a screen reader, and a finger at the end of the line each told it.
+- **A DRIVE'S LOOP HAS A ROOF, AND A GAME MAY BE LONGER.** Sixty turns were enough four times in five.
+- **THE LONG WAY ROUND FOUND IT:** the drive for the new hour walked out of a practice draft and landed on Single player, with the search running where nobody could see it. Every door gets a walk back.

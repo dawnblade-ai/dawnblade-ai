@@ -27,7 +27,7 @@ This file is the CORE, loaded on every step: **keep it under ~16 KB.** A new rul
 - **ALPHA (the public release):** `docs/ALPHA.md` (spec + rulings),
   `SERVER-LEAN.md` (the ranked server), `docs/MULTIPLAYER.md` (time, modes, tournaments 4.5, "The walk"; an allowance reads PUBLIC state only). The Pub and Ranked are open (RULING, user, 2027-01-01), the ranked tournament since v9.94; posting outside the game is the user's (`docs/ALPHA-ANNOUNCE.md`).
 - **LESS IS MORE (user, 2026-12-28; the chapter now):** cut before you add. A screen explains nothing it can show; a menu row is its name. `ui/story.js`: every fact needs its `src`. AI and card work only on a player's report.
-- **COLOR SAYS WHO, THE SIDE SAYS WHEN** (RULING, user, 2027-01-02): left goes first, in every mode: `.side.r`, never `.side.opp`, for a place. `ui/paint.js`: `--you`, `--opp`, `--mat-*`, never a hard-coded jade or slate.
+- **COLOR SAYS WHO, THE SIDE SAYS WHEN** (RULING, user, 2027-01-02): left goes first, in every mode: `.side.r`, `.mat-page.r`, never `.opp`, for a place. `ui/paint.js`: `--you`, `--opp`, `--mat-*`, never a hard-coded jade or slate.
 - **LOOK BACK (RULING, user, 2026-12-26):** the Coach is the tutorial's alone; after a game the player gets facts and tools, never a verdict
   (`docs/AFTER-THE-GAME.md`). A new place where life OR POWER moves must `hear(…)` who did it (`effects.EAR`: `test/tally.test.js`,
   `test/gifts.test.js`). A sent game (`#g=`) is a stranger's text. A friend's game is only counted, never kept, sent or replayed.

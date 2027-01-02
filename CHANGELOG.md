@@ -1,3 +1,13 @@
+## v9.96 — The boards face you, and table night is in your calendar
+
+- **Going second, both boards are mirrored left to right** (J604, the user, 2027-01-02). Your board is the page on the right then, and now it is drawn for somebody who sits there: arsenal, legs and banished zone at the screen's right edge, every card facing you. Theirs is mirrored on the left. Your head stays at the top, theirs at the foot.
+- **Table night goes into your own calendar.** The hour on the Ranked door, in the Pub and in the tournament's room is a button: one tap opens it in your phone's calendar, every Saturday, on your own clock, with a reminder fifteen minutes before. While you search alone it stands under the search.
+- **How long you have been waiting.** The search shows it. Leaving a practice draft leads back to the search or the chair it was begun from.
+- **The tokens a hero makes** stand on the hero sheet (J600, a player). They are read off the cards' own words; tap one to read it.
+- **The emblem on the title** (the user): a small brass seal that opens the studio's page.
+- **The bracket says how your last game went** (Gem, J591): "You won on turn 8, 4 life to 0".
+- **Another table of your tournament no longer gives away how long its game is** (Gem, J591). The line under it grows as you watch.
+
 ## v9.95 — How everybody did
 
 The user's idea, and their yes, 2027-01-02: "Yes, show how everybody did in the Daily Challenge!"

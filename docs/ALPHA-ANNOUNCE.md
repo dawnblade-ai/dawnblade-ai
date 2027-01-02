@@ -8,6 +8,7 @@
 
 1. **Name an hour, not a link.** Ten people over a week never meet; ten people at one hour play all evening. The game has one already: **table night, Saturday, 7 pm in New Zealand** (that is Saturday 6 am in London, 1 am in New York,
    Friday 10 pm in Los Angeles, until the clocks change there in March). Post on Thursday or Friday, and be there yourself.
+   Since v9.96 the hour is also a file for everybody's calendar, on their own clock: https://dawnblade-ai.github.io/dawnblade-ai/table-night.ics (the first table night, 2 January, was empty: nobody had been told).
 2. **Start with people you can talk to.** A small Discord or your store's group first. Their notes arrive in the inbox by themselves (Menu > JUDGE!!). A subreddit gives you one first impression: post there when a table night has gone well.
 
 Read each place's rules about self-made projects first, and say plainly that it is yours, a fan project, and not affiliated.
@@ -23,7 +24,7 @@ Read each place's rules about self-made projects first, and say plainly that it 
 
 > **Dawnblade Ranked is open.** You meet a stranger, ban and draft heroes, and play their Silver Age precons as printed, each with your own clock. The result moves your rating on the ladder: the Alpha season has begun and the board is empty.
 > Free, in your browser, phone or computer. No account, just a name.
-> **Table night: Saturday, 7 pm New Zealand time.** That is the hour to find each other.
+> **Table night: Saturday, 7 pm New Zealand time.** That is the hour to find each other. In your own calendar with one tap: https://dawnblade-ai.github.io/dawnblade-ai/table-night.ics
 > https://dawnblade-ai.github.io/dawnblade-ai/ (Multiplayer, then Ranked)
 > Nobody there? It rings a bell when somebody comes, and you practise the draft against the computer meanwhile.
 > *An alpha: if a card does the wrong thing, Menu > JUDGE!! sends the game itself. Fan-made and non-profit, not affiliated with Legend Story Studios.*
@@ -41,7 +42,7 @@ Dawnblade runs in your browser, on a phone, a tablet or a computer. Seventeen he
 - **Afterwards:** the numbers, the highlights and the whole game again. Play on from any choice you made, to see what the other line was worth.
 - **The rules:** the engine follows the Comprehensive Rules. If a card does the wrong thing, Menu > JUDGE!! sends the game itself, so it can be replayed exactly.
 
-**Table night is Saturday, 7 pm in New Zealand:** the hour everybody tries to be there. The game shows it on your own clock.
+**Table night is Saturday, 7 pm in New Zealand:** the hour everybody tries to be there. The game shows it on your own clock, and puts it into your calendar with one tap.
 
 Play: https://dawnblade-ai.github.io/dawnblade-ai/ (nothing to install, no account, works offline against the computer after the first visit)
 

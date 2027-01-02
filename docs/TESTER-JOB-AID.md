@@ -142,6 +142,12 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 133 | (v9.94, **your yes**) **Multiplayer**, then **Ranked**, **Tournament**, alone: sit down, start **Practice draft**, go back in by the same button, then **Leave**. | One tap and your name has a chair. Four players are enough, so alone nothing begins. The button under Ranked says "The chairs" while you have one, and "1 waiting" on a friend's phone. | v9.94 |
 | 134 | (v9.94) The same with three friends, each on their own phone and with a name. | Three minutes after the fourth sits down everybody is asked "Are you here?". Then the draft, two games at once, the final, and a champion on all four phones. Every game moves your ratings. | v9.94 |
 | 135 | (v9.95, **your idea**) **Single player**, then the **Daily** tile: read the first line, then play it to the end. | Before: how many have played today and how many won. After: the same with you in it, and how many turns a win took on average. Whoever goes first stands on the left. | v9.95 |
+| 136 | (v9.96, **your J604**) Play one game where you go **second**. Swipe to your board, then to theirs. | Your board is on the right, with your arsenal at the right edge and every card facing that edge. Theirs is its mirror on the left. | v9.96 |
+| 137 | (v9.96) **Multiplayer**. Tap the line with **Table night** under Ranked, once in Safari and once from the Home Screen icon. | Your calendar offers "Dawnblade table night", every Saturday at the right hour for you. Afterwards the game is still where it was. | v9.96 |
+| 138 | (v9.96) **Ranked**, **Draft**, alone: look at the waiting page for a minute, start **Practice draft**, then go back with the arrow. | A small clock says how long you have been waiting, and the arrow brings you back to the search, which went on. | v9.96 |
+| 139 | (v9.96, a player's wish) Open the sheets of **Viserai**, **Dash** and **Briar** (tap the hero's card on a board). | Each shows the tokens that deck can make. Tap one and you can read it. Tell us if one is missing. | v9.96 |
+| 140 | (v9.96, **your wish**) Look at the **title**. | The emblem is there, small and quiet. A tap opens the studio's page in its own tab. | v9.96 |
+| 141 | (v9.96) Play a **tournament** of 4 against the computer and lose or win a game. Before it, watch another table. | The line under the watched game grows as you go and never says how long it will be. The bracket then says in one line how your own game went. | v9.96 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -149,6 +155,10 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **Going second: mirrored left to right, and only that (v9.96)** — your words in J604, taken exactly: arsenal and legs move to the other edge, and your head stays at the top. On the stream's camera the player on the right has the armor at the
+  BOTTOM (the whole board is turned round, not mirrored). If you would rather have that, say "turn it round"; it is one line. The middle of the table is as it was: your hand and your arsenal stay where your thumb knows them. CEO default, you may overrule.
+- **The emblem's place, the tokens without a count, the reminder fifteen minutes before (v9.96)** — small choices of the CEO's. You may overrule any of them.
 
 - **Two small things taken away (v9.90)** — the row of wins and losses above the heroes in Single player (Gem's choice of the one thing to take off; the numbers are in *Your record*), and the four letters of a friends' table
   (a friend comes by the link, and no page had a place to type them). On a small phone with iOS 15 the result sheet is shorter than elsewhere. CEO defaults, you may overrule any of them.

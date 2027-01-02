@@ -5,7 +5,7 @@
      node tools/livecheck.js [--url <page>] [--actions 20] [--throttle 1] [--json] [--load-only]
 
    Nothing is served locally: the LIVE page, its scripts and its CDNs, the live function, the real Realtime socket.
-   (a) fetches the live page: its APP_VER and DATA_VER; index.html must send you on, and every <script src> play.html names must answer 200;
+   (a) fetches the live page: its APP_VER and DATA_VER; index.html must send you on, and every <script src> play.html names must answer 200; table night's calendar file too;
    (b) GETs the server table function's health and compares its build with the page's  v<APP_VER> · <DATA_VER>;
    (c) A PAIR of phones (393x852, two Chromium contexts) on the live play.html, by the page's own buttons (R2 of docs/archive/RELICS.md): "Send a friend the link"
        on one, that very link opened on the other, the rules, the heroes, the throw, the shuffle, then at least --actions moves from EACH seat (default 20).
@@ -64,6 +64,8 @@ async function pageAndScripts(){
   const named = require("./strip.js").list(ph).map(f => "min/" + f), gone = [];
   await Promise.all(named.map(async f => { try { const r = await fetchT(new URL(f, playUrl).href + "?livecheck=" + Date.now()), t = await r.text(); if(r.status !== 200) gone.push(f + " -> " + r.status); else if(f === "min/data/site.js" && !t.includes('APP_VER="' + app + '"')) gone.push(f + " is not v" + app); } catch(e){ gone.push(f + " -> " + e.message); } }));
   row(named.length > 60 && !gone.length, "every light copy play.html names answers 200, and carries this version", named.length + " files" + (gone.length ? "; BAD: " + gone.join(", ") : ""));
+  /* v9.96: table night's file is opened by the phone's calendar only when it is sent as one */
+  { const r = await fetchT(new URL("table-night.ics", PAGE_URL).href + "?livecheck=" + Date.now()), t = await r.text(); row(r.status === 200 && /^text\/calendar/.test(r.headers.get("content-type") || "") && /^BEGIN:VCALENDAR\r\n/.test(t), "table night goes into a calendar", r.status + " " + r.headers.get("content-type")); }
   return { app, data, cfg };
 }
 
