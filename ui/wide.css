@@ -40,9 +40,22 @@
 }
 @media (min-width:900px) and (min-height:560px){
   /* the two doors stand side by side (J364) */
-  .stage.fl .doors>.frame{max-width:960px;--door:min(400px,calc(100% - 152px))}
+  .stage.fl .doors>.frame{max-width:960px;--door:min(400px,calc(100% - 152px));top:max(0px,calc((var(--vh) - 560px)*.42))}
   .stage.fl .doors .dbody{flex-direction:row;bottom:auto;height:var(--door)}
   .stage.fl .doors .dfoot{bottom:auto;top:calc(72px + var(--door) + 18px)}
+  /* ---------------- the opening: the sun and its words are as large as the window lets them be (v9.97: a phone's sun in a black hall) ---------------- */
+  .stage.fl .story{--o:clamp(190px,calc(var(--vh)*.36),460px)}
+  .stage.fl .story .orb{width:var(--o);height:var(--o);margin-left:calc(var(--o)/-2);bottom:calc(var(--o)*-1.024);transform:translateY(calc(var(--up)*var(--o)*-.345))}
+  .stage.fl .story .glow{width:calc(var(--o)*4.4);height:calc(var(--o)*4.4);margin-left:calc(var(--o)*-2.2);bottom:calc(var(--o)*-2.2)}
+  .stage.fl .story .say{max-width:900px;min-height:clamp(190px,calc(var(--vh)*.27),330px);padding-top:clamp(22px,calc(var(--vh)*.036),44px)}
+  .stage.fl .story .say .lab{font-size:14px;line-height:18px}
+  .stage.fl .story .say h2{font-size:clamp(38px,calc(var(--vh)*.066),84px);line-height:1.02}
+  .stage.fl .story .say p{font-size:clamp(17px,calc(var(--vh)*.024),26px);line-height:1.4;max-width:680px;margin-left:auto;margin-right:auto}
+  .stage.fl .story .say small{font-size:13px;line-height:18px;text-wrap:balance}
+  /* ---------------- who's playing: one question in the middle of the window, its button under it ---------------- */
+  html .stage.fl .scr.who>.frame{max-width:560px;justify-content:center}
+  .stage.fl .who .body{flex:0 1 auto}
+  .stage.fl .who .hdr h1{font-size:34px}
   /* ---------------- the title ---------------- */
   .stage.fl .f1{--wm:clamp(112px,calc(var(--vh)*.2),176px);--col:clamp(36px,6vw,104px);--split:44%}
   .stage.fl .f1 .top{z-index:3}
@@ -82,7 +95,11 @@
   .stage.fl .sel .vs .nm b.two{font-size:20px;line-height:20px}
   .stage.fl .sel .grid{gap:10px;grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,270px))!important}
   .stage.fl .sel .pt{background-size:auto 218%;background-position:50% 23%}
+  .stage.fl .sel .grid{grid-auto-rows:76px}
   .stage.fl .sel .cupdoor{order:1;grid-column:1/-1!important}   /* the daily takes the place the heroes leave free (J563) */
+  .stage.fl .sel .cupdoor:last-child{grid-column:auto!important}   /* a newcomer has no daily yet, and then the place is the tournament's: it had a row of its own, 212 px of nothing (v9.97) */
+  .stage.fl .sel .cupdoor:last-child b{font-size:17px;letter-spacing:.03em}
+  .stage.fl .sel .cupdoor:hover{box-shadow:inset 0 0 0 2.5px var(--brass-hi)}
   .stage.fl .sel .daydoor b{font-size:22px;bottom:12px}
   .stage.fl .sel .pt .tn{font-size:18px;line-height:18px;left:8px;bottom:12px}
   .stage.fl .sel .pt:hover{box-shadow:var(--e2),inset 0 0 0 1px rgba(255,255,255,.3)}
