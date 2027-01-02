@@ -51,7 +51,9 @@ function fixtureStore(){
   gs.forEach(g => { const r = CC.record(s, g, H); if (r) s = r.store; });
   return JSON.stringify(Object.assign({}, s, { flag: undefined }));
 }
-const mineRows = [14, -12, 16, 13, -15, 15, -9, 14, -13, 17].map((c, i) => ({ hero: "iyslander", foeHero: "blaze", foe: "Orrin K.", result: c > 0 ? "won" : "lost", how: "life", change: c, at: NOW - (i + 1) * 7200e3 }));
+/* the phone's own receipt (game 5) stands at a time of the DAY, the server's ten at times before NOW: at 16:00 two of them met, and the page rightly told one game (v9.96) */
+const apart = t => Math.abs(t - (M0 - 4 * 3600e3)) < 600e3 ? t - 1200e3 : t;
+const mineRows = [14, -12, 16, 13, -15, 15, -9, 14, -13, 17].map((c, i) => ({ hero: "iyslander", foeHero: "blaze", foe: "Orrin K.", result: c > 0 ? "won" : "lost", how: "life", change: c, at: apart(NOW - (i + 1) * 7200e3) }));
 const sum = mineRows.reduce((a, x) => a + x.change, 0);
 const YOU = { name: "Kestrel", rating: 1248, games: 21, wins: 7, losses: 4, draws: 0, listed: true, rank: 12, toGo: 0 };
 const CACHE = JSON.stringify({ v: 1, at: NOW, you: YOU, mine: mineRows, above: { rank: 11, rating: 1255 } });
