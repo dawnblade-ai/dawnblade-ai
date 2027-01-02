@@ -148,6 +148,9 @@ That's all. You never need to pick between options or read code: the CEO decides
 | 139 | (v9.96, a player's wish) Open the sheets of **Viserai**, **Dash** and **Briar** (tap the hero's card on a board). | Each shows the tokens that deck can make. Tap one and you can read it. Tell us if one is missing. | v9.96 |
 | 140 | (v9.96, **your wish**) Look at the **title**. | The emblem is there, small and quiet. A tap opens the studio's page in its own tab. | v9.96 |
 | 141 | (v9.96) Play a **tournament** of 4 against the computer and lose or win a game. Before it, watch another table. | The line under the watched game grows as you go and never says how long it will be. The bracket then says in one line how your own game went. | v9.96 |
+| 142 | (v9.97, **on a computer or an iPad on its side**) Play one whole game in a large window. | Both boards stand beside the table from the first turn to the last, and you never turn a page. Every card in your hand is in sight. On an iPad on its side a long press still reads a card. | v9.97 |
+| 143 | (v9.97, on a computer) Move the mouse slowly over your hand, over both boards and over an open graveyard. | The card under the mouse stands large beside it at once and never lies over what you are pointing at. Say so if it ever gets in your way. | v9.97 |
+| 144 | (v9.97) Open the game's link from inside the **Reddit** app and from inside the **Twitter** app on your phone, and start the **Tutorial**. | It opens and plays there too. If the app's own bars cover a button, a screenshot is enough. | v9.97 |
 
 **Confirmed by you on 2026-12-25 (off the list, thank you):** full screen from the Home Screen icon with no black strip, and a save restored there (old lines 44, 55, 56).
 
@@ -155,6 +158,8 @@ That's all. You never need to pick between options or read code: the CEO decides
 that game is best (it carries the game's replay); a line number in chat works too.
 
 ## Decided for you (no action needed; say so if you disagree)
+
+- **The whole table on a computer (v9.97)** — from 1180 pixels wide both boards always stand beside the table, so the pages, their dots and the swipe are gone there. Phones and upright tablets keep them. CEO default, you may overrule.
 
 - **Going second: mirrored left to right, and only that (v9.96)** — your words in J604, taken exactly: arsenal and legs move to the other edge, and your head stays at the top. On the stream's camera the player on the right has the armor at the
   BOTTOM (the whole board is turned round, not mirrored). If you would rather have that, say "turn it round"; it is one line. The middle of the table is as it was: your hand and your arsenal stay where your thumb knows them. CEO default, you may overrule.

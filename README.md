@@ -18,7 +18,8 @@ forever. Flesh and Blood is Legend Story Studios' game; Dawnblade is not affilia
 - **Want a person?** **Multiplayer** has two doors. **Ranked** finds you an opponent: you both draft your heroes, play to the clock, and the
   result moves your rating on the season's ladder. The **Pub** never counts: open a table, sit down at one, or send a friend the link.
   **Table night** is the hour everybody tries to be there: Saturday, 7 pm in New Zealand (the game shows it on your own clock).
-- **On the table:** tap a card to pick it up, hold it to read it, and hold the big button to act. Swipe sideways to see each hero's board.
+- **On the table:** tap a card to pick it up, hold it to read it, and hold the big button to act. On a phone, swipe sideways to see
+  each hero's board; on a computer both boards stand beside the table, and the mouse over a card shows it large.
 - **After the game:** **Look back** has the numbers, the highlights and the whole game again, and lets you play on from any choice you made.
 - **The Circuit** keeps your record, today's challenge (the same deal for everyone) and every matchup you have won.
 

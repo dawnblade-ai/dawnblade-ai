@@ -15,6 +15,11 @@ Read each place's rules about self-made projects first, and say plainly that it 
 
 ---
 
+## The pictures (v9.97)
+
+`node tools/trailer.js --out <dir>` films the real game and writes two clips (wide for YouTube and Reddit, tall for a phone's feed) and six stills. They show Legend Story Studios' card art, so they are
+handed to the user and never kept in this repository. Rerun it after a change to the table, so that the film is the game people find.
+
 ## One line, to a friend
 
 > Ranked is open in Dawnblade: you both draft a hero and play the real precon, in the browser. Table night is Saturday, 7 pm New Zealand time. Come and take my rating.
@@ -39,6 +44,7 @@ Dawnblade runs in your browser, on a phone, a tablet or a computer. Seventeen he
 - **The Pub:** the same table with nothing at stake. Open one with your own rules, sit down at a stranger's, send a friend a link, or hold a tournament for four or eight.
 - **The computer, at any hour:** it plays all seventeen decks, and it plays to win.
 - **New to the game?** The tutorial is a real game with a short note the first time something happens.
+- **On a computer** both boards stand beside the table and every card shows itself large under the mouse. On a phone a swipe turns to them.
 - **Afterwards:** the numbers, the highlights and the whole game again. Play on from any choice you made, to see what the other line was worth.
 - **The rules:** the engine follows the Comprehensive Rules. If a card does the wrong thing, Menu > JUDGE!! sends the game itself, so it can be replayed exactly.
 
@@ -50,3 +56,40 @@ It is an alpha. Expect rough edges, and please tell me about them: every report 
 
 *Flesh and Blood is Legend Story Studios' game. Dawnblade is a fan-made, non-profit project, not affiliated with or endorsed by Legend
 Story Studios. No ads, ever.*
+
+---
+
+## Twitter (each fits into one post; put the clip with the first)
+
+> Flesh and Blood in your browser. Seventeen heroes with their real Silver Age decks, a computer that plays to win, and ranked hero drafts against people. Free, no account, no ads, fan-made.
+> https://dawnblade-ai.github.io/dawnblade-ai/
+
+> Ranked is open in Dawnblade and the ladder is empty. Ban, draft, play the precon. Everybody meets on Saturday, 7 pm New Zealand time: one tap in the game puts it into your calendar, on your own clock.
+> https://dawnblade-ai.github.io/dawnblade-ai/
+
+## Reddit
+
+**A title:** I made a free browser game to play the Silver Age precons, against the computer or ranked against people (fan-made, alpha)
+
+The long form above is the post. Put the clip or a still first, the link in the text, and answer everybody in the first two hours: that is most of what a launch there is.
+
+## YouTube
+
+**A title:** Dawnblade: play Flesh and Blood in your browser (free, fan-made)
+
+> Seventeen heroes, each with its Silver Age precon, card for card as printed. Play the computer at any hour, draft heroes against people in Ranked, or send a friend a link.
+> Play: https://dawnblade-ai.github.io/dawnblade-ai/ (phone, tablet or computer; nothing to install, no account)
+> Table night: Saturday, 7 pm New Zealand time.
+> Flesh and Blood is Legend Story Studios' game. Dawnblade is a fan-made, non-profit project, not affiliated with or endorsed by Legend Story Studios. No ads, ever.
+
+If you talk over it: who you are, one whole turn without stopping, one block, the last blow, the link. Ninety seconds are plenty.
+
+## What people will ask
+
+- **Is this official?** No. Fan-made, non-profit, no ads, not affiliated with Legend Story Studios.
+- **Can I build a deck?** Not here: every hero plays its printed precon. You choose the sideboard.
+- **Why is a banned card in it?** The format is the precons as printed (*What is this?* in the game says so).
+- **Is there an app?** No store. On a phone, Add to Home Screen makes it one, and it then opens without a connection.
+- **What do you keep about me?** No account and no e-mail. A name if you want to play people, and what you send yourself.
+- **Did an AI build this?** Say yes, plainly, and who decided what: people find out, and they mind being told late.
+- **Something is wrong.** Menu, then JUDGE!!: the note carries the game itself, and it is read.

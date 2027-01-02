@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+/* tools/trailer.js — THE GAME, FILMED (v9.97): two clips and a few stills for docs/ALPHA-ANNOUNCE.md, taken from the real page.
+
+   HOW IT FILMS. A screen recorder on a slow machine drops frames. Here the browser owns no clock: this tool does. Chromium's headless shell
+   draws one frame when it is asked to (HeadlessExperimental.beginFrame) and its time moves by one frame and no more (virtual time), so the
+   film is as smooth as the page on a good computer, however long a frame takes to draw. Timers, transitions and the announcer all go by it.
+   The mouse in the wide film is drawn by this tool (a headless browser shows none) and is a real mouse to the page: what it hovers, opens.
+
+   WHO PLAYS. The engine, on both sides (sparring.js): the hand goes to the card the AI is about to play, then the move is sent.
+
+   THE PICTURES SHOW LEGEND STORY STUDIOS' CARD ART. They go to the user and are never committed.
+
+   RUN   node tools/trailer.js --out <dir> [--film wide|tall] [--scene title,pick,game,end] [--hero fai --foe kayo --seed 7] [--fps 30] [--stills]
+   DEPS  as tools/ui-drive.js, and ffmpeg */
+"use strict";
+const fs = require("fs"), path = require("path"), cp = require("child_process"), { pathToFileURL } = require("url");
+const pw = require("playwright"), D = require("./ui-drive.js");
+const ROOT = path.join(__dirname, ".."), argv = process.argv.slice(2);
+const arg = (n, d) => argv.includes(n) ? argv[argv.indexOf(n) + 1] : d;
+const OUT = path.resolve(arg("--out", ".")), FPS = +arg("--fps", 30), FILM = arg("--film", "wide");
+const SIZE = { wide: { vp: [1440, 810], px: 1920, mouse: true }, tall: { vp: [405, 720], px: 1080, mouse: false } }[FILM];
+const shell = () => { const base = "/opt/pw-browsers"; const d = fs.readdirSync(base).filter(x => /^chromium_headless_shell-\d+$/.test(x)).sort().pop(); return path.join(base, d, "chrome-headless-shell-linux64", "chrome-headless-shell"); };
+
+/* ---------- the camera ---------- */
+async function camera(){
+  const browser = await pw.chromium.launch({ executablePath: process.env.TRAILER_SHELL || shell(), args: ["--enable-begin-frame-control", "--run-all-compositor-stages-before-draw", "--disable-threaded-animation", "--disable-threaded-scrolling", "--disable-checker-imaging", "--disable-image-animation-resync"] });
+  const root = await browser.newBrowserCDPSession(), errors = [];
+  /* ui-drive's openPage asks a browser for a context and a page; the page has to be born with its frames in our hands */
+  const fake = { newContext: async o => {
+    const scale = SIZE.px / SIZE.vp[0], known = new Set((await root.send("Target.getBrowserContexts")).browserContextIds);
+    const c = await browser.newContext({ ...o, deviceScaleFactor: scale, ...(SIZE.mouse ? {} : { isMobile: true, hasTouch: true }) });
+    const id = (await root.send("Target.getBrowserContexts")).browserContextIds.find(x => !known.has(x));
+    const make = async () => { const born = c.waitForEvent("page"); await root.send("Target.createTarget", { url: "about:blank", browserContextId: id, width: SIZE.vp[0], height: SIZE.vp[1], enableBeginFrameControl: true }); return born; };
+    return new Proxy(c, { get: (t, k) => k === "newPage" ? make : typeof t[k] === "function" ? t[k].bind(t) : t[k] });
+  } };
+  const cam = { errors, n: 0, on: null, base: null, t: 0, page: null, at: [SIZE.vp[0] * .5, SIZE.vp[1] * 1.1], close: () => browser.close() };
+  cam.open = async (query, init) => {
+    cam.at = [SIZE.vp[0] * .5, SIZE.vp[1] * 1.1];
+    const opened = await D.openPage(pw, fake, "chromium", SIZE.mouse ? [...SIZE.vp, "desktop"] : SIZE.vp, "about:blank", errors, true, (init || "") + ";(" + hand + ")(" + SIZE.mouse + ")");
+    cam.page = opened.page; cam.cdp = await opened.context.newCDPSession(opened.page); cam.t = 0;
+    const r = await cam.cdp.send("Emulation.setVirtualTimePolicy", { policy: "pause" }); cam.base = r.virtualTimeTicksBase;
+    cam.page.goto(pathToFileURL(path.join(ROOT, "play.html")).href + query).catch(e => errors.push(String(e)));
+  };
+  /* one frame: time moves by 1/fps, then the picture is drawn; with the film rolling it is kept */
+  cam.frame = async () => {
+    const step = 1000 / FPS, spent = new Promise(r => cam.cdp.once("Emulation.virtualTimeBudgetExpired", r));
+    await cam.cdp.send("Emulation.setVirtualTimePolicy", { policy: "pauseIfNetworkFetchesPending", budget: step, maxVirtualTimeTaskStarvationCount: 100000 }); await spent;
+    cam.t += step; cam.n++;
+    const r = await cam.cdp.send("HeadlessExperimental.beginFrame", { frameTimeTicks: cam.base + cam.t, interval: step, ...(cam.on || cam.want ? { screenshot: { format: "jpeg", quality: 96 } } : {}) });
+    if(r.screenshotData) cam.last = Buffer.from(r.screenshotData, "base64");
+    if(cam.on && cam.last && !cam.on.stdin.write(cam.last)) await new Promise(ok => cam.on.stdin.once("drain", ok));
+  };
+  cam.run = async (s, each) => { const n = Math.max(1, Math.round(s * FPS)); for(let i = 0; i < n; i++){ if(each) await each((i + 1) / n); await cam.frame(); } };
+  cam.until = async (fn, a, max = 20) => { for(let i = 0; i < max * FPS; i++){ const v = await cam.page.evaluate(fn, a).catch(() => null); if(v) return v; await cam.frame(); } throw new Error("waited " + max + " s of film for " + String(fn).slice(0, 120)); };
+  cam.roll = name => { cam.on = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-vf", "scale=" + (FILM === "wide" ? "1920:1080" : "1080:1920") + ":flags=lanczos", "-r", String(FPS), path.join(OUT, name)], { stdio: ["pipe", "inherit", "inherit"] }); };
+  cam.cut = async () => { const f = cam.on; cam.on = null; if(f){ f.stdin.end(); await new Promise(r => f.on("close", r)); } };
+  cam.still = async name => { cam.want = true; cam.last = null; for(let i = 0; i < 40 && !cam.last; i++) await cam.frame(); cam.want = false; if(cam.last) fs.writeFileSync(path.join(OUT, name + ".jpg"), cam.last); };
+  /* the hand: it goes to a place in a soft line, and the page's own mouse with it */
+  cam.go = async (to, s = .55) => {
+    const a = cam.at.slice(), ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    await cam.run(s, async k => { const e = ease(k); cam.at = [a[0] + (to[0] - a[0]) * e, a[1] + (to[1] - a[1]) * e]; await cam.hand(); });
+  };
+  cam.hand = async kind => { if(SIZE.mouse) cam.page.mouse.move(cam.at[0], cam.at[1]).catch(() => {}); await cam.page.evaluate(([x, y, k]) => window.__hand && window.__hand(x, y, k), [...cam.at, kind || ""]).catch(() => {}); };
+  cam.box = q => cam.page.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.getBoundingClientRect().width > 4); if(!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q);
+  cam.tap = async (q, s) => {
+    const b = await cam.box(q); if(!b) return false;
+    await cam.go(b, s); await cam.hand("down"); await cam.run(.1); await cam.page.evaluate(q => [...document.querySelectorAll(q)].find(x => x.getBoundingClientRect().width > 4).click(), q); await cam.hand("up"); return true;
+  };
+  return cam;
+}
+/* runs in the page: the drawn mouse (wide) or the touch ring (tall), over everything, in nobody's way */
+function hand(mouse){
+  let el = null;
+  window.__hand = (x, y, kind) => {
+    if(!el){
+      el = document.createElement("div"); el.setAttribute("aria-hidden", "true"); el.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;will-change:transform";
+      el.innerHTML = mouse ? '<svg width="26" height="30" viewBox="0 0 26 30" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))"><path d="M2 2 L2 23 L7.6 18.2 L11.4 27 L15.4 25.3 L11.6 16.7 L19 16.2 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+        : '<i style="position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:0 0 0 2px rgba(255,255,255,.7);opacity:0;transform:scale(1.3);transition:opacity .16s,transform .16s"></i>';
+      document.documentElement.appendChild(el);
+    }
+    el.style.transform = "translate(" + x + "px," + y + "px)";
+    if(!mouse && kind){ const i = el.firstChild; i.style.opacity = kind === "down" ? 1 : 0; i.style.transform = kind === "down" ? "scale(1)" : "scale(1.3)"; }
+  };
+}
+
+/* ---------- the scenes ---------- */
+const HERO = arg("--hero", "fai"), FOE = arg("--foe", "kayo"), SEED = arg("--seed", "7"), FIRST = arg("--first", "0");
+const SCENES = {
+  /* the sunrise, the word, the three doors */
+  async title(c){ await c.open("", 'localStorage.setItem("dawnui.story","1")'); await c.until(() => !!document.querySelector('[data-b="play"]')); c.roll(FILM + "-title.mp4"); await c.run(3.4); await c.tap('[data-b="play"]', .7); await c.run(.35); await c.cut(); },
+  /* seventeen portraits, and two of them chosen */
+  async pick(c){
+    await c.open("?screen=sel", 'localStorage.setItem("dawnui.story","1")'); await c.until(() => document.querySelectorAll('[data-b^="pk-"],[data-b^="hero-"],.tile').length > 8); await c.run(1.2);
+    c.roll(FILM + "-pick.mp4"); await c.run(.5); await c.cut();
+  },
+  /* one game between two engines: the turns in --turns are filmed, the others are played with the camera off */
+  async game(c){
+    const turns = arg("--turns", "1,2").split(",").map(Number), pace = "&pace=" + arg("--pace", "std");
+    await c.open("?hero=" + HERO + "&foe=" + FOE + "&seed=" + SEED + "&first=" + FIRST + pace, ""); await c.until(() => window.DawnUIApp && DawnUIApp.session && DawnUIApp.session() && DawnUIApp.session().state(), null, 30);
+    let over = false, shot = -1;
+    for(let guard = 0; guard < 4000 && !over; guard++){
+      const r = await c.page.evaluate(() => {
+        const s = DawnUIApp.session(), st = s.state(), busy = !!DawnUIApp.director().depth(); if(st.over) return { over: true, turn: st.turn };
+        if(busy || DawnJudge.waitingOn(st) !== 0) return { turn: st.turn };
+        const a = DawnSparring.act(st, 0, {}); window.__next = a; if(!a) return { turn: st.turn };
+        const uid = a.uid != null ? a.uid : a.card && a.card.uid != null ? a.card.uid : Array.isArray(a.uids) ? a.uids[0] : null;
+        const e = uid != null && [...document.querySelectorAll('.stage [data-uid="' + uid + '"]')].find(x => x.getBoundingClientRect().width > 4) || document.querySelector('[data-b="primary"]');
+        const b = e ? e.getBoundingClientRect() : null; return { turn: st.turn, t: a.t, uid, at: b ? [b.left + b.width / 2, b.top + b.height / 2] : null };
+      });
+      const want = turns.includes(r.turn) || r.over;
+      if(want && !c.on && !r.over){ shot = r.turn; c.roll(FILM + "-game-" + r.turn + ".mp4"); } else if(c.on && !r.over && r.turn !== shot) { await c.cut(); continue; }
+      if(r.over){ await c.run(arg("--tail", 6)); await c.cut(); over = true; break; }
+      if(r.t){
+        if(c.on && r.at){ await c.go(r.at, r.uid != null ? .5 : .3); if(r.uid != null) await c.run(.35); await c.hand("down"); await c.run(.08); }
+        await c.page.evaluate(() => { DawnUIApp.session().submit(window.__next); }); await c.hand("up"); await c.run(c.on ? .3 : .1);
+      } else await c.frame();
+      if(guard % 200 === 0) console.log("   turn " + r.turn + ", " + c.n + " frames");
+    }
+    await c.still(FILM + "-after");
+  }
+};
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true }); const t0 = Date.now(), c = await camera();
+  for(const s of arg("--scene", "title,pick,game").split(",")){ console.log(s); await SCENES[s](c); console.log("  done, " + c.n + " frames, " + ((Date.now() - t0) / 1000).toFixed(0) + " s"); }
+  if(c.errors.length) console.log("page errors:", c.errors.slice(0, 5));
+  await c.close();
+})().catch(e => { console.error(e); process.exit(1); });
