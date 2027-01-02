@@ -8,7 +8,7 @@
      (so life stays the largest type wherever a life total shows); no data-uid in the layer; a keyword chip opens its Comprehensive
      Rules row and a second tap folds it; a tile reads the card (the reader, not the sheet, closes on a tap); the arrows do not turn
      the page under an open sheet; Escape and the veil close it; opening twice leaves one layer; ?foe=dummy (T1) seats a real hero.
-   RUN   PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules node tools/ui-hero-drive.js [--chromium-only] [--verbose] [--shots DIR]
+   RUN   PAGE_DEPS=<scratch>/pagedeps NODE_PATH=/opt/node-tools/node_modules node tools/ui-hero-drive.js [--chromium-only | --webkit-only] [--verbose] [--shots DIR]
    DEPS  as tools/ui-drive.js's header (outside the repo). WebKit absent: the run says so and FAILS (--chromium-only is the knowing way past).
    EXIT  0 all PASS; 1 any FAIL.
    ============================================================ */
@@ -64,8 +64,8 @@ async function run(pw, browser, engine, vp, opt){
           taps, text, bout: box(q('[data-b="bout"]')), boutHit: !!(hit && hit.closest(".herosheet")), uid: L.querySelectorAll("[data-uid]").length,
           scrollW: body.scrollWidth, clientW: body.clientWidth, scrollH: body.scrollHeight, clientH: body.clientHeight,
           doc: { sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, W: innerWidth, H: innerHeight },
-          sections: [...L.querySelectorAll(".hs-sec")].map(s => ({ id: s.getAttribute("data-b"), n: +s.querySelector("h3 span").innerText, tiles: s.querySelectorAll(".hs-tile").length, x: [...s.querySelectorAll(".hs-x")].reduce((a, e) => a + (+e.innerText.replace("×", "")), 0) })),
-          kws: L.querySelectorAll(".hs-kw").length, cov: [...L.querySelectorAll(".hs-cv b")].map(e => +e.innerText), life: q('[data-b="hs-life"] b').innerText };
+          sections: [...L.querySelectorAll(".hs-sec")].map(s => ({ id: s.getAttribute("data-b"), n: +(s.querySelector("h3 span") || { innerText: 0 }).innerText, tiles: s.querySelectorAll(".hs-tile").length, x: [...s.querySelectorAll(".hs-x")].reduce((a, e) => a + (+e.innerText.replace("×", "")), 0) })),
+          kws: L.querySelectorAll(".hs-kw").length, life: q('[data-b="hs-life"] b').innerText };
       });
       const tag = who + ": ";
       ask(g.title.length > 0, tag + "no title");
@@ -83,7 +83,10 @@ async function run(pw, browser, engine, vp, opt){
       ask(mx <= 22.01, tag + `the largest type on the sheet is ${mx}px (the title face is 22)`);
       ask(g.sections.length >= 3, tag + `${g.sections.length} sections`);
       g.sections.forEach(s => ask(s.n === s.x && s.tiles > 0, tag + `${s.id}: header ${s.n}, tiles say ${s.x}`));
-      ask(g.kws >= 1 && g.cov.length === 3 && g.cov.reduce((a, b) => a + b, 0) > 40, tag + `keywords ${g.kws}, coverage ${g.cov}`);
+      ask(g.kws >= 1, tag + `keywords ${g.kws}`);
+      { const k = g.sections.find(s => s.id === "hs-sec-tokens"); ask(k && k.tiles === 1 && k.n === 0 && k === g.sections[0], tag + "the one token this hero makes stands first, without a count: " + JSON.stringify(g.sections)); }
+      await P.locator('[data-b="hs-tokens-0"]').scrollIntoViewIfNeeded(); await P.waitForTimeout(120);
+      await tap('[data-b="hs-tokens-0"] .hs-c'); { const r = await P.locator(".hs-reader").innerText().catch(() => ""); ask((who === "you" ? /frostbite[^]*cost you an additional/i : /runechant[^]*arcane damage/i).test(r), tag + "the token is not read: " + r.slice(0, 60)); } await tap('[data-b="hs-reader"]');
       ask(await boutBox() === bout0, tag + "the bout moved");
 
       /* a keyword: opens its rule, a second tap folds it */
@@ -151,7 +154,7 @@ async function run(pw, browser, engine, vp, opt){
 
 async function main(){
   let pw; try { pw = require("playwright"); } catch(e){ console.error("needs `playwright` on NODE_PATH"); return process.exit(1); }
-  const engines = ["chromium"]; let failed = false;
+  const engines = argv.includes("--webkit-only") ? [] : ["chromium"]; let failed = false;
   if(!argv.includes("--chromium-only")){
     if(D.webkitBinary()) engines.push("webkit");
     else { console.log("######## WEBKIT DID NOT RUN ######## (--chromium-only is the knowing way past)"); failed = true; }

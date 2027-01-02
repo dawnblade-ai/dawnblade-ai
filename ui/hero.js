@@ -2,10 +2,11 @@
    ui/hero.js — DawnUIHero: THE HERO SHEET (docs/crescendo/SCREENS-HERO.md, mockups/hero-*.html; the port of the classic page's
    HeroSheet + DeckView + KwRow + FxCoverage, README Q18). One sheet over whatever page is showing, bout left uncovered:
      the hero card and its numbers, the hero's own printed text, what the deck's rules meet (the Comprehensive Rules' own words,
-     data/crkw.js through DawnCards.crKeyword), how much of it the engine scripts (DawnParser.fxParse tiers), and the deck as
-     printed: weapons and equipment, then red, yellow and blue, a count on every card; a tap reads one.
+     data/crkw.js through DawnCards.crKeyword), the tokens the deck's words name (DawnCards.deckTokens; J600), and the deck as
+     printed: weapons and equipment, then red, yellow and blue, a count on every card; a tap reads one. "What the engine plays" stood
+     here until v9.96: a number about our parser, and no player ever needed it at a table.
    `model(key, env)` is the pure half (node-testable, read ONLY through the helpers the classic sheet uses: DawnGame.parseDeck,
-   DawnCards.resolveEntry / resolveHero / deckKeywords / crKeyword, DawnParser.fxParse). `Sheet` is the Preact half. `show(key, env, now)` (now = the side of a two-sided hero that is up)
+   DawnCards.resolveEntry / resolveHero / deckKeywords / deckTokens / crKeyword). `Sheet` is the Preact half. `show(key, env, now)` (now = the side of a two-sided hero that is up)
    mounts a layer of its own in `.stage` (so no page owns it); the mat's hero cell calls it. Public facts only: a deck list is
    printed on the box, so either seat's hero opens (HIDDEN-HANDS.md: nothing here reads a game state).
    ============================================================ */
@@ -58,16 +59,14 @@ function model(key, env){
   const BD = env.DawnBuild, other = BD && BD.facesOf ? BD.facesOf(db, hc)[0] : null, back = other ? C.resolveEntry(db, {name: other.n, p: 0, code: null, q: 1}) : null;
   const says = c => String(c && c.tx || "").split(/\n+/).map(l => l.split("**").join("").trim()).filter(Boolean);
   const keywords = C.deckKeywords(deckCards).map(r => ({k: r.k, n: r.n, def: C.crKeyword(r.k, rows)})).filter(r => r.def);
-  const cov = {full: 0, part: 0, none: 0};
-  deckCards.concat(gearCards, [Object.assign({}, card, {q: 1})]).forEach(c => { cov[env.DawnParser.fxParse(c).tier] += (c.q || 1); });
-  cov.total = cov.full + cov.part + cov.none;
+  const tokens = C.deckTokens([card].concat(back ? [back] : [], gearCards, deckCards), db).map(n => R({name: n, p: 0, code: null, q: 1})).filter(c => c.resolved && c.ty.includes("Token")).map(c => ({card: c, n: 0}));
   return {
     key, name: h.n, first: firstName(h.n), cls: h.cls || "", ch: h.ch, blk: h.blk || "", blurb: h.blurb || "",
     type: String(card && card.tt || "").replace(/\s+Hero.*$/, ""),
     card, life: hc && hc.hp != null ? hc.hp : card && card.life != null ? card.life : null, int: hc && hc.int != null ? hc.int : null,
     ability: says(card), back: back && back.resolved ? {card: back, ability: says(back)} : null,
     deckN: d.deck.reduce((a, e) => a + (e.q || 1), 0), gearN: d.gear.length,
-    gear, sections, keywords, cov,
+    gear, sections, keywords, tokens,
     missing: [...new Set(d.deck.concat(d.gear).map(R).filter(c => !c.resolved).map(c => c.name))]
   };
 }
@@ -87,14 +86,14 @@ function Tile(p){
   const K = root.DawnUICard || {}, g = p.g, c = g.card;
   return html`<div class="hs-tile" data-b=${p.b}>
     <${K.Face} muid=${"hs-" + p.b} card=${c} cls="hs-c" place="none" tap=${true} on=${p.press(() => p.onRead(c))}/>
-    <span class="hs-x">×${g.n}</span>
+    ${g.n ? html`<span class="hs-x">×${g.n}</span>` : null}
   </div>`;
 }
 
 function Section(p){
   const s = p.s;
   return html`<section class=${"hs-sec " + s.id} data-b=${"hs-sec-" + s.id}>
-    <h3><i></i>${s.label}<span>${s.n}</span></h3>
+    <h3><i></i>${s.label}${s.n ? html`<span>${s.n}</span>` : null}</h3>
     <div class="hs-grid">${s.cards.map((g, i) => html`<${Tile} g=${g} b=${"hs-" + s.id + "-" + i} press=${p.press} onRead=${p.onRead}/>`)}</div>
   </section>`;
 }
@@ -114,7 +113,6 @@ function Sheet(p){
   const kw = U(null), open = kw[0], setOpen = kw[1], rd = U(null), read = rd[0], setRead = rd[1];
   const T = root.DawnUITable, press = fn => T && T.press ? T.press(fn, null) : {onClick: fn};
   const def = open ? (m.keywords.filter(r => r.k === open)[0] || {}).def : null;
-  const cv = m.cov, pc = n => (cv.total ? n / cv.total * 100 : 0) + "%";
   const back = () => read ? setRead(null) : p.onClose();
   return html`<div class="herosheet" data-b="hs">
     <div class="hs-veil" data-b="hs-veil" data-tap onClick=${back}></div>
@@ -135,18 +133,12 @@ function Sheet(p){
         ${m.blurb ? html`<p class="hs-blurb">${m.blurb}</p>` : null}
         ${m.ability.length ? html`<div class="hs-ab" data-b="hs-ability"><span class="hs-lab">Hero ability</span><${Lines} lines=${m.ability}/></div>` : null}
         ${m.back ? html`<div class="hs-ab" data-b="hs-ability-back"><span class="hs-lab">${m.back.card.name}</span><${Lines} lines=${m.back.ability}/></div>` : null}
+        ${m.tokens.length ? html`<${Section} s=${{id: "tokens", label: m.tokens.length === 1 ? "Token" : "Tokens", n: 0, cards: m.tokens}} press=${press} onRead=${setRead}/>` : null}
         ${m.keywords.length ? html`<section class="hs-kws" data-b="hs-kws"><h3><i></i>Keywords this deck meets</h3>
           <div class="hs-chips">${m.keywords.map(r => html`<button class=${"hs-kw" + (open === r.k ? " on" : "")} data-tap data-b=${"hs-kw-" + r.k.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
             aria-expanded=${open === r.k} ...${press(() => setOpen(open === r.k ? null : r.k))}>${r.k} <b>×${r.n}</b></button>`)}</div>
           ${def ? html`<div class="hs-def" data-b="hs-def" role="note"><span class="hs-lab"><b>${open}</b> · Comprehensive Rules ${def.r}</span><p><${root.DawnUIPanels.Glyphs} s=${def.t}/></p></div>` : null}
         </section>` : null}
-        <section class="hs-cov" data-b="hs-cov"><h3><i></i>What the engine plays</h3>
-          <div class="hs-chips">
-            <span class="hs-cv full" data-b="hs-cov-full"><b>${cv.full}</b> scripted</span>
-            <span class="hs-cv part" data-b="hs-cov-part"><b>${cv.part}</b> partial</span>
-            <span class="hs-cv none" data-b="hs-cov-none"><b>${cv.none}</b> text only</span></div>
-          <div class="hs-bar" aria-hidden="true"><i class="full" style=${"width:" + pc(cv.full)}></i><i class="part" style=${"width:" + pc(cv.part)}></i><i class="none" style=${"width:" + pc(cv.none)}></i></div>
-        </section>
         ${m.gear.length ? html`<${Section} s=${{id: "gear", label: "Weapons and equipment", n: m.gear.reduce((a, g) => a + g.n, 0), cards: m.gear}} press=${press} onRead=${setRead}/>` : null}
         ${m.sections.map(s => html`<${Section} s=${s} press=${press} onRead=${setRead}/>`)}
         ${m.missing.length ? html`<p class="hs-note">Not yet in the card database: ${m.missing.join(", ")}.</p>` : null}

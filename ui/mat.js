@@ -181,7 +181,7 @@ function Cell(p){
 /* the hero zone: the real card, a seat ring, counter badges; with no card to draw, an outline with the hero's name */
 function Hero(p){
   const {m, on} = p, who = m.who, h = m.hero, g = place("hero", who), F = K.Face;
-  /* a tap opens the HERO SHEET (ui/hero.js: the deck, its rules, its coverage) when this page holds the hero's deck; else Inspect */
+  /* a tap opens the HERO SHEET (ui/hero.js: the deck, its rules, its tokens) when this page holds the hero's deck; else Inspect */
   const HS = root.DawnUIHero, sheet = h.card && HS && h.key && HS.has(h.key);
   /* a hero who has BECOME an Agent (J55) is that Agent: the tap reads its card, the deck sheet waits for the brood */
   const act = h.card ? () => { if(h.agent || !(sheet && HS.show(h.key, null, h.card.name))) on.inspect(h.card, (who === "you" ? "Your hero" : "Their hero") + (h.agent ? ", an Agent now" : "")); } : null;

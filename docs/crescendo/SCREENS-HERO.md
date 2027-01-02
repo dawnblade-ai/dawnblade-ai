@@ -6,7 +6,7 @@ Binds with `README.md` (Q18: port the classic hero sheet), `DESIGN-SYSTEM.md`, `
 
 The classic page's `HeroSheet` (index.html: hero card, class and chapter, the blurb, the hero's printed text, a keyword row whose chips open the Comprehensive Rules definition, LIFE / INTELLECT / DECK / GEAR, the official 55 as a grid grouped by pitch, a coverage bar) is the whole feature. This is the same content, drawn the CRESCENDO way and opened from where a player already looks: **a tap on a hero card on a mat page**. The deck list is printed on the box, so either seat's hero opens (nothing here reads a game state; HIDDEN-HANDS.md). The Dummy has no hero card, so its cell stays an outline and offers nothing.
 
-Everything is read through the classic sheet's helpers, never re-implemented: `DawnGame.parseDeck`, `DawnCards.resolveEntry / resolveHero / deckKeywords / crKeyword`, `DawnParser.fxParse` (`ui/hero.js` `model()`; the no-mirror rule holds, nothing moved out of index.html). CR words come from `data/crkw.js` verbatim; the hero's text is the pinned card's, a paragraph per printed line.
+Everything is read through the classic sheet's helpers, never re-implemented: `DawnGame.parseDeck`, `DawnCards.resolveEntry / resolveHero / deckKeywords / deckTokens / crKeyword` (`ui/hero.js` `model()`; the no-mirror rule holds, nothing moved out of index.html). CR words come from `data/crkw.js` verbatim; the hero's text is the pinned card's, a paragraph per printed line.
 
 ## 1. The boxes (393 x 852; every size is a sheet inside the gutters)
 
@@ -20,7 +20,7 @@ A layer of its own in `.stage` (z 95, above the prompt sheets, so no page owns i
 | `hs-top` | the hero card (`hs-hc`, 104 wide, 84 at the compact band; brass ring; a tap reads it) beside a 2 x 2 of stat tiles `hs-life hs-int hs-deck hs-gear` (label `--t-label`, numeral `--t-title`) and, when it adds to the class, the type line |
 | blurb, `hs-ability` | the roster's one-line pitch (`--t-body`, `--ink-1`); the hero's printed text on a `--mat-2` well, `HERO ABILITY` over a paragraph per line (`{r}` `{p}` `{d}` drawn as glyphs by `DawnUIPanels.Glyphs`) |
 | `hs-kws` | `KEYWORDS THIS DECK MEETS`: chips `Name x n`, 44 high, pill, most copies first; a tap opens `hs-def` under the row (`NAME . COMPREHENSIVE RULES 8.3.x` and the defining sentence, brass hairline), a second tap folds it. Only keywords the CR table names get a chip (a chip that opens nothing is a lie). |
-| `hs-cov` | `WHAT THE ENGINE PLAYS`: three chips `n scripted / n partial / n text only` (jade / brass / grey numerals) and a 6 px bar of the same three. Counts every copy of the deck, the gear and the hero. |
+| `hs-sec-tokens` | `TOKENS` (v9.96, J600), right under the hero's own words: one tile for every token the printed text of the hero, the gear and the deck names (`DawnCards.deckTokens`), in the order they are named. No count: a deck holds none. A tap reads it. Dash makes none, so no section. |
 | `hs-sec-gear`, `hs-sec-red`, `-yellow`, `-blue`, `-none` | one section per group, header = a 10 px colour square, the label, the copies in it at the right (`--t-stamp`). Weapons and equipment first, then Red, Yellow, Blue; "No pitch" only if a deck has a pitchless card. A 4-column grid, gap 8, of UPRIGHT cards (aspect 1:1.3966), one tile per card and pitch, a `x n` count chip at the bottom-right, sorted by name. |
 | `hs-reader` | a tap on a tile (or the hero card) reads it, inside the sheet: the art (<= 260 wide), name, type line, printed text. A tap closes the reader, not the sheet. |
 
@@ -34,7 +34,7 @@ Opens from the mat pages' hero cell (`ui/mat.js` `Hero`: `DawnUIHero.show(heroKe
 
 - **DEV-1 not a Preact child of the table.** It mounts its own root in `.stage`. The table (`ui/table.js`) is not part of this change; this keeps the hero sheet independent of which page (table, mat, later the flow's peek) asks for it.
 - **DEV-2 sections by pitch, not by card type.** The classic page groups by pitch; so do deck builders at the table (red / yellow / blue is what you count when you pitch). Weapons and equipment come first because they are what you start with.
-- **DEV-3 coverage as chips, not a sentence.** Same three numbers the classic bar prints.
+- **DEV-3 (v9.96) no coverage bar.** "What the engine plays" counted what our parser reads. Every hero said 55 and 1, and nobody at a table asks.
 - **DEV-4 no "Fight" button and no best score.** Those are the classic roster's (`onFight`, `best`); the hero sheet here is a reader. The Circuit's own screens carry records.
 
 ## 4. Open questions
@@ -44,4 +44,4 @@ Opens from the mat pages' hero cell (`ui/mat.js` `Hero`: `DawnUIHero.show(heroKe
 
 ## 5. Checks
 
-`test/ui-hero.test.js` (every hero's sections add up to the printed deck, one tile per card and pitch under its own colour, the keywords are `deckKeywords`' with a CR row each, coverage counts every card, the hero's text verbatim; the CSS is scoped, no font larger than the title, load order, the mat opens it, the rendered sheet has no `data-uid`) and `tools/ui-hero-drive.js` (Chromium + WebKit at 393x852, 375x548, 320x568: both seats' heroes open from the mat pages, the veil starts at the bout's bottom edge and the bout never moves, everything inside the viewport, >= 44 taps, scroll inside the body only, a keyword opens and folds its rule, a tile reads and a tap closes only the reader, arrows do not turn the page, Escape / veil / close all close, the Dummy's cell offers nothing). Each rule was sabotaged once.
+`test/ui-hero.test.js` (every hero's sections add up to the printed deck, one tile per card and pitch under its own colour, the keywords are `deckKeywords`' with a CR row each, the tokens are the ones the printed words name, the hero's text verbatim; the CSS is scoped, no font larger than the title, load order, the mat opens it, the rendered sheet has no `data-uid`) and `tools/ui-hero-drive.js` (Chromium + WebKit at 393x852, 375x548, 320x568: both seats' heroes open from the mat pages, the veil starts at the bout's bottom edge and the bout never moves, everything inside the viewport, >= 44 taps, scroll inside the body only, a keyword opens and folds its rule, a tile reads and a tap closes only the reader, arrows do not turn the page, Escape / veil / close all close, the Dummy's cell offers nothing). Each rule was sabotaged once.

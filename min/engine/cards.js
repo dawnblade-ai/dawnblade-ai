@@ -316,6 +316,29 @@ return[...m.values()].sort((a,b)=>(b.n-a.n)||(a.k.toLowerCase()<b.k.toLowerCase(
 
 
 
+const _toks=new WeakMap();
+const tokensIn=db=>{
+if(!_toks.has(db)){
+const ns=new Set();Object.keys(db.byName).forEach(k=>db.byName[k].forEach(r=>{if((r.ty||[]).includes("Token"))ns.add(r.n);}));
+_toks.set(db,[...ns].map(n=>{const e=n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return{n,any:new RegExp("\\b"+e+"s?\\b(?!(?:\\*\\*)?\\s+-\\s)"),tok:new RegExp("\\b"+e+" tokens?\\b")};}));
+}
+return _toks.get(db);
+};
+const deckTokens=(cards,db)=>{
+if(!db||db.status!=="ready")return[];
+const own=new Set((cards||[]).map(c=>c&&c.name)),out=[],texts=(cards||[]).map(c=>String(c&&c.tx||""));
+for(let i=0;i<texts.length;i++)tokensIn(db).map(t=>({t,at:texts[i].search(own.has(t.n)?t.tok:t.any)})).filter(x=>x.at>=0&&!out.includes(x.t.n)).sort((a,b)=>a.at-b.at)
+.forEach(({t})=>{out.push(t.n);texts.push(...(db.byName[norm(t.n)]||[]).filter(r=>(r.ty||[]).includes("Token")).map(r=>String(r.tx||"")));});
+return out;
+};
+
+
+
+
+
+
+
+
 
 const crKeyword=(name,rows)=>{
 const key=String(name||"").trim().toLowerCase();
@@ -369,5 +392,5 @@ return out;
 }
 
 return{setCDN,cdnImg,toNum,resolveEntry,resolveHero,mapDbCard,plainText,buildMaps,poolDb,
-SA_SETS,pickPrinting,deckKeywords,crKeyword,slimCard,fatCard};
+SA_SETS,pickPrinting,deckKeywords,deckTokens,crKeyword,slimCard,fatCard};
 });

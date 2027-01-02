@@ -48,6 +48,7 @@ html[data-band=compact] .stage.fl .c8 .vsm{top:50%;margin-top:-28px}
 .stage.fl .f1 .top{z-index:3}
 .stage.fl .f1 .top .ib{right:36px;top:14px}
 .stage.fl .f1 .top .ib.fsb{right:92px}
+.stage.fl .f1 .top .portal{right:92px;top:14px}.stage.fl .f1 .top .ib.fsb~.portal{right:148px}
 .stage.fl .f1 .top .alpha{left:var(--col);top:24px}
 .stage.fl .f1 .mark{margin-top:auto;height:calc(var(--wm)*1.72 + 34px);width:calc(var(--wm)*3.1)}
 .stage.fl .f1 .mark .wm{left:var(--col)}
@@ -65,7 +66,7 @@ html[data-band=compact] .stage.fl .c8 .vsm{top:50%;margin-top:-28px}
 .stage.fl .f1 .who b{font-size:64px;line-height:60px}
 .stage.fl .f1 .band .turn{right:36px;bottom:52px}
 .stage.fl .f1 .sword{left:calc(var(--col) - 14px)}
-.stage.fl .f1 .band .whochip{left:auto;right:148px;top:14px}
+.stage.fl .f1 .band .whochip{left:auto;right:204px;top:14px}
 .stage.fl .f1 .cta{align-items:flex-start;padding:26px 0 0 var(--col);width:max-content;gap:12px}
 .stage.fl .f1 .cta .btn{width:320px;height:64px}
 .stage.fl .f1 .cta .btn.sec.back{height:50px;border-radius:25px}

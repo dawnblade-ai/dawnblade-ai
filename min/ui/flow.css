@@ -371,6 +371,7 @@ html[data-band=compact] .stage.fl .pr .foot{padding-top:6px;padding-bottom:10px}
 .stage.fl .f1 .top .ib{position:absolute;right:var(--gut);top:4px}
 
 .stage.fl .f1 .top .ib.fsb{right:calc(var(--gut) + 54px)}
+.stage.fl .f1 .top .portal{position:absolute;right:calc(var(--gut) + 54px);top:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;opacity:.85}.stage.fl .f1 .top .ib.fsb~.portal{right:calc(var(--gut) + 108px)}.stage.fl .f1 .top .portal svg{width:32px;height:32px}.stage.fl .f1 .top .portal:is(:hover,:focus-visible){opacity:1}
 .stage.fl .f1 .mark{position:relative;flex:none;height:calc(var(--wm)*1.82 + 20px)}
 .stage.fl .f1 .mark .wm{left:var(--gut)}
 .stage.fl .f1 .mark .w1{top:0}

@@ -309,6 +309,29 @@ const deckKeywords = entries => {
   return [...m.values()].sort((a, b) => (b.n - a.n) || (a.k.toLowerCase() < b.k.toLowerCase() ? -1 : 1));
 };
 
+/* ---- THE TOKENS A DECK'S WORDS NAME (v9.96; a player's wish, J600) ----
+   Every token a hero can meet by playing this deck, read off the printed text and never kept by hand. `cards` are resolved cards (the
+   hero first, then the gear, then the deck: the order is "named first, shown first"), `db` the card database; the answer is names.
+   - A token is a record whose structured types say Token. Its name counts as a whole word, as printed ("Runechants" is a Runechant).
+   - An ability's own label is no token: Static Shock's "**Lightning Flow** - When this hits" shares its name with one it never makes.
+   - A name the deck holds as a CARD is that card, unless the text says "<name> token" (Dash's Hyper Driver).
+   - What a token's own text names comes along: whoever reads the first will meet the second. */
+const _toks = new WeakMap();
+const tokensIn = db => {
+  if(!_toks.has(db)){
+    const ns = new Set(); Object.keys(db.byName).forEach(k => db.byName[k].forEach(r => { if((r.ty || []).includes("Token")) ns.add(r.n); }));
+    _toks.set(db, [...ns].map(n => { const e = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return {n, any: new RegExp("\\b" + e + "s?\\b(?!(?:\\*\\*)?\\s+-\\s)"), tok: new RegExp("\\b" + e + " tokens?\\b")}; }));
+  }
+  return _toks.get(db);
+};
+const deckTokens = (cards, db) => {
+  if(!db || db.status !== "ready") return [];
+  const own = new Set((cards || []).map(c => c && c.name)), out = [], texts = (cards || []).map(c => String(c && c.tx || ""));
+  for(let i = 0; i < texts.length; i++) tokensIn(db).map(t => ({t, at: texts[i].search(own.has(t.n) ? t.tok : t.any)})).filter(x => x.at >= 0 && !out.includes(x.t.n)).sort((a, b) => a.at - b.at)
+    .forEach(({t}) => { out.push(t.n); texts.push(...(db.byName[norm(t.n)] || []).filter(r => (r.ty || []).includes("Token")).map(r => String(r.tx || ""))); });
+  return out;
+};
+
 /* ---- WHAT A KEYWORD MEANS (v6.60) -------------------------------------
    The Comprehensive Rules row (data/crkw.js, pinned verbatim by
    tools/pin-crkw.js) that defines a keyword the deck uses. A rule's name may
@@ -369,5 +392,5 @@ function fatCard(s, db){
 }
 
 return {setCDN, cdnImg, toNum, resolveEntry, resolveHero, mapDbCard, plainText, buildMaps, poolDb,
-        SA_SETS, pickPrinting, deckKeywords, crKeyword, slimCard, fatCard};
+        SA_SETS, pickPrinting, deckKeywords, deckTokens, crKeyword, slimCard, fatCard};
 });

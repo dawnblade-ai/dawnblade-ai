@@ -1,8 +1,8 @@
 /* CRESCENDO's hero sheet (ui/hero.js `model`, no browser; docs/crescendo/SCREENS-HERO.md): for EVERY hero the pinned pool prints, the
    sheet's numbers are the deck list's own — the sections add up to the deck, every card sits under its own pitch colour, the keywords
-   are the ones `deckKeywords` counts off those cards (each with a Comprehensive Rules row) and the coverage chips count every card
-   once per copy. Read ONLY through the classic sheet's helpers (parseDeck, resolveEntry, resolveHero, deckKeywords, crKeyword,
-   fxParse): there is no second copy of any of them. Static guards: the sheet's CSS is scoped, its scripts load in order, the mat's
+   are the ones `deckKeywords` counts off those cards (each with a Comprehensive Rules row) and the tokens are the ones those cards'
+   printed words name (`deckTokens`, J600). Read ONLY through the engine's helpers (parseDeck, resolveEntry, resolveHero, deckKeywords,
+   deckTokens, crKeyword): there is no second copy of any of them. Static guards: the sheet's CSS is scoped, its scripts load in order, the mat's
    hero cell opens it. Each rule has been sabotaged once (SCREENS-HERO.md section 6). */
 const test = require("node:test");
 const assert = require("node:assert");
@@ -43,7 +43,7 @@ test("the sections ARE the deck: counts add up to the printed list, one tile per
   });
 });
 
-test("keywords: the deck's own, most copies first, each with its Comprehensive Rules row; coverage counts every card once per copy", () => {
+test("keywords: the deck's own, most copies first, each with its Comprehensive Rules row", () => {
   const C = env.DawnCards;
   keys.forEach(k => {
     const m = M(k), d = env.DawnGame.parseDeck(env.DECKS[k]), db = C.buildMaps(env.DAWN_POOL.filter(c => c && c.name).map(C.mapDbCard));
@@ -51,8 +51,6 @@ test("keywords: the deck's own, most copies first, each with its Comprehensive R
     assert.deepStrictEqual(m.keywords.map(r => [r.k, r.n]), want.map(r => [r.k, r.n]), k + ": keywords");
     m.keywords.forEach(r => { assert.ok(r.def && /^\d+(\.\d+)+$/.test(r.def.r) && r.def.t, k + " " + r.k + ": no rule row"); });
     for(let i = 1; i < m.keywords.length; i++) assert.ok(m.keywords[i - 1].n >= m.keywords[i].n, k + ": keyword order");
-    assert.strictEqual(m.cov.total, m.deckN + m.gearN + 1, k + ": coverage counts the deck, the gear and the hero");
-    assert.strictEqual(m.cov.full + m.cov.part + m.cov.none, m.cov.total);
   });
   assert.ok(keys.some(k => M(k).keywords.length >= 3), "no hero met three keywords: the reader found none");
   /* a keyword the Comprehensive Rules table does not name is not offered (a chip that opens nothing): drop one row and it goes */
@@ -60,6 +58,28 @@ test("keywords: the deck's own, most copies first, each with its Comprehensive R
     rows = env.DAWN_CRKW.rows.filter(r => r.n.toLowerCase() !== k0.toLowerCase());
   assert.ok(rows.length < env.DAWN_CRKW.rows.length, "the fixture row was not removed");
   assert.ok(!H.model("iyslander", { ...env, DAWN_CRKW: { rows } }).keywords.some(r => r.k === k0), "a keyword with no rule row still shows");
+});
+
+test("J600: the tokens are the ones the printed words name, each a token card with its own text, once; an ability's label is no token", () => {
+  const toks = [...new Set(env.DAWN_POOL.filter(c => (c.types || []).includes("Token")).map(c => c.name))], of = {};
+  assert.ok(toks.length > 30, "read the pool's tokens (" + toks.length + ")");
+  keys.forEach(k => {
+    const m = M(k), names = of[k] = m.tokens.map(t => t.card.name), cards = [m.card].concat(m.back ? [m.back.card] : [], m.gear.map(g => g.card), ...m.sections.map(s => s.cards.map(g => g.card)));
+    const text = cards.map(c => c.tx).concat(m.tokens.map(t => t.card.tx)).join("\n");
+    assert.strictEqual(new Set(names).size, names.length, k + ": a token twice");
+    m.tokens.forEach(t => { assert.ok(t.card.ty.includes("Token") && t.card.tx && t.card.img, k + ": " + t.card.name + " is no token card to read"); assert.ok(text.includes(t.card.name), k + ": nobody names " + t.card.name); });
+    /* asked the other way round, by the word "token" alone: whatever a card says it makes is on the sheet */
+    const made = toks.filter(n => text.includes(n + " token") || new RegExp("(?:creates?|destroy) an? " + n.replace(/[^A-Za-z ]/g, ".") + "(?: and| token| you)").test(text));
+    made.forEach(n => assert.ok(names.includes(n), `${k}: a card says "${n}" and the sheet does not show it`));
+  });
+  assert.deepStrictEqual(of.briar, ["Embodiment of Earth", "Embodiment of Lightning", "Runechant"], "Static Shock's Lightning Flow is a label, not a token");
+  assert.deepStrictEqual(of.dash, [], "Dash's Hyper Driver is a card in the deck");
+  assert.deepStrictEqual(of.viserai, ["Runechant"]); assert.ok(of.arakni.includes("Graphene Chelicera") && of.azalea.includes("Frailty"));
+  assert.ok(keys.filter(k => of[k].length).length >= 16, "almost every hero makes something");
+  const C = env.DawnCards, db = C.poolDb(env.DAWN_POOL);
+  assert.deepStrictEqual(C.deckTokens([{name: "Hyper Driver"}, {name: "x", tx: "Put a counter on a Hyper Driver you control."}], db), [], "a card of the deck's own is not its token");
+  assert.deepStrictEqual(C.deckTokens([{name: "Hyper Driver"}, {name: "x", tx: "Create a Hyper Driver token."}], db), ["Hyper Driver"], "unless the text says token");
+  assert.deepStrictEqual(C.deckTokens([{name: "x", tx: "Mighty Golden runechant. Gold - Draw."}], db), [], "whole words, as printed"); assert.deepStrictEqual(C.deckTokens([{name: "x", tx: "Gold."}], null), []);
 });
 
 test("the hero's text is the pinned card's, verbatim, a paragraph per printed line; life and intellect are the card's", () => {
@@ -110,7 +130,7 @@ test("the rendered sheet: every tile reads, no card carries data-uid (the direct
   const out = R.render(html`<${HH.Sheet} m=${m} onClose=${() => {}}/>`);
   assert.ok(!/data-uid/.test(out), "a card in the sheet carries data-uid");
   assert.ok((out.match(/data-muid=/g) || []).length >= m.sections.reduce((a, s) => a + s.cards.length, 0) + 1, "a tile is missing");
-  assert.ok(/data-b="hs-close"/.test(out) && /class="hs-kw/.test(out) && /data-b="hs-cov"/.test(out));
+  assert.ok(/data-b="hs-close"/.test(out) && /class="hs-kw/.test(out) && /data-b="hs-sec-tokens"/.test(out) && !/scripted/.test(out));
   delete global.self;
 });
 
