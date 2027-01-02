@@ -88,9 +88,11 @@ function night(now){var n=nightWords((root.PUB||{}).night,now);return!n?"":n.on?
 
 function rankedFact(n,now){return n>0?n+(n===1?" player looking":" players looking"):night(now);}
 function lookers(fn){
-var n=0,t=null,gone=false,ST=root.DawnServerTable,ask=function(){
+var n=0,m=0,t=null,gone=false,ST=root.DawnServerTable,ask=function(){
 t=setTimeout(ask,LOOKS);if(root.document&&root.document.hidden)return;
-ST.looking({transport:ST.defaultTransport(root.SERVER_TABLE,root)}).then(function(r){if(!gone&&r.ranked!==n){n=r.ranked;fn(n);}},function(){});
+var T=ST.defaultTransport(root.SERVER_TABLE,root);
+ST.looking({transport:T}).then(function(r){if(!gone&&r.ranked!==n){n=r.ranked;fn(n,m);}},function(){});
+T.post({op:"cup",v:1,do:"line"}).then(function(r){if(!gone&&r&&r.ok&&r.n!==m&&r.n>=0&&r.n<=8){m=r.n;fn(n,m);}},function(){});
 };
 ask();return function(){gone=true;clearTimeout(t);};
 }
@@ -177,8 +179,8 @@ function Bell(p){
 useTick(250);
 var r=p.ring,up=useState(false),T=F().Thumb;
 useEffect(function(){var t=setTimeout(function(){up[1](true);},AWAKE);return function(){clearTimeout(t);};},[]);
-var note= /^(missed|gone|on)$/.test(r.k),n=r.till?secs(r.till):null;
-var w=r.k==="missed"?["You missed somebody",r.search?"An opponent was found and nobody answered, so the search has ended.":"They knocked and nobody answered, so your table came off the list."]
+var note= /^(missed|gone|on|slept)$/.test(r.k),n=r.till?secs(r.till):null;
+var w=r.k==="cup"?["The tournament begins","Are you here?"+(p.playing?" Your practice game is kept.":"")]:r.k==="slept"?["Your chair is free again","The tournament asked who is there, and nobody answered on this phone."]:r.k==="missed"?["You missed somebody",r.search?"An opponent was found and nobody answered, so the search has ended.":"They knocked and nobody answered, so your table came off the list."]
 :r.k==="on"?["The other player is gone","They left before the first card. The search goes on."]
 :r.k==="gone"?r.search?["The other player is gone","They left before the first card. Look again from Multiplayer."]:["Your table has closed","The connection was lost. Open it again from Multiplayer."]
 :[r.k==="link"?"Your friend is here":r.k==="search"?"An opponent is here":called(r.name)+" is here",(r.ranked?"This is a ranked game. ":"")+(p.playing?"Sit down with them? Your practice game is kept.":"Sit down with them?")];
@@ -186,7 +188,7 @@ return html`<div class="scr bellwrap" data-b="bell"><div class="scrim full"></di
     <span class="grab"></span><h2>${w[0]}</h2><p>${w[1]}</p>
     ${n!=null?html`<div class="btime" role="timer" data-b="bell-time"><i style=${"width:"+(r.ms?Math.max(0,Math.min(100,(r.till-Date.now()) / r.ms*100)):0).toFixed(1)+"%"}></i><b>${n}</b></div>`:null}
     <div class="brow">${note?html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>All right</button>${r.k==="missed"&&!r.search?html`<button class="btn" disabled=${!up[0]} data-tap data-b="bell-again" onClick=${p.onAgain}>Open it again</button>`:null}`
-:html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>Not now</button><button class="btn" disabled=${!up[0]} data-tap data-b="bell-yes" onClick=${p.onYes}>Sit down</button>`}</div>
+:html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>Not now</button><button class="btn" disabled=${!up[0]} data-tap data-b="bell-yes" onClick=${p.onYes}>${r.k==="cup"?"I am here":"Sit down"}</button>`}</div>
   </div></div>`;
 }
 

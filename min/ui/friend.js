@@ -66,7 +66,7 @@ return{title:"Waiting for "+name+"\u2019s phone",text:"The connection dropped. T
 
 
 function ended(o){
-var why=String(o.why||""),again={id:"again",label:o.online?"Look again":"Try again"},calm=o.ranked?" Nobody gains or loses anything.":"";
+var why=String(o.why||""),again={id:"again",label:o.cup?"Tournament":o.online?"Look again":"Try again"},calm=o.ranked?" Nobody gains or loses anything.":"";
 if(/not ready/.test(why))return{title:"Your friend is not ready right now",text:"They closed the table before you both sat down. Ask them for a new link when they are.",go:null};
 if(/different build/.test(why))return{title:"Two different versions",text:"One of you has an older page. Both load Dawnblade again, then "+(o.online?"look again.":"send a new link."),go:{id:"reload",label:"Load the page again"}};
 if(/link is cut/.test(why))return{title:"That link is not whole",text:"A part of it got lost on the way. Ask your friend to send it again.",go:null};
@@ -95,9 +95,10 @@ return{title:"No connection",text:"Your game is kept on this phone. Check your c
 
 
 var CUP="dawnblade.cup.room";
-function cupOf(env,code){try{var x=JSON.parse((env||root).localStorage.getItem(CUP)||"null");return x&&x.table&&x.table.code===code?Object.assign({kind:"cup",room:x.cup},x.table):null;}catch(e){return null;}}
+function cupOf(env,code){try{return[CUP,CUP+".ranked"].map(function(k){var x=JSON.parse((env||root).localStorage.getItem(k)||"null");return x&&x.table&&x.table.code===code?Object.assign({kind:"cup",room:x.cup},x.table):null;}).filter(Boolean)[0]||null;}catch(e){return null;}}
 function cupEnd(env,c,g,seat,rec){
 env=env||root;var w=g.over.winner,life=[g.sides[seat].hp|0,g.sides[1-seat].hp|0],e={i:c.i,n:c.n,win:w==null?null:w===seat?c.seat:c.foe,turn:Math.min(999,g.turn|0),how:g.over.how||"",life:c.a?life.reverse():life};
+if(c.ranked)try{var y=JSON.parse(env.localStorage.getItem(CUP+".ranked")||"null");if(y&&y.cup===c.room){y.over={i:c.i,n:c.n};env.localStorage.setItem(CUP+".ranked",JSON.stringify(y));}return;}catch(q){return;}
 try{var x=JSON.parse(env.localStorage.getItem(CUP)||"null");if(!x||x.cup!==c.room)return;x.end=e;if(rec)(x.recs=x.recs||{})[c.i]=rec;env.localStorage.setItem(CUP,JSON.stringify(x));}catch(q){}
 env.DawnUILazy.load("net",env).then(function(){return env.DawnUILazy.load("cup",env);}).then(function(){return env.DawnUICupNet.ended(env,e);}).catch(function(){});
 }
@@ -120,16 +121,16 @@ function gameOf(hash){var m= /^#g=(.+)$/.exec(hash||"");return m?m[1]:null;}
 function linkKey(hash){var m= /^#k=([0-9a-f]{32})(?![0-9A-Za-z])/.exec(hash||"");return m?m[1]:null;}
 
 function table(a,hero,how,code0,slot){
-var S=root.DawnUISession,there=slot?{screen:"f9",kind:"rejoin",v:"rejoin",rj:{code:slot.code,friend:slot}}:{screen:"f9",kind:"phones",v:"phone"};
+var S=root.DawnUISession,there=slot?{screen:"f9",kind:"rejoin",v:"rejoin",rj:{code:slot.code,friend:slot}}:a.ranked?{screen:"f9",kind:"online",v:"server"}:{screen:"f9",kind:"phones",v:"phone"};
 var fail=function(e){e=e||new Error("the table could not open");if(e.why==="old-save"||(slot&&slot.srv&& /^(no-table|auth|taken)$/.test(e.why||"")))clear(root,!!(slot&&slot.srv));a.nav(Object.assign({},there,slot?{}:{v:"fail"},{netErr:e}));};
 
 if(slot){mark(root,null);root.DawnUIFlow.spendLink(root);a.nav(Object.assign({},there,{net:null,netErr:null,hero:slot.hero,join:null}));}
 if(!root.DawnRoom&&root.DawnUILazy)return root.DawnUILazy.load("net",root).then(function(){table(a,hero,how,code0,slot);},fail);
 try{
 var code=slot?slot.code:code0||root.DawnRoom.makeCode();
-var P=root.DawnPipe,key=slot?null:code0?a.key:P&&P.canSeal()?P.newKey():null,line=pipe(root,key);
+var P=root.DawnPipe,lean=!!(slot?slot.srv:a.ranked),key=slot||lean?null:code0?a.key:P&&P.canSeal()?P.newKey():null,line=pipe(root,key);
 
-var net=S.openNetworked(Object.assign(slot&&slot.srv?a.door():{},{how:slot&&slot.srv?"lean-join":how,hero:hero,code:code,rules:a.rules||null,manual:a.manual,resume:slot||null,line:line,mate:slot?slot.mate||null:a.mate||null,
+var net=S.openNetworked(Object.assign(lean?a.door():{},{how:lean?"lean-join":how,cup:!slot&&lean?a.foe:null,hero:hero,code:code,rules:a.rules||null,manual:a.manual,resume:slot||null,line:line,mate:slot?slot.mate||null:a.mate||null,
 onStatus:function(st){if(st==="waiting"&&a.onWaiting)a.onWaiting();if(st==="closed"||st==="error"){net.dropped=true;a.bump();}}},a.peer),root);
 net.start().then(function(){if(!slot)return a.bump();if(a.still())a.nav({net:net});else net.dispose();},function(e){if(!slot)a.nav({netErr:e||new Error("the table could not open")});else if(a.still())fail(e);});
 if(!slot)a.nav(Object.assign({},there,{net:net,netErr:null,roomCode:code,key:line.pipe?key:null,guest:how==="room-guest",join:null}));

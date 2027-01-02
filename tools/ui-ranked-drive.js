@@ -19,13 +19,13 @@ const VPS = [[375, 548], [393, 852]].filter(v => !arg("--vp") || arg("--vp") ===
 const SLOT = "dawnblade.crescendo.friend.ranked";
 
 /* the server, once for the pair: `who` is the phone that asks */
-async function world(build){
+async function world(build, names){
   const { makeWorld } = require("../test/helpers/servertransport.js"), F = require("../test/helpers/serverfakes.js"), { dealLikeThePage } = require("../test/helpers/pagedeal.js");
   const wd = makeWorld({ seedKey: "ui-ranked-drive-" + engine, build, deal: spec => dealLikeThePage(spec, 0, { askPitch: [true, true] }) }), idp = F.memIdentity(), rat = F.withRatings(), sk = F.withSeek(), lad = F.withLadder(rat, idp);
   /* the queue forgets by the real clock, as the live one does: for as long as this drive has existed its clock stood still, and it never saw a phone walk out of its own game after a minute (v9.91) */
   Object.defineProperty(sk, "clock", { get: () => Date.now() });
   wd.deps.recordSpot = 1; wd.deps.now = () => Date.now(); wd.deps.identify = t => idp.identify(t); wd.deps.rename = (p, n, f) => idp.rename(p, n, f); Object.assign(wd.deps, rat.deps(), sk.deps(), lad.deps());
-  const tok = ["Dawn One", "Dawn Two"].map((n, i) => { const t = idp.issue("P-" + i); idp.rename("P-" + i, n, wd.server.nameFold(n)); return t; }), subs = new Map();
+  const tok = (names || ["Dawn One", "Dawn Two"]).map((n, i) => { const t = idp.issue("P-" + i); if(n) idp.rename("P-" + i, n, wd.server.nameFold(n)); return t; }), subs = new Map();
   const join = (ctx, i) => ctx.exposeBinding("__srv", async ({ page }, what, a, b) => {
     if(what === "post") return JSON.stringify(await wd.transport("p" + i).post(JSON.parse(a)));
     if(what === "off"){ const u = subs.get(b); if(u) u(); subs.delete(b); return; }
@@ -134,7 +134,7 @@ async function run(browser, vp, web, R, build){
   errors.filter(e => !/WebSocket|ERR_CONNECTION|Could not connect|PeerJS|peerjs|status of 404/i.test(e)).forEach(e => bad.push(n + ": " + e));
   for(const a of open) await a.context.close(); await R.down().catch(() => {});
 }
-if(require.main !== module) module.exports = { world, SRV };   /* tools/ui-ends-drive.js seats a ranked pair the same way */
+if(require.main !== module) module.exports = { world, SRV };   /* tools/ui-ends-drive.js seats a ranked pair the same way, tools/ui-rcup-drive.js a tournament */
 else (async () => {
   const browser = await D.launch(pw, engine), web = await K.site(), at = "http://127.0.0.1:" + web.address().port;
   { const c = await browser.newContext(), p = await c.newPage(); await p.goto(at + "/404.html"); RTC = await p.evaluate(K.CAN); await c.close(); }

@@ -293,14 +293,14 @@ function Title(p){
 }
 
 /* THE TWO DOORS (B6b, user 2026-12-26: "Two game modes ranked or pub"): Ranked has no options at all, every option lives in the Pub, and a friend's link keeps
-   its own button. A door shows only what works, and one fact about who is behind it. p: {modes, pub: the open tables are switched on, count, ranked: the Ranked door's fact (ui/pub.js), onRanked, onJoin, onCreate, onLink, onBack} */
+   its own button. A door shows only what works, and one fact about who is behind it. p: {modes, pub: the open tables are switched on, count, ranked: the Ranked door's fact (ui/pub.js), onRanked, rcup: where my ranked tournament stands, or how many wait for one, onRcup, onJoin, onCreate, onLink, onBack} */
 function Doors(p){
   var m = p.modes || {}, n = p.count || 0;
   var B = function(id, text, small, on, ok){ return html`<button class="btn" disabled=${!ok} data-tap data-b=${"door-" + id} onClick=${on}><span>${text}${small ? html`<small>${small}</small>` : null}</span></button>`; };
   return html`<div class="scr doors" data-b="doors"><div class="frame">
     <div class="hdr" style="height:76px"><h1>Multiplayer</h1><button class="lab rec" data-tap data-b="door-record" onClick=${p.onRecord}>Your record ›</button></div>
     <div class="dbody">
-      <section class="door rk">${p.ranked ? html`<span class="fact" data-b="door-looking">${p.ranked}</span>` : null}<h2>Ranked</h2><div class="two">${B("ranked", "Draft", null, p.onRanked, !!m.server && !p.busy)}</div></section>
+      <section class="door rk">${p.ranked ? html`<span class="fact" data-b="door-looking">${p.ranked}</span>` : null}<h2>Ranked</h2><div class="two">${B("ranked", "Draft", null, p.onRanked, !!m.server && !p.busy)}${B("rcup", "Tournament", p.rcup, p.onRcup, !!m.server && !p.busy)}</div></section>
       <section class="door pb">${n ? html`<span class="fact" data-b="door-count">${n} table${n === 1 ? "" : "s"} open</span>` : null}<h2>Pub</h2>
         <div class="two">${B("cup", "Tournament", p.cup, p.onCup, !!m.room && !!m.server)}</div>
         ${p.pub ? html`<div class="two">${B("join", "Join", null, p.onJoin, !!m.room)}${B("create", "Create", null, p.onCreate, !!m.room)}</div>` : null}</section>

@@ -118,10 +118,10 @@ function openNetworked(o0, env){
   };
   const keepDraft = () => { if(held && (lob.draft || pl) && !sess && phase !== "fault") line.draft({lob, said: ownWords, ...(pl ? {words: pl.saved(), pinK} : {}), seedH, openK, boardK, deckSeed, sentSeed, revealed, dk}); };
   /* a ranked phone's word, signed and in its place: is it one the lobby takes? */
-  const signed = m => { const r = L.reduce(lob, m); if(r.error){ emit({t: "refused", reason: r.error.why}); return false; } lob = r.state; lastWord = Date.now(); keepDraft(); step(); return true; };
+  const signed = m => { if(o.cup && m.t === "hero" && m.key !== o.cup) return false; const r = L.reduce(lob, m);      /* `cup`: the hero the bracket says they play (ui/cuphall.js); the server takes no other either */ if(r.error){ emit({t: "refused", reason: r.error.why}); return false; } lob = r.state; lastWord = Date.now(); keepDraft(); step(); return true; };
   /* the other ranked phone's first word, before anybody sits down: is there a game these two could play? */
   const met = m => { if(m.t !== "hello" || m.v !== L.LOBBY_V) return "the two phones run different builds. Reload the page on both."; const s = L.reduce(lob, m).state;
-    return s.fault || (!host && !L.ranksTo(s.rules) ? "The other phone wants to play this ranked game by other rules. Leave and look for another." : null); };
+    return s.fault || (!host && !L.ranksTo(s.rules, !!o.cup) ? "The other phone wants to play this ranked game by other rules. Leave and look for another." : null); };
   const parley = saved => env.DawnUIParley.table({env, srv, seat, key, L, P: env.DawnParley, HD: env.DawnHeads, lob: () => lob, up: line.up, waiting: () => waiting, dealing: () => !!sess, wait: !front, saved, tune: o.parley,
     post: f => { if(ch) ch.send({ch: FRAME.LOBBY, ...f}); }, met, hear: signed, keep: () => keepDraft(), emit, fault: why => fault(why),
     here(){ awaits.forEach(fn => fn(waiting)); },      /* the other player is there: a page behind another game rings its bell */
@@ -228,7 +228,7 @@ function openNetworked(o0, env){
     if(!key) return fault("This browser cannot sign a ranked game. Open Dawnblade in Safari or Chrome and look for another game.");
     lob = L.newLobby({code: srv.code, lean: true, pool: Object.keys(decks)}); pl = parley();
     /* A RANKED GAME IS PLAYED TO THE CLOCK (B4b): the host says so, a guest plays nothing else (`step`), and the server rates nothing else */
-    if(host){ say(L.hello(0, build, true, L.RANKED_RULES)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
+    if(host){ say(L.hello(0, build, true, o.cup ? L.CUP_RULES : L.RANKED_RULES)); const sc = L.seedCommitMsg(rand); seedH = sc.seedH; say(sc.msg); }
     else say(L.hello(1, build, true));
     ch.listen(onFrame);
   }

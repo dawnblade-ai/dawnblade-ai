@@ -30,6 +30,7 @@
 
    THE RANKED ONE (v9.94; docs/MULTIPLAYER.md 4.5 "The ranked tournament") is nobody's room: it has no host, no computer and no link. One at a time gathers, and its code stands in the row of LINE.
      enter  {identity:{token}, claim}            a chair in the one that gathers, or in a new one. A signed-in player with a name has one chair, whatever phone asks       -> {cup, seat, key}
+     line   {}                                   how many wait for it                                                                                                     -> {n}
      say    {k:"ready"}                          I am here: asked of everybody for READY once every chair is taken, or FILL after the NEEDth sat down. Who says nothing has lost the chair; with NEED left it begins,
                                                  the empty chairs are byes (engine/cup.js `out`), and with fewer it gathers on
             {k:"here"} {k:"claim"} {k:"out"}     as above, the wait is SHOW. No `end`, `rule` or `put`: A GAME ENDS BY THE JUDGE'S WORD
@@ -44,7 +45,7 @@
 })(typeof self !== "undefined" ? self : this, function(SHA, RNG, DR, C, RATES){
 
 const V = 1, SECS = [30, 0], GRACE = 4000, BREATH = 1400, WAIT = 180000, HEARD = 50000, AGAIN = 24, NAME = 24, ID_RE = /^[A-Z0-9]{4,12}$/, CLAIM_RE = /^[A-Za-z0-9_-]{16,64}$/;
-const LINE = "0000", NEED = 4, FILL = 180000, READY = 30000, SILENT = 150000, SHOW = 120000, NEVER = 720000, LONG = 3600000;   /* the ranked one; no code that is drawn has a zero in it (referee.js CODE_CHARS) */
+const LINE = "0000", NEED = 4, FILL = 180000, READY = 30000, SILENT = 150000, SHOW = 120000, FRESH = 75000, NEVER = 720000, LONG = 4500000;   /* the ranked one; no code that is drawn has a zero in it (referee.js CODE_CHARS) */
 const rowId = code => "cup-" + code, none = n => new Array(n).fill(null), int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, clone = v => JSON.parse(JSON.stringify(v));
 /* two secrets are compared by their hashes, so that the time it takes tells nothing */
 const sameKey = (a, b) => typeof a === "string" && typeof b === "string" && a.length < 200 && SHA.sha256("cup-key|" + a) === SHA.sha256("cup-key|" + b);
@@ -84,9 +85,10 @@ function late(row, now, rand){
   run(row, was, now, rand); return true;
 }
 
-/* ---- who sits at which table: {i: {n, s: {seat: {at, since}}}} ---- */
+/* ---- who sits at which table: {i: {n, s: {seat: {at, since}}}}; at a ranked one also `heard`, for a phone that has died there says no goodbye ---- */
 function sat(row, i, n, seat){ const x = (row.near || {})[i]; return x && x.n === n && x.s[seat] || null; }
-function nearOf(row){ const out = {}; if(row.cup) for(const g of C.bracket(row.cup)) if(g.live){ const l = g.seats.map(x => (sat(row, g.i, g.try, x) || {at: 0}).at); if(l[0] || l[1]) out[g.i] = l; } return out; }
+const there = (row, g, seat, now) => { const x = sat(row, g.i, g.try, seat); return !x || (row.ranked && now - x.heard > FRESH) ? 0 : x.at; };
+function nearOf(row, now){ const out = {}; if(row.cup) for(const g of C.bracket(row.cup)) if(g.live){ const l = g.seats.map(x => there(row, g, x, now)); if(l[0] || l[1]) out[g.i] = l; } return out; }
 
 /* what only the host may do is anybody's when the host is gone. `heard`: when the host asked for anything last; a host who plays says so once a minute (ui/friend.js `cupBeat`) */
 const leads = (row, seat, now) => !row.ranked && (seat === row.host || now - (row.heard || 0) > WAIT);
@@ -94,7 +96,7 @@ const leads = (row, seat, now) => !row.ranked && (seat === row.host || now - (ro
 /* ---- what a chair is told ---- */
 function room(row, now){
   const s = row.cup, on = !!s && drafting(s);
-  return {cup: row.code, n: row.n, host: row.host, secs: row.secs, chairs: row.chairs.map(c => c && {name: c.name || null, bot: !!c.bot, ...(row.ranked ? {rating: c.rating} : {})}), state: s, near: nearOf(row), left: on && row.secs ? Math.max(0, row.at + row.secs * 1000 - now) : null, over: !!s && C.stepOf(s).k === "done",
+  return {cup: row.code, n: row.n, host: row.host, secs: row.secs, chairs: row.chairs.map(c => c && {name: c.name || null, bot: !!c.bot, ...(row.ranked ? {rating: c.rating} : {})}), state: s, near: nearOf(row, now), left: on && row.secs ? Math.max(0, row.at + row.secs * 1000 - now) : null, over: !!s && C.stepOf(s).k === "done",
     ...(row.ranked ? {ranked: true, wait: s || row.ready || row.since == null ? null : Math.max(0, row.since + FILL - now), ready: row.ready ? {left: Math.max(0, row.ready.at + READY - now), yes: row.ready.yes.length} : null} : {})};
 }
 function mine(row, seat, now){
@@ -105,7 +107,7 @@ function mine(row, seat, now){
 }
 
 /* the ms a player who sits at a table alone has still to wait before the other is given up; null: nobody waits */
-function waited(row, g, seat, now){ const me = sat(row, g.i, g.try, seat), them = sat(row, g.i, g.try, g.seats.find(x => x !== seat)); return !me || !me.at || them && them.at ? null : Math.max(0, me.since + (row.ranked ? SHOW : WAIT) - now); }
+function waited(row, g, seat, now){ const me = sat(row, g.i, g.try, seat), foe = g.seats.find(x => x !== seat), them = sat(row, g.i, g.try, foe); return !me || !me.at || there(row, g, foe, now) ? null : Math.max(0, Math.max(me.since, them && them.heard || 0) + (row.ranked ? SHOW : WAIT) - now); }
 
 /* ---- the words ---- */
 const no = (refused, why) => ({no: {ok: false, refused, ...(why ? {why} : {})}}), told = e => !e || e.dup ? null : no("word", e.why);
@@ -128,9 +130,9 @@ function word(row, seat, w, now, rand){
   if(w.k === "here" || w.k === "claim"){
     const g = C.gameFor(s, seat); if(!g || g.i !== w.i || g.try !== w.n || !g.seats.every(x => person(row.chairs[x]))) return no("word", "that is not your table"); const x = row.near && row.near[g.i], l = x && x.n === g.try ? x : {n: g.try, s: {}}, was = l.s[seat];
     if(w.k === "claim") return waited(row, g, seat, now) !== 0 ? no("early") : told(put(row, {t: "cup", k: "end", i: g.i, n: g.try, by: "judge", win: seat, how: "away"}));
-    if(!int(w.at, 0, 2)) return no("bad-request"); if(was ? was.at === w.at : !w.at) return null;
+    if(!int(w.at, 0, 2)) return no("bad-request"); if(row.ranked && was && w.at) was.heard = now; if(was ? was.at === w.at : !w.at) return null;
     /* whoever gets up gives the other the whole time to wait for them again; a line that stands keeps the hour its player sat down */
-    if(w.at) l.s[seat] = {at: w.at, since: was && was.at ? was.since : now}; else { delete l.s[seat]; for(const y of Object.values(l.s)) y.since = now; }
+    if(w.at) l.s[seat] = {at: w.at, since: was && was.at ? was.since : now, ...(row.ranked ? {heard: now} : {})}; else { delete l.s[seat]; for(const y of Object.values(l.s)) y.since = now; }
     row.near = {...(row.near || {}), [g.i]: l}; return null;
   }
   if(w.k !== "end" && w.k !== "rule") return no("bad-request"); if(row.ranked) return no("judge", "the judge says how a ranked game ends"); if(!int(w.i, 0, row.n - 2)) return no("bad-request"); if(w.k === "rule" && !leads(row, seat, now)) return no("host");
@@ -170,7 +172,7 @@ async function hear(row, tools, now){
       const s = await tools.stand(t.code);
       if(s.result) end(g, s.result.winner == null ? null : at[s.result.winner], s.result.how, s.result.turns);
       else if(s.gone) end(g, null, "stalemate");                                                                                            /* no result to be had: it is played again */
-      else if(!s.begun && now - t.at > NEVER && await tools.shut(t.code)){ const here = at.filter(x => (sat(row, g.i, g.try, x) || {at: 0}).at); if(here.length) end(g, here.length < 2 ? here[0] : at[parseInt(SHA.hmac(row.secret, "cup-coin|" + g.i).slice(0, 2), 16) % 2], "away"); else put(row, C.outWord(at[0], at[1])); }
+      else if(!s.begun && now - t.at > NEVER && await tools.shut(t.code)){ const here = at.filter(x => there(row, g, x, now)); if(here.length) end(g, here.length < 2 ? here[0] : at[parseInt(SHA.hmac(row.secret, "cup-coin|" + g.i).slice(0, 2), 16) % 2], "away"); else put(row, C.outWord(at[0], at[1])); }
       else if(s.begun && now - t.at > LONG) put(row, C.outWord(at[0], at[1]));                                                        /* both phones have gone in the middle of it, and nobody asks the judge */
       else continue;
       more = true; break;
@@ -192,7 +194,7 @@ async function enter(req, deps, tools, x){
     if(row && !row.shut && row.v === "cup" + V){
       const before = JSON.stringify(row); gather(row, now, rand); let seat = row.chairs.findIndex(c => c && c.player === who.player);
       if(seat < 0 && !row.cup){ seat = row.chairs.indexOf(null); if(seat >= 0){ row.chairs[seat] = chair(now); if(row.ready) row.ready.yes.push(seat); gather(row, now, rand); } }
-      if(seat >= 0 && !(row.cup && (row.cup.out[seat] != null || C.stepOf(row.cup).k === "done"))){
+      if(seat >= 0 && !(row.cup && (row.cup.out[seat] != null || C.beaten(row.cup, seat) != null || C.stepOf(row.cup).k === "done"))){
         const more = {cup: code, seat, key: row.chairs[seat].key}; if(JSON.stringify(row) === before) return x.answer(row, got.version, seat, now, more);
         const p = await deps.store.put(rowId(code), row, got.version); if(!p || !p.ok) continue; await x.push(row, p.version, now); return x.answer(row, p.version, seat, now, more);
       }
@@ -206,7 +208,7 @@ async function enter(req, deps, tools, x){
 }
 
 /* that a phone was heard is news to nobody */
-const quiet = row => JSON.stringify({...row, heard: 0, chairs: row.chairs.map(c => c && {...c, heard: 0})});
+const quiet = row => JSON.stringify(row, (k, v) => k === "heard" ? 0 : v);
 
 /* ---- one request ---- */
 /* tools: the referee's own (`cupTools`): {newId(deps)}, and for the ranked one {who(req), seat(hex, game, two), stand(code), shut(code), resign(code, seat)} */
@@ -227,6 +229,8 @@ async function handle(req, deps, tools){
     }
     return bad("conflict", {retry: true});
   }
+  if(req.do === "line"){ const line = await deps.store.get(rowId(LINE)), got = line && line.row ? await deps.store.get(rowId(line.row.cup)) : null, row = got && got.row, now = time(); if(row && !row.cup) gather(row, now, rand);
+    return row && !row.cup && !row.shut ? {ok: true, n: row.chairs.filter(person).length} : {ok: true, n: 0}; }      /* how many wait for the next ranked one: read, never written */
   if(req.do === "enter") return enter(req, deps, tools, {bad, time, answer, push});
   if(typeof req.cup !== "string" || !ID_RE.test(req.cup)) return bad("bad-request");
   if(["sit", "start", "say", "look"].indexOf(req.do) < 0) return bad("bad-request");
@@ -254,5 +258,5 @@ async function handle(req, deps, tools){
   }
   return bad("conflict", {retry: true});
 }
-return {handle, rowId, V, SECS, GRACE, BREATH, WAIT, HEARD, LINE, NEED, FILL, READY, SILENT, SHOW, NEVER, LONG};
+return {handle, rowId, V, SECS, GRACE, BREATH, WAIT, HEARD, LINE, NEED, FILL, READY, SILENT, SHOW, FRESH, NEVER, LONG};
 });

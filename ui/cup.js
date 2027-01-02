@@ -60,7 +60,7 @@ function Quit(p){
 }
 
 /* ---- the draft ---- */
-var seated = function(s){ return s.order || s.out.map(function(x, i){ return i; }); };
+var seated = function(s){ return (s.order || s.out.map(function(x, i){ return i; })).filter(function(i){ return s.out[i] !== "bye"; }); };   /* a chair nobody took (the ranked one) is nobody's */
 var list = function(a){ return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
 /* what the board asks, and the line of what was said last */
 function ask(s, me, name){
@@ -124,17 +124,17 @@ function Player(p){
   return html`<span class=${"cu-p" + (p.seat === p.me ? " me" : "") + (p.end ? p.won ? " won" : " out" : "")} style=${art(p.hero)}><small>${p.name}${p.here ? html`<i class="cu-here" role="img" aria-label="at the table"></i>` : null}</small><b>${one(p.hero)}</b></span>`;
 }
 function Game(p){
-  var g = p.g, d = p.desk, me = d.me, on = g.seats.indexOf(me) >= 0, end = g.how != null, both = g.seats[0] != null && g.seats[1] != null, who = function(i){ return i == null ? "nobody yet" : (i === me ? "You" : d.name(i)) + " with " + nameOf(g.heroes[g.seats.indexOf(i)]); };
+  var d = p.desk, g = d.bye ? Object.assign({}, p.g, {seats: p.g.seats.map(function(x){ return x != null && d.bye(x) ? null : x; })}) : p.g, me = d.me, on = g.seats.indexOf(me) >= 0, end = g.how != null, both = g.seats[0] != null && g.seats[1] != null, who = function(i){ return i == null ? "nobody yet" : (i === me ? "You" : d.name(i)) + " with " + nameOf(g.heroes[g.seats.indexOf(i)]); };
   var body = html`${[0, 1].map(function(j){ return html`<${Player} seat=${g.seats[j]} me=${me} hero=${g.heroes[j]} name=${g.seats[j] == null ? "" : d.name(g.seats[j])} end=${end} won=${g.win === g.seats[j]} here=${!!(p.near && p.near[g.i] && p.near[g.i][j])}/>`; })}`;
   var words = C.roundName(d.n, g.round) + ": " + who(g.seats[0]) + " against " + who(g.seats[1]) + (end ? ". " + (g.win === me ? "You" : d.name(g.win)) + " won" + (g.life ? ", " + g.life[g.seats.indexOf(g.win)] + " life to " + g.life[1 - g.seats.indexOf(g.win)] : "") : "");
   /* yours is played, or watched again; any other table is watched. One of two people is theirs alone. Whoever leads the tournament may settle what a person left: `left`, a game of my own that I got up from */
   var rule = both && g.live && p.onRule && (on ? p.left : d.watches && !d.watches(g.i));
   var act = !both ? null : rule ? function(){ p.onRule(g); } : on && !end ? p.onPlay : d.watches && !d.watches(g.i) ? null : on && !d.record(g.i) ? null : g.how === "walkover" ? null : function(){ p.onWatch(g.i); };
   var cls = "cu-g" + (on && g.live ? " mine" : "") + (g.live ? " live" : "") + (p.busy === g.i ? " busy" : "");
-  return html`<div class="cu-cell" style=${"--r:" + g.round}>${act ? html`<button class=${cls} data-tap data-b=${"game-" + g.i} aria-label=${words + (rule ? ". Settle" : on && !end ? ". Play" : ". Watch")} onClick=${act}>${body}${rule ? html`<${Mark} cls="cu-eye cu-rule" d=${GAVEL}/>` : on && !end ? null : html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>` : html`<div class=${cls} data-b=${"game-" + g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
+  return html`<div class="cu-cell" style=${"--r:" + p.r}>${act ? html`<button class=${cls} data-tap data-b=${"game-" + g.i} aria-label=${words + (rule ? ". Settle" : on && !end ? ". Play" : ". Watch")} onClick=${act}>${body}${rule ? html`<${Mark} cls="cu-eye cu-rule" d=${GAVEL}/>` : on && !end ? null : html`<${Mark} cls="cu-eye" d=${EYE}/>`}</button>` : html`<div class=${cls} data-b=${"game-" + g.i} role="img" aria-label=${words}>${body}</div>`}</div>`;
 }
 function Tree(p){
-  var d = p.desk, s = d.state(), me = d.me, gs = C.bracket(s), R = C.rounds(s.n), champ = C.champion(s), m = d.match(), lost = d.solo ? C.beaten(s, me) : null, due = d.due(), sat = !!(m && m.near && m.near[1]), st = C.stepOf(s), bz = useState(null), ask2 = useState(false), no = useState(""), was = useRef(null);
+  var d = p.desk, s = d.state(), me = d.me, gs = C.bracket(s), R = C.rounds(s.n), champ = C.champion(s), jd = !!(d.judged && d.judged()), m = jd ? null : d.match(), lost = d.solo || d.ranked ? C.beaten(s, me) : null, due = d.due(), sat = !!(m && m.near && m.near[1]), st = C.stepOf(s), bz = useState(null), ask2 = useState(false), no = useState(""), was = useRef(null);
   var live = gs.filter(function(g){ return g.live && g.seats.indexOf(me) < 0; });
   var watch = function(i){ if(bz[0] != null) return; bz[1](i); no[1](""); p.onWatch(i).then(function(ok){ bz[1](null); if(!ok) no[1]("This game cannot be shown any more."); }, function(){ bz[1](null); no[1]("The replay did not arrive. Check your connection, then try again."); }); };
   useEffect(function(){ d.ahead(); }, [st.k + st.round]);
@@ -143,16 +143,18 @@ function Tree(p){
   useEffect(function(){ if(was.current != null && done > was.current) cue(champ == null ? "thud" : champ === me ? "ko" : "hit3", {gain: champ == null ? .35 : .6}); was.current = done; }, [done]);
   /* THE BELL OF THE NEXT ROUND (Gem, J556), where somebody else decides when it begins: your game is ready, or the other player has sat down */
   var call = d.solo || !m ? "" : m.ctx.i + "/" + m.ctx.n + (sat ? "+" : ""), heard = useRef(call); useEffect(function(){ if(call && call !== heard.current) cue("bell"); heard.current = call; }, [call]);
-  var head = champ != null ? champ === me ? "You win" : d.name(champ) + " wins" : m ? sat ? m.who + " is waiting" : m.ctx.label : C.roundName(s.n, live.length ? live[0].round : R - 1);
-  var main = m ? {b: "play", t: p.saved ? "Go on" : m.ctx.n ? "Play again" : "Play", f: p.onPlay} : champ != null ? {b: "new", t: "New tournament", f: p.onNew} : lost != null && !due.length ? {b: "results", t: "Show results", f: function(){ d.results(); }} : {b: "wait", t: "The others are playing"};
+  /* a first round that is nothing but empty chairs is none (the ranked one with four) */
+  var end = st.k === "done", z = d.bye && gs.every(function(g){ return g.round || g.seats.some(d.bye); }) ? 1 : 0;
+  var head = champ != null ? champ === me ? "You win" : d.name(champ) + " wins" : end ? "Nobody is left" : m ? sat ? m.who + " is waiting" : m.ctx.label : C.roundName(s.n, live.length ? live[0].round : R - 1);
+  var main = m ? {b: "play", t: p.saved ? "Go on" : m.ctx.n ? "Play again" : "Play", f: p.onPlay} : end || (d.ranked && lost != null) ? {b: "new", t: "New tournament", f: p.onNew} : jd ? {b: "wait", t: "Waiting for the judge"} : lost != null && !due.length ? {b: "results", t: "Show results", f: function(){ d.results(); }} : {b: "wait", t: "The others are playing"};
   var h = champ == null ? null : gs[s.n - 2].heroes[gs[s.n - 2].seats.indexOf(champ)];
-  return html`<div class=${"scr cu cu-tree cu-" + s.n + (champ != null ? " done" + (champ === me ? " yours" : "") : "") + (ask2[0] ? " asks" : "")} data-b="cup-tree" data-round=${st.round == null ? "" : st.round}><div class="frame">
-    <div class="cu-top"><h1 role="status" data-b="cup-head">${head}</h1>${champ == null ? html`<button class="cu-end" data-tap data-b="cup-end" onClick=${function(){ ask2[1](true); }}>${d.solo ? "End" : "Leave"}</button>` : null}</div>
-    <div class="cu-map" style=${"--n:" + s.n + ";--c:" + R}>${Array.from({length: R}).map(function(x, r){ return html`<div class="cu-col">${gs.filter(function(g){ return g.round === r; }).map(function(g){ return html`<${Game} key=${g.i} g=${g} desk=${d} busy=${bz[0]} near=${p.near} onPlay=${p.onPlay} onWatch=${watch} onRule=${p.onRule} left=${!!(p.saved && m && m.who)}/>`; })}
+  return html`<div class=${"scr cu cu-tree cu-" + (s.n >> z) + (champ != null ? " done" + (champ === me ? " yours" : "") : "") + (ask2[0] ? " asks" : "")} data-b="cup-tree" data-round=${st.round == null ? "" : st.round}><div class="frame">
+    <div class="cu-top"><h1 role="status" data-b="cup-head">${head}</h1>${!end ? html`<button class="cu-end" data-tap data-b="cup-end" onClick=${function(){ ask2[1](true); }}>${d.solo ? "End" : "Leave"}</button>` : null}</div>
+    <div class="cu-map" style=${"--n:" + (s.n >> z) + ";--c:" + (R - z)}>${Array.from({length: R - z}).map(function(x, r0){ var r = r0 + z; return html`<div class="cu-col">${gs.filter(function(g){ return g.round === r; }).map(function(g){ return html`<${Game} key=${g.i} g=${g} r=${r0} desk=${d} busy=${bz[0]} near=${p.near} onPlay=${p.onPlay} onWatch=${watch} onRule=${p.onRule} left=${!!(p.saved && m && m.who)}/>`; })}
       ${r === R - 1 ? html`<div class=${"cu-champ" + (h ? " won" : "")} style=${art(h)} data-b="champion" role=${h ? "img" : undefined} aria-label=${h ? nameOf(h) + " won the tournament" : undefined} aria-hidden=${h ? undefined : "true"}><${Mark} d=${CUP}/></div>` : null}</div>`; })}</div>
     <div class="drfoot">${no[0] || p.note ? html`<p class="cu-no" role="status">${no[0] || p.note}</p>` : null}<${F().Thumb} onBack=${p.onBack}><button class=${"btn" + (main.f ? "" : " dis")} disabled=${!main.f} data-tap data-b=${"cup-" + main.b} onClick=${main.f}>${main.t}</button></${F().Thumb}></div>
-  </div>${ask2[0] ? html`<${Quit} b="cup-ask" title=${d.solo ? "End this tournament?" : "Leave this tournament?"} text=${d.solo ? "Back keeps it for later." : "Your place is gone, and whoever meets you goes through."} onNo=${function(){ ask2[1](false); }}
-      btns=${[["cup-end-yes", d.solo ? "End it" : "Leave", p.onNew], ["cup-end-no", d.solo ? "Go on" : "Stay", function(){ ask2[1](false); }]]}/>` : null}</div>`;
+  </div>${ask2[0] ? html`<${Quit} b="cup-ask" title=${d.solo ? "End this tournament?" : "Leave this tournament?"} text=${d.solo ? "Back keeps it for later." : p.saved && m && m.who && d.ranked ? "You lose the game you are in." : "Your place is gone, and whoever meets you goes through."} onNo=${function(){ ask2[1](false); }}
+      btns=${[["cup-end-yes", d.solo ? "End it" : "Leave", p.onLeave || p.onNew], ["cup-end-no", d.solo ? "Go on" : "Stay", function(){ ask2[1](false); }]]}/>` : null}</div>`;
 }
 
 /* another table, opened like a game that was sent (ui/replay.js); false where it cannot be shown. `room`: the tournament of friends its page goes back to */

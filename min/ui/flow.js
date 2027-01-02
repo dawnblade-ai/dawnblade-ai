@@ -300,7 +300,7 @@ var B=function(id,text,small,on,ok){return html`<button class="btn" disabled=${!
 return html`<div class="scr doors" data-b="doors"><div class="frame">
     <div class="hdr" style="height:76px"><h1>Multiplayer</h1><button class="lab rec" data-tap data-b="door-record" onClick=${p.onRecord}>Your record ›</button></div>
     <div class="dbody">
-      <section class="door rk">${p.ranked?html`<span class="fact" data-b="door-looking">${p.ranked}</span>`:null}<h2>Ranked</h2><div class="two">${B("ranked","Draft",null,p.onRanked,!!m.server&&!p.busy)}</div></section>
+      <section class="door rk">${p.ranked?html`<span class="fact" data-b="door-looking">${p.ranked}</span>`:null}<h2>Ranked</h2><div class="two">${B("ranked","Draft",null,p.onRanked,!!m.server&&!p.busy)}${B("rcup","Tournament",p.rcup,p.onRcup,!!m.server&&!p.busy)}</div></section>
       <section class="door pb">${n?html`<span class="fact" data-b="door-count">${n} table${n===1?"":"s"} open</span>`:null}<h2>Pub</h2>
         <div class="two">${B("cup","Tournament",p.cup,p.onCup,!!m.room&&!!m.server)}</div>
         ${p.pub?html`<div class="two">${B("join","Join",null,p.onJoin,!!m.room)}${B("create","Create",null,p.onCreate,!!m.room)}</div>`:null}</section>

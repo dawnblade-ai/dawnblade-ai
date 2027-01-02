@@ -7,7 +7,7 @@
      open({hero, rules, welcome, word, name}) -> Promise(table)    a table on the list; `word`: its password, or none. table = {ring(), answer(yes), ready(), refuse(), close(), over(), listed()}
      ask(row, name, word, {onAsk, onYes, onNo}) -> {close()} knock at a stranger's table
      List · Asking · Sitting   the guest's pages: the tables, the knock, the line being made
-     lookers(fn) -> off        how many are looking for a ranked game: asked while the doors stand open and somebody can see them
+     lookers(fn) -> off        how many are looking for a ranked game, and how many wait for a ranked tournament (fn(n, m)): asked while the doors stand open and somebody can see them
      rankedFact(n) · night()   what the Ranked door says of itself · table night in one line ("" = none is set)
      Standing                  the host's page: the table stands, and nothing has to be waited for
      Wait                      a page of its own for whatever is waited for (ui/cuphall.js too)
@@ -88,9 +88,11 @@ function night(now){ var n = nightWords((root.PUB || {}).night, now); return !n 
 /* THE RANKED DOOR'S ONE FACT (v9.91): who is looking; with nobody there, the hour everybody tries to be. On this phone's own clock */
 function rankedFact(n, now){ return n > 0 ? n + (n === 1 ? " player looking" : " players looking") : night(now); }
 function lookers(fn){
-  var n = 0, t = null, gone = false, ST = root.DawnServerTable, ask = function(){
+  var n = 0, m = 0, t = null, gone = false, ST = root.DawnServerTable, ask = function(){
     t = setTimeout(ask, LOOKS); if(root.document && root.document.hidden) return;
-    ST.looking({transport: ST.defaultTransport(root.SERVER_TABLE, root)}).then(function(r){ if(!gone && r.ranked !== n){ n = r.ranked; fn(n); } }, function(){});
+    var T = ST.defaultTransport(root.SERVER_TABLE, root);
+    ST.looking({transport: T}).then(function(r){ if(!gone && r.ranked !== n){ n = r.ranked; fn(n, m); } }, function(){});
+    T.post({op: "cup", v: 1, do: "line"}).then(function(r){ if(!gone && r && r.ok && r.n !== m && r.n >= 0 && r.n <= 8){ m = r.n; fn(n, m); } }, function(){});
   };
   ask(); return function(){ gone = true; clearTimeout(t); };
 }
@@ -170,15 +172,15 @@ function Standing(p){
     text=${st === "full" ? "Every place is taken. Your table goes on the list as soon as there is room." : st === "lost" ? "Your table goes back on the list by itself when the connection does." : `${p.word ? "Anyone who knows the password" : "Anyone"} may sit down. Play the computer meanwhile: a bell rings when somebody is here.`}
     onBack=${p.onBack} btns=${[Btn("pub-play", "Play the computer", p.onPlay), Btn("pub-close", "Close the table", p.onBack, true)]}><${HU.Brief} rules=${p.rules} seat=${0} who="They"/>${p.word ? html`<p class="pword" data-b="pub-word">Password<b>${p.word}</b></p>` : null}</${Wait}>`;
 }
-/* THE BELL. ring: {k: "open" | "link" | "search" | "missed" | "gone" | "on" (they left, the search goes on), name, till, ms}; `playing`: a practice game lies under it. A finger that was on its way
+/* THE BELL. ring: {k: "open" | "link" | "search" | "cup" (a tournament asks who is there) | "slept" (it asked, and nobody answered) | "missed" | "gone" | "on" (they left, the search goes on), name, till, ms}; `playing`: a practice game lies under it. A finger that was on its way
    to a card must not answer for its player: the two buttons wake half a second after the sheet */
 var AWAKE = 600;
 function Bell(p){
   useTick(250);
   var r = p.ring, up = useState(false), T = F().Thumb;
   useEffect(function(){ var t = setTimeout(function(){ up[1](true); }, AWAKE); return function(){ clearTimeout(t); }; }, []);
-  var note = /^(missed|gone|on)$/.test(r.k), n = r.till ? secs(r.till) : null;
-  var w = r.k === "missed" ? ["You missed somebody", r.search ? "An opponent was found and nobody answered, so the search has ended." : "They knocked and nobody answered, so your table came off the list."]
+  var note = /^(missed|gone|on|slept)$/.test(r.k), n = r.till ? secs(r.till) : null;
+  var w = r.k === "cup" ? ["The tournament begins", "Are you here?" + (p.playing ? " Your practice game is kept." : "")] : r.k === "slept" ? ["Your chair is free again", "The tournament asked who is there, and nobody answered on this phone."] : r.k === "missed" ? ["You missed somebody", r.search ? "An opponent was found and nobody answered, so the search has ended." : "They knocked and nobody answered, so your table came off the list."]
     : r.k === "on" ? ["The other player is gone", "They left before the first card. The search goes on."]
     : r.k === "gone" ? r.search ? ["The other player is gone", "They left before the first card. Look again from Multiplayer."] : ["Your table has closed", "The connection was lost. Open it again from Multiplayer."]
     : [r.k === "link" ? "Your friend is here" : r.k === "search" ? "An opponent is here" : called(r.name) + " is here", (r.ranked ? "This is a ranked game. " : "") + (p.playing ? "Sit down with them? Your practice game is kept." : "Sit down with them?")];
@@ -186,7 +188,7 @@ function Bell(p){
     <span class="grab"></span><h2>${w[0]}</h2><p>${w[1]}</p>
     ${n != null ? html`<div class="btime" role="timer" data-b="bell-time"><i style=${"width:" + (r.ms ? Math.max(0, Math.min(100, (r.till - Date.now()) / r.ms * 100)) : 0).toFixed(1) + "%"}></i><b>${n}</b></div>` : null}
     <div class="brow">${note ? html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>All right</button>${r.k === "missed" && !r.search ? html`<button class="btn" disabled=${!up[0]} data-tap data-b="bell-again" onClick=${p.onAgain}>Open it again</button>` : null}`
-      : html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>Not now</button><button class="btn" disabled=${!up[0]} data-tap data-b="bell-yes" onClick=${p.onYes}>Sit down</button>`}</div>
+      : html`<button class="btn sec" disabled=${!up[0]} data-tap data-b="bell-no" onClick=${p.onNo}>Not now</button><button class="btn" disabled=${!up[0]} data-tap data-b="bell-yes" onClick=${p.onYes}>${r.k === "cup" ? "I am here" : "Sit down"}</button>`}</div>
   </div></div>`;
 }
 

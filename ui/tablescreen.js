@@ -198,7 +198,7 @@ function TableScreen(p){
   /* ANOTHER ROUND (B6c, ui/round.js): both said yes, so the line goes to the next game's own surface */
   const RD = kind === "pair" && live.over ? root.DawnUIRound : null, ri = RD ? s.pair().info() : null, ra = RD ? RD.acts(ri, names[1]) : null;
   /* after a draft against the computer (J550): another evening, or the same three against the same three; the old two heroes again are one of its nine games */
-  const bracket = () => exit({screen: "cup", room: !!cup.room}), drafted = !!ctx && ctx.kind === "draft", redraft = ctx => exit({screen: "draft", seed: root.DawnUIApp.newSeed(), kind: "ai", ctx, pre: null});
+  const bracket = () => exit({screen: "cup", room: cup.ranked ? "ranked" : !!cup.room}), drafted = !!ctx && ctx.kind === "draft", redraft = ctx => exit({screen: "draft", seed: root.DawnUIApp.newSeed(), kind: "ai", ctx, pre: null});
   const again = hero => { s.pair().ask(true); if(hero) want.current = hero; };
   return html`<div class=${"tablewrap" + (over.menu ? " mopen" : "")} style="display:contents">
     <${root.DawnUITable.Live} session=${s} tutor=${tut} director=${root.DawnUIApp.director()} onMenu=${openMenu} onPad=${openPad} point=${call && call.action && call.action.uid != null ? call.action.uid : null} coach=${railOn && open ? {call: AG.asCall(ag.d, ag.home.me)} : call && !tipK ? {call, log: tut ? () => setOver({menu: "log", pad: false}) : null} : null} pager=${pager} onPage=${(id, how) => pageHistory(root, hist, id, how)} paused=${!!(p.held || over.menu || over.pad || live.over || dropped || (tut && primer) || both)}/>

@@ -64,11 +64,12 @@ test("an evening of five: byes move no rating, every game is a ranked table of i
   }
   const s = h.row().cup; assert.equal(C.stepOf(s).k, "done"); assert.equal(games, 4, "five players, four games"); assert.equal(h.rat.records, 4); const champ = bySeat(h, C.champion(s)), moved = [0, 1, 2, 3, 4].map(i => h.rat.rt.get("player-" + i).rating - before[i]);
   assert.ok(moved[champ] > 0); assert.equal(moved.reduce((a, b) => a + b, 0), 0); assert.ok(h.bus.log.length > 0); const sent = JSON.stringify(h.bus.log); for(const p of h.who) assert.ok(!sent.includes(p.key) && !sent.includes("player-") && !sent.includes(p.claim), "a push names no player id and no key"); assert.ok(!JSON.stringify(await h.look(0)).includes("player-")); assert.deepEqual(h.logs, []);
-  assert.equal((await h.enter(0)).seat, 0); assert.notEqual(h.who[0].cup, h.who[1].cup, "and the next one is open");
+  assert.equal((await h.cup({do: "line"})).n, 0); assert.equal((await h.enter(0)).seat, 0); assert.notEqual(h.who[0].cup, h.who[1].cup, "and the next one is open"); assert.deepEqual(await h.cup({do: "line"}), {ok: true, n: 1}, "a door may say that somebody waits, and no more");
 });
 test("whoever does not come: two minutes for the one who waits, never while the game is on; where nobody comes nobody goes on", async () => {
   const h = await begun(hall({seed: "away"}), 4); await drafted(h, 4); const g = live(h)[0], [a, b] = g.seats.map(x => bySeat(h, x)), here = (i, at) => h.say(i, {k: "here", i: g.i, n: g.try, at}), claim = i => h.say(i, {k: "claim", i: g.i, n: g.try});
-  assert.equal((await claim(a)).refused, "early"); assert.equal((await here(a, 1)).mine.table.wait, R.SHOW); h.t.now += R.SHOW - 1; assert.equal((await claim(a)).refused, "early"); await here(b, 1); h.t.now += R.SHOW; assert.equal((await claim(a)).refused, "early", "they sit there too"); await here(b, 0);
+  assert.equal((await claim(a)).refused, "early"); assert.equal((await here(a, 1)).mine.table.wait, R.SHOW); h.t.now += R.SHOW - 1; assert.equal((await claim(a)).refused, "early"); await here(b, 1); h.t.now += R.FRESH; assert.equal((await claim(a)).refused, "early", "they sit there too"); await here(a, 1); h.t.now += 1;
+  assert.deepEqual((await h.look(a)).room.near[g.i], g.seats.map(x => x === h.who[a].seat ? 1 : 0), "a phone that died there said no goodbye: it is not there any more"); assert.equal((await h.look(a)).mine.table.wait, R.SHOW - R.FRESH - 1, "and the two minutes are counted from when it was heard last"); await here(b, 1); await here(b, 0); assert.equal((await h.look(a)).mine.table.wait, R.SHOW);
   h.t.now += R.SHOW; const t = await sit(h, g); assert.equal((await claim(a)).refused, "early", "the game is on, whatever the page says"); assert.ok(live(h).some(x => x.i === g.i)); await quit(h, t, 0); await h.look(0);
   const k = live(h)[0], [c, d] = k.seats.map(x => bySeat(h, x)); await h.say(c, {k: "here", i: k.i, n: k.try, at: 1}); h.t.now += R.SHOW; const code = (await h.look(c)).mine.table.code; assert.ok((await h.say(c, {k: "claim", i: k.i, n: k.try})).ok); const e = C.bracket(h.row().cup)[k.i]; assert.deepEqual([e.win, e.how], [h.who[c].seat, "away"]);
   assert.equal((await h.go({op: "join", table: code, identity: {token: h.who[d].token}, claim: "table-claim-too-late"})).refused, "no-table", "and the table is shut"); assert.equal(h.rat.records, 1, "a game that never began moves no rating");
@@ -76,6 +77,7 @@ test("whoever does not come: two minutes for the one who waits, never while the 
 });
 test("leaving in the middle of a game gives it up; before it, the other goes through; two who vanish hold nobody up for ever", async () => {
   const h = await begun(hall({seed: "leave"}), 4); await drafted(h, 4); const [g, k] = live(h), t = await sit(h, g), c = bySeat(h, k.seats[0]); assert.ok((await h.say(t.ph[0], {k: "out"})).ok); const e = C.bracket(h.row().cup); assert.deepEqual([e[g.i].win, e[g.i].how], [h.who[t.ph[1]].seat, "forfeit"]); assert.equal(h.rat.records, 1, "it is a loss like any other");
+  const lost = t.ph[0], own = h.who[lost].cup; await h.enter(lost); assert.notEqual(h.who[lost].cup, own, "whoever is beaten may sit down for the next one"); h.who[lost].cup = "GONE00";
   assert.ok((await h.say(c, {k: "out"})).ok); const f = C.bracket(h.row().cup); assert.deepEqual([f[k.i].win, f[k.i].how], [k.seats[1], "walkover"]); assert.equal(h.rat.records, 1);
   const last = live(h)[0]; await sit(h, last); h.t.now += R.LONG + 1; await h.look(t.ph[1]); assert.equal(C.stepOf(h.row().cup).k, "done");
 });
