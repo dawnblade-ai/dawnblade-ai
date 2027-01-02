@@ -1,0 +1,13 @@
+hour-c|node tools/ui-hour-drive.js --engine chromium
+hour-w|node tools/ui-hour-drive.js --engine webkit
+sides-c|node tools/ui-sides-drive.js
+sides-w|node tools/ui-sides-drive.js --engine webkit
+safe|node tools/ui-safe-drive.js
+look-c|node tools/ui-look-drive.js --engine chromium
+look-w|node tools/ui-look-drive.js --engine webkit
+rope-c|node tools/ui-rope-drive.js --engine chromium
+shelf-c|node tools/ui-shelf-drive.js --engine chromium
+sums-c|node tools/ui-sums-drive.js --engine chromium
+ward-c|node tools/ui-ward-drive.js --engine chromium
+sw|node tools/sw-drive.js
+contrast|node tools/contrast.js

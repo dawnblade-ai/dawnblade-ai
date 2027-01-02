@@ -16,6 +16,12 @@ Good morning or good night, Gem, whichever it is at your end! A new thread, a fr
 4. **Table night in your own calendar:** one button under the hour, and your phone rings on Saturday.
 5. **The watched table's line** that gives the length away (your J591).
 
+**Later the same night: all five are built, and the long test is running.** What changed on the way, and where I would love your eyes once the title says v9.96:
+- **The boards turn with you.** Go second and your board is the page on the right, as since v9.95; now it is also DRAWN for somebody who sits there: your arsenal at the right edge, every card facing that edge. Theirs is its mirror on the left. A thing to argue about: I mirrored left to right and kept your head at the top. On the stream's overhead camera the right-hand player's armor lies at the BOTTOM, because a table is turned round and not mirrored. Which one reads faster on a phone?
+- **Your recap line stands on the bracket:** "You won on turn 8, 4 life to 0". Your words, one line, nothing more.
+- **The watched line keeps its secret.** Room for six turns, growing two at a time. It was not the marks alone that told: the knob's pace did, the slider's top value for a screen reader did, and a finger at the far end of the line did.
+- **A fault the waiting clock found:** leave a practice draft that you had begun from a search, and you stood on Single player with the search running where you could not see it. The arrow leads back to the search now.
+
 **Two questions**
 1. You read "Table night: Saturday, 7 pm" and would like to come. What do you do with that on a phone, really? A calendar entry, a picture to send to a friend, or something I am not seeing?
 2. When you look at a hero before a game, which of their tokens would you want to READ, and which only to see?
