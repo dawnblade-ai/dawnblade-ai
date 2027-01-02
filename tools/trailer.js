@@ -10,7 +10,7 @@
 
    THE PICTURES SHOW LEGEND STORY STUDIOS' CARD ART. They go to the user and are never committed.
 
-   RUN   node tools/trailer.js --out <dir> [--film wide|tall] [--scene front,game,words] [--hero dorinthea --foe kayo --seed 12 --turns 1,2,24,25] [--fps 30] [--stills]
+   RUN   node tools/trailer.js --out <dir> [--film wide|tall] [--scene front,game,words,end] [--hero dorinthea --foe kayo --seed 12 --turns 1,2,24,25] [--fps 30] [--stills]
    DEPS  as tools/ui-drive.js, and ffmpeg */
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), { pathToFileURL } = require("url");
@@ -98,8 +98,8 @@ const SCENES = {
   },
   /* one game between two engines: the turns in --turns are filmed, the others are played with the camera off */
   async game(c){
-    const turns = arg("--turns", "1,2,24,25").split(",").map(Number), pace = "&pace=" + arg("--pace", "std");
-    await c.open("?hero=" + HERO + "&foe=" + FOE + "&seed=" + SEED + "&first=" + FIRST + "&search=0" + pace, ""); await c.until(() => window.DawnUIApp && DawnUIApp.session && DawnUIApp.session() && DawnUIApp.session().state(), null, 30);
+    const turns = arg("--turns", "1,2,24,25").split(",").map(Number);
+    await c.open("?hero=" + HERO + "&foe=" + FOE + "&seed=" + SEED + "&first=" + FIRST + "&search=0", 'localStorage.setItem("dawnui.speed","' + arg("--speed", "quick") + '")'); await c.until(() => window.DawnUIApp && DawnUIApp.session && DawnUIApp.session() && DawnUIApp.session().state(), null, 30);
     let over = false, shot = -1;
     for(let guard = 0; guard < 4000 && !over; guard++){
       const r = await c.page.evaluate(() => {
@@ -121,21 +121,36 @@ const SCENES = {
     }
     await c.still(FILM + "-after");
   },
-  /* words on a dark page, as long as it takes to read them: what the cut left out, and where to play */
+  /* what the cut left out, on a dark page */
   async words(c){
     await c.open("", 'localStorage.setItem("dawnui.story","1")'); await c.until(() => !!document.querySelector('[data-b="play"]')); await c.run(.8);
-    const say = (html, over) => c.page.evaluate(([h, over]) => { let e = document.getElementById("say"); if(!e){ e = document.createElement("div"); e.id = "say"; document.documentElement.appendChild(e); } e.innerHTML = h;
-      e.style.cssText = "position:fixed;inset:0;z-index:9999;display:grid;place-content:" + (over ? "end center;padding-bottom:7vh" : "center") + ";text-align:center;" + (over ? "" : "background:radial-gradient(90% 70% at 50% 45%,#16262b,#0b1215);") + "color:#F4EFE3;font-family:'Big Shoulders Display',sans-serif;text-transform:uppercase"; }, [html, over]);
-    const big = SIZE.mouse ? 64 : 42;
-    await say('<b style="font-size:' + big + 'px;letter-spacing:.02em">Twenty-three turns later</b>'); c.roll(FILM + "-3-later.mp4"); await c.run(1.5); await c.cut();
-    await say('<div style="background:rgba(11,18,21,.94);border-radius:18px;padding:' + (SIZE.mouse ? "26px 54px" : "18px 22px") + ';box-shadow:0 18px 60px rgba(0,0,0,.6)"><b style="font-size:' + big * .8 + 'px">Play it in your browser</b><div style="font-size:' + big * .5 + 'px;color:#E9B44C;text-transform:none;margin-top:6px">dawnblade-ai.github.io/dawnblade-ai</div><div style="font:' + big * .26 + "px 'Spline Sans',sans-serif;text-transform:none;opacity:.8;margin-top:10px" + '">Free, no account, no ads. Fan-made, not affiliated with Legend Story Studios.</div></div>', true);
-    c.roll(FILM + "-5-end.mp4"); await c.run(5); await c.cut();
+    await c.page.evaluate(([t, big]) => { const e = document.createElement("div"); e.textContent = t; e.style.cssText = "position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;background:radial-gradient(90% 70% at 50% 45%,#16262b,#0b1215);color:#F4EFE3;text-transform:uppercase;letter-spacing:.02em;font:800 " + big + "px 'Big Shoulders Display',sans-serif"; document.documentElement.appendChild(e); },
+      [arg("--later", "Twenty-three turns later"), SIZE.mouse ? 64 : 40]);
+    c.roll(FILM + "-3-later.mp4"); await c.run(1.5); await c.cut();
+  },
+  /* the last picture: the title, and where its doors were, where to find it */
+  async end(c){
+    await c.open("", 'localStorage.setItem("dawnui.story","1");localStorage.setItem("dawnblade.crescendo.last",\'{"hero":"' + HERO + '","foe":"' + FOE + '"}\')'); await c.until(() => !!document.querySelector('[data-b="play"]'));
+    await c.page.evaluate(wide => { const r = [...document.querySelectorAll('[data-b="lead-tut"],[data-b="play"]')].map(e => e.getBoundingClientRect()).sort((a, b) => a.top - b.top)[0], stage = document.querySelector(".stage");
+      stage.querySelectorAll('button,a,[data-b="version"],.foot,.links,.fan').forEach(e => { if(!e.matches('[data-b="band"]') && !e.closest(".wm")) e.style.visibility = "hidden"; });
+      const e = document.createElement("div"); e.style.cssText = "position:fixed;z-index:9999;left:" + (wide ? r.left : 0) + "px;top:" + (r.top + 4) + "px;" + (wide ? "" : "width:100vw;text-align:center;") + "color:#F4EFE3;font-family:'Big Shoulders Display',sans-serif";
+      e.innerHTML = '<b style="display:block;font-size:' + (wide ? 44 : 38) + 'px;line-height:1.1;text-transform:uppercase">Play it in your browser</b><b style="display:block;font-size:' + (wide ? 32 : 29) + 'px;color:#E9B44C;margin-top:8px">dawnblade-ai.github.io/dawnblade-ai</b><span style="display:block;font:' + (wide ? 17 : 15) + "px/1.5 'Spline Sans',sans-serif;opacity:.85;margin-top:14px" + '">Free. No account, no ads.<br>Fan-made, not affiliated with Legend Story Studios.</span>';
+      document.documentElement.appendChild(e); }, SIZE.mouse);
+    await c.run(.5); c.roll(FILM + "-5-end.mp4"); await c.run(5); await c.cut(); await c.still(FILM + "-end");
   }
 };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const t0 = Date.now(), c = await camera();
-  for(const s of arg("--scene", "front,game,words").split(",")){ console.log(s); await SCENES[s](c); console.log("  done, " + c.n + " frames, " + ((Date.now() - t0) / 1000).toFixed(0) + " s"); }
+  for(const s of arg("--scene", "front,game,words,end").split(",")){ console.log(s); await SCENES[s](c); console.log("  done, " + c.n + " frames, " + ((Date.now() - t0) / 1000).toFixed(0) + " s"); }
+  /* one film out of the takes, in the order of their numbers, with a breath of cross-fade between them */
+  const takes = fs.readdirSync(OUT).filter(f => new RegExp("^" + FILM + "-\\d-.*\\.mp4$").test(f)).sort();
+  if(takes.length > 1){
+    const len = f => +cp.execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path.join(OUT, f)]), X = .35; let at = 0, last = "0:v", fl = "";
+    takes.forEach((f, i) => { if(!i){ at = len(f); return; } fl += "[" + last + "][" + i + ":v]xfade=transition=fade:duration=" + X + ":offset=" + (at - X).toFixed(3) + "[v" + i + "];"; last = "v" + i; at += len(f) - X; });
+    cp.execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...takes.flatMap(f => ["-i", path.join(OUT, f)]), "-filter_complex", fl.slice(0, -1), "-map", "[" + last + "]", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", path.join(OUT, "dawnblade-" + FILM + ".mp4")]);
+    console.log("dawnblade-" + FILM + ".mp4, " + at.toFixed(1) + " s");
+  }
   if(c.errors.length) console.log("page errors:", c.errors.slice(0, 5));
   await c.close();
 })().catch(e => { console.error(e); process.exit(1); });
