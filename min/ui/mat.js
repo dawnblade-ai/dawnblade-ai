@@ -39,18 +39,18 @@ const CELLS=Object.keys(GRID);
 
 
 
-const at=(g,who,second)=>({col:(who==="you")===!second?g.col:2-g.col,row:who==="you"?g.row:6-g.row});
-const turn=g=>at(g,"opp");
-const place=(cell,who,second)=>at(GRID[cell],who,second);
+const sitAt=(g,who,second)=>({col:(who==="you")===!second?g.col:2-g.col,row:who==="you"?g.row:6-g.row});
+const turn=g=>sitAt(g,"opp");
+const place=(cell,who,second)=>sitAt(GRID[cell],who,second);
 
 const sideOf=(who,second)=>(who==="you")===!second?"l":"r";
 
 
 const BROOD=Object.freeze({col:2,row:3});
-const placeBrood=(who,second)=>at(BROOD,who,second);
+const placeBrood=(who,second)=>sitAt(BROOD,who,second);
 
 const MARK=Object.freeze({col:2,row:2});
-const placeMark=(who,second)=>at(MARK,who,second);
+const placeMark=(who,second)=>sitAt(MARK,who,second);
 
 
 
