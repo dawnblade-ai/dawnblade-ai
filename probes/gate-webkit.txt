@@ -46,3 +46,4 @@ learn-w|node tools/ui-learn-drive.js --engine webkit
 leave-w|node tools/ui-leave-drive.js --engine webkit
 autosave-w|node tools/ui-autosave-drive.js webkit
 whole-w|node tools/ui-whole-drive.js --engine webkit
+guest-w|node tools/ui-guest-drive.js --engine webkit
