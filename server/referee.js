@@ -548,7 +548,8 @@ function joinAs(req, got, deps, who){
   if(tok !== undefined && (typeof tok !== "string" || !CLAIM_RE.test(tok))) return no("bad-request");
   const prior = tok === undefined ? undefined : [0, 1].find(s => claims[s] != null && keyEq(claims[s], tok));
   if(prior !== undefined) return owners[prior] === who.player ? {ok: true, version: got.version, ...seated(prior, row.hub.keys[prior], {owned: true})} : no("seat-owned");
-  const mine = owners.indexOf(who.player), seat = mine >= 0 ? mine : [0, 1].find(s => row.hub.keys[s] == null);
+  /* a tournament's table (`cupTools`) knows its two players before they come: nobody else sits down, and the first of a player's phones has no older one to send away */
+  const own = owners.indexOf(who.player), mine = own >= 0 && row.hub.keys[own] != null ? own : -1, seat = own >= 0 ? own : row.cup ? undefined : [0, 1].find(s => row.hub.keys[s] == null);
   if(seat === undefined) return no("full");
   /* THE SAME PLAYER, A NEW PHONE: the seat's key is replaced and the old one retired; the old claim token is dropped
      (it would hand the old key back); the old phone is told on its own channel, sealed under the key it holds. */
@@ -845,7 +846,7 @@ function absorb(row, seat, raw, deps){
     if(!oks.every(x => x === true)) return {refused: "bad-word"};
     if(two.length) return {foul: two[0]};
     const ws = have.map((l, s) => l.concat(q[s].ws.slice(Math.max(0, l.length - q[s].from)))), j = lobbyOf(row, ws, deps);
-    if(!j.whole || !L.ranksTo(j.lob.rules || L.RANKED_RULES)) return {refused: "bad-word"};
+    if(!j.whole || !L.ranksTo(j.lob.rules || sheetOf(row), !!row.cup) || (row.cup && j.lob.heroes.some((h, s) => h != null && h !== row.cup.heroes[s]))) return {refused: "bad-word"};
     /* what the other phone was shown is what the server was given */
     const c = commitsOf(row), odd = [0, 1].find(s => (j.lob.pks[s] != null || j.lob.deckCs[s] != null) && (j.lob.pks[s] !== pksOf(row)[s] || (c.deckCs[s] != null && c.deckCs[s] !== j.lob.deckCs[s])));
     if(odd !== undefined) return {foul: odd};
@@ -854,12 +855,13 @@ function absorb(row, seat, raw, deps){
     return {lob: j.lob, at: j.at};
   });
 }
+const sheetOf = row => row.cup ? L.CUP_RULES : L.RANKED_RULES;
 const leanBegun = row => bothIn(row) || satOf(row).every(Boolean);
 /* a game that is won without its record: the heroes are as far as the words had come */
 const NO_HERO = "none";
 function walkover(row, got, deps, winner, failed, how){
   const lob = lobbyOf(row, wordsOf(row) || [[], []], deps).lob;
-  if(heroesOf(row)[0] == null) row.commits = {...commitsOf(row), heroes: lob.heroes.map(h => h == null ? NO_HERO : h)};
+  if(heroesOf(row)[0] == null) row.commits = {...commitsOf(row), heroes: lob.heroes.map((h, s) => h != null ? h : row.cup ? row.cup.heroes[s] : NO_HERO)};
   return leanResult(row.id, row, got, deps, {winner, how: how || "forfeit", turns: how ? Court.turnsSeen(Court.courtOf(row.court)) : 0}, deps.now ? deps.now() : 0, {checked: failed.length > 0, failed}, poke(0, 1));
 }
 function opSay(req, got, deps){
@@ -892,7 +894,7 @@ function recordAnchored(rec, row){
   const c = commitsOf(row);
   let spec = null; try { spec = L.recordSpec(rec); } catch(_){ spec = null; }
   return !!spec && rec.seedC === c.seedC && Array.isArray(rec.deckCs) && rec.deckCs[0] === c.deckCs[0] && rec.deckCs[1] === c.deckCs[1] &&
-    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && L.ranksTo(rec.rules) &&
+    JSON.stringify(rec.pks) === JSON.stringify(pksOf(row)) && L.ranksTo(rec.rules, !!row.cup) &&
     JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) &&
     (row.first == null || rec.first === row.first) && (row.build == null || rec.build === row.build);
 }
@@ -929,7 +931,7 @@ function halfOk(rec, row, seat){
   try {
     return !!rec && typeof rec === "object" && Array.isArray(rec.deckRs) && rec.deckRs.length === 2 && typeof rec.deckRs[seat] === "string" &&
       Array.isArray(rec.boards) && rec.boards.length === 2 && Array.isArray(rec.heroes) && rec.heroes.length === 2 &&
-      JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) && L.ranksTo(rec.rules) &&
+      JSON.stringify(rec.heroes) === JSON.stringify(heroesOf(row)) && L.ranksTo(rec.rules, !!row.cup) &&
       L.deckOpens({lean: true, deckCs: commitsOf(row).deckCs, boards: rec.boards}, seat, rec.deckRs[seat]);
   } catch(_){ return false; }
 }
@@ -1094,6 +1096,38 @@ function leanResult(id, row, got, deps, end, now, audit, pushed){
   });
 }
 
+/* ---- WHAT A RANKED TOURNAMENT ASKS OF THE TABLES (v9.94; cuproom.js `hear`) -------------------------------------------------------
+   One of its games is a ranked table like any other, made here for two players who are known, under the sheet lobby.js calls CUP_RULES; `row.cup` {id, i, n, heroes} says which game it is and who plays which hero.
+     who(req)                the signed-in player with their name and rating, or the refusal
+     seat(hex, game, two)    the table of that game -> its code, read off `hex`: a room that is told twice to make it makes one
+     stand(code)             {result} | {gone} (no result will come of it) | {begun}
+     shut(code)              nobody may sit down there any more -> false: it has begun
+     resign(code, seat)      that seat gives its game up */
+const cupTools = deps => {
+  const sync = f => { try { return Promise.resolve(f()); } catch(e){ return Promise.reject(e); } }, get = code => sync(() => deps.store.get(code)), AGAIN = 6;
+  return {newId,
+    who: req => sync(() => recoveryWho(req, deps, who => { const bad = readyFor(who, deps); return bad ? no(bad) : then(deps.rating(who.player), rt => ({player: who.player, name: validateName(who.name).name, rating: ratingOf(rt).rating})); })),
+    async seat(hex, game, two){
+      for(let k = 0; k + 24 <= hex.length; k += 8){
+        let id = ""; for(let i = 0; i < 6; i++) id += CODE_CHARS[parseInt(hex.slice(k + i * 4, k + i * 4 + 4), 16) % CODE_CHARS.length];
+        const row = {...newRow(id, null, deps), owners: two.map(p => p.player), names: two.map(p => p.name), ratings: two.map(p => p.rating), cup: {id: game.id, i: game.i, n: game.n, heroes: game.heroes.slice()}};
+        const p = await deps.store.put(id, row, 0); if(p && p.ok) return id;
+        const got = await get(id), c = got && got.row && got.row.cup; if(c && c.id === game.id && c.i === game.i && c.n === game.n) return id;
+      }
+      throw new Error("no code is free for a tournament's table");
+    },
+    async stand(code){ const got = await get(code), row = got && got.row; return !row || row.disputed || (row.closed && !row.result) ? {gone: true} : {...(row.result ? {result: row.result} : {}), begun: leanBegun(row)}; },
+    async shut(code){
+      for(let k = 0; k < AGAIN; k++){ const got = await get(code), row = got && got.row; if(!row || row.closed === true) return true; if(leanBegun(row) || row.result || row.disputed) return false;
+        row.over = true; row.closed = true; const a = await save(code, row, got.version, deps, [[], []], []); if(a.ok) return true; }
+      throw new Error("a tournament's table could not be shut");
+    },
+    async resign(code, seat){
+      for(let k = 0; k < AGAIN; k++){ const got = await get(code), row = got && got.row; if(!row || row.closed === true || row.result || row.disputed || recsOf(row).some(Boolean)) return;
+        const a = await walkover(row, got, deps, 1 - seat, [], bothIn(row) ? "concession" : "forfeit"); if(a.ok) return; if(a.refused !== "conflict") throw new Error("a tournament's table took no resignation: " + a.refused); }
+    }};
+};
+
 /* ---- the entry ------------------------------------------------------- */
 const AT_TABLE = {join, commit: opCommit, sit: opSit, say: opSay, submit: opRecord, call: opCall, claim: leanClaim};
 function serve(req, deps){
@@ -1107,7 +1141,7 @@ function serve(req, deps){
   if(req.op === "recovery-mint") return opMintCode(req, deps);
   if(req.op === "recovery-redeem") return opRedeemCode(req, deps);
   if(req.op === "report") return opReport(req, deps);
-  if(req.op === "cup") return Rooms.handle(req, deps, {newId});      /* a tournament between people: a file of its own (cuproom.js) */
+  if(req.op === "cup") return Rooms.handle(req, deps, cupTools(deps));      /* a tournament between people: a file of its own (cuproom.js) */
   const fn = typeof req.op === "string" && Object.prototype.hasOwnProperty.call(AT_TABLE, req.op) ? AT_TABLE[req.op] : null;
   if(!fn || typeof req.table !== "string" || !ID_RE.test(req.table)) return no("bad-request");
   return then(deps.store.get(req.table), got => {

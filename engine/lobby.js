@@ -94,7 +94,8 @@
 const LOBBY_V = 10;
 /* A RANKED TABLE IS A DRAFT (RULINGS, user, 2026-12-03 and 2026-12-26; v9.83): the Standard sheet with its heroes drafted, and no other. The host says it, the guest and the server take nothing
    else. A friends' table plays by whatever its host says, in one of the known spellings; a sheet this page cannot read refuses the table. */
-const RANKED_RULES = HS.DRAFTED, ranksTo = r => HS.sameRules(r, RANKED_RULES);
+/* the two sheets a ranked table takes: the draft's, and a tournament's game (v9.94), whose heroes and coin the bracket has settled (server/cuproom.js) */
+const RANKED_RULES = HS.DRAFTED, CUP_RULES = Object.freeze(HS.makeRules({first: "host"})), ranksTo = (r, cup) => HS.sameRules(r, cup ? CUP_RULES : RANKED_RULES);
 const NO_RULES = "the host's page sent table rules this page does not know. Reload the page on both phones.";
 const PK_RE = /^[A-Za-z0-9_-]{87}$/;                 /* a P-256 point, base64url (engine/heads.js) */
 
@@ -635,5 +636,5 @@ function waitingOn(s){
 return {LOBBY_V, MSG, STEPS, newLobby, stepOf, reduce, matchSpec,
         waitingOn, hello, buildId, hero, throwSeal, throwValue, canOpen, seating, sideboard, canOpenBoard,
         seedCommitMsg, seedAnswer, seedReveal, deckCommitMsg, deckCommit, deckReveal, lineKeys, draftKeys, draftWord, newToken, deckSeedOf, deckOpens, boardKey,
-        RECORD_V, leanRecord, recordSpec, chainStep, RANKED_RULES, ranksTo, clockOf: HS.clockOf, PK_RE};
+        RECORD_V, leanRecord, recordSpec, chainStep, RANKED_RULES, CUP_RULES, ranksTo, clockOf: HS.clockOf, PK_RE};
 });

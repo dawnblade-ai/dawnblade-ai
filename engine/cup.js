@@ -27,7 +27,7 @@
      pick        pickWord(s, seat, [x, ..], auto)
      end         endWord(s, i, by, win, note)     game i is over. by: a seat of that game, or "judge" (the page alone, the server), whose word decides at once. win: a seat, or null for a draw.
                                          Two players' words decide when they agree, or when a player says that they LOST. note {life: [a, b], turn, how}: what the tree shows
-     out         outWord(seat)           this chair's player is gone
+     out         outWord(seat, other)    this chair's player is gone; `other`: and that one in the same moment, so that neither goes through by it
    Read off the state:
      bracket(s) -> [{i, round, seats: [a, b], heroes, first, win, how, life, turn, live}]     seats null: not known yet; first: 0 | 1, the coin's; live: may be played now
      gameFor(s, seat) -> its game, or null     champion(s) -> seat | null     beaten(s, seat) -> the round it lost in, or null     rounds(n)     roundName(n, r)
@@ -106,7 +106,7 @@ function sealFor(s, seat, x, rand){
 }
 const canOpen = (s, seat) => /-open$/.test(stepOf(s).k) && waitingOn(s).indexOf(seat) >= 0;
 const pickWord = (s, seat, x, auto) => { const m = {t: "cup", k: "pick", seat, n: s.picks.length, x}; if(auto) m.auto = 1; return m; };
-const outWord = seat => ({t: "cup", k: "out", seat});
+const outWord = (seat, other) => ({t: "cup", k: "out", seat, ...(other == null ? {} : {with: other})});
 const endWord = (s, i, by, win, note) => { const m = {t: "cup", k: "end", i, n: s.games[i].n, by, win}; ["life", "turn", "how"].forEach(k => { if(note && note[k] != null) m[k] = note[k]; }); return m; };
 
 /* what follows by itself once a word is in: the order when the last ban is open, the tree when the last choice is, and every game somebody has no opponent in */
@@ -135,7 +135,8 @@ function reduce(s, m){
   if(!s) return no("no tournament"); if(!m || typeof m !== "object" || m.t !== "cup") return no("not a word of a tournament");
   if(m.k === "end") return end(s, m, no, yes);
   if(!whole(m.seat, 0, s.n - 1)) return no("no such chair");
-  if(m.k === "out"){ if(s.out[m.seat] != null) return no("gone already", true); const st = stepOf(s).k; if(st === "done") return no("the tournament is over"); const out = s.out.slice(); out[m.seat] = st; return yes({...s, out}); }
+  if(m.k === "out"){ if(s.out[m.seat] != null) return no("gone already", true); const st = stepOf(s).k; if(st === "done") return no("the tournament is over"); if(m.with !== undefined && !whole(m.with, 0, s.n - 1)) return no("no such chair");
+    const out = s.out.slice(); out[m.seat] = st; if(m.with !== undefined && out[m.with] == null) out[m.with] = st; return yes({...s, out}); }
   if(s.out[m.seat] != null) return no("that chair is empty");
   const st = stepOf(s);
   if(m.k === "seal" || m.k === "open"){
