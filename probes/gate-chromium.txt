@@ -28,6 +28,7 @@ start-c|node tools/ui-start-drive.js --engine chromium
 small-c|node tools/ui-small-drive.js --engine chromium
 sideways-c|node tools/ui-sideways-drive.js --engine chromium
 desktop-c|node tools/ui-desktop-drive.js
+whole-c|node tools/ui-whole-drive.js --engine chromium
 early-c|node tools/ui-early-drive.js --engine chromium
 lastact-c|node tools/ui-lastact-drive.js --engine chromium
 sound-c|node tools/ui-sound-drive.js --engine chromium

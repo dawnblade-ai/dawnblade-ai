@@ -45,3 +45,4 @@ door-w|node tools/ui-door-drive.js --engine webkit
 learn-w|node tools/ui-learn-drive.js --engine webkit
 leave-w|node tools/ui-leave-drive.js --engine webkit
 autosave-w|node tools/ui-autosave-drive.js webkit
+whole-w|node tools/ui-whole-drive.js --engine webkit
