@@ -144,7 +144,8 @@ async function after(A, B, ok, OWN){
   ok(a.mine.length > 5 && JSON.stringify(said(a.mine)) === JSON.stringify(said(b.theirs)) && JSON.stringify(said(a.theirs)) === JSON.stringify(said(b.mine)), "and name the same cards", JSON.stringify([a.mine, b.theirs]).slice(0, 600)); /* the closest call is each reader's own (ui/moments.js: yours first), so the two phones may name different ones */
   /* what one phone names and the other does not: only where the other's five are full (its own closest call took the last place; "Biggest block" beside it, 2026-12-28) */
   const each = ms => ms.flatMap(x => { const p = x.split(" · "), t = p.pop(); return p.filter(k => k !== "Closest call").map(k => k + " · " + t); }), fits = (x, y) => y.length >= 5 ? each(x).filter(k => !each(y).includes(k)).length <= 1 : each(x).every(k => each(y).includes(k));
-  ok(a.ms.length > 1 && fits(a.ms, b.ms) && fits(b.ms, a.ms), "and the same highlights, but for each reader's own closest call", JSON.stringify([a.ms, b.ms]));
+  /* one card is enough: in a game whose last hit was its biggest, two picks are one moment (v9.96) */
+  ok(a.ms.length > 0 && fits(a.ms, b.ms) && fits(b.ms, a.ms), "and the same highlights, but for each reader's own closest call", JSON.stringify([a.ms, b.ms]));
 }
 async function run(browser, vp, web, R){
   const n = engine + " " + vp[0] + "x" + vp[1], errors = [], ok = (c, m, more) => { if(c) good++; else bad.push(n + ": " + m + (more ? " (" + more + ")" : "")); };
