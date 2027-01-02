@@ -64,6 +64,7 @@ useEffect(function(){if(on>hold.current&&!ask)CU.cue("slap",{gain:.5});hold.curr
 useEffect(function(){if(ask&&!ask.me&&!rung.current){CU.cue("bell");try{if(root.navigator.vibrate)root.navigator.vibrate([40,90,40]);}catch(e){}}rung.current=!!ask;},[!!ask]);
 return html`<div class="scr cu cu-hall rk" data-b="cup-gather"><div class="frame"><div class="cu-top"><h1 role="status">${ask?ask.me?"It begins":"Are you here?":w!=null?"Begins in "+clock(w):"Waiting for players"}</h1><button class="cu-end" data-tap data-b="cup-end" onClick=${function(){q[1](true);}}>Leave</button></div>
     <div class="cu-seats n8">${r.chairs.map(function(c,i){return html`<div key=${i} class=${"cu-seat"+(c?i===d.me?" me":"":" e")} data-b=${"seat-"+i}><b>${c?d.name(i):"Open"}</b>${c?html`<small>${c.rating}</small>`:null}</div>`;})}</div>
+    ${!ask&&w==null?html`<${root.DawnUIWait.Waited} since=${d.sat=d.sat||Date.now()}/>`:null}
     <p class="cu-no" role="status" data-b="cup-note">${p.note||(ask?ask.yes+" of "+on+" are here.":on<4?"Four players are enough.":"")}</p>
     ${!ask&&on<4&&root.DawnUIPub?html`<div class="cu-hour"><${root.DawnUIPub.Hour} cls="hourlink"/></div>`:null}
     <div class="drfoot"><${F().Thumb} onBack=${p.onBack}>${ask?ask.me?Btn("cup-wait","Waiting for the others",null,true,true):Btn("cup-ready","I am here \u00b7 "+Math.ceil(ask.left / 1000),function(){d.imHere();}):Btn("cup-play","Practice draft",function(){p.onAside(d,"draft");})}</${F().Thumb}></div>

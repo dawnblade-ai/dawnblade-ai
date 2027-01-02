@@ -77,6 +77,7 @@
 .stage.fl .cu-seat b{max-width:100%;font:800 22px/26px var(--f-display);letter-spacing:.03em;color:var(--ink-0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stage.fl .cu-seat.e b{color:var(--ink-1)}
 .stage.fl .cu-seat small{font:600 13px/16px var(--f-text);color:var(--ink-1)}
+.stage.fl .cu-hall .waited{display:block;text-align:center;padding-bottom:4px;color:var(--ink-1);font-variant-numeric:tabular-nums}
 .stage.fl .cu-hall .cu-no{min-height:26px;overflow-wrap:anywhere;padding:0 var(--gut) 6px}
 .stage.fl .cu-hour{flex:none;display:flex;justify-content:center;padding:0 var(--gut) 10px}
 .stage.fl .cu-hall .drfoot{display:flex;flex-direction:column;gap:8px}

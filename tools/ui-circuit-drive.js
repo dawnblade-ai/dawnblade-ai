@@ -86,7 +86,7 @@ const initFor = (o) => ({ crowd: o.crowd || 0, store: o.store || null, cache: o.
 const S = (...a) => a;
 const FULL = { store: fixtureStore(), cache: CACHE };
 const ONE = JSON.stringify(Object.assign({}, CC.record(CC.empty("d_one"), mk(1, "ai", "iyslander", "kayo", "w", 6, [11, 0], NOW - DAY), H).store, { flag: undefined }));   /* a phone that has played: the daily and the record are there from the first game on */
-const dayStore = r => { const t = CC.dailyDeal(CC.dayOf(NOW), H); return JSON.stringify(Object.assign({}, CC.record(CC.empty("d_day"), mk(1, "daily", t.me, t.foe, r, 14, r === "w" ? [3, 0] : [0, 6], NOW - 60e3, { day: t.day }), H).store, { flag: undefined })); };   /* a phone that has played today's deal */
+const dayStore = (r, how) => { const t = CC.dailyDeal(CC.dayOf(NOW), H); return JSON.stringify(Object.assign({}, CC.record(CC.empty("d_day"), mk(1, "daily", t.me, t.foe, r, 14, r === "w" ? [3, 0] : [0, 6], NOW - 60e3, { day: t.day, ...(how ? { how } : {}) }), H).store, { flag: undefined })); };   /* a phone that has played today's deal */
 const TOP = S(".cx-seg", ".cx-seg button");   /* Back names its door since v9.92: peopleFlow holds it */   /* the head's own words changed with the two sides */
 const PEOPLE = "&side=people";
 const SCREENS = [
@@ -117,7 +117,8 @@ const SCREENS = [
   { id: "C8 open", mock: "circuit-8-daily.html?v=open", app: "?screen=c8", root: ".c8", fx: {}, sel: S(".hdr h1", ".faces", ".face", ".vsm", ".rl", ".week", ".wd", ".hub .btn"), skip: { ".rl": "the first-player sentence wraps with the day's heroes' names" } },
   /* how everybody did (v9.95): the longest sentence each face of the page can carry, in five figures */
   { id: "C8 crowd", app: "?screen=c8", root: ".c8", fx: { crowd: 48212 }, has: { '[data-b="crowd"]': 1, ".rl": 3, ".wd": 7, ".hub .btn": 1 } },
-  { id: "C8 crowd, lost", app: "?screen=c8", root: ".c8", fx: { crowd: 48212, store: dayStore("l") }, has: { '[data-b="crowd"]': 0, ".rs": 1, ".wd": 7, ".hub .btn": 2 } },
+  { id: "C8 crowd, lost", app: "?screen=c8", root: ".c8", fx: { crowd: 48212, store: dayStore("l") }, has: { '[data-b="crowd"]': 0, ".rs": 1, ".wd": 7, ".hub .btn": 2 }, says: { ".lead .mono": / won$/ } },
+  { id: "C8 conceded", app: "?screen=c8", root: ".c8", fx: { crowd: 48212, store: dayStore("l", "concession") }, has: { ".rs": 1 }, says: { ".lead .mono": /^You conceded$/ } },
   { id: "C8 crowd, won", app: "?screen=c8", root: ".c8", fx: { crowd: 48212, store: dayStore("w") }, has: { '[data-b="crowd"]': 0, ".rs": 1, ".wd": 7, ".hub .btn": 2 } }
 ];
 
@@ -140,6 +141,7 @@ async function runBoxes(pw, browser, engine, vp, sc, diffsSeen){
     for (const st of sc.steps || []) { await tapB(a.page, st[0]); await a.page.waitForTimeout(150); }
     await settle(a.page, 400);
     if (sc.mock) L = await a.page.evaluate(MEASURE, { root: sc.root, sel });
+    for (const k of Object.keys(sc.says || {})) { n++; const t = await a.page.evaluate(q => (document.querySelector(q) || {}).textContent || "", sc.root + " " + k); if (!sc.says[k].test(t.trim())) bad.push(`${k} says "${t}"`); }
     for (const k of Object.keys(sc.has || {})) { n++; const c = await a.page.evaluate(([r, k]) => document.querySelectorAll(k.split(",").map(x => r + " " + x).join()).length, [sc.root, k]); if (c !== sc.has[k]) bad.push(`${k}: ${c}, want ${sc.has[k]}`); }
     phone = await a.page.evaluate(PHONE, sc.root);
     (await a.page.evaluate(F.ZONE, { prim: [], back: false })).bad.forEach(b => phone.push("thumb zone (ALPHA §3): " + b));   /* Back never at the top */

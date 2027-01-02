@@ -60,5 +60,5 @@ else if(v==="rejoin")body=html`<div class="wr" style=${p.onAgain?"--btnh:138px":
 return html`<div class="scr f9" data-b="waiting">${v==="quiet"&&!solo?body:solo?html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div>${body}`:html`<div class="bg" style="position:absolute;inset:0;background:var(--mat-bg)"></div><div class="frame">${body}</div>`}</div>`;
 }
 
-return{Waiting:Waiting};
+return{Waiting:Waiting,Waited:Waited};
 });

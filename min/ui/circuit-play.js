@@ -328,7 +328,7 @@ if(!rec)body=html`<div class="stack"><${Faces} deal=${deal}/>
       <div class="hub"><button class="btn" data-tap data-b="play" onClick=${function(){nav.daily();}}>Play today’s deal</button></div>`;
 else{
 var won=rec.r==="w",head=won?"Won in "+rec.turns+" turns":rec.r==="l"?"Lost on turn "+rec.turns:"Drew on turn "+rec.turns;
-var sub1=won?"You finished on "+rec.life+" life":rec.r==="l"?rules.fn+" finished the game ahead":"A dead position";
+var sub1=won?"You finished on "+rec.life+" life":rec.r==="l"?(s.games.some(function(x){return x.id===rec.id&&x.how==="concession";})?"You conceded":rules.fn+" won"):"A dead position";
 var days=s.marks.days,fast=null;Object.keys(days).forEach(function(k){if(days[k].r==="w"&&(fast==null||days[k].turns<fast))fast=days[k].turns;});
 var foot=won?(fast!=null?"Your fastest daily win so far is "+fast+" turns.":""):"That is today’s result. A new deal arrives in "+resetIn()+".";
 body=html`<div class="stack two"><${Faces} deal=${deal} sh=${true}/><div class="cx-card lead"><div class="row"><span class=${"rs "+rec.r}>${rec.r==="w"?"WON":rec.r==="l"?"LOST":"DREW"}</span><span style="margin-left:12px"><div class="ttl2">${head}</div><div class="mono i1" style="margin-top:3px">${sub1}</div></span></div>
