@@ -122,7 +122,7 @@ function model(v, owner, ctx){
   const nowA = agents.find(c => c.now) || null;
   const hc = nowA || ctx.hero || null;
   return {
-    who: mine ? "you" : "opp", owner, title: mine ? "Your board" : firstName(ctx.name || sd.name),
+    who: mine ? "you" : "opp", owner, title: mine && (!ctx.name || ctx.name === "You") ? "Your board" : firstName(ctx.name || sd.name),   /* another's game is watched under its hero's name, as its life bar is */
     counts: {hand: (sd.hand || []).length, int: sd.int != null ? sd.int : 0},
     /* the mat under the board: the picture the bout wears (public), brighter while it is its owner's turn, as the table's duel is */
     cloth: clothOf(sd.heroKey, ctx.art, ctx.home), turn: v.turnPlayer === owner,

@@ -122,7 +122,7 @@ const agents=br?br.agents.map((c,i)=>({...c,uid:"agent"+owner+"-"+i,now:c.name==
 const nowA=agents.find(c=>c.now)||null;
 const hc=nowA||ctx.hero||null;
 return{
-who:mine?"you":"opp",owner,title:mine?"Your board":firstName(ctx.name||sd.name),
+who:mine?"you":"opp",owner,title:mine&&(!ctx.name||ctx.name==="You")?"Your board":firstName(ctx.name||sd.name),
 counts:{hand:(sd.hand||[]).length,int:sd.int!=null?sd.int:0},
 
 cloth:clothOf(sd.heroKey,ctx.art,ctx.home),turn:v.turnPlayer===owner,

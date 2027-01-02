@@ -221,6 +221,7 @@ test("model: titles, counts, the hero with no card to draw, and nothing mutated"
   assert.strictEqual(JSON.stringify(v), before, "the view is read, never written");
   assert.deepStrictEqual([you.who, opp.who], ["you", "opp"]);
   assert.strictEqual(you.title, "Your board"); assert.strictEqual(opp.title, "Viserai");
+  for(const [name, title] of [["You", "Your board"], ["Enigma, Ledger of Ancestry", "Enigma"]]) assert.strictEqual(M.model(v, 0, { viewer: 0, game: GAME, hero: null, name }).title, title, "a game of somebody else's is watched under its hero's name (v9.97)");
   assert.deepStrictEqual(you.counts, { hand: v.sides[0].hand.length, int: v.sides[0].int });
   assert.strictEqual(you.hero.card, null, "no hero card: the zone is an outline with the hero's name");
   assert.strictEqual(you.hero.name, "Iyslander");

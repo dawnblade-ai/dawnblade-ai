@@ -1,3 +1,16 @@
+## v9.97 — The whole table
+
+- **On a computer both boards are always in sight.** Yours and theirs stand on either side of the table from the first turn to the last: weapons, equipment, arsenal, graveyard, auras. Nothing to turn to any more, and every card in your hand stays on the screen, nine of them too.
+- **Hold the mouse over a card, anywhere, and it is there to read.** Also on the boards, in both graveyards and in a replay.
+- **Cards fly to where they belong.** Equipment blocks from its own place, a card goes to your graveyard or your arsenal, where you can see it lie.
+- **The same in a replay, in the tutorial and when you watch another table.** There the board on the left carries its hero's name.
+- **The opening page on a computer:** the sunrise fills the window, and the pages to choose a hero or a way to play stand in the middle of it.
+- **How long you have waited** is shown in the tournament's room too (Gem, J605).
+- **A Daily Challenge you conceded says "You conceded"** (Gem, J605), no longer that the other hero finished the game.
+- **The button under your name says Save** (Gem, J605).
+
+On a phone the table is as it was.
+
 ## v9.96 — The boards face you, and table night is in your calendar
 
 - **Going second, both boards are mirrored left to right** (J604, the user, 2027-01-02). Your board is the page on the right then, and now it is drawn for somebody who sits there: arsenal, legs and banished zone at the screen's right edge, every card facing you. Theirs is mirrored on the left. Your head stays at the top, theirs at the foot.
